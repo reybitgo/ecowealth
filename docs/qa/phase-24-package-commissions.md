@@ -12,7 +12,7 @@ you never "fix" data.
 | | |
 |---|---|
 | **Phase** | 24 — package commissions: registration, activation, direct, indirect, binary package, team harvest and general harvest |
-| **Document version** | **v3.16** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback). These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers |
+| **Document version** | **v3.17** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers |
 | **Who this is for** | A tester with no prior knowledge of EcoWealth |
 | **App URL** | `http://localhost/ecowealth/system/` |
 | **Admin login** | the admin account of **this copy** — see §3.1. On the development copy `ecowealth_sneat` that is `admin` / `Admin@123`; a schema installed with `bin\db_install.php` uses the password chosen at install time, because the installer refuses `Admin@123` |
@@ -37,7 +37,8 @@ you never "fix" data.
 > activations; **20 is new in v3.12** and makes §3.4's backup command work on this Windows
 > setup; **21 is new in v3.13** and gives §5's URL column the full `/ecowealth/system/` path;
 > **22 is new in v3.14** and names the accounts QA24-29 expects to survive after the cleanup;
-> **23 is new in v3.15** and makes QA24-29 prove the Team Harvest seed marker was cleared:
+> **23 is new in v3.15** and makes QA24-29 prove the Team Harvest seed marker was cleared;
+> **24 is new in v3.17** and splits QA24-17 across the new Product binary and Package binary tabs:
 >
 > 1. The settings and Package A's binary points are now switched on **before** the first package
 >    activation. The system stamps points **when the member activates**; switching the feature on
@@ -155,6 +156,15 @@ you never "fix" data.
 >     the query that must return an empty `value` after the business reset (or the pre-run value
 >     after a backup restore), and the expected result lists it beside the unarmed board. The queue
 >     is no longer marked live, so a repeat run starts where this one did.
+>
+> 24. **QA24-17 follows the split binary ledger.** The old single binary tab is now two tabs,
+>     **Product binary** (`?ledger=product_binary`, order-sourced awards) and **Package binary**
+>     (`?ledger=binary`, activation-sourced awards). Each tab is scoped to its own source, so the
+>     Package binary tab never shows an order award and the Product binary tab never shows an
+>     activation award. The **Source** column stays on every row, but the Source filter is gone —
+>     the tab is the filter. QA24-17 now opens the **Package binary** tab, then opens **Product
+>     binary** and requires the package pair to be absent. Its tiles are **Product pairs / Product
+>     points** and **Package pairs / Package points**, respectively.
 
 > **v3.16 — the Harvest go-live card.** The two one-time jobs in Part 1 are now two idempotent
 > buttons on Settings → Commissions → **Harvest go-live**: a superadmin presses **Seed the queue**,
@@ -211,7 +221,7 @@ By the end you will have shown that:
    **skips** an upline who has no package instead of paying them.
 2. A registration code can only be used once, and an invalid or expired code creates nothing.
 3. A manual payment proof can be reviewed, approved once, and rejected with a reason.
-4. A binary pair is paid once, credited to the withdrawable wallet, and visible in the binary ledger.
+4. A binary pair is paid once, credited to the withdrawable wallet, and visible in the **Package binary** ledger tab.
 5. Team Harvest and General Harvest qualify, pay once, and appear in the member and admin views.
 6. Every credited award has a matching ledger line, every skipped award has none, and the wallet
    reconciler agrees with all of it.
@@ -402,7 +412,8 @@ skip.
 | Approve or reject an activation | admin | Commerce → Activations | `/ecowealth/system/admin/activations` |
 | Find a member, see their binary placement | admin | Commerce → Members → search → open | `/ecowealth/system/admin/members` |
 | The commission ledger (all streams) | admin | Finance → Commissions | `/ecowealth/system/admin/commissions` |
-| The binary ledger | admin | Finance → Commissions → binary tab | `/ecowealth/system/admin/commissions?ledger=binary` |
+| The product-order binary ledger | admin | Finance → Commissions → **Product binary** tab | `/ecowealth/system/admin/commissions?ledger=product_binary` |
+| The package binary ledger | admin | Finance → Commissions → **Package binary** tab | `/ecowealth/system/admin/commissions?ledger=binary` |
 | Turn features on/off, set depths and gates | admin | System → Settings → **Commissions** tab | `/ecowealth/system/admin/settings#settings-commissions` |
 | Turn Package A's binary points on | admin | Catalogue → Packages → Package A → **Package binary** card | `/ecowealth/system/admin/packages` |
 | See a member's own earnings | the member | Membership → **Earnings** | `/ecowealth/system/earnings` |
@@ -817,37 +828,49 @@ after step 2. If a member is created but stays **Pending**, the code mode was no
 - Exactly **one** `pair` award for `QA24_Sponsor`: status `credited`, amount **₱100.00**,
   `pair_count = 1`, `hold_days = 0`, with an `activation_id` and a `ledger_id`.
 - One ledger row of **₱100.00** with `ref_type = binary` and the award's id.
-- The wallet shows one credit of ₱100 labelled **Product binary** (a package pair shares the `binary`
-  ledger stream) and **Withdrawable** is higher by ₱100.
+- The wallet shows one credit of ₱100 labelled **Product binary** — the shared `binary` wallet
+  stream's historical label, not the Product binary tab — and **Withdrawable** is higher by ₱100.
 - No second pair award, no second credit.
 
 **If it fails** — the award is missing: confirm both members are activated *and* on opposite sides
 (QA24-15). Two awards for the same activation: **Fail** (the pair was settled twice).
 
-### QA24-17 — The binary ledger shows the package source
+### QA24-17 — The Package binary tab shows the package source
 
 | | |
 |---|---|
-| **What it proves** | Finance can read the pair's activation source and open its wallet line, and the screen is read-only. |
+| **What it proves** | Finance can read the package pair's activation source on its own tab, the Product binary tab stays order-only, and the screen is read-only. |
 | **Before** | QA24-16 passed. |
-| **Where** | Finance → Commissions → **binary** tab (`/admin/commissions?ledger=binary`) |
-| **Evidence** | `QA24-17-binary-ledger.png` |
+| **Where** | Finance → Commissions → **Package binary** tab (`/admin/commissions?ledger=binary`); the **Product binary** tab is `/admin/commissions?ledger=product_binary` |
+| **Evidence** | `QA24-17-binary-ledger.png`, `QA24-17-product-binary-tab.png` |
 | **Result** | ☐ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
-1. As admin, open the binary ledger.
+1. As admin, open Finance → Commissions. The pill bar has **seven** tabs, ending with **Product
+   binary** and **Package binary**. Open **Package binary** (the last pill; `?ledger=binary`).
 2. Find the pair row and read its **Source**, **Points** and **Rate** columns, then open its wallet
    link. There is no activation link on this row; **Source** is the activation reference.
-3. Look for any edit or delete control.
+3. Open the **Product binary** tab (`?ledger=product_binary`). The package pair must not appear
+   there. A copy with no product-order awards shows **No product binary has been paid**.
+4. Look for any edit or delete control on both tabs.
 
 **You should see**
 
-- One credited pair row for `QA24_Sponsor`: kind **Pair**, source **Package activation**, **2000**
-  points, **10.000%**, **₱100.00**, status **Credited**, with a wallet link.
-- Tiles: **Total credited ₱100.00**, **Awards 1**, **Recipients 1**, **Package pairs 1**,
+- On **Package binary**: one credited pair row for `QA24_Sponsor`: kind **Pair**, source
+  **Package activation**, **2000** points, **10.000%**, **₱100.00**, status **Credited**, with a
+  wallet link.
+- Tiles on that tab: **Total credited ₱100.00**, **Awards 1**, **Recipients 1**, **Package pairs 1**,
   **Package points 2000 pts**, **Pending release ₱0.00** — a package pair is credited at once.
-- No edit, delete or "reverse" button (reversal is a separate audited tool, not this screen).
+- On **Product binary**: no package pair row, and the tiles read **Product pairs / Product points**.
+  In a clean Phase 24 run (no paid product orders) that tab is empty.
+- Neither tab has a Source filter — the tab is the filter. The **Source** column still reads
+  **Package activation** on the package row.
+- No edit, delete or "reverse" button on either tab (reversal is a separate audited tool, not this
+  screen).
+
+**If it fails** — the package pair appears on **Product binary** (the tabs leak into each other),
+either pill opens the other tab's rows, or a Source filter is present: **Fail**.
 
 ---
 
@@ -1941,7 +1964,7 @@ Hand the completed sheet and the evidence folder to the project lead, who record
 | QA24-14 | The admin commission ledger, trace and export |
 | QA24-15 | The binary placement is exactly what was chosen |
 | QA24-16 | The pair pays ₱100 once, into the withdrawable wallet |
-| QA24-17 | The binary ledger shows the package source |
+| QA24-17 | The Package binary tab shows the package source, and Product binary stays order-only |
 | QA24-18 | Zero points, a disabled package or a closed switch stamps zeros |
 | QA24-19 | The Harvest queue: who, in what order, with what direct count |
 | QA24-20 | Team Harvest level 1 pays ₱1,000 |
