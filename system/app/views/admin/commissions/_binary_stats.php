@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Admin Product Binary ledger — headline counters (Phase 22E, plan §9;
- * Phase 23D adds the source split).
+ * Admin binary ledger — headline counters (Phase 22E, plan §9; Phase 23D
+ * adds the source split; the ledger is split into the Product binary and
+ * Package binary tabs).
  *
  * `credited` rows are released money (the wallet was credited at release).
  * `pending` rows are earned but not in a wallet yet; `cancelled` rows were
@@ -23,6 +24,7 @@ declare(strict_types=1);
  *   activation_credited_total:float, activation_pending_total:float, activation_pairs:int, activation_points:int,
  *   order_credited_total:float, order_pending_total:float, order_pairs:int, order_points:int
  * } $stats
+ * @var string $source 'order' (Product binary) or 'activation' (Package binary)
  */
 
 $stats = array_merge([
@@ -34,6 +36,13 @@ $stats = array_merge([
     'activation_credited_total'=> 0.0, 'activation_pending_total' => 0.0, 'activation_pairs' => 0, 'activation_points' => 0,
     'order_credited_total'     => 0.0, 'order_pending_total' => 0.0, 'order_pairs' => 0, 'order_points' => 0,
 ], $stats ?? []);
+
+$source    = $source ?? BinaryAward::sourceFromActivation();
+$isProduct = $source === BinaryAward::sourceFromOrder();
+
+$pairs         = $isProduct ? (int) $stats['order_pairs'] : (int) $stats['activation_pairs'];
+$points        = $isProduct ? (int) $stats['order_points'] : (int) $stats['activation_points'];
+$sourceCredited = $isProduct ? (float) $stats['order_credited_total'] : (float) $stats['activation_credited_total'];
 
 $pendingCount      = (int) $stats['pending'];
 $pendingRecipients = (int) $stats['pending_recipients'];
@@ -110,16 +119,17 @@ $cards = [
         'tone'  => 'secondary',
     ],
     [
-        'label' => 'Package pairs',
-        'value' => (string) $stats['activation_pairs'],
-        'hint'  => 'Pairs paid from package activations · ' . money($stats['activation_credited_total']) . ' credited',
-        'icon'  => 'bx-package',
+        'label' => $isProduct ? 'Product pairs' : 'Package pairs',
+        'value' => (string) $pairs,
+        'hint'  => ($isProduct ? 'Pairs paid from product orders' : 'Pairs paid from package activations')
+            . ' · ' . money($sourceCredited) . ' credited',
+        'icon'  => $isProduct ? 'bx-cart' : 'bx-package',
         'tone'  => 'info',
     ],
     [
-        'label' => 'Package points',
-        'value' => (string) $stats['activation_points'] . ' pts',
-        'hint'  => 'Points placed by package activations',
+        'label' => $isProduct ? 'Product points' : 'Package points',
+        'value' => (string) $points . ' pts',
+        'hint'  => $isProduct ? 'Points placed by paid product orders' : 'Points placed by package activations',
         'icon'  => 'bx-box',
         'tone'  => 'secondary',
     ],

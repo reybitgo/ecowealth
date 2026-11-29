@@ -113,7 +113,7 @@ $cards = [
             . ' · ' . number_format((int) $binary['points_left'] + (int) $binary['points_right']) . ' pts placed',
         'icon'  => 'bx-link-alt',
         'tone'  => 'secondary',
-        'href'  => 'admin/commissions?ledger=binary',
+        'href'  => 'admin/commissions?ledger=product_binary',
     ],
     [
         'label' => 'Wallet float',

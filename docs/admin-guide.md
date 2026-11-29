@@ -1357,28 +1357,32 @@ Approving an activation of a binary-flagged package after 23B writes no `binary_
 `binary_volume` and no `binary` wallet movement — that hook is 23C's work. Member pages show no
 package-binary content until 23E.
 
-## 27. Package binary admin visibility (Phase 23D)
+## 27. Product and Package binary admin visibility (Phase 23D)
 
 Phase 23D makes every package point and package award visible in the back office — read-only, no
-money writes. Three surfaces gain the package stream: the binary ledger, the member panel, and the
+money writes. Three surfaces gain the package stream: the binary ledgers, the member panel, and the
 reports desk.
 
-### Admin → Commissions → Product binary (`?ledger=binary`)
+### Admin → Commissions → Product binary (`?ledger=product_binary`) and Package binary (`?ledger=binary`)
 
-The binary ledger tab gains a **Source** column between Side and Points. Every row reads
-**Repeat purchase** (product orders) or **Package activation** (approved activations). A Source
-filter above the table narrows to one source; an unknown value silently shows all.
+The old single binary ledger is split into two tabs, one per stream:
 
-The headline stats add two tiles beside the Phase 22 cards:
+| Tab | URL | Shows |
+|---|---|---|
+| **Product binary** | `?ledger=product_binary` | Awards from paid repeat purchases — the buyer's self award and the pair awards at matching nodes |
+| **Package binary** | `?ledger=binary` | Awards from approved package activations — the pair awards at matching nodes |
 
-| Tile | What it shows |
-|---|---|
-| **Package pairs** | Pairs paid from package activations · money credited |
-| **Package points** | Points placed by package activations |
+Each tab is scoped to its own source, so the Package binary tab never shows an order award and the
+Product binary tab never shows an activation award. The **Source** column between Side and Points
+still names the stream on every row (**Repeat purchase** or **Package activation**), and there is no
+Source filter — the tab is the filter.
 
-The CSV export (`Export CSV`) gains the **Source** column and is audited as `binary.export`
-with the filters and row count. Product-sourced rows are byte-identical to Phase 22 — the Source
-column is additive, nothing else changes.
+The headline stats follow the tab: **Product pairs / Product points** on the Product binary tab,
+**Package pairs / Package points** on the Package binary tab.
+
+The CSV export (`Export CSV`) keeps the **Source** column and is audited as `binary.export`
+with the tab, filters and row count. Product-sourced rows are byte-identical to Phase 22 apart from
+living on their own tab.
 
 ### Admin → Members → `{id}` → Product binary panel
 

@@ -332,13 +332,16 @@ return [
         assert_contains('href="' . url('admin/commissions?ledger=royalty') . '"', $html);
         assert_contains('href="' . url('admin/commissions?ledger=team_harvest') . '"', $html);
 
-        /* Exactly six pills at phase 22 (the Product Binary tab joins the
-         * General Harvest one), and the phase-20 ones are where they were. */
+        /* Exactly seven pills: the binary ledger is split into the
+         * Product binary and Package binary tabs. */
         assert_same(
             1,
             preg_match('/<ul class="nav nav-pills view-tabs"[^>]*>(.*?)<\/ul>/s', $html, $tabs)
         );
-        assert_same(6, preg_match_all('/class="nav-link/s', $tabs[1]));
+        assert_same(7, preg_match_all('/class="nav-link/s', $tabs[1]));
+
+        assert_contains('href="' . url('admin/commissions?ledger=product_binary') . '"', $html);
+        assert_contains('href="' . url('admin/commissions?ledger=binary') . '"', $html);
     },
 
     /* ==========================================================

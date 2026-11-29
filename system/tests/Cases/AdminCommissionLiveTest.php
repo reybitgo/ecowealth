@@ -1035,7 +1035,7 @@ return [
     },
 
     /* ==========================================================
-     *  Phase 22E — the Product Binary tab on the same surface
+     *  Phase 22E — the Package binary tab on the same surface
      * ========================================================== */
 
     /* ----------------------------------------------------------
@@ -1069,8 +1069,8 @@ return [
         $page = $ledgerPage(['ledger' => 'binary']);
 
         assert_same('binary', (string) $page['data']['tab'], 'the binary tab is selected');
-        assert_contains('Product binary ledger', $page['html'], 'the binary card heading renders');
-        assert_contains('No Product binary has been paid', $page['html'], 'the empty state teaches');
+        assert_contains('Package binary ledger', $page['html'], 'the binary card heading renders');
+        assert_contains('No package binary has been paid', $page['html'], 'the empty state teaches');
         assert_contains('Turn the stream on in Settings', $page['html'], 'the empty names the two switches');
         assert_contains('Export CSV', $page['html'], 'the export button renders');
         assert_contains('admin/commissions?ledger=binary', $page['html'], 'the export URL names the tab');
@@ -1094,8 +1094,9 @@ return [
 
         (new BinaryService())->onOrderPaid((int) $order['id']);
 
-        $page = $ledgerPage(['ledger' => 'binary']);
+        $page = $ledgerPage(['ledger' => 'product_binary']);
 
+        assert_contains('Product binary ledger', $page['html'], 'the Product binary ledger heading renders');
         assert_contains('₱50.00', $page['html'], 'self bonus credited/pending tile');
         assert_contains('Pending release', $page['html'], 'pending tile shows');
         assert_contains('1', $page['html'], 'award count tile');
@@ -1120,35 +1121,35 @@ return [
         (new BinaryService())->onOrderPaid((int) $order['id']);
 
         /* kind=pair filter: no pair rows yet, so zero rows */
-        $pairPage = $ledgerPage(['ledger' => 'binary', 'kind' => 'pair']);
-        assert_contains('No Product binary awards match', $pairPage['html'], 'kind=pair shows empty when no pairs');
+        $pairPage = $ledgerPage(['ledger' => 'product_binary', 'kind' => 'pair']);
+        assert_contains('No binary awards match', $pairPage['html'], 'kind=pair shows empty when no pairs');
 
         /* kind=self filter: one self row */
-        $selfPage = $ledgerPage(['ledger' => 'binary', 'kind' => 'self']);
+        $selfPage = $ledgerPage(['ledger' => 'product_binary', 'kind' => 'self']);
         assert_contains((string) $buyer['username'], $selfPage['html'], 'kind=self shows the self award');
 
         /* status=pending filter: the award is pending */
-        $pendingPage = $ledgerPage(['ledger' => 'binary', 'status' => 'pending']);
+        $pendingPage = $ledgerPage(['ledger' => 'product_binary', 'status' => 'pending']);
         assert_contains((string) $buyer['username'], $pendingPage['html'], 'status=pending shows the award');
 
         /* bogus status falls back to "no filter" (shows the award) */
-        $bogusPage = $ledgerPage(['ledger' => 'binary', 'status' => 'bogus']);
+        $bogusPage = $ledgerPage(['ledger' => 'product_binary', 'status' => 'bogus']);
         assert_contains((string) $buyer['username'], $bogusPage['html'], 'bogus status falls back to no filter');
 
         /* side=left filter: the self award has side=left */
-        $leftPage = $ledgerPage(['ledger' => 'binary', 'side' => 'left']);
+        $leftPage = $ledgerPage(['ledger' => 'product_binary', 'side' => 'left']);
         assert_contains((string) $buyer['username'], $leftPage['html'], 'side=left shows the award');
 
         /* side=right filter: no rows */
-        $rightPage = $ledgerPage(['ledger' => 'binary', 'side' => 'right']);
-        assert_contains('No Product binary awards match', $rightPage['html'], 'side=right shows empty when no right rows');
+        $rightPage = $ledgerPage(['ledger' => 'product_binary', 'side' => 'right']);
+        assert_contains('No binary awards match', $rightPage['html'], 'side=right shows empty when no right rows');
 
         /* product filter */
-        $prodPage = $ledgerPage(['ledger' => 'binary', 'product_id' => (string) (int) $product['id']]);
+        $prodPage = $ledgerPage(['ledger' => 'product_binary', 'product_id' => (string) (int) $product['id']]);
         assert_contains((string) $buyer['username'], $prodPage['html'], 'product_id filter shows the award');
 
         /* q filter by buyer username */
-        $qPage = $ledgerPage(['ledger' => 'binary', 'q' => (string) $buyer['username']]);
+        $qPage = $ledgerPage(['ledger' => 'product_binary', 'q' => (string) $buyer['username']]);
         assert_contains((string) $buyer['username'], $qPage['html'], 'q filter finds the buyer');
     },
 
@@ -1180,7 +1181,7 @@ return [
 
         (new BinaryService())->onOrderPaid((int) $order2['id']);
 
-        $page = $ledgerPage(['ledger' => 'binary']);
+        $page = $ledgerPage(['ledger' => 'product_binary']);
 
         /* The pair award at the upline shows a pair count, rate and amount */
         assert_contains('pair', strtolower($page['html']), 'the pair row shows pair info');
@@ -1227,7 +1228,7 @@ return [
             'void_reason'        => 'Test reversal',
         ]), 'the award is voided');
 
-        $page = $ledgerPage(['ledger' => 'binary']);
+        $page = $ledgerPage(['ledger' => 'product_binary']);
 
         assert_contains('voided', $page['html'], 'the row shows voided');
         assert_contains('recovered of', $page['html'], 'the row shows recovered amount');
@@ -1253,8 +1254,8 @@ return [
 
         (new BinaryService())->onOrderPaid((int) $order['id']);
 
-        $_GET = ['ledger' => 'binary'];
-        $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/commissions/export?ledger=binary';
+        $_GET = ['ledger' => 'product_binary'];
+        $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/commissions/export?ledger=product_binary';
 
         $controller = new AdminCommissionController();
         ob_start();
@@ -1298,11 +1299,11 @@ return [
 
         assert_same($before + 1, Live::revision('admin.commissions'), 'a new award bumps the ledger surface');
 
-        $_GET = ['ledger' => 'binary'];
-        $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/commissions?ledger=binary';
+        $_GET = ['ledger' => 'product_binary'];
+        $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/commissions?ledger=product_binary';
 
         $controller = new AdminCommissionController();
-        $data       = $controller->binaryContext();
+        $data       = $controller->binaryContext(BinaryAward::sourceFromOrder());
         $payload    = $controller->feedPayload(Live::revision('admin.commissions'), Live::etag('admin.commissions', Live::revision('admin.commissions'), Live::scope(['ledger' => 'binary'], 1)), $data);
 
         assert_same('admin.commissions', $payload['surface']);
@@ -1352,8 +1353,9 @@ return [
 
         (new BinaryService())->onOrderPaid((int) $order['id']);
 
-        $page = $ledgerPage(['ledger' => 'binary']);
+        $page = $ledgerPage(['ledger' => 'product_binary']);
 
+        assert_contains('Product binary ledger', $page['html'], 'the Product binary ledger heading renders');
         assert_contains('Source', $page['html'], 'the Source column header renders');
         assert_contains('Repeat purchase', $page['html'], 'order-source rows show Repeat purchase');
         assert_contains((string) $buyer['username'], $page['html'], 'the order-source award row renders');
@@ -1363,7 +1365,7 @@ return [
      *  P23D-T2 — ?source=activation / order filtering
      * ---------------------------------------------------------- */
 
-    'P23D-T2 source filter narrows to activation or order rows' => function () use ($binaryPreset, $binaryProduct, $binaryOrder, $binaryOrderItem, $placeBinaryNode, $activationFixture, $ledgerPage): void {
+    'P23D-T2 the two binary tabs separate package and product rows' => function () use ($binaryPreset, $binaryProduct, $binaryOrder, $binaryOrderItem, $placeBinaryNode, $activationFixture, $ledgerPage): void {
         $binaryPreset();
 
         test_signed_in_as(test_user('p23d_t2_admin', 'admin'));
@@ -1397,20 +1399,20 @@ return [
             'activation_id' => (int) $activation['id'],
         ]);
 
-        /* source=activation: only the activation row */
-        $actPage = $ledgerPage(['ledger' => 'binary', 'source' => 'activation']);
-        assert_contains((string) $recipient['username'], $actPage['html'], 'source=activation shows the activation award');
-        assert_not_contains((string) $buyer['username'], $actPage['html'], 'source=activation hides the order award');
+        /* The Package binary tab shows only activation rows. */
+        $packagePage = $ledgerPage(['ledger' => 'binary']);
+        assert_contains((string) $recipient['username'], $packagePage['html'], 'the Package binary tab shows the activation award');
+        assert_not_contains((string) $buyer['username'], $packagePage['html'], 'the Package binary tab hides the order award');
 
-        /* source=order: only the order row */
-        $ordPage = $ledgerPage(['ledger' => 'binary', 'source' => 'order']);
-        assert_contains((string) $buyer['username'], $ordPage['html'], 'source=order shows the order award');
-        assert_not_contains((string) $recipient['username'], $ordPage['html'], 'source=order hides the activation award');
+        /* The Product binary tab shows only order rows. */
+        $productPage = $ledgerPage(['ledger' => 'product_binary']);
+        assert_contains((string) $buyer['username'], $productPage['html'], 'the Product binary tab shows the order award');
+        assert_not_contains((string) $recipient['username'], $productPage['html'], 'the Product binary tab hides the activation award');
 
-        /* unknown source falls back to all */
-        $allPage = $ledgerPage(['ledger' => 'binary', 'source' => 'bogus']);
-        assert_contains((string) $buyer['username'], $allPage['html'], 'bogus source falls back to all rows');
-        assert_contains((string) $recipient['username'], $allPage['html'], 'bogus source falls back to all rows');
+        /* A source filter can never widen or switch a tab's scope. */
+        $forcedPage = $ledgerPage(['ledger' => 'binary', 'source' => 'order']);
+        assert_not_contains((string) $buyer['username'], $forcedPage['html'], 'a source filter never widens the Package binary tab');
+        assert_contains((string) $recipient['username'], $forcedPage['html'], 'the Package binary tab stays on its own source');
     },
 
     /* ----------------------------------------------------------

@@ -2,10 +2,11 @@
 declare(strict_types=1);
 
 /**
- * Admin Product Binary ledger — pagination footer (Phase 22E).
+ * Admin binary ledger — pagination footer (Phase 22E).
  *
  * The paginator keeps every query parameter already on the URL, so the
- * `ledger=binary` tab and its filters survive a page change.
+ * selected binary tab (`ledger=product_binary` or `ledger=binary`) and its
+ * filters survive a page change.
  *
  * @var Paginator $pager
  */

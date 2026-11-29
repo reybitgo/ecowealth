@@ -23,7 +23,7 @@ $range = $range ?? ['from' => '', 'to' => '', 'days' => 0, 'label' => ''];
                       Each processed activation: points placed, pairs paid and money credited — <?= e($range['label']) ?>
                     </p>
                   </div>
-                  <a href="<?= e(url('admin/commissions?ledger=binary&source=activation')) ?>" class="btn btn-sm btn-label-primary">Ledger</a>
+                  <a href="<?= e(url('admin/commissions?ledger=binary')) ?>" class="btn btn-sm btn-label-primary">Ledger</a>
                 </div>
                 <div class="card-body">
 <?php if ($package_binary_by_activation === []): ?>

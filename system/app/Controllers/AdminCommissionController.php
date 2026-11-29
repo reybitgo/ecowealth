@@ -72,7 +72,10 @@ final class AdminCommissionController
     /** The General Harvest bonus ledger (Phase 21E). */
     public const TAB_GENERAL_HARVEST = 'general_harvest';
 
-    /** The Product Binary award ledger (Phase 22E). */
+    /** The Product binary ledger — awards paid by paid product orders. */
+    public const TAB_PRODUCT_BINARY = 'product_binary';
+
+    /** The Package binary ledger — awards paid by approved package activations. */
     public const TAB_BINARY = 'binary';
 
     /** @param array<string, string> $params */
@@ -102,6 +105,7 @@ final class AdminCommissionController
             self::TAB_ROYALTY      => self::TAB_ROYALTY,
             self::TAB_TEAM_HARVEST => self::TAB_TEAM_HARVEST,
             self::TAB_GENERAL_HARVEST => self::TAB_GENERAL_HARVEST,
+            self::TAB_PRODUCT_BINARY => self::TAB_PRODUCT_BINARY,
             self::TAB_BINARY       => self::TAB_BINARY,
             default                => self::TAB_PACKAGE,
         };
@@ -119,7 +123,8 @@ final class AdminCommissionController
             self::TAB_ROYALTY      => $this->royaltyContext(),
             self::TAB_TEAM_HARVEST => $this->teamHarvestContext(),
             self::TAB_GENERAL_HARVEST => $this->generalHarvestContext(),
-            self::TAB_BINARY       => $this->binaryContext(),
+            self::TAB_PRODUCT_BINARY => $this->binaryContext(BinaryAward::sourceFromOrder()),
+            self::TAB_BINARY       => $this->binaryContext(BinaryAward::sourceFromActivation()),
             default                => $this->listContext(),
         };
     }
@@ -457,10 +462,14 @@ final class AdminCommissionController
     }
 
     /**
-     * Everything the Product Binary tab renders, built once for the page
-     * and its feed (plan §9 Phase 22E-S1).
+     * Everything a binary tab renders, built once for the page and its
+     * feed (plan §9 Phase 22E-S1; split into the Product binary and
+     * Package binary tabs).
      *
-     * Read-only over the rows 22D writes. The filters go through
+     * The tab owns the source: Product binary shows `source=order` rows,
+     * Package binary `source=activation` rows, and a `?source=` value can
+     * never widen or switch that scope. Read-only over the rows 22D and
+     * 23C write. The filters go through
      * `BinaryAward::normaliseFilters()`, so an unknown kind, status, side,
      * product id, date or search falls back to "no filter" exactly like the
      * other tabs (Rule 7). Points and money are shown side by side and
@@ -468,8 +477,13 @@ final class AdminCommissionController
      *
      * @return array<string, mixed>
      */
-    public function binaryContext(): array
+    public function binaryContext(?string $source = null): array
     {
+        $ledger = self::tab() === self::TAB_PRODUCT_BINARY ? self::TAB_PRODUCT_BINARY : self::TAB_BINARY;
+        $source = $source ?? ($ledger === self::TAB_PRODUCT_BINARY
+            ? BinaryAward::sourceFromOrder()
+            : BinaryAward::sourceFromActivation());
+
         $filters = BinaryAward::normaliseFilters([
             'kind'       => Request::string('kind'),
             'status'     => Request::string('status'),
@@ -478,7 +492,7 @@ final class AdminCommissionController
             'from'       => Request::string('from'),
             'to'         => Request::string('to'),
             'q'          => Request::string('q'),
-            'source'     => Request::string('source'),
+            'source'     => $source,
         ]);
 
         $pager  = Paginator::fromTableRequest(BinaryAward::countAdmin($filters));
@@ -491,8 +505,7 @@ final class AdminCommissionController
             || (string) $filters['product_id'] !== ''
             || (string) $filters['from'] !== ''
             || (string) $filters['to'] !== ''
-            || (string) $filters['q'] !== ''
-            || (string) $filters['source'] !== '';
+            || (string) $filters['q'] !== '';
 
         $kindOptions = [['value' => '', 'label' => 'All kinds']];
         foreach (BinaryAward::KINDS as $kind) {
@@ -512,17 +525,9 @@ final class AdminCommissionController
             $sideOptions[] = ['value' => $side, 'label' => ucfirst($side)];
         }
 
-        $sourceOptions = [['value' => '', 'label' => 'All sources']];
-        foreach (BinaryAward::SOURCES as $source) {
-            $sourceOptions[] = [
-                'value' => $source,
-                'label' => $source === 'order' ? 'Repeat purchase' : 'Package activation',
-            ];
-        }
-
         return [
-            'tab'         => self::TAB_BINARY,
-            'ledger'      => self::TAB_BINARY,
+            'tab'         => $ledger,
+            'ledger'      => $ledger,
             'stats'       => $stats,
             'filters'     => $filters,
             'pager'       => $pager,
@@ -530,15 +535,15 @@ final class AdminCommissionController
             'kind_options'   => $kindOptions,
             'status_options' => $statusOptions,
             'side_options'   => $sideOptions,
-            'source_options' => $sourceOptions,
             'has_filters'  => $hasFilters,
-            'ledger_url'  => url('admin/commissions?ledger=binary'),
+            'ledger_url'  => url('admin/commissions?ledger=' . $ledger),
             'export_url'  => url('admin/commissions/export' . self::binaryQueryString($filters)),
             'wallet_url'  => url('admin/wallets'),
             'package_url' => url('admin/commissions'),
             'repeat_url'  => url('admin/commissions?ledger=repeat'),
             'royalty_url' => url('admin/commissions?ledger=royalty'),
-            'binary_url'  => url('admin/commissions?ledger=binary'),
+            'binary_url'  => url('admin/commissions?ledger=' . self::TAB_BINARY),
+            'product_binary_url' => url('admin/commissions?ledger=' . self::TAB_PRODUCT_BINARY),
         ];
     }
 
@@ -634,7 +639,7 @@ final class AdminCommissionController
             return;
         }
 
-        if (self::tab() === self::TAB_BINARY) {
+        if (self::tab() === self::TAB_BINARY || self::tab() === self::TAB_PRODUCT_BINARY) {
             /* Tests drive this method in-process, where `exit` would end the
              * runner: `no_exit` writes the same CSV and returns instead. */
             $this->exportBinary(empty($params['no_exit']));
@@ -1007,19 +1012,26 @@ final class AdminCommissionController
     }
 
     /**
-     * The Binary export query string: the tab first, then the present
-     * filters.
+     * The binary export query string: the tab first, then the present
+     * filters. The tab follows the row source, so a Product binary export
+     * stays on `ledger=product_binary` and a Package binary export on
+     * `ledger=binary`.
      *
-     * @param array{kind:string, status:string, side:string, product_id:string, from:string, to:string, q:string} $filters
+     * @param array{kind:string, status:string, side:string, product_id:string, from:string, to:string, q:string, source:string} $filters
      */
     private static function binaryQueryString(array $filters): string
     {
+        $ledger = ($filters['source'] ?? '') === BinaryAward::sourceFromOrder()
+            ? self::TAB_PRODUCT_BINARY
+            : self::TAB_BINARY;
+
         $present = array_filter(
             $filters,
             static fn (string $value): bool => $value !== ''
         );
+        unset($present['source']);
 
-        return '?' . http_build_query(['ledger' => self::TAB_BINARY] + $present);
+        return '?' . http_build_query(['ledger' => $ledger] + $present);
     }
 
     /**
@@ -1134,12 +1146,18 @@ final class AdminCommissionController
     }
 
     /**
-     * GET /admin/commissions/export?ledger=binary — the filtered Product
-     * Binary awards as CSV. Audited once as `binary.export` with the tab,
-     * the filters and the row count (plan §15.4).
+     * GET /admin/commissions/export?ledger=binary or
+     * ?ledger=product_binary — the filtered awards of the selected binary
+     * tab as CSV. Audited once as `binary.export` with the tab, the
+     * filters and the row count (plan §15.4).
      */
     private function exportBinary(bool $terminate = true): void
     {
+        $ledger = self::tab() === self::TAB_PRODUCT_BINARY ? self::TAB_PRODUCT_BINARY : self::TAB_BINARY;
+        $source = $ledger === self::TAB_PRODUCT_BINARY
+            ? BinaryAward::sourceFromOrder()
+            : BinaryAward::sourceFromActivation();
+
         $filters = BinaryAward::normaliseFilters([
             'kind'       => Request::string('kind'),
             'status'     => Request::string('status'),
@@ -1148,7 +1166,7 @@ final class AdminCommissionController
             'from'       => Request::string('from'),
             'to'         => Request::string('to'),
             'q'          => Request::string('q'),
-            'source'     => Request::string('source'),
+            'source'     => $source,
         ]);
 
         $rows  = BinaryAward::exportRows(null, $filters);
@@ -1161,7 +1179,7 @@ final class AdminCommissionController
             'subject_type' => 'binary_award',
             'subject_id'   => null,
             'meta'         => [
-                'tab'     => self::TAB_BINARY,
+                'tab'     => $ledger,
                 'filters' => $filters,
                 'rows'    => count($rows),
             ],
@@ -1321,7 +1339,7 @@ final class AdminCommissionController
             return $this->generalHarvestFeedPayload($revision, $etag, $data);
         }
 
-        if (($data['tab'] ?? self::TAB_PACKAGE) === self::TAB_BINARY) {
+        if (in_array($data['tab'] ?? self::TAB_PACKAGE, [self::TAB_BINARY, self::TAB_PRODUCT_BINARY], true)) {
             return $this->binaryFeedPayload($revision, $etag, $data);
         }
 
@@ -1472,10 +1490,12 @@ final class AdminCommissionController
             'etag'      => $etag,
             'fragments' => [
                 'binary-header' => View::capture('admin/commissions/_binary_header', [
-                    'pager' => $pager,
+                    'pager'  => $pager,
+                    'source' => $data['filters']['source'] ?? '',
                 ]),
                 'binary-stats' => View::capture('admin/commissions/_binary_stats', [
-                    'stats' => $data['stats'],
+                    'stats'  => $data['stats'],
+                    'source' => $data['filters']['source'] ?? '',
                 ]),
                 'binary-rows' => View::capture('admin/commissions/_binary_rows', [
                     'awards'  => $data['awards'],

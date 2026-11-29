@@ -631,7 +631,7 @@ final class HealthService
                     true,
                     'pass: no binary awards table yet (the money engine is not installed).',
                     [],
-                    'admin/commissions?ledger=binary'
+                    'admin/commissions?ledger=product_binary'
                 );
             }
 
@@ -677,7 +677,7 @@ final class HealthService
                 true,
                 $summary,
                 $details,
-                'admin/commissions?ledger=binary'
+                'admin/commissions?ledger=product_binary'
             );
         } catch (Throwable $e) {
             return $this->failed('binary_escrow', 'Product binary escrow', $e);
@@ -867,7 +867,7 @@ final class HealthService
                 $pending === 0,
                 $summary,
                 $details,
-                'admin/commissions?ledger=binary&source=activation'
+                'admin/commissions?ledger=binary'
             );
         } catch (Throwable $e) {
             return $this->failed('binary_package_escrow', 'Package binary escrow', $e);

@@ -1604,7 +1604,7 @@ final class Report
      *
      *  The award window is `binary_awards.created_at`, the same key the
      *  admin ledger filters use, so `/admin/reports?from=…&to=…` and
-     *  `/admin/commissions?ledger=binary&from=…` always agree. Points
+     *  `/admin/commissions?ledger=product_binary&from=…` always agree. Points
      *  placed is read from `binary_volume` (kind 'own'/'team'), never
      *  from the cached node balances — the ledger is the source of
      *  truth (plan D-23). Points and money are shown side by side and

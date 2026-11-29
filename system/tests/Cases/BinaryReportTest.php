@@ -360,7 +360,7 @@ return [
         $tile = View::capture('admin/dashboard/_commerce', ['commerce' => $dashboard]);
         assert_contains('Product binary (30 d)', $tile);
         assert_contains(money(40.0), $tile);
-        assert_contains('admin/commissions?ledger=binary', $tile);
+        assert_contains('admin/commissions?ledger=product_binary', $tile);
     },
 
     /* ----------------------------------------------------------

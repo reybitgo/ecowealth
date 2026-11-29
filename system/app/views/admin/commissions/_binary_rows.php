@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Admin Product Binary ledger — rows (Phase 22E, plan §9; Phase 23D adds
- * the Source column).
+ * Admin binary ledger — rows (Phase 22E, plan §9; Phase 23D adds the
+ * Source column, and the ledger is split into the Product binary and
+ * Package binary tabs).
  *
  * One row per (order, recipient, kind) decision: a `self` award paid to
  * the buyer on their own order, or a `pair` award paid at a node when
@@ -18,9 +19,14 @@ declare(strict_types=1);
  *
  * @var list<array<string, mixed>> $awards
  * @var array{kind:string, status:string, side:string, product_id:string, from:string, to:string, q:string, source:string} $filters
+ * @var string $source 'order' (Product binary) or 'activation' (Package binary)
  */
 
 $filters = $filters ?? BinaryAward::filterDefaults();
+$source  = $source ?? ($filters['source'] ?? BinaryAward::sourceFromActivation());
+
+$isProduct  = $source === BinaryAward::sourceFromOrder();
+$ledgerPath = 'admin/commissions?ledger=' . ($isProduct ? 'product_binary' : 'binary');
 
 $hasFilters = (string) $filters['kind'] !== ''
     || (string) $filters['status'] !== ''
@@ -28,8 +34,7 @@ $hasFilters = (string) $filters['kind'] !== ''
     || (string) $filters['product_id'] !== ''
     || (string) $filters['from'] !== ''
     || (string) $filters['to'] !== ''
-    || (string) $filters['q'] !== ''
-    || (string) $filters['source'] !== '';
+    || (string) $filters['q'] !== '';
 
 /** When a pending award is due: delivery (or completion) + its hold. */
 $dueAt = static function (array $award): ?int {
@@ -57,13 +62,19 @@ $dueAt = static function (array $award): ?int {
 <?php
     echo View::partial('empty_state', [
         'icon'         => 'bx bx-link-external',
-        'title'        => $hasFilters ? 'No Product binary awards match these filters' : 'No Product binary has been paid',
+        'title'        => $hasFilters
+            ? 'No binary awards match these filters'
+            : ($isProduct ? 'No product binary has been paid' : 'No package binary has been paid'),
         'text'         => $hasFilters
-            ? 'Try a different kind, status, side, product, source or date range.'
-            : 'Turn the stream on in Settings, flag a product with a P.V., and place it on the binary tree. '
-                . 'Only a paid order pays the product binary, and only when both switches are on. '
-                . 'Package activations also pay when the package binary switch is on.',
-        'action_href'  => $hasFilters ? 'admin/commissions?ledger=binary' : 'admin/settings',
+            ? 'Try a different kind, status, side, product or date range.'
+            : ($isProduct
+                ? 'Turn the stream on in Settings, flag a product with points, and pay an order. '
+                    . 'A paid order of a flagged product pays the product binary on its own; '
+                    . 'package activations never appear in this tab.'
+                : 'Turn the stream on in Settings, flag a package with binary points, and approve an activation. '
+                    . 'Package activation pays only when the package binary switch is on. '
+                    . 'Product repeat purchases never appear in this tab.'),
+        'action_href'  => $hasFilters ? $ledgerPath : 'admin/settings',
         'action_label' => $hasFilters ? 'Clear filters' : 'Open settings',
     ]);
 ?>

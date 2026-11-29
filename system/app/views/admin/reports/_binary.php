@@ -45,7 +45,7 @@ $pointsPlaced   = (int) $binary['points_left'] + (int) $binary['points_right'];
                       Self bonus and left/right pair matching on paid repeat purchases — <?= e($range['label']) ?>
                     </p>
                   </div>
-                  <a href="<?= e(url('admin/commissions?ledger=binary')) ?>" class="btn btn-sm btn-label-primary">Ledger</a>
+                  <a href="<?= e(url('admin/commissions?ledger=product_binary')) ?>" class="btn btn-sm btn-label-primary">Ledger</a>
                 </div>
                 <div class="card-body">
                   <div class="d-flex align-items-baseline gap-2 mb-3">

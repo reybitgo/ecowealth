@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Phase 17D adds the repeat-purchase tab of plan §8; Phase 19D adds the
  * Royalty tab; Phase 20E adds the Team Harvest tab).
  *
- * Four tabs, one URL:
+ * Seven tabs, one URL:
  *
  *   Package commissions        the referral ledger (`commissions`):
  *                              every credited and skipped award,
@@ -29,18 +29,26 @@ declare(strict_types=1);
  *                              distribution, the board's frontier and the
  *                              six counters. Baseline rows are recorded,
  *                              never paid (D-06).
- *   Product Binary             the binary award ledger (`binary_awards`):
+ *   Product binary             the product binary ledger
+ *                              (`binary_awards` where source is `order`):
  *                              one row per (order, recipient, kind)
- *                              decision: a `self` award paid to the buyer
- *                              or a `pair` award paid at a node. Credited,
- *                              pending, cancelled and voided states.
+ *                              decision — a `self` award paid to the buyer
+ *                              or a `pair` award paid at a node on a paid
+ *                              repeat purchase. Credited, pending,
+ *                              cancelled and voided states.
+ *   Package binary             the package binary ledger
+ *                              (`binary_awards` where source is
+ *                              `activation`): one row per (activation,
+ *                              recipient, kind) decision, a `pair` award
+ *                              paid at a node. Credited, pending,
+ *                              cancelled and voided states.
  *
  * One live surface: the counters, the period card, the card heading's
  * row count, the rows and the pagination are regions. The filter form
  * stays outside them so a background refresh never discards an
  * unsubmitted filter.
  *
- * @var string $tab 'package' (default), 'repeat', 'royalty', 'team_harvest', 'general_harvest' or 'binary'
+ * @var string $tab 'package' (default), 'repeat', 'royalty', 'team_harvest', 'general_harvest', 'product_binary' or 'binary'
  * @var string $ledger The tab, as a query value
  * @var string $ledger_url  This tab's URL
  * @var string $export_url  This tab's CSV export URL
@@ -49,6 +57,7 @@ declare(strict_types=1);
  * @var string $repeat_url
  * @var string $royalty_url
  * @var string $team_harvest_url
+ * @var string $product_binary_url
  * @var string $binary_url
  * @var array{surface:string, enabled:bool, revision:int, etag:string, interval:int} $live
  *
@@ -103,18 +112,20 @@ declare(strict_types=1);
  * @var array<int, array<string, mixed>> $side_options
  */
 
-$tab         = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'binary'], true) ? (string) $tab : 'package';
+$tab         = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'product_binary', 'binary'], true) ? (string) $tab : 'package';
 $package_url = $package_url ?? url('admin/commissions');
 $repeat_url  = $repeat_url ?? url('admin/commissions?ledger=repeat');
 $royalty_url = $royalty_url ?? url('admin/commissions?ledger=royalty');
 $team_harvest_url = $team_harvest_url ?? url('admin/commissions?ledger=team_harvest');
 $general_harvest_url = $general_harvest_url ?? url('admin/commissions?ledger=general_harvest');
+$product_binary_url = $product_binary_url ?? url('admin/commissions?ledger=product_binary');
 $binary_url = $binary_url ?? url('admin/commissions?ledger=binary');
 $ledger_url  = $ledger_url ?? match ($tab) {
     'repeat'            => $repeat_url,
     'royalty'           => $royalty_url,
     'team_harvest'      => $team_harvest_url,
     'general_harvest'   => $general_harvest_url,
+    'product_binary'    => $product_binary_url,
     'binary'            => $binary_url,
     default             => $package_url,
 };
@@ -133,7 +144,8 @@ $isRepeat      = $tab === 'repeat';
 $isRoyalty     = $tab === 'royalty';
 $isTeamHarvest = $tab === 'team_harvest';
 $isGeneralHarvest = $tab === 'general_harvest';
-$isBinary      = $tab === 'binary';
+$isProductBinary = $tab === 'product_binary';
+$isBinary      = $tab === 'binary' || $isProductBinary;
 
 if ($isRoyalty) {
     $stats        = $stats ?? [];
@@ -271,8 +283,7 @@ if ($isRoyalty) {
         || (string) $filters['product_id'] !== ''
         || (string) $filters['from'] !== ''
         || (string) $filters['to'] !== ''
-        || (string) $filters['q'] !== ''
-        || (string) $filters['source'] !== '';
+        || (string) $filters['q'] !== '';
 } else {
     $filters = $filters ?? Commission::normaliseFilters([]);
     $pager   = $pager ?? Paginator::fromTableRequest(Commission::countAdmin($filters));
@@ -316,6 +327,7 @@ $headerDescription = match (true) {
     $isTeamHarvest => 'One row per level a member completed, with the ten-level distribution and the open liability.'
         . ' It never depends on purchases, rank or the month — only on who qualified, and when.',
     $isRepeat => 'Every award a paid order earned, with its release state. One row per line, recipient and level 1–10.',
+    $isBinary => 'Every award the selected binary stream paid, with its release state. One row per recipient and kind.',
     default => 'Every referral award, credited or skipped. One row per activation, recipient and level.',
 };
 ?>
@@ -386,11 +398,20 @@ $headerDescription = match (true) {
                 </li>
                 <li class="nav-item" role="listitem">
                   <a
-                    href="<?= e($binary_url) ?>"
-                    class="nav-link<?= $isBinary ? ' active' : '' ?>"
-<?= $isBinary ? ' aria-current="page"' : '' ?>
+                    href="<?= e($product_binary_url) ?>"
+                    class="nav-link<?= $isProductBinary ? ' active' : '' ?>"
+<?= $isProductBinary ? ' aria-current="page"' : '' ?>
                   >
-                    <i class="icon-base bx bx-link-external me-1"></i> Product binary
+                    <i class="icon-base bx bx-link-alt me-1"></i> Product binary
+                  </a>
+                </li>
+                <li class="nav-item" role="listitem">
+                  <a
+                    href="<?= e($binary_url) ?>"
+                    class="nav-link<?= $tab === 'binary' ? ' active' : '' ?>"
+<?= $tab === 'binary' ? ' aria-current="page"' : '' ?>
+                  >
+                    <i class="icon-base bx bx-package me-1"></i> Package binary
                   </a>
                 </li>
               </ul>
@@ -814,15 +835,21 @@ $headerDescription = match (true) {
 <?= View::capture('admin/commissions/_general_harvest_pagination', ['pager' => $pager]) ?>
               </div>
 <?php elseif ($isBinary): ?>
-<?= View::capture('admin/commissions/_binary_stats', ['stats' => $stats]) ?>
+<?= View::capture('admin/commissions/_binary_stats', [
+    'stats'  => $stats,
+    'source' => $filters['source'] ?? '',
+]) ?>
 
               <div class="card">
-<?= View::capture('admin/commissions/_binary_header', ['pager' => $pager]) ?>
+<?= View::capture('admin/commissions/_binary_header', [
+    'pager'  => $pager,
+    'source' => $filters['source'] ?? '',
+]) ?>
 
                 <div class="card-body border-bottom">
                   <form method="GET" action="<?= e($ledger_url) ?>" class="d-flex flex-wrap align-items-end gap-3 commission-filters">
                     <?= per_page_hidden() ?>
-                    <input type="hidden" name="ledger" value="binary" />
+                    <input type="hidden" name="ledger" value="<?= e($tab) ?>" />
                     <div class="commission-filter-field commission-filter-wide">
                       <label class="form-label" for="binary-filter-q">Member, buyer, order or product</label>
                       <input
@@ -858,15 +885,6 @@ $headerDescription = match (true) {
                       <select name="side" id="binary-filter-side" class="form-select">
 <?php foreach ($side_options as $option): ?>
                         <option value="<?= e($option['value']) ?>" <?= $filters['side'] === $option['value'] ? 'selected' : '' ?>><?= e($option['label']) ?></option>
-<?php endforeach; ?>
-                      </select>
-                    </div>
-
-                    <div class="commission-filter-field">
-                      <label class="form-label" for="binary-filter-source">Source</label>
-                      <select name="source" id="binary-filter-source" class="form-select">
-<?php foreach ($source_options as $option): ?>
-                        <option value="<?= e($option['value']) ?>" <?= $filters['source'] === $option['value'] ? 'selected' : '' ?>><?= e($option['label']) ?></option>
 <?php endforeach; ?>
                       </select>
                     </div>
