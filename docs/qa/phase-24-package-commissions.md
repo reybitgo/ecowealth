@@ -748,7 +748,7 @@ after step 2. If a member is created but stays **Pending**, the code mode was no
 | **Before** | QA24-02 created `QA24_Sponsor`, `QA24_Member_A` and `QA24_Member_B`. |
 | **Where** | Commerce → Members → each member → **Binary placement** card; phpMyAdmin |
 | **Evidence** | `QA24-15-binary-placement.png`, `QA24-15-binary-nodes.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
