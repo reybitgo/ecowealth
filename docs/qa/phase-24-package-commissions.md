@@ -663,7 +663,7 @@ still empty — before you register anybody.
 | **Before** | QA24-07 passed. No package activation has been approved yet on this copy (if you already created one, restore the backup and start again). |
 | **Where** | Catalogue → Packages → **Package A** (`/admin/packages`) and Settings → Commissions |
 | **Evidence** | `QA24-08-package-binary.png`, `QA24-08-package-binary-setting.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
