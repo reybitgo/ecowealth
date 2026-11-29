@@ -843,7 +843,7 @@ after step 2. If a member is created but stays **Pending**, the code mode was no
 | **Before** | QA24-16 passed. |
 | **Where** | Finance → Commissions → **Package binary** tab (`/admin/commissions?ledger=binary`); the **Product binary** tab is `/admin/commissions?ledger=product_binary` |
 | **Evidence** | `QA24-17-binary-ledger.png`, `QA24-17-product-binary-tab.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
