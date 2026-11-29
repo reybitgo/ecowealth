@@ -423,6 +423,11 @@ $action = url('admin/settings');
                     </div>
                   </form>
 
+                  <!-- Harvest go-live: the two one-time jobs, outside every settings form -->
+<?= View::capture('admin/settings/_harvest_go_live', [
+    'harvest_go_live' => $harvestGoLive,
+]) ?>
+
                   <!-- Product binary -->
                   <form method="POST" action="<?= e($action) ?>" id="settings-commissions-product-binary" class="card mb-6 settings-form">
                     <?= csrf_field() ?>
@@ -478,11 +483,6 @@ $action = url('admin/settings');
                       </button>
                     </div>
                   </form>
-
-                  <!-- Harvest go-live: the two one-time jobs, outside every settings form -->
-<?= View::capture('admin/settings/_harvest_go_live', [
-    'harvest_go_live' => $harvestGoLive,
-]) ?>
 
                   <!-- Transfers -->
                   <form method="POST" action="<?= e($action) ?>" id="settings-transfers" class="card settings-form">

@@ -23,6 +23,7 @@ $render = static function (array $overrides = []): string {
         'current_nav'       => 'admin.settings',
         'page_css'          => ['assets/css/orders.css'],
         'settings'          => setting_all(),
+        'harvest_go_live'   => (new AdminSettingsController())->harvestGoLiveContext(),
     ], (new AdminSettingsController())->settingsContext(), [
         'shop_enabled'      => true,
         'expiry_enabled'    => true,
@@ -321,7 +322,7 @@ return [
         $menu = $menu[1] ?? '';
 
         assert_true($menu !== '', 'the section menu must render');
-        assert_same(14, substr_count($menu, 'data-settings-tab="'), 'one tab per settings card');
+        assert_same(15, substr_count($menu, 'data-settings-tab="'), 'one tab per settings card');
 
         $tabs = [
             'settings-general'     => 'General',
@@ -335,6 +336,7 @@ return [
             'settings-commissions-royalty' => 'Royalty bonus',
             'settings-commissions-team-harvest' => 'Team Harvest bonus',
             'settings-commissions-general-harvest' => 'General Harvest bonus',
+            'harvest-go-live' => 'Harvest go-live',
             'settings-commissions-product-binary' => 'Product binary',
             'settings-commissions-package-binary' => 'Package binary',
             'settings-transfers'   => 'Transfers',
@@ -347,10 +349,16 @@ return [
             assert_contains('id="' . $id . '"', $html, $id . ' card must exist');
         }
 
-        /* The Commissions entry is a drop-down holding its seven cards. */
+        /* The Commissions entry is a drop-down holding its eight cards. */
         assert_contains('data-settings-dropdown', $menu, 'the Commissions tab is a drop-down');
         assert_contains('data-settings-group-toggle="settings-commissions"', $menu);
         assert_contains('Commissions', $menu);
+
+        /* The Harvest go-live entry sits before Product binary. */
+        assert_true(
+            strpos($menu, 'data-settings-tab="harvest-go-live"') < strpos($menu, 'data-settings-tab="settings-commissions-product-binary"'),
+            'Harvest go-live comes before Product binary in the Commissions menu'
+        );
 
         assert_true(
             strpos($html, 'data-settings-tabs') < strpos($html, 'id="settings-general"'),

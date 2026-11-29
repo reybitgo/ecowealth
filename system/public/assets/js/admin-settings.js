@@ -7,7 +7,7 @@
  *  anchors remain the fallback when JavaScript is unavailable; the CSS
  *  scroll-margin keeps a jumped-to card clear of the sticky bar.
  *
- *  The Commissions entry is a native `<details>` drop-down with seven
+ *  The Commissions entry is a native `<details>` drop-down with eight
  *  cards. It opens without this file; here it only closes after a jump,
  *  and its toggle carries the active underline while one of its cards is
  *  the section on screen.

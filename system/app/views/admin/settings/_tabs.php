@@ -13,13 +13,14 @@ declare(strict_types=1);
  * active link in step with the section on screen (including a hash left by
  * a save).
  *
- * The Commissions tab is a drop-down: the section split into seven cards —
+ * The Commissions tab is a drop-down: the section split into eight cards —
  * the main referral rules, Repeat-purchase bonus, Royalty bonus, Team
- * Harvest bonus, General Harvest bonus, Product binary and Package binary —
- * so the bar would overflow if all seven were ordinary tabs. The menu is a
- * native `<details>` disclosure, so it opens and its anchors work with
- * scripts disabled; admin-settings.js only closes it after a jump and marks
- * the group while one of its cards is in view.
+ * Harvest bonus, General Harvest bonus, Harvest go-live, Product binary
+ * and Package binary — so the bar would overflow if all eight were
+ * ordinary tabs. The menu is a native `<details>` disclosure, so it opens
+ * and its anchors work with scripts disabled; admin-settings.js only
+ * closes it after a jump and marks the group while one of its cards is in
+ * view.
  */
 
 $settingsTabs = [
@@ -61,6 +62,12 @@ $commissionSections = [
         'label' => 'General Harvest bonus',
         'title' => 'General Harvest bonus',
         'icon'  => 'bx-globe',
+    ],
+    [
+        'id'    => 'harvest-go-live',
+        'label' => 'Harvest go-live',
+        'title' => 'Harvest go-live',
+        'icon'  => 'bx-rocket',
     ],
     [
         'id'    => 'settings-commissions-product-binary',
@@ -109,7 +116,7 @@ $renderTab = static function (array $tab): void {
                   <summary
                     class="nav-link"
                     data-settings-group-toggle="settings-commissions"
-                    title="Commissions — seven sections"
+                    title="Commissions — eight sections"
                   >
                     <i class="icon-base bx bx-line-chart me-1"></i>Commissions<i class="icon-base bx bx-chevron-down ms-1"></i>
                   </summary>

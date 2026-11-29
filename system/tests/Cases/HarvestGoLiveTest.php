@@ -91,8 +91,14 @@ return [
         assert_contains('id="harvest-go-live"', $page);
         assert_contains('data-harvest-form="seed"', $page);
         assert_contains('data-harvest-form="arm"', $page);
-        assert_same(8, substr_count($page, 'Save settings'), 'the go-live card adds no settings save');
-        assert_same(8, substr_count($page, 'name="section"'), 'the go-live card adds no settings section');
+        assert_same(14, substr_count($page, 'Save settings'), 'the go-live card adds no settings save');
+        assert_same(14, substr_count($page, 'name="section"'), 'the go-live card adds no settings section');
+
+        /* The card sits before Product binary, as its Commissions menu entry does. */
+        assert_true(
+            strpos($page, 'id="harvest-go-live"') < strpos($page, 'id="settings-commissions-product-binary"'),
+            'the go-live card renders before the Product binary card'
+        );
     },
 
     'seeding and arming from the web name the actor and record trigger=web' => function () use ($renderCard, $lastAudit): void {
