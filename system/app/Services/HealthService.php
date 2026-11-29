@@ -463,7 +463,7 @@ final class HealthService
                     false,
                     count($absent) . ' Royalty setting(s) are missing',
                     [implode(', ', $absent)],
-                    'admin/settings#settings-commissions'
+                    'admin/settings#settings-commissions-royalty'
                 );
             }
 

@@ -1080,7 +1080,7 @@ return [
             '/app/Services/TeamHarvestException.php',
             '/app/Controllers/AdminSettingsController.php',
             '/app/views/admin/settings/index.php',
-            '/app/views/admin/settings/_commissions.php',
+            '/app/views/admin/settings/_harvest_go_live.php',
             '/app/views/admin/settings/_team_harvest.php',
             /* 20E — the admin surfaces that read the queue and the ledger. */
             '/app/Models/Member.php',

@@ -1030,6 +1030,7 @@ Replace `<app>` with the folder from [Step 3](#3-choose-where-the-app-will-live)
 | 2026-11-16 | Phase 21B (General Harvest configuration and arithmetic): the *General Harvest bonus* sub-block on `/admin/settings` → Commissions, the generated ladder and position tables, the four-state strip, the calculator, the two models (`GeneralHarvestLevel`, `GeneralHarvestBoard`) and the `general_harvest.ladder.update` audit row. No schema change, no route, no cron entry. |
 | 2026-11-16 | Phase 21C (General Harvest baseline): the CLI-only one-time arm (`bin/general_harvest_arm.php` + `.cmd`), `GeneralHarvestAward` (read + baseline write), `GeneralHarvestService` / `GeneralHarvestException`, the `general_harvest.arm` audit row, the board armed at `N₀` (`baseline_n = settled_n = N₀`) and one `baseline` row per block already full, at all ten levels. **No money moves**, no schema change, no route, no cron entry. |
 | 2026-11-18 | Phase 22B (Product binary configuration and readiness): the **Product binary** sub-block on `/admin/settings` → Commissions (nine keys, four toggles, master off), the product edit card (`binary_enabled`, the P.V.-to-points readout, the `Binary N pts` badge, the `?binary=on|off` filter), the read-only **Product binary readiness** panel, and the `binary`/`binary_reversal` wallet filter entries already present from 22A. Migration 026 (22A) already shipped the schema; 22B adds **no schema, no route, no money**. Counts **42 tables / 89 settings**. |
+| 2026-11-28 | Harvest go-live card: the superadmin-only `POST /admin/settings/harvest` route and the **Harvest go-live** card on `/admin/settings` → Commissions. It runs the Team Harvest seed and the General Harvest arm without a terminal, with a dry-run preview, a typed `SEED`/`ARM` and a stale-form fingerprint; a repeat press only reports the recorded state. The CLI remains the only `--rebuild`/`--force` path. `install.php` and `reset.php` link to the card but never run either job. No schema change. |
 
 ---
 
@@ -1770,11 +1771,15 @@ amounts, before and after) plus the tenant-wide `settings.update` row for the ke
 
 ### Arming the baseline (21C)
 
-The arm is the stream's **one irreversible decision** and a **CLI-only** act: it is not a page, not a
-button and not a cron entry. It records `N₀` (the queue length at that instant) and one `baseline` row
-for every block that was already full, at all ten levels, then arms the board
-(`baseline_n = settled_n = N₀`). **It pays nothing.** The order is **configure → arm (dry run) → arm →
-enable**, and the arm refuses while the stream is on:
+The arm is the stream's **one irreversible decision**. It has two entry points: the CLI job and the
+superadmin-only **Harvest go-live** card on `/admin/settings` → Commissions (for shared hosting). Both
+compute the same plan and write the same rows and audit entry; the card shows the dry run, asks for
+`ARM` and refuses a form whose fingerprint no longer matches the queue. A repeat press only reports
+the recorded state. The CLI remains the full report and the only `--rebuild`/`--force` repair path.
+The arm records `N₀` (the queue length at that instant) and one `baseline` row for every block that
+was already full, at all ten levels, then arms the board (`baseline_n = settled_n = N₀`). **It pays
+nothing.** The order is **configure → arm (dry run) → arm → enable**, and the arm refuses while the
+stream is on:
 
 ```powershell
 cd C:\laragon\www\ecowealth\system

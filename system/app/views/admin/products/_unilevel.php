@@ -89,7 +89,7 @@ $presetTotal = array_sum($preset);
                               </label>
                             </div>
                             <div class="form-text mb-0">
-                              Off by default. The global switch on <a href="<?= e(url('admin/settings#settings-commissions')) ?>">Commissions</a>
+                              Off by default. The global switch on <a href="<?= e(url('admin/settings#settings-commissions-repeat')) ?>">Repeat-purchase bonus</a>
                               must be on as well — both have to be on for anything to be paid.
                             </div>
 <?php if (has_error('unilevel_enabled')): ?>

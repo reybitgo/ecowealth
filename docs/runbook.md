@@ -140,6 +140,11 @@ Team Harvest is the **only** stream with no schedule: no month, no close job, no
 job is the go-live **seed**, and the order is the whole point of it — the registration hook is inert
 until the seed writes the baseline instant, so a deploy can never queue or pay anything by accident.
 
+> **No terminal?** The same seed is a button in Settings → Commissions → **Harvest go-live**
+> (`/admin/settings#harvest-go-live`), superadmin-only. It shows the same dry-run report before the
+> press, asks you to type `SEED`, and refuses a stale form. Use it exactly where step 2/3 below call
+> the CLI; the CLI stays the repair path (`--rebuild`, `--force`).
+
 ```powershell
 cd C:\laragon\www\ecowealth\system
 
@@ -319,7 +324,8 @@ cd C:\laragon\www\ecowealth\system
 #    freezes the ten amounts (D-23), so price them now; a zero level is refused.
 
 # 4. The decision surface. This writes nothing and prints N0, the row count, the
-#    excluded amount and the first positions, level by level.
+#    excluded amount and the first positions, level by level. The superadmin
+#    Harvest go-live card shows the same numbers and can arm without a terminal.
 php bin\general_harvest_arm.php --dry-run
 
 # 5. Read it. Then record the baseline: one transaction, one audit row.

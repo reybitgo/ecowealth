@@ -309,13 +309,15 @@
 }
 
 @media (min-width: 768px) {
-  .settings-page .settings-form {
+  .settings-page .settings-form,
+  .settings-page .harvest-go-live-card {
     scroll-margin-top: 10rem;
   }
 }
 
 @media (max-width: 767.98px) {
-  .settings-page .settings-form {
+  .settings-page .settings-form,
+  .settings-page .harvest-go-live-card {
     scroll-margin-top: 5.75rem;
   }
 }

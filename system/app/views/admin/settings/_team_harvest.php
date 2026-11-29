@@ -4,10 +4,10 @@ declare(strict_types=1);
 /**
  * Admin settings — the Team Harvest bonus sub-block (Phase 20B, plan §6).
  *
- * ONE CARD, ONE FORM, ONE SAVE (Rule 11). This partial is rendered inside
- * the Commissions card, after the Royalty sub-block, so its switch, two
- * numbers and ten amounts post with the hidden `section=commissions` field
- * and save through AdminSettingsController::save().
+ * ONE CARD, ONE FORM, ONE SAVE (Rule 11). This partial is the body of its
+ * own card — the card header, form and hidden `section=commissions-team-harvest`
+ * field live in index.php — so its switch, two numbers and ten amounts save
+ * on their own through AdminSettingsController::save().
  *
  * TWO REGIONS, TWO JOBS:
  *
@@ -124,17 +124,12 @@ $waiting = (int) ($teamStatus['pending_levels'] ?? 0);
         'warning',
         'bx-error-circle',
         'Not seeded — no position has been assigned.',
-        'Run <code>bin/harvest_queue_seed.php</code> before enabling; nothing can pay until the queue exists.',
+        'Run <code>bin/harvest_queue_seed.php</code> before enabling; nothing can pay until the queue exists. Or use the <a href="#harvest-go-live">Harvest go-live</a> card below.',
     ],
 };
 ?>
-<hr class="my-5" />
-
+<div class="card-body" data-live-region="settings-commissions-team-harvest" data-live-hold="dirty">
                       <div data-team-harvest-card>
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                        <h6 class="mb-0">Team Harvest bonus</h6>
-                        <span class="badge bg-label-primary">Levels 1–10 · 3×10 matrix</span>
-                      </div>
                       <p class="text-body-secondary small mb-4">
                         Every qualified member holds a private <strong>3×10 matrix</strong>. Level 1 fills with 3
                         qualified teammates, level 2 with 9 more, level 3 with 27 more, and so on; a level pays its
@@ -325,3 +320,4 @@ $waiting = (int) ($teamStatus['pending_levels'] ?? 0);
                           <?= e(money(TeamHarvestLevel::MAX_TOTAL)) ?>.
                         </p>
                       </div>
+</div>

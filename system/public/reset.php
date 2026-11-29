@@ -1123,6 +1123,25 @@ function reset_render_report(array $report, string $database, string $env, strin
         </div>
     </section>
 
+    <?php if ($ok): ?>
+    <section class="dbt-card" aria-labelledby="harvest-next-title">
+        <div class="dbt-card__head">
+            <h2 class="dbt-card__title" id="harvest-next-title">Next: seed and arm Harvest</h2>
+            <span class="dbt-badge dbt-badge--info">Superadmin</span>
+        </div>
+        <div class="dbt-card__body">
+            <p class="dbt-hint">
+                The reset returned the Team Harvest queue to <strong>unseeded</strong> and the General
+                Harvest board to <strong>unarmed</strong> — the clean-install state this tool promises.
+                The two go-live jobs are deliberately not run here. Sign in as the <strong>superadmin</strong>
+                and open
+                <a href="<?= reset_e(url('admin/settings#harvest-go-live')) ?>">Settings &rarr; Harvest go-live</a>
+                to seed the queue and arm the board, with a dry run before each press.
+            </p>
+        </div>
+    </section>
+    <?php endif; ?>
+
     <?php if (!empty($demo['installed'])): ?>
         <section class="dbt-card" aria-labelledby="demo-title">
             <div class="dbt-card__head">

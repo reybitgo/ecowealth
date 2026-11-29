@@ -68,7 +68,7 @@ $form = static function (string $html, string $id): string {
 
 /** The Commissions card of a freshly rendered page. */
 $commissions = static function () use ($renderPage, $form): string {
-    return $form($renderPage(), 'settings-commissions');
+    return $form($renderPage(), 'settings-commissions-team-harvest');
 };
 
 /** The Team Harvest sub-block of the Commissions card. */
@@ -143,19 +143,19 @@ $validate = static function (array $changes = []) use ($posted, $sectionMethod):
 
     $errors = Validator::check(
         $input,
-        $sectionMethod('sectionRules', 'commissions'),
-        $sectionMethod('sectionLabels', 'commissions')
+        $sectionMethod('sectionRules', 'commissions-team-harvest'),
+        $sectionMethod('sectionLabels', 'commissions-team-harvest')
     );
 
     $cross = new ReflectionMethod(AdminSettingsController::class, 'sectionCrossFieldErrors');
     $cross->setAccessible(true);
 
-    return array_merge($errors, $cross->invoke(null, 'commissions', $input));
+    return array_merge($errors, $cross->invoke(null, 'commissions-team-harvest', $input));
 };
 
 /** Apply one card payload through the real controller path. */
 $apply = static function (array $changes = []) use ($posted): array {
-    return (new AdminSettingsController())->applySection('commissions', $posted($changes));
+    return (new AdminSettingsController())->applySection('commissions-team-harvest', $posted($changes));
 };
 
 /** The ladder rows as `level => amount` (floats), read from the database. */
@@ -174,11 +174,11 @@ $GLOBALS['__p20bToggles']  = [];
 
 $fieldKeys = new ReflectionMethod(AdminSettingsController::class, 'sectionKeys');
 $fieldKeys->setAccessible(true);
-$GLOBALS['__p20bKeys'] = $fieldKeys->invoke(null, 'commissions');
+$GLOBALS['__p20bKeys'] = $fieldKeys->invoke(null, 'commissions-team-harvest');
 
 $toggleKeys = new ReflectionMethod(AdminSettingsController::class, 'sectionToggles');
 $toggleKeys->setAccessible(true);
-$GLOBALS['__p20bToggles'] = $toggleKeys->invoke(null, 'commissions');
+$GLOBALS['__p20bToggles'] = $toggleKeys->invoke(null, 'commissions-team-harvest');
 
 /** The Team Harvest keys inside the Commissions catalogue. */
 $teamKeys = static fn (): array => array_values(array_filter(
@@ -200,8 +200,8 @@ return [
         assert_true($card !== '', 'the Commissions form renders');
         assert_true($html !== '', 'the Team Harvest sub-block renders');
 
-        assert_contains('Team Harvest bonus', $html, 'the sub-block heading');
-        assert_contains('Levels 1–10 · 3×10 matrix', $html);
+        assert_contains('Team Harvest bonus', $card, 'the card heading');
+        assert_contains('Levels 1–10 · 3×10 matrix', $card, 'the card badge');
         assert_contains('3×10 matrix', $html, 'the card explains the matrix');
         assert_contains('never depends on purchases, rank or the', $html);
 
@@ -1000,7 +1000,7 @@ return [
             static fn (string $key): bool => str_starts_with($key, 'team_harvest_')
         )));
 
-        $rules = $sectionMethod('sectionRules', 'commissions');
+        $rules = $sectionMethod('sectionRules', 'commissions-team-harvest');
         assert_false(array_key_exists('team_harvest_ledger_since', $rules), 'the baseline is never a field');
 
         /* The ladder is a table, not ten settings rows. */
@@ -1033,7 +1033,7 @@ return [
         $partial['team_harvest_enabled'] = '1';
 
         $controller = new AdminSettingsController();
-        $result     = $controller->applySection('commissions', $partial);
+        $result     = $controller->applySection('commissions-team-harvest', $partial);
 
         assert_same([], $result['errors']);
         assert_same('1', setting('team_harvest_enabled'));
@@ -1045,7 +1045,7 @@ return [
         $partial['team_harvest_enabled']                 = '0';
         $partial[TeamHarvestLevel::AMOUNT_FIELD]         = [];
 
-        $cleared = $controller->applySection('commissions', $partial);
+        $cleared = $controller->applySection('commissions-team-harvest', $partial);
 
         assert_same([], $cleared['errors'], 'the switch is off, so an all-zero ladder is legal');
         assert_same(array_fill(1, 10, 0.0), $storedLadder(), 'an explicit empty submission clears all ten rows');

@@ -74,6 +74,12 @@ return [
             'settings-windows'    => 'windows',
             'settings-fulfilment' => 'fulfilment',
             'settings-commissions' => 'commissions',
+            'settings-commissions-repeat' => 'commissions-repeat',
+            'settings-commissions-royalty' => 'commissions-royalty',
+            'settings-commissions-team-harvest' => 'commissions-team-harvest',
+            'settings-commissions-general-harvest' => 'commissions-general-harvest',
+            'settings-commissions-product-binary' => 'commissions-product-binary',
+            'settings-commissions-package-binary' => 'commissions-package-binary',
             'settings-transfers'  => 'transfers',
         ];
 
@@ -87,10 +93,10 @@ return [
             assert_contains('action="' . url('admin/settings') . '"', $scope);
         }
 
-        assert_same(8, substr_count($html, 'Save settings'), 'one save button per card');
-        assert_same(8, substr_count($html, 'name="section"'), 'one section marker per form');
+        assert_same(14, substr_count($html, 'Save settings'), 'one save button per card');
+        assert_same(14, substr_count($html, 'name="section"'), 'one section marker per form');
 
-        /* Screen-reader labels distinguish the eight buttons. */
+        /* Screen-reader labels distinguish the fourteen buttons. */
         assert_contains('aria-label="Save general settings"', $html);
         assert_contains('aria-label="Save shop settings"', $html);
         assert_contains('aria-label="Save receiving accounts"', $html);
@@ -98,6 +104,12 @@ return [
         assert_contains('aria-label="Save payment windows"', $html);
         assert_contains('aria-label="Save fulfilment and invoice settings"', $html);
         assert_contains('aria-label="Save commission settings"', $html);
+        assert_contains('aria-label="Save repeat-purchase bonus settings"', $html);
+        assert_contains('aria-label="Save royalty bonus settings"', $html);
+        assert_contains('aria-label="Save team harvest settings"', $html);
+        assert_contains('aria-label="Save general harvest settings"', $html);
+        assert_contains('aria-label="Save product binary settings"', $html);
+        assert_contains('aria-label="Save package binary settings"', $html);
         assert_contains('aria-label="Save transfer settings"', $html);
     },
 
@@ -129,6 +141,12 @@ return [
         $fulfilment = $form($html, 'settings-fulfilment');
         $general    = $form($html, 'settings-general');
         $commissions = $form($html, 'settings-commissions');
+        $repeat      = $form($html, 'settings-commissions-repeat');
+        $royalty     = $form($html, 'settings-commissions-royalty');
+        $teamHarvest = $form($html, 'settings-commissions-team-harvest');
+        $generalHarvest = $form($html, 'settings-commissions-general-harvest');
+        $productBinary  = $form($html, 'settings-commissions-product-binary');
+        $packageBinary  = $form($html, 'settings-commissions-package-binary');
         $transfers  = $form($html, 'settings-transfers');
 
         /* Phase 15 cards: identity, commission switches and transfer rules. */
@@ -143,25 +161,58 @@ return [
         assert_contains('name="commission_indirect_enabled"', $commissions);
         assert_contains('name="commission_requires_active_sponsor"', $commissions);
         assert_contains('name="free_registration_enabled"', $commissions);
-        assert_contains('name="royalty_enabled"', $commissions);
-        assert_contains('name="royalty_pay_enabled"', $commissions);
-        assert_contains('name="royalty_supervisor_quota"', $commissions);
-        assert_contains('Royalty bonus', $commissions);
-        assert_not_contains('name="royalty_ledger_since"', $commissions);
-        assert_contains('name="team_harvest_enabled"', $commissions);
-        assert_contains('name="team_harvest_qualify_directs"', $commissions);
-        assert_contains('name="team_harvest_max_levels"', $commissions);
-        assert_contains('Team Harvest bonus', $commissions);
-        assert_contains('data-team-harvest-table', $commissions);
-        assert_not_contains('name="team_harvest_ledger_since"', $commissions);
-        assert_contains('name="general_harvest_enabled"', $commissions);
-        assert_contains('name="general_harvest_max_levels"', $commissions);
-        assert_contains('General Harvest bonus', $commissions);
-        assert_contains('data-general-harvest-table', $commissions);
-        assert_contains('data-general-harvest-state="unarmed"', $commissions);
-        assert_not_contains('name="general_harvest_arm', $commissions);
+        assert_not_contains('name="unilevel_max_levels"', $commissions, 'the repeat-purchase card owns that number');
+        assert_not_contains('name="royalty_enabled"', $commissions);
+        assert_not_contains('name="team_harvest_enabled"', $commissions);
+        assert_not_contains('name="general_harvest_enabled"', $commissions);
+        assert_not_contains('name="binary_enabled"', $commissions);
+        assert_not_contains('name="package_binary_enabled"', $commissions);
         assert_not_contains('name="ewallet_transfer_fee"', $commissions);
         assert_not_contains('name="site_name"', $commissions);
+
+        /* Each commission card owns one block, and only that block. */
+        assert_contains('Repeat-purchase bonus', $repeat);
+        assert_contains('name="unilevel_max_levels"', $repeat);
+        assert_contains('name="unilevel_enabled"', $repeat);
+        assert_not_contains('name="commission_indirect_max_levels"', $repeat);
+        assert_not_contains('name="royalty_enabled"', $repeat);
+
+        assert_contains('Royalty bonus', $royalty);
+        assert_contains('name="royalty_enabled"', $royalty);
+        assert_contains('name="royalty_pay_enabled"', $royalty);
+        assert_contains('name="royalty_supervisor_quota"', $royalty);
+        assert_not_contains('name="royalty_ledger_since"', $royalty);
+        assert_not_contains('name="team_harvest_enabled"', $royalty);
+
+        assert_contains('Team Harvest bonus', $teamHarvest);
+        assert_contains('name="team_harvest_enabled"', $teamHarvest);
+        assert_contains('name="team_harvest_qualify_directs"', $teamHarvest);
+        assert_contains('name="team_harvest_max_levels"', $teamHarvest);
+        assert_contains('name="team_harvest_amounts[1]"', $teamHarvest);
+        assert_contains('data-team-harvest-table', $teamHarvest);
+        assert_not_contains('name="team_harvest_ledger_since"', $teamHarvest);
+        assert_not_contains('name="general_harvest_enabled"', $teamHarvest);
+
+        assert_contains('General Harvest bonus', $generalHarvest);
+        assert_contains('name="general_harvest_enabled"', $generalHarvest);
+        assert_contains('name="general_harvest_max_levels"', $generalHarvest);
+        assert_contains('name="general_harvest_amounts[1]"', $generalHarvest);
+        assert_contains('data-general-harvest-table', $generalHarvest);
+        assert_contains('data-general-harvest-state="unarmed"', $generalHarvest);
+        assert_not_contains('name="general_harvest_arm', $generalHarvest);
+        assert_not_contains('name="binary_enabled"', $generalHarvest);
+
+        assert_contains('Product binary', $productBinary);
+        assert_contains('name="binary_enabled"', $productBinary);
+        assert_contains('name="binary_pair_points"', $productBinary);
+        assert_not_contains('name="binary_ledger_since"', $productBinary);
+        assert_not_contains('name="package_binary_enabled"', $productBinary);
+
+        assert_contains('Package binary', $packageBinary);
+        assert_contains('name="package_binary_enabled"', $packageBinary);
+        assert_contains('name="package_binary_requires_package"', $packageBinary);
+        assert_not_contains('name="package_binary_ledger_since"', $packageBinary);
+        assert_not_contains('name="binary_enabled"', $packageBinary);
 
         assert_contains('name="ewallet_transfer_fee"', $transfers);
         assert_contains('name="ewallet_min_transfer"', $transfers);
@@ -255,7 +306,7 @@ return [
         $html = $render();
 
         assert_not_contains('class="row g-6 settings-form"', $html, 'no form wraps the whole grid');
-        assert_same(8, preg_match_all('/<form\b[^>]*class="[^"]*settings-form/', $html), 'eight card forms');
+        assert_same(14, preg_match_all('/<form\b[^>]*class="[^"]*settings-form/', $html), 'fourteen card forms');
     },
 
     'the settings page has a section menu for every card' => function () use ($render): void {
@@ -270,7 +321,7 @@ return [
         $menu = $menu[1] ?? '';
 
         assert_true($menu !== '', 'the section menu must render');
-        assert_same(8, substr_count($menu, 'data-settings-tab="'), 'one tab per settings card');
+        assert_same(14, substr_count($menu, 'data-settings-tab="'), 'one tab per settings card');
 
         $tabs = [
             'settings-general'     => 'General',
@@ -280,6 +331,12 @@ return [
             'settings-windows'     => 'Windows',
             'settings-fulfilment'  => 'Fulfilment',
             'settings-commissions' => 'Commissions',
+            'settings-commissions-repeat' => 'Repeat-purchase bonus',
+            'settings-commissions-royalty' => 'Royalty bonus',
+            'settings-commissions-team-harvest' => 'Team Harvest bonus',
+            'settings-commissions-general-harvest' => 'General Harvest bonus',
+            'settings-commissions-product-binary' => 'Product binary',
+            'settings-commissions-package-binary' => 'Package binary',
             'settings-transfers'   => 'Transfers',
         ];
 
@@ -289,6 +346,11 @@ return [
             assert_contains($label, $menu, $id . ' tab label');
             assert_contains('id="' . $id . '"', $html, $id . ' card must exist');
         }
+
+        /* The Commissions entry is a drop-down holding its seven cards. */
+        assert_contains('data-settings-dropdown', $menu, 'the Commissions tab is a drop-down');
+        assert_contains('data-settings-group-toggle="settings-commissions"', $menu);
+        assert_contains('Commissions', $menu);
 
         assert_true(
             strpos($html, 'data-settings-tabs') < strpos($html, 'id="settings-general"'),
@@ -351,15 +413,23 @@ return [
         $shop       = $sectionMethod('sectionKeys', 'shop');
         $general    = $sectionMethod('sectionKeys', 'general');
         $commissions = $sectionMethod('sectionKeys', 'commissions');
+        $repeat      = $sectionMethod('sectionKeys', 'commissions-repeat');
+        $royalty     = $sectionMethod('sectionKeys', 'commissions-royalty');
+        $teamHarvest = $sectionMethod('sectionKeys', 'commissions-team-harvest');
+        $generalHarvest = $sectionMethod('sectionKeys', 'commissions-general-harvest');
+        $productBinary  = $sectionMethod('sectionKeys', 'commissions-product-binary');
+        $packageBinary  = $sectionMethod('sectionKeys', 'commissions-package-binary');
         $transfers  = $sectionMethod('sectionKeys', 'transfers');
 
         assert_same(['site_name', 'site_tagline'], $general);
+        assert_same(['commission_indirect_max_levels'], $commissions, 'the main card owns the referral depth only');
+        assert_same(
+            ['unilevel_max_levels', 'unilevel_active_threshold', 'unilevel_hold_days'],
+            $repeat,
+            'the repeat-purchase card owns its three numbers'
+        );
         assert_same(
             [
-                'commission_indirect_max_levels',
-                'unilevel_max_levels',
-                'unilevel_active_threshold',
-                'unilevel_hold_days',
                 'royalty_leader_directs',
                 'royalty_supervisor_leaders',
                 'royalty_manager_supervisors',
@@ -373,6 +443,12 @@ return [
                 'royalty_manager_personal_pct',
                 'royalty_director_group_pct',
                 'royalty_director_personal_pct',
+            ],
+            $royalty,
+            'the Royalty card owns the thirteen ladder values'
+        );
+        assert_same(
+            [
                 'team_harvest_qualify_directs',
                 'team_harvest_max_levels',
                 'team_harvest_amounts.1',
@@ -385,6 +461,12 @@ return [
                 'team_harvest_amounts.8',
                 'team_harvest_amounts.9',
                 'team_harvest_amounts.10',
+            ],
+            $teamHarvest,
+            'the Team Harvest card owns its two knobs and ten amounts'
+        );
+        assert_same(
+            [
                 'general_harvest_max_levels',
                 'general_harvest_amounts.1',
                 'general_harvest_amounts.2',
@@ -396,23 +478,22 @@ return [
                 'general_harvest_amounts.8',
                 'general_harvest_amounts.9',
                 'general_harvest_amounts.10',
-                'binary_enabled',
+            ],
+            $generalHarvest,
+            'the General Harvest card owns its depth and ten amounts'
+        );
+        assert_same(
+            [
                 'binary_self_pct',
                 'binary_pair_points',
                 'binary_pair_pct',
                 'binary_daily_pair_cap',
                 'binary_hold_days',
-                'binary_requires_active',
-                'binary_release_enabled',
-                'binary_reversal_enabled',
-                'package_binary_enabled',
-                'package_binary_requires_package',
             ],
-            $commissions,
-            'the commissions card owns the referral depth, both repeat-purchase numbers, the escrow hold, '
-                . 'the thirteen Royalty ladder values, the two Team Harvest knobs and its ten amounts, '
-                . 'and the General Harvest depth with its ten amounts, and the Package binary switches'
+            $productBinary,
+            'the Product binary card owns its five knobs'
         );
+        assert_same([], $packageBinary, 'the Package binary card has switches only');
         assert_same(
             [
                 'ewallet_transfer_fee',
@@ -424,6 +505,12 @@ return [
         );
         assert_same([], array_intersect($general, $commissions), 'no identity key in commissions');
         assert_same([], array_intersect($commissions, $transfers), 'no commission key in transfers');
+        assert_same([], array_intersect($commissions, $repeat), 'the referral depth is not a repeat-purchase key');
+        assert_same([], array_intersect($repeat, $royalty), 'no repeat-purchase key in Royalty');
+        assert_same([], array_intersect($royalty, $teamHarvest), 'no Royalty key in Team Harvest');
+        assert_same([], array_intersect($teamHarvest, $generalHarvest), 'the two ladders never share a key');
+        assert_same([], array_intersect($generalHarvest, $productBinary), 'no General Harvest key in Product binary');
+        assert_same([], array_intersect($productBinary, $packageBinary), 'the two binaries never share a key');
         assert_same([], array_intersect($transfers, $payouts), 'the transfer card owns no payout key');
 
         assert_same([], $shop, 'the shop card carries only its switch');
@@ -488,24 +575,32 @@ return [
                 'commission_requires_active_sponsor',
                 'commission_compression',
                 'free_registration_enabled',
+            ],
+            $sectionMethod('sectionToggles', 'commissions'),
+            'the main card owns the five referral switches'
+        );
+        assert_same(
+            [
                 'unilevel_enabled',
                 'unilevel_requires_active_upline',
                 'unilevel_reversal_enabled',
                 'unilevel_release_enabled',
-                'royalty_enabled',
-                'royalty_pay_enabled',
-                'team_harvest_enabled',
-                'general_harvest_enabled',
-                'binary_enabled',
-                'binary_requires_active',
-                'binary_release_enabled',
-                'binary_reversal_enabled',
-                'package_binary_enabled',
-                'package_binary_requires_package',
             ],
-            $sectionMethod('sectionToggles', 'commissions'),
-            'one switch per compensation rule, including the four repeat-purchase, two Royalty, one '
-                . 'Team Harvest and one General Harvest switch, plus the two Package binary switches'
+            $sectionMethod('sectionToggles', 'commissions-repeat')
+        );
+        assert_same(
+            ['royalty_enabled', 'royalty_pay_enabled'],
+            $sectionMethod('sectionToggles', 'commissions-royalty')
+        );
+        assert_same(['team_harvest_enabled'], $sectionMethod('sectionToggles', 'commissions-team-harvest'));
+        assert_same(['general_harvest_enabled'], $sectionMethod('sectionToggles', 'commissions-general-harvest'));
+        assert_same(
+            ['binary_enabled', 'binary_requires_active', 'binary_release_enabled', 'binary_reversal_enabled'],
+            $sectionMethod('sectionToggles', 'commissions-product-binary')
+        );
+        assert_same(
+            ['package_binary_enabled', 'package_binary_requires_package'],
+            $sectionMethod('sectionToggles', 'commissions-package-binary')
         );
         assert_same([], $sectionMethod('sectionToggles', 'transfers'));
 
@@ -584,25 +679,49 @@ return [
         assert_contains('gte:2', $commissionRules['commission_indirect_max_levels'] ?? '');
         assert_contains('lte:10', $commissionRules['commission_indirect_max_levels'] ?? '');
         assert_same('required|in:0,1', $commissionRules['commission_direct_enabled'] ?? '');
-        assert_contains('gte:1', $commissionRules['royalty_leader_directs'] ?? '');
-        assert_contains('lte:1000', $commissionRules['royalty_leader_directs'] ?? '');
-        assert_contains('decimal:2', $commissionRules['royalty_supervisor_quota'] ?? '');
-        assert_contains('decimal:3', $commissionRules['royalty_director_personal_pct'] ?? '');
-        assert_same('required|in:0,1', $commissionRules['royalty_enabled'] ?? '');
-        assert_same('required|in:0,1', $commissionRules['royalty_pay_enabled'] ?? '');
-        assert_false(array_key_exists('royalty_ledger_since', $commissionRules), 'the baseline is never validated');
         assert_false(array_key_exists('ewallet_transfer_fee', $commissionRules));
+        assert_false(array_key_exists('royalty_leader_directs', $commissionRules), 'Royalty has its own card');
 
-        /* The Team Harvest block (Phase 20B): two small integers, ten money
-         * amounts and one switch; the seed's baseline is never a field. */
-        assert_same('required|integer|gte:1|lte:10', $commissionRules['team_harvest_qualify_directs'] ?? '');
-        assert_same('required|integer|gte:1|lte:10', $commissionRules['team_harvest_max_levels'] ?? '');
-        assert_same(TeamHarvestLevel::AMOUNT_RULE, $commissionRules['team_harvest_amounts.1'] ?? '');
-        assert_same(TeamHarvestLevel::AMOUNT_RULE, $commissionRules['team_harvest_amounts.10'] ?? '');
-        assert_same('required|in:0,1', $commissionRules['team_harvest_enabled'] ?? '');
-        assert_false(array_key_exists('team_harvest_ledger_since', $commissionRules));
+        /* The Royalty card validates the thirteen ladder values and its two
+         * switches; the baseline is never a field. */
+        $royaltyRules = $sectionMethod('sectionRules', 'commissions-royalty');
+        assert_contains('gte:1', $royaltyRules['royalty_leader_directs'] ?? '');
+        assert_contains('lte:1000', $royaltyRules['royalty_leader_directs'] ?? '');
+        assert_contains('decimal:2', $royaltyRules['royalty_supervisor_quota'] ?? '');
+        assert_contains('decimal:3', $royaltyRules['royalty_director_personal_pct'] ?? '');
+        assert_same('required|in:0,1', $royaltyRules['royalty_enabled'] ?? '');
+        assert_same('required|in:0,1', $royaltyRules['royalty_pay_enabled'] ?? '');
+        assert_false(array_key_exists('royalty_ledger_since', $royaltyRules), 'the baseline is never validated');
 
-        $commissionLabels = $sectionMethod('sectionLabels', 'commissions');
+        $repeatRules = $sectionMethod('sectionRules', 'commissions-repeat');
+        assert_contains('gte:1', $repeatRules['unilevel_max_levels'] ?? '');
+        assert_contains('lte:10', $repeatRules['unilevel_max_levels'] ?? '');
+        assert_false(array_key_exists('commission_indirect_max_levels', $repeatRules));
+
+        /* The Team Harvest card: two small integers, ten money amounts and
+         * one switch; the seed's baseline is never a field. */
+        $teamRules = $sectionMethod('sectionRules', 'commissions-team-harvest');
+        assert_same('required|integer|gte:1|lte:10', $teamRules['team_harvest_qualify_directs'] ?? '');
+        assert_same('required|integer|gte:1|lte:10', $teamRules['team_harvest_max_levels'] ?? '');
+        assert_same(TeamHarvestLevel::AMOUNT_RULE, $teamRules['team_harvest_amounts.1'] ?? '');
+        assert_same(TeamHarvestLevel::AMOUNT_RULE, $teamRules['team_harvest_amounts.10'] ?? '');
+        assert_same('required|in:0,1', $teamRules['team_harvest_enabled'] ?? '');
+        assert_false(array_key_exists('team_harvest_ledger_since', $teamRules));
+
+        $generalHarvestRules = $sectionMethod('sectionRules', 'commissions-general-harvest');
+        assert_same('required|integer|gte:1|lte:10', $generalHarvestRules['general_harvest_max_levels'] ?? '');
+        assert_same(GeneralHarvestLevel::AMOUNT_RULE, $generalHarvestRules['general_harvest_amounts.1'] ?? '');
+        assert_same('required|in:0,1', $generalHarvestRules['general_harvest_enabled'] ?? '');
+
+        $binaryRules = $sectionMethod('sectionRules', 'commissions-product-binary');
+        assert_same('required|in:0,1', $binaryRules['binary_enabled'] ?? '');
+        assert_false(array_key_exists('binary_ledger_since', $binaryRules));
+
+        $packageBinaryRules = $sectionMethod('sectionRules', 'commissions-package-binary');
+        assert_same('required|in:0,1', $packageBinaryRules['package_binary_enabled'] ?? '');
+        assert_same('required|in:0,1', $packageBinaryRules['package_binary_requires_package'] ?? '');
+
+        $commissionLabels = $sectionMethod('sectionLabels', 'commissions-team-harvest');
         assert_same('Level 3 amount', $commissionLabels['team_harvest_amounts.3'] ?? '');
         assert_same('Direct members needed to qualify', $commissionLabels['team_harvest_qualify_directs'] ?? '');
         assert_same('Enable the Team Harvest bonus', $commissionLabels['team_harvest_enabled'] ?? '');

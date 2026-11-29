@@ -12,7 +12,7 @@ you never "fix" data.
 | | |
 |---|---|
 | **Phase** | 24 — package commissions: registration, activation, direct, indirect, binary package, team harvest and general harvest |
-| **Document version** | **v3.15** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, and v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers |
+| **Document version** | **v3.16** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback). These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers |
 | **Who this is for** | A tester with no prior knowledge of EcoWealth |
 | **App URL** | `http://localhost/ecowealth/system/` |
 | **Admin login** | the admin account of **this copy** — see §3.1. On the development copy `ecowealth_sneat` that is `admin` / `Admin@123`; a schema installed with `bin\db_install.php` uses the password chosen at install time, because the installer refuses `Admin@123` |
@@ -156,6 +156,13 @@ you never "fix" data.
 >     after a backup restore), and the expected result lists it beside the unarmed board. The queue
 >     is no longer marked live, so a repeat run starts where this one did.
 
+> **v3.16 — the Harvest go-live card.** The two one-time jobs in Part 1 are now two idempotent
+> buttons on Settings → Commissions → **Harvest go-live**: a superadmin presses **Seed the queue**,
+> then **Arm the board**, each after a dry run and a typed `SEED`/`ARM`. Pressing again only reports
+> the recorded state. The terminal commands remain the fallback and the only repair path
+> (`--rebuild`, `--force`), so Part 1's evidence now accepts either the card's screenshots or the two
+> terminal outputs.
+
 ---
 
 ## 1. What EcoWealth is, in one minute
@@ -221,7 +228,9 @@ Work through this list once. It takes about ten minutes and saves an hour of con
 1. Open **Laragon** and press **Start All**. Wait until Apache and MySQL show green.
 2. Open `http://localhost/ecowealth/system/` in your browser. You should see the EcoWealth home page.
 3. Sign in with the admin account of **this copy**. On the development copy `ecowealth_sneat` that
-   is `admin` / `Admin@123`. You land on the **back office** dashboard.
+   is `admin` / `Admin@123`. You land on the **back office** dashboard. Part 1's **Harvest go-live**
+   card is superadmin-only: sign out and sign in as `superadmin` for that one step (development
+   copy: `superadmin` / `Super@123`), then return to `admin` for QA24-08.
 4. Click your name (top right) → **Sign out**. Confirm you can sign back in. If you cannot, stop
    here: the rest of the document cannot run and that is a blocker to report.
 
@@ -330,8 +339,9 @@ your own.
   `ABCD-EFGH-JKLM` and are random, so copy each one when the screen shows it: QA24-29 deletes
   exactly these values.
 - A folder for screenshots.
-- A fresh terminal in `C:\laragon\www\ecowealth\system` for the commands near the end. Open
-  **PowerShell**, then:
+- *Optional:* a fresh terminal in `C:\laragon\www\ecowealth\system` for the CLI fallback near the
+  end. The two go-live jobs are buttons in Part 1, so the main run needs no terminal. If you want the
+  fallback ready, open **PowerShell**, then:
 
 ```powershell
 cd C:\laragon\www\ecowealth\system
@@ -611,30 +621,34 @@ Both harvest streams freeze a **baseline** the first time they are prepared, and
 complete at that instant is recorded but **never paid**. So both must be prepared while the tree is
 still empty — before you register anybody.
 
-1. Open a terminal in `C:\laragon\www\ecowealth\system` and run:
+1. Sign in as the **superadmin** — not the admin account — and open Settings → **Commissions** → the
+   **Harvest go-live** card (`/admin/settings#harvest-go-live`). The development copy's superadmin is
+   `superadmin` / `Super@123`; a schema installed with `bin\db_install.php` uses the superadmin
+   password chosen at install time. Only a superadmin can use the buttons.
 
-   ```bat
-   php bin\harvest_queue_seed.php
-   ```
+2. In the **Team Harvest queue** half, read the dry run. On this empty tree it should say **0**
+   positions assigned, **0** members hold the gate and `baseline: 0 level(s), ₱0.00`. Type `SEED` and
+   press **Seed the queue**. Expect a banner beginning `Queue seeded: 0 position(s) added …` and the
+   state badge **Seeded**. (If the gate reads 3, go back to QA24-07 and set **Direct members needed to
+   qualify** to 1, then reload this card.)
 
-   Expect `inserted: 0 position(s)` and a line `baseline: … (team_harvest_ledger_since)`. The last
-   line tells you the registration hook is now live. (If the gate is still 3, the seed says
-   `gate: 3`; go back to QA24-07 and set **Direct members needed to qualify** to 1.)
+3. With **Enable the General Harvest bonus** still **off**, read the **General Harvest board** dry run:
+   `N₀ = 0`, no baseline row, `₱0.00` excluded. Type `ARM` and press **Arm the board**. Expect
+   `N0 = 0, 0 baseline row(s)`. The card **refuses to arm while the stream is on**, which is why the
+   switch waits.
 
-2. With **Enable the General Harvest bonus** still **off**, run:
+4. Press each button once more. The card answers `Harvest is already seeded … and armed … Nothing
+   was changed.` — that is the idempotence proof. Screenshot the two states and the repeat banner
+   (`qa24-harvest-seed.png`, `qa24-general-arm.png`, `qa24-harvest-repeat.png`).
 
-   ```bat
-   php bin\general_harvest_arm.php
-   ```
-
-   Expect `N0 = 0` and a row count of zero: no position is complete on an empty queue. The tool
-   **refuses to run while the stream is on**, which is why the switch waits.
-
-3. Settings → **Commissions** → **General Harvest** card: switch **Enable the General Harvest bonus**
+5. Settings → **Commissions** → **General Harvest** card: switch **Enable the General Harvest bonus**
    **on** and save. From now on, each qualification settles the board as the queue grows.
 
-4. Keep the two terminal outputs with your evidence (`qa24-harvest-seed.txt`,
-   `qa24-general-arm.txt`).
+6. **Terminal fallback (only if the card is unavailable).** In `C:\laragon\www\ecowealth\system`, run
+   `php bin\harvest_queue_seed.php` and expect `inserted: 0 position(s)` plus a `baseline:` line, then
+   `php bin\general_harvest_arm.php` and expect `N0 = 0` with zero rows. Keep the outputs as
+   `qa24-harvest-seed.txt` and `qa24-general-arm.txt`. The CLI remains the repair path
+   (`--rebuild`, `--force`); the buttons deliberately do not offer those options.
 
 > **Why here, not later.** If you seed after the tree exists, every level that is already complete is
 > written as `baseline` and is never credited (D-07). If you arm at six positions, position #1's block

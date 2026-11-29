@@ -1,11 +1,16 @@
 /* ==============================================================
  *  Admin settings — section menu
  *
- *  The eight settings cards save independently but share one long page.
- *  The pill bar under the heading jumps to a card, and the pill for the
+ *  The settings cards save independently but share one long page. The
+ *  pill bar under the heading jumps to a card, and the pill for the
  *  section currently in view stays active while the page scrolls. Plain
  *  anchors remain the fallback when JavaScript is unavailable; the CSS
  *  scroll-margin keeps a jumped-to card clear of the sticky bar.
+ *
+ *  The Commissions entry is a native `<details>` drop-down with seven
+ *  cards. It opens without this file; here it only closes after a jump,
+ *  and its toggle carries the active underline while one of its cards is
+ *  the section on screen.
  * ============================================================== */
 
 (() => {
@@ -31,13 +36,15 @@
   }
 
   const list = root.querySelector('.settings-tab-list');
+  const groupToggles = Array.from(root.querySelectorAll('[data-settings-group-toggle]'));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const navbar = document.getElementById('layout-navbar');
   let active = null;
 
-  /* Keep the selected pill inside the horizontally scrolling strip. */
+  /* Keep the selected pill inside the horizontally scrolling strip. A
+   * drop-down item is not in that strip, so it never moves it. */
   const reveal = (link) => {
-    if (!list || list.scrollWidth <= list.clientWidth) {
+    if (!list || !list.contains(link) || list.scrollWidth <= list.clientWidth) {
       return;
     }
 
@@ -67,6 +74,22 @@
         item.setAttribute('aria-current', 'location');
       } else {
         item.removeAttribute('aria-current');
+      }
+    });
+
+    /* A card inside the Commissions drop-down also marks its toggle, so the
+     * bar always shows which part of the page is on screen. */
+    const group = link.dataset.settingsGroup || '';
+
+    groupToggles.forEach((toggle) => {
+      const selected = group !== '' && toggle.dataset.settingsGroupToggle === group;
+
+      toggle.classList.toggle('active', selected);
+
+      if (selected) {
+        toggle.setAttribute('aria-current', 'location');
+      } else {
+        toggle.removeAttribute('aria-current');
       }
     });
 
@@ -142,6 +165,65 @@
       /* A keyboard activation moves focus to the card, like a native
        * fragment link; a mouse click leaves focus on the pill. */
       goTo(link, true, event.detail === 0);
+
+      const disclosure = link.closest('details');
+
+      if (disclosure) {
+        disclosure.open = false;
+      }
+    });
+  });
+
+  /* A native disclosure stays open until it is clicked again. Close it on
+   * an outside click or Escape, like the Bootstrap drop-downs beside it. */
+  const closeMenus = () => {
+    root.querySelectorAll('details[data-settings-dropdown][open]').forEach((details) => {
+      details.open = false;
+    });
+  };
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('details[data-settings-dropdown]')) {
+      closeMenus();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeMenus();
+    }
+  });
+
+  /* The open menu is pinned to the viewport. The strip it sits in scrolls
+   * sideways on a phone, and an absolutely placed menu would be clipped by
+   * that overflow (or open past the left edge of the screen). */
+  const dropdowns = Array.from(root.querySelectorAll('details[data-settings-dropdown]'));
+
+  const placeMenu = (details) => {
+    const menu = details.querySelector('.section-nav-more-menu');
+    const summary = details.querySelector('summary');
+
+    if (!menu || !summary) {
+      return;
+    }
+
+    const gap = 8;
+    const rect = summary.getBoundingClientRect();
+    const width = Math.min(menu.offsetWidth, window.innerWidth - gap * 2);
+
+    menu.style.position = 'fixed';
+    menu.style.width = width + 'px';
+    menu.style.left = Math.round(Math.min(Math.max(gap, rect.right - width), window.innerWidth - width - gap)) + 'px';
+    menu.style.right = 'auto';
+    menu.style.top = Math.round(rect.bottom + 4) + 'px';
+    menu.style.maxHeight = Math.max(120, window.innerHeight - rect.bottom - 12) + 'px';
+  };
+
+  dropdowns.forEach((details) => {
+    details.addEventListener('toggle', () => {
+      if (details.open) {
+        placeMenu(details);
+      }
     });
   });
 
@@ -154,6 +236,11 @@
     ticking = true;
     window.requestAnimationFrame(() => {
       sync();
+      dropdowns.forEach((details) => {
+        if (details.open) {
+          placeMenu(details);
+        }
+      });
       ticking = false;
     });
   };

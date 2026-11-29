@@ -75,7 +75,7 @@ $pairs      = $pairPoints > 0 ? (int) floor($points / $pairPoints) : 0;
                             </div>
                             <div class="form-text mb-0">
                               Off by default. The package stream's master switch on
-                              <a href="<?= e(url('admin/settings#settings-commissions')) ?>">Commissions</a>
+                              <a href="<?= e(url('admin/settings#settings-commissions-package-binary')) ?>">Package binary</a>
                               must also be on before anything is paid.
                             </div>
 <?php if (has_error('binary_enabled')): ?>

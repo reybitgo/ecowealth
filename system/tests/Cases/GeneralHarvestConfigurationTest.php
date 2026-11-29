@@ -58,7 +58,7 @@ $form = static function (string $html, string $id): string {
 
 /** The Commissions card of a freshly rendered page. */
 $commissions = static function () use ($renderPage, $form): string {
-    return $form($renderPage(), 'settings-commissions');
+    return $form($renderPage(), 'settings-commissions-general-harvest');
 };
 
 /** The General Harvest sub-block of the Commissions card. */
@@ -157,19 +157,19 @@ $validate = static function (array $changes = []) use ($posted, $sectionMethod):
 
     $errors = Validator::check(
         $input,
-        $sectionMethod('sectionRules', 'commissions'),
-        $sectionMethod('sectionLabels', 'commissions')
+        $sectionMethod('sectionRules', 'commissions-general-harvest'),
+        $sectionMethod('sectionLabels', 'commissions-general-harvest')
     );
 
     $cross = new ReflectionMethod(AdminSettingsController::class, 'sectionCrossFieldErrors');
     $cross->setAccessible(true);
 
-    return array_merge($errors, $cross->invoke(null, 'commissions', $input));
+    return array_merge($errors, $cross->invoke(null, 'commissions-general-harvest', $input));
 };
 
 /** Apply one card payload through the real controller path. */
 $apply = static function (array $changes = []) use ($posted): array {
-    return (new AdminSettingsController())->applySection('commissions', $posted($changes));
+    return (new AdminSettingsController())->applySection('commissions-general-harvest', $posted($changes));
 };
 
 /** The stored General Harvest ladder as `level => amount`. */
@@ -188,11 +188,11 @@ $GLOBALS['__p21bToggles'] = [];
 
 $fieldKeys = new ReflectionMethod(AdminSettingsController::class, 'sectionKeys');
 $fieldKeys->setAccessible(true);
-$GLOBALS['__p21bKeys'] = $fieldKeys->invoke(null, 'commissions');
+$GLOBALS['__p21bKeys'] = $fieldKeys->invoke(null, 'commissions-general-harvest');
 
 $toggleKeys = new ReflectionMethod(AdminSettingsController::class, 'sectionToggles');
 $toggleKeys->setAccessible(true);
-$GLOBALS['__p21bToggles'] = $toggleKeys->invoke(null, 'commissions');
+$GLOBALS['__p21bToggles'] = $toggleKeys->invoke(null, 'commissions-general-harvest');
 
 /** The General Harvest keys inside the Commissions catalogue. */
 $ghKeys = static fn (): array => array_values(array_filter(
@@ -254,8 +254,8 @@ return [
         assert_true($card !== '', 'the Commissions form renders');
         assert_true($html !== '', 'the General Harvest sub-block renders');
 
-        assert_contains('General Harvest bonus', $html, 'the sub-block heading');
-        assert_contains('One board · levels 1–10', $html);
+        assert_contains('General Harvest bonus', $card, 'the card heading');
+        assert_contains('One board · levels 1–10', $card, 'the card badge');
         assert_contains('One board for the whole network', $html, 'the card explains the board');
         assert_contains('minus one', $html, 'the node is the position minus one');
         assert_contains('never depends on purchases, rank or the month', $html);
@@ -702,7 +702,7 @@ return [
 
         assert_same([], $again['changes'], 'nothing moved');
         assert_same(false, $again['general_ladder']['changed'], 'the General Harvest ladder did not move');
-        assert_same(false, $again['ladder']['changed'], 'the Team Harvest ladder did not move');
+        assert_same(null, $again['ladder'], 'the General Harvest card never touches the Team Harvest ladder');
         assert_same($againBefore, $lastAudit(), 'no audit row for an unchanged save');
 
         /* A knobs-only save has no level change in the payload. */
@@ -847,7 +847,7 @@ return [
 
         $partial['general_harvest_enabled'] = '1';
 
-        $result = $controller->applySection('commissions', $partial);
+        $result = $controller->applySection('commissions-general-harvest', $partial);
 
         assert_same([], $result['errors']);
         assert_same('1', setting('general_harvest_enabled'));
@@ -863,7 +863,7 @@ return [
             }
         }
 
-        $result = $controller->applySection('commissions', $partial2);
+        $result = $controller->applySection('commissions-general-harvest', $partial2);
 
         assert_same([], $result['errors']);
         assert_same($reference(), $storedLadder(), 'the General Harvest ladder is still intact');
@@ -871,7 +871,7 @@ return [
         /* An explicit empty array *is* a submission: it clears the ladder. */
         $partial2[GeneralHarvestLevel::AMOUNT_FIELD] = [];
 
-        $cleared = $controller->applySection('commissions', $partial2);
+        $cleared = $controller->applySection('commissions-general-harvest', $partial2);
 
         assert_same([], $cleared['errors'], 'the switch is off, so an all-zero ladder is legal');
         assert_same(array_fill(1, 10, 0.0), $storedLadder(), 'an explicit empty submission clears all ten rows');
@@ -893,14 +893,14 @@ return [
 
         unset($partial[GeneralHarvestLevel::DEPTH_KEY]);
 
-        $kept = $controller->applySection('commissions', $partial);
+        $kept = $controller->applySection('commissions-general-harvest', $partial);
 
         assert_same([], $kept['errors'], 'a post without the depth validates');
         assert_same('10', setting(GeneralHarvestLevel::DEPTH_KEY), 'the stored depth survives');
         assert_same(['enabled'], array_keys($kept['general_ladder']['changes']), 'only the switch moved');
 
         /* A depth that is present but empty is a submission: `required`. */
-        $blank = $controller->applySection('commissions', $posted([
+        $blank = $controller->applySection('commissions-general-harvest', $posted([
             'general_harvest_enabled'    => '0',
             GeneralHarvestLevel::DEPTH_KEY => '',
         ]));
@@ -1683,7 +1683,7 @@ return [
             static fn (string $key): bool => str_starts_with($key, 'general_harvest_')
         )));
 
-        $rules = $sectionMethod('sectionRules', 'commissions');
+        $rules = $sectionMethod('sectionRules', 'commissions-general-harvest');
 
         assert_same('required|integer|gte:1|lte:10', $rules['general_harvest_max_levels']);
         assert_same(GeneralHarvestLevel::AMOUNT_RULE, $rules['general_harvest_amounts.1']);
@@ -1719,7 +1719,7 @@ return [
             $payload[GeneralHarvestLevel::AMOUNT_FIELD . '.' . $level] = null;
         }
 
-        $result = (new AdminSettingsController())->applySection('commissions', $payload);
+        $result = (new AdminSettingsController())->applySection('commissions-general-harvest', $payload);
 
         assert_same([], $result['errors'], 'a null is the absence of the field, not a refused value');
         assert_same($stored, GeneralHarvestLevel::amounts(), 'the ten rows survive the save');

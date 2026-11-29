@@ -60,7 +60,7 @@ $pairValue     = round($pairPoints * $pairPct / 100, 2);
                             </div>
                             <div class="form-text mb-0">
                               Off by default. The global stream switch on
-                              <a href="<?= e(url('admin/settings#settings-commissions')) ?>">Commissions</a>
+                              <a href="<?= e(url('admin/settings#settings-commissions-product-binary')) ?>">Product binary</a>
                               must be on as well — both have to be on for anything to be paid.
                             </div>
 <?php if (has_error('binary_enabled')): ?>

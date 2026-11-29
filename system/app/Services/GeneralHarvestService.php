@@ -1376,24 +1376,25 @@ final class GeneralHarvestService
      * **recorded** — as `baseline`, not as paid — so `settled_n` is a
      * position count and not a money count (§12.6 Rule 9).
      *
-     * The CLI is the only entry point (Rule 2): there is no web action and
-     * no settings-page button, so there is no URL to authenticate and no
-     * stale form that could arm an old queue.
+     * Two entry points share this one implementation: the CLI job
+     * (`bin/general_harvest_arm.php`, trigger `cli`, no actor) and the
+     * superadmin Settings card (`POST /admin/settings/harvest`, trigger
+     * `web`, actor = the signed-in staff row). The card exists for shared
+     * hosting where a terminal is unavailable; it computes the same plan,
+     * takes the same lock, writes the same rows and audits the same action.
+     * The card also sends a fingerprint of the queue and the ladder, so a
+     * stale form is refused before anything is written.
      *
-     * @param array<string, mixed>|null $actor the staff row, when a test passes one;
+     * @param array<string, mixed>|null $actor the staff row, when a test or the web card passes one;
      *                                         the CLI has no session, so it arms as the system
+     * @param string $trigger `cli` or `web`; recorded in the audit meta
      * @return array{armed:bool, dry_run:bool, n:int, rows:int, excluded:float,
      *               per_level:array<int, int>, amounts:array<int, float>,
      *               preview:list<array<string, mixed>>, armed_at:?string, audit_id:?int}
      */
-    public function arm(bool $dryRun = false, ?array $actor = null): array
+    public function arm(bool $dryRun = false, ?array $actor = null, string $trigger = 'cli'): array
     {
-        if (PHP_SAPI !== 'cli') {
-            throw GeneralHarvestException::state(
-                'The General Harvest arm is a CLI job (php bin/general_harvest_arm.php);'
-                    . ' it has no web entry and no settings-page button (plan §14.3 Rule 2).'
-            );
-        }
+        $trigger = $trigger === 'web' ? 'web' : 'cli';
 
         if (!$this->acquireLock()) {
             throw GeneralHarvestException::state(
@@ -1456,7 +1457,7 @@ final class GeneralHarvestService
                     'subject_type' => self::SUBJECT,
                     'subject_id'   => GeneralHarvestBoard::SINGLETON_ID,
                     'meta'         => [
-                        'trigger'   => 'cli',
+                        'trigger'   => $trigger,
                         'dry_run'   => false,
                         'n'         => $plan['n'],
                         'rows'      => $written,

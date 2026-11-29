@@ -49,7 +49,7 @@ $renderSettings = static function (array $overrides = []): string {
 };
 
 $commissionsCard = static function () use ($renderSettings): string {
-    $pattern = '/<form\b[^>]*\bid="settings-commissions"[^>]*>(.*?)<\/form>/s';
+    $pattern = '/<form\b[^>]*\bid="settings-commissions-package-binary"[^>]*>(.*?)<\/form>/s';
 
     preg_match($pattern, $renderSettings(), $m);
 
@@ -484,7 +484,7 @@ return [
 
     /* ---------- Settings card (P23B-T11) ---------- */
 
-    'P23B-T11 settings card: master switch and qualification toggle under product binary' => function () use ($commissionsCard): void {
+    'P23B-T11 settings card: master switch and qualification toggle under product binary' => function () use ($commissionsCard, $renderSettings): void {
         test_signed_in_as(test_user('p23b_t11_admin', 'admin'));
 
         $html = $commissionsCard();
@@ -494,10 +494,12 @@ return [
         assert_contains('name="package_binary_requires_package"', $html, 'the qualification toggle input renders');
         assert_not_contains('name="package_binary_ledger_since"', $html, 'the baseline is never rendered');
 
-        /* The package block sits under the product binary block. */
+        /* The package card sits under the product binary card. */
+        $page = $renderSettings();
+
         assert_true(
-            strpos($html, 'Product binary') < strpos($html, 'Package binary'),
-            'the product block comes before the package block'
+            strpos($page, 'id="settings-commissions-product-binary"') < strpos($page, 'id="settings-commissions-package-binary"'),
+            'the product card comes before the package card'
         );
 
         /* Default: master off, qualification on. */

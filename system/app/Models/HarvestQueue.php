@@ -742,9 +742,15 @@ final class HarvestQueue
      * the rows it creates and the baseline instant; the audit row is part
      * of it, so a crash leaves no half-seeded queue (§14.8).
      *
+     * `$actor` is null for the CLI job (the audit row says `system`) and
+     * the signed-in staff row for the superadmin Settings card, so the
+     * trail names who pressed the button. The card never passes `$force`:
+     * appending to a non-empty queue stays a reviewed CLI act.
+     *
+     * @param array<string, mixed>|null $actor
      * @return array<string, mixed>
      */
-    public function seed(bool $dryRun = false, bool $byId = false, bool $force = false): array
+    public function seed(bool $dryRun = false, bool $byId = false, bool $force = false, ?array $actor = null): array
     {
         $started = microtime(true);
         $gate    = $this->rawGate();
@@ -905,10 +911,12 @@ final class HarvestQueue
 
                 AuditLog::record([
                     'action'       => self::AUDIT_SEED,
-                    'actor_role'   => 'system',
+                    'actor_id'     => $actor === null ? null : (int) ($actor['id'] ?? 0),
+                    'actor_role'   => $actor === null ? 'system' : (string) ($actor['role'] ?? 'admin'),
                     'subject_type' => 'harvest_queue',
                     'subject_id'   => null,
                     'meta'         => [
+                        'trigger'   => $actor === null ? 'cli' : 'web',
                         'gate'      => $gate,
                         'order'     => $summary['order'],
                         'inserted'  => $inserted,

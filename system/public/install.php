@@ -960,6 +960,14 @@ function install_render_report(array $context): void
                 ); ?>
             <?php endif; ?>
 
+            <p class="dbt-hint dbt-mt-2">
+                <strong>Next step — prepare the harvest streams.</strong>
+                Both ship unseeded and unarmed. After signing in as the <strong>superadmin</strong>, open
+                <a href="<?= install_e(url('admin/settings#harvest-go-live')) ?>">Settings &rarr; Harvest go-live</a>
+                and press <em>Seed the queue</em>, then <em>Arm the board</em>. The card shows a dry run
+                before each press; this installer does neither by itself.
+            </p>
+
             <div class="dbt-stats dbt-mt-3">
                 <?php foreach ($countLabels as $key => $label): ?>
                     <div class="dbt-stat">

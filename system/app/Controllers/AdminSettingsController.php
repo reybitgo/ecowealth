@@ -773,6 +773,12 @@ final class AdminSettingsController
         'windows'    => 'Payment windows',
         'fulfilment' => 'Fulfilment & invoices',
         'commissions' => 'Commissions',
+        'commissions-repeat' => 'Repeat-purchase bonus',
+        'commissions-royalty' => 'Royalty bonus',
+        'commissions-team-harvest' => 'Team Harvest bonus',
+        'commissions-general-harvest' => 'General Harvest bonus',
+        'commissions-product-binary' => 'Product binary',
+        'commissions-package-binary' => 'Package binary',
         'transfers'  => 'Transfers',
     ];
 
@@ -786,7 +792,14 @@ final class AdminSettingsController
             return;
         }
 
-        View::page('admin', 'admin/settings/index', $this->settingsContext() + [
+        /* The go-live card is outside the held live regions (its actions
+         * are irreversible, so it never refreshes under the operator), and
+         * its dry runs are computed only for the page render — the JSON
+         * feed calls settingsContext() directly and must stay cheap. */
+        $context = $this->settingsContext();
+        $context['harvest_go_live'] = $this->harvestGoLiveContext();
+
+        View::page('admin', 'admin/settings/index', $context + [
             'page_title'  => 'Settings',
             'current_nav' => 'admin.settings',
             'page_css'    => ['assets/css/orders.css'],
@@ -856,6 +869,262 @@ final class AdminSettingsController
             'maintenance_mode'  => setting_bool('maintenance_mode', false),
             'manual_open'       => $this->manualMethodsConfigured(),
         ];
+    }
+
+    /**
+     * The Harvest go-live card's read model: both states, both dry runs,
+     * both stale-form fingerprints and whether this admin may run them.
+     *
+     * The two jobs are irreversible and order-sensitive (seed → arm →
+     * enable), so the card shows exactly what each press would write before
+     * the operator confirms it. Nothing here writes: both previews call the
+     * same services with their dry-run flag set.
+     *
+     * @return array<string, mixed>
+     */
+    public function harvestGoLiveContext(): array
+    {
+        try {
+            $queue  = new HarvestQueue();
+            $stats  = $queue->stats();
+            $board  = GeneralHarvestBoard::status();
+            $queueN = GeneralHarvestBoard::queueN();
+
+            $seeded  = $queue->seeded();
+            $armed   = (bool) ($board['armed'] ?? false);
+            $gapless = (bool) ($queueN['gapless'] ?? true);
+
+            $seedPreview = null;
+            $seedError   = '';
+            $seedBlocked = !$seeded && (int) $stats['queued'] > 0;
+
+            if (!$seeded) {
+                if ($seedBlocked) {
+                    $seedError = 'The queue already holds ' . number_format((int) $stats['queued'])
+                        . ' position(s) but has no baseline. A web seed refuses a non-empty queue;'
+                        . ' use bin/harvest_queue_seed.php --force only after reviewing its diff.';
+                } else {
+                    $preview = $queue->seed(true);
+
+                    if (($preview['ok'] ?? false) === true) {
+                        $seedPreview = $preview;
+                    } else {
+                        $seedError = (string) ($preview['message'] ?? 'The seed preview could not be computed.');
+                    }
+                }
+            }
+
+            $armPreview = null;
+            $armError   = '';
+
+            if ($seeded && !$armed) {
+                if (!$gapless) {
+                    $armError = 'The queue is not gapless (count ' . number_format((int) $stats['queued'])
+                        . ', highest position ' . number_format((int) $queueN['max_id'])
+                        . '): repair it before arming.';
+                } elseif ((bool) ($board['enabled'] ?? false)) {
+                    $armError = 'Switch the General Harvest stream off in the Commissions card before arming.';
+                } else {
+                    try {
+                        $armPreview = (new GeneralHarvestService())->arm(true);
+                    } catch (GeneralHarvestException $e) {
+                        $armError = $e->getMessage();
+                    }
+                }
+            }
+
+            return [
+                'available'       => true,
+                'can_run'         => is_superadmin(),
+                'seeded'          => $seeded,
+                'armed'           => $armed,
+                'marker'          => $queue->baseline(),
+                'queue'           => (int) $stats['queued'],
+                'queue_n'         => (int) $queueN['n'],
+                'max_id'          => (int) $queueN['max_id'],
+                'gapless'         => $gapless,
+                'team_enabled'    => TeamHarvestLevel::enabled(),
+                'general_enabled' => (bool) ($board['enabled'] ?? false),
+                'gate'            => TeamHarvestLevel::qualifyDirects(),
+                'baseline_n'      => $board['baseline_n'] ?? null,
+                'armed_at'        => (string) ($board['armed_at'] ?? ''),
+                'settled_n'       => (int) ($board['settled_n'] ?? 0),
+                'seed_preview'    => $seedPreview,
+                'seed_error'      => $seedError,
+                'seed_blocked'    => $seedBlocked,
+                'arm_preview'     => $armPreview,
+                'arm_error'       => $armError,
+                'fingerprint_seed' => $this->harvestFingerprint('seed'),
+                'fingerprint_arm'  => $this->harvestFingerprint('arm'),
+            ];
+        } catch (Throwable $e) {
+            error_log('[ecowealth] harvest go-live context failed: ' . $e->getMessage());
+
+            return [
+                'available' => false,
+                'error'     => 'The Harvest state could not be read. Check the Team Harvest and General Harvest tables.',
+            ];
+        }
+    }
+
+    /**
+     * A fingerprint of everything a press depends on: the two states, the
+     * queue shape, the gate and the frozen ladder. The card submits it; a
+     * POST whose fingerprint no longer matches is refused before either
+     * service is called, so a stale tab can never arm a different queue.
+     */
+    private function harvestFingerprint(string $action): string
+    {
+        $queue  = new HarvestQueue();
+        $stats  = $queue->stats();
+        $board  = GeneralHarvestBoard::status();
+        $queueN = GeneralHarvestBoard::queueN();
+
+        $payload = [
+            'action'  => $action,
+            'seeded'  => $queue->seeded(),
+            'armed'   => (bool) ($board['armed'] ?? false),
+            'enabled' => (bool) ($board['enabled'] ?? false),
+            'queue'   => (int) $stats['queued'],
+            'n'       => (int) $queueN['n'],
+            'max_id'  => (int) $queueN['max_id'],
+            'gate'    => TeamHarvestLevel::qualifyDirects(),
+            'amounts' => GeneralHarvestLevel::amounts(),
+        ];
+
+        return hash('sha256', (string) json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * POST /admin/settings/harvest — the two idempotent go-live actions.
+     *
+     * The route is superadmin-only. State is read first: when the action is
+     * already done the request returns a plain information message and
+     * writes nothing, so pressing the same button twice is harmless. Only a
+     * press that will actually run needs the typed phrase and a matching
+     * stale-form fingerprint.
+     *
+     * @param array<string, string> $params
+     */
+    public function harvest(array $params = []): void
+    {
+        require_superadmin();
+
+        $back   = 'admin/settings#harvest-go-live';
+        $action = strtolower(trim(Request::string('action')));
+
+        if (!in_array($action, ['seed', 'arm'], true)) {
+            flash_set('danger', 'Unknown Harvest action.');
+            redirect($back);
+        }
+
+        try {
+            $queue  = new HarvestQueue();
+            $stats  = $queue->stats();
+            $board  = GeneralHarvestBoard::status();
+            $seeded = $queue->seeded();
+            $armed  = (bool) ($board['armed'] ?? false);
+
+            /* Idempotent no-op: report the state, never re-run the job. */
+            if ($seeded && $armed) {
+                flash_set('info', sprintf(
+                    'Harvest is already seeded (baseline %s; %s position(s)) and armed (N0 = %s on %s). Nothing was changed.',
+                    (string) $queue->baseline(),
+                    number_format((int) $stats['queued']),
+                    number_format((int) ($board['baseline_n'] ?? 0)),
+                    format_datetime($board['armed_at'] ?? '')
+                ));
+                redirect($back);
+            }
+
+            if ($action === 'seed' && $seeded) {
+                flash_set('info', sprintf(
+                    'The Harvest queue is already seeded (baseline %s; %s position(s)). Nothing was changed.',
+                    (string) $queue->baseline(),
+                    number_format((int) $stats['queued'])
+                ));
+                redirect($back);
+            }
+
+            if ($action === 'arm' && $armed) {
+                flash_set('info', sprintf(
+                    'The General Harvest board is already armed (N0 = %s on %s). Nothing was changed.',
+                    number_format((int) ($board['baseline_n'] ?? 0)),
+                    format_datetime($board['armed_at'] ?? '')
+                ));
+                redirect($back);
+            }
+
+            $phrase = $action === 'seed' ? 'SEED' : 'ARM';
+
+            if (strcasecmp(trim(Request::string('confirm')), $phrase) !== 0) {
+                flash_set('danger', sprintf(
+                    'Type %s into the confirmation field to %s. Nothing was changed.',
+                    $phrase,
+                    $action === 'seed' ? 'seed the queue' : 'arm the board'
+                ));
+                redirect($back);
+            }
+
+            if (!hash_equals($this->harvestFingerprint($action), trim(Request::string('fingerprint')))) {
+                flash_set('warning', 'The Harvest state changed while this page was open. Review the new preview and press the button again. Nothing was changed.');
+                redirect($back);
+            }
+
+            if ($action === 'seed') {
+                if ($armed) {
+                    flash_set('warning', 'The board is already armed; the queue cannot be seeded after its baseline. Nothing was changed.');
+                    redirect($back);
+                }
+
+                if ((int) $stats['queued'] > 0) {
+                    flash_set('warning', 'The queue already holds ' . number_format((int) $stats['queued'])
+                        . ' position(s). A web seed refuses a non-empty queue; use bin/harvest_queue_seed.php --force after reviewing its diff. Nothing was changed.');
+                    redirect($back);
+                }
+
+                $result = $queue->seed(false, false, false, auth_user());
+
+                if (($result['ok'] ?? false) !== true) {
+                    flash_set('warning', (string) ($result['message'] ?? 'The seed refused. Nothing was changed.'));
+                    redirect($back);
+                }
+
+                flash_set('success', sprintf(
+                    'Queue seeded: %s position(s) added, %s member(s) hold the gate; baseline %s. The stream switches were not touched — turn Team Harvest on in the Commissions card when ready.',
+                    number_format((int) ($result['inserted'] ?? 0)),
+                    number_format((int) ($result['members'] ?? 0)),
+                    (string) ($result['instant'] ?? '')
+                ));
+                redirect($back);
+            }
+
+            if (!$seeded) {
+                flash_set('warning', 'Seed the Team Harvest queue before arming the board. Nothing was changed.');
+                redirect($back);
+            }
+
+            if ((bool) ($board['enabled'] ?? false)) {
+                flash_set('warning', 'Switch the General Harvest stream off in the Commissions card before arming. Nothing was changed.');
+                redirect($back);
+            }
+
+            $result = (new GeneralHarvestService())->arm(false, auth_user(), 'web');
+
+            flash_set('success', sprintf(
+                'General Harvest board armed: N0 = %s, %s baseline row(s), %s recorded and never paid. The stream switches were not touched — turn General Harvest on in the Commissions card when ready.',
+                number_format((int) ($result['n'] ?? 0)),
+                number_format((int) ($result['rows'] ?? 0)),
+                money((float) ($result['excluded'] ?? 0))
+            ));
+        } catch (GeneralHarvestException $e) {
+            flash_set('warning', $e->getMessage() . ' Nothing was changed.');
+        } catch (Throwable $e) {
+            error_log('[ecowealth] harvest go-live action failed: ' . $e->getMessage());
+            flash_set('danger', 'The Harvest action could not run. Nothing was changed.');
+        }
+
+        redirect($back);
     }
 
     /**
@@ -937,17 +1206,29 @@ final class AdminSettingsController
                     'settings'           => $data['settings'],
                     'commission_fields'  => $data['commission_fields'],
                     'commission_toggles' => $data['commission_toggles'],
-                    'repeat_fields'      => $data['repeat_fields'],
-                    'repeat_toggles'     => $data['repeat_toggles'],
-                    'royalty_fields'     => $data['royalty_fields'],
-                    'royalty_toggles'    => $data['royalty_toggles'],
-                    'royalty_ladder'     => $data['royalty_ladder'],
+                ]),
+                'settings-commissions-repeat' => View::capture('admin/settings/_commissions_repeat', [
+                    'settings'       => $data['settings'],
+                    'repeat_fields'  => $data['repeat_fields'],
+                    'repeat_toggles' => $data['repeat_toggles'],
+                ]),
+                'settings-commissions-royalty' => View::capture('admin/settings/_commissions_royalty', [
+                    'settings'        => $data['settings'],
+                    'royalty_fields'  => $data['royalty_fields'],
+                    'royalty_toggles' => $data['royalty_toggles'],
+                    'royalty_ladder'  => $data['royalty_ladder'],
+                ]),
+                'settings-commissions-team-harvest' => View::capture('admin/settings/_team_harvest', [
+                    'settings'             => $data['settings'],
                     'team_harvest_fields'  => $data['team_harvest_fields'],
                     'team_harvest_toggles' => $data['team_harvest_toggles'],
                     'team_harvest_amounts' => $data['team_harvest_amounts'],
                     'team_harvest_ladder'  => $data['team_harvest_ladder'],
                     'team_harvest_status'  => $data['team_harvest_status'],
                     'team_harvest_preset'  => $data['team_harvest_preset'],
+                ]),
+                'settings-commissions-general-harvest' => View::capture('admin/settings/_general_harvest', [
+                    'settings'                  => $data['settings'],
                     'general_harvest_fields'    => $data['general_harvest_fields'],
                     'general_harvest_toggles'   => $data['general_harvest_toggles'],
                     'general_harvest_amounts'   => $data['general_harvest_amounts'],
@@ -955,11 +1236,17 @@ final class AdminSettingsController
                     'general_harvest_positions' => $data['general_harvest_positions'],
                     'general_harvest_board'     => $data['general_harvest_board'],
                     'general_harvest_preset'    => $data['general_harvest_preset'],
-                    'binary_fields'  => $data['binary_fields'],
-                    'binary_toggles' => $data['binary_toggles'],
+                ]),
+                'settings-commissions-product-binary' => View::capture('admin/settings/_commissions_product_binary', [
+                    'settings'         => $data['settings'],
+                    'binary_fields'    => $data['binary_fields'],
+                    'binary_toggles'   => $data['binary_toggles'],
                     'binary_readiness' => $data['binary_readiness'],
-                    'package_binary_fields'  => $data['package_binary_fields'],
-                    'package_binary_toggles' => $data['package_binary_toggles'],
+                ]),
+                'settings-commissions-package-binary' => View::capture('admin/settings/_commissions_package_binary', [
+                    'settings'                 => $data['settings'],
+                    'package_binary_fields'    => $data['package_binary_fields'],
+                    'package_binary_toggles'   => $data['package_binary_toggles'],
                     'package_binary_readiness' => $data['package_binary_readiness'],
                 ]),
                 'settings-transfers' => View::capture('admin/settings/_transfers', [
@@ -1015,13 +1302,19 @@ final class AdminSettingsController
          * no such array at all (an older form, a script that only flips a
          * switch) leaves that ladder alone rather than clearing it: only an
          * explicit empty/filled array is a submission. */
-        if ($section === 'commissions') {
-            foreach ([TeamHarvestLevel::AMOUNT_FIELD, GeneralHarvestLevel::AMOUNT_FIELD] as $ladder) {
-                $amounts = Request::post($ladder);
+        if ($section === 'commissions-team-harvest') {
+            $amounts = Request::post(TeamHarvestLevel::AMOUNT_FIELD);
 
-                if (is_array($amounts)) {
-                    $posted[$ladder] = $amounts;
-                }
+            if (is_array($amounts)) {
+                $posted[TeamHarvestLevel::AMOUNT_FIELD] = $amounts;
+            }
+        }
+
+        if ($section === 'commissions-general-harvest') {
+            $amounts = Request::post(GeneralHarvestLevel::AMOUNT_FIELD);
+
+            if (is_array($amounts)) {
+                $posted[GeneralHarvestLevel::AMOUNT_FIELD] = $amounts;
             }
 
             /* The General Harvest depth is preserved when a card save does
@@ -1094,11 +1387,12 @@ final class AdminSettingsController
      * that decides whether the card is valid and what it writes lives
      * here.
      *
-     * The Commissions card adds one wrinkle: its two Harvest ladders are
-     * not settings rows but the ten rows of `team_harvest_levels` and
+     * The two Harvest cards add one wrinkle: each ladder is not settings
+     * rows but the ten rows of `team_harvest_levels` or
      * `general_harvest_levels`, so the write happens in **one transaction**
-     * — the knobs, the twenty amounts and every audit row commit together
-     * or not at all (plan §6 Rule 3/4, §15.1, P20B-T14, P21B-T2/T4).
+     * — the knobs, the ten amounts and every audit row commit together or
+     * not at all (plan §6 Rule 3/4, §15.1, P20B-T14, P21B-T2/T4). Each
+     * card keeps the other ladder untouched.
      *
      * @param array<string, mixed> $posted the card's raw request fields
      * @return array{
@@ -1128,13 +1422,15 @@ final class AdminSettingsController
          * older form, a script that only flips a switch — keeps that stored
          * ladder, so a partial save can never clear an operator's
          * configuration. Each ladder is preserved independently. */
-        if ($section === 'commissions') {
+        if ($section === 'commissions-team-harvest') {
             if (!self::teamHarvestAmountsSubmitted($posted)) {
                 foreach (TeamHarvestLevel::forForm(TeamHarvestLevel::amounts()) as $level => $stored) {
                     $input[TeamHarvestLevel::AMOUNT_FIELD . '.' . $level] = $stored;
                 }
             }
+        }
 
+        if ($section === 'commissions-general-harvest') {
             if (!self::generalHarvestAmountsSubmitted($posted)) {
                 foreach (GeneralHarvestLevel::forForm(GeneralHarvestLevel::amounts()) as $level => $stored) {
                     $input[GeneralHarvestLevel::AMOUNT_FIELD . '.' . $level] = $stored;
@@ -1195,7 +1491,7 @@ final class AdminSettingsController
         try {
             /* Each ladder's before/after includes its own knobs (§15.4), so
              * they are read before the settings writes land. */
-            if ($section === 'commissions') {
+            if ($section === 'commissions-team-harvest') {
                 $teamBefore = self::teamHarvestStored();
                 $teamAfter  = self::teamHarvestPosted($input);
                 $teamDiff   = self::teamHarvestDiff($teamBefore, $teamAfter);
@@ -1206,7 +1502,9 @@ final class AdminSettingsController
                     'after'   => $teamAfter,
                     'changes' => $teamDiff,
                 ];
+            }
 
+            if ($section === 'commissions-general-harvest') {
                 $ghBefore = self::generalHarvestStored();
                 $ghAfter  = self::generalHarvestPosted($input);
                 $ghDiff   = self::generalHarvestDiff($ghBefore, $ghAfter);
@@ -1472,25 +1770,28 @@ final class AdminSettingsController
             foreach (self::COMMISSION_FIELDS as $field) {
                 $keys[] = (string) $field['key'];
             }
+        }
 
-            /* The repeat-purchase numbers live on the same card, in their
-             * own sub-block (plan §13.5). `unilevel_ledger_since` is not in
-             * this list: it is never operator-editable. */
+        /* The repeat-purchase card (17B/18). `unilevel_ledger_since` is not
+         * in this list: it is never operator-editable. */
+        if ($section === 'commissions-repeat') {
             foreach (self::REPEAT_FIELDS as $field) {
                 $keys[] = (string) $field['key'];
             }
+        }
 
-            /* The Royalty ladder (plan §6, 19B): four requirements,
-             * three quotas and six rates. `royalty_ledger_since` is not
-             * here either. */
+        /* The Royalty card (19B): four requirements, three quotas and six
+         * rates. `royalty_ledger_since` is not here either. */
+        if ($section === 'commissions-royalty') {
             foreach (self::ROYALTY_FIELDS as $field) {
                 $keys[] = (string) $field['key'];
             }
+        }
 
-            /* The Team Harvest block (plan §6, 20B): the gate, the depth and
-             * the ten amounts. `team_harvest_ledger_since` is the seed's
-             * proof (D-04) and is never operator-editable, so it is not in
-             * this list. */
+        /* The Team Harvest card (20B): the gate, the depth and the ten
+         * amounts. `team_harvest_ledger_since` is the seed's proof (D-04)
+         * and is never operator-editable. */
+        if ($section === 'commissions-team-harvest') {
             foreach (self::TEAM_HARVEST_FIELDS as $field) {
                 $keys[] = (string) $field['key'];
             }
@@ -1498,10 +1799,12 @@ final class AdminSettingsController
             foreach (self::TEAM_HARVEST_AMOUNTS as $field) {
                 $keys[] = (string) $field['key'];
             }
+        }
 
-            /* The General Harvest block (plan §6 Phase 21B): the payable
-             * depth and the ten amounts. The switch is a toggle and the two
-             * board numbers are state, never fields (§13.2, §13.5). */
+        /* The General Harvest card (21B): the payable depth and the ten
+         * amounts. The switch is a toggle and the two board numbers are
+         * state, never fields (§13.2, §13.5). */
+        if ($section === 'commissions-general-harvest') {
             foreach (self::GENERAL_HARVEST_FIELDS as $field) {
                 $keys[] = (string) $field['key'];
             }
@@ -1509,30 +1812,19 @@ final class AdminSettingsController
             foreach (self::GENERAL_HARVEST_AMOUNTS as $field) {
                 $keys[] = (string) $field['key'];
             }
+        }
 
-            /* The Product binary block (Phase 22B, plan §14.4): the master
-             * switch first, then the five knobs, then the remaining toggles.
-             * `binary_ledger_since` is the reconciliation baseline and is
-             * never operator-editable. */
-            $keys[] = 'binary_enabled';
-
+        /* The Product binary card (22B): the five knobs; its four switches
+         * are in BINARY_TOGGLES. `binary_ledger_since` is the reconciliation
+         * baseline and is never operator-editable. */
+        if ($section === 'commissions-product-binary') {
             foreach (self::BINARY_FIELDS as $field) {
                 $keys[] = (string) $field['key'];
             }
-
-            foreach (array_keys(self::BINARY_TOGGLES) as $key) {
-                if ((string) $key !== 'binary_enabled') {
-                    $keys[] = (string) $key;
-                }
-            }
-
-            /* The Package binary block (Phase 23B-S2, plan §12.4): the two
-             * toggles, master first. `package_binary_ledger_since` is the
-             * reconciliation baseline and is never operator-editable. */
-            foreach (array_keys(self::PACKAGE_BINARY_TOGGLES) as $key) {
-                $keys[] = (string) $key;
-            }
         }
+
+        /* The Package binary card (23B) has switches only;
+         * `package_binary_ledger_since` is never operator-editable. */
 
         if ($section === 'transfers') {
             foreach (self::TRANSFER_FIELDS as $field) {
@@ -1555,15 +1847,13 @@ final class AdminSettingsController
             ),
             'windows'    => ['shop_expiry_enabled'],
             'fulfilment' => ['shop_autocomplete_enabled'],
-            'commissions' => array_merge(
-                array_keys(self::COMMISSION_TOGGLES),
-                array_keys(self::REPEAT_TOGGLES),
-                array_keys(self::ROYALTY_TOGGLES),
-                array_keys(self::TEAM_HARVEST_TOGGLES),
-                array_keys(self::GENERAL_HARVEST_TOGGLES),
-                array_keys(self::BINARY_TOGGLES),
-                array_keys(self::PACKAGE_BINARY_TOGGLES)
-            ),
+            'commissions' => array_keys(self::COMMISSION_TOGGLES),
+            'commissions-repeat' => array_keys(self::REPEAT_TOGGLES),
+            'commissions-royalty' => array_keys(self::ROYALTY_TOGGLES),
+            'commissions-team-harvest' => array_keys(self::TEAM_HARVEST_TOGGLES),
+            'commissions-general-harvest' => array_keys(self::GENERAL_HARVEST_TOGGLES),
+            'commissions-product-binary' => array_keys(self::BINARY_TOGGLES),
+            'commissions-package-binary' => array_keys(self::PACKAGE_BINARY_TOGGLES),
             default      => [],
         };
     }
@@ -1598,12 +1888,16 @@ final class AdminSettingsController
      */
     private static function sectionCrossFieldErrors(string $section, array $input): array
     {
-        if ($section === 'commissions') {
-            return array_merge(
-                self::royaltyCrossFieldErrors($input),
-                self::teamHarvestCrossFieldErrors($input),
-                self::generalHarvestCrossFieldErrors($input)
-            );
+        if ($section === 'commissions-royalty') {
+            return self::royaltyCrossFieldErrors($input);
+        }
+
+        if ($section === 'commissions-team-harvest') {
+            return self::teamHarvestCrossFieldErrors($input);
+        }
+
+        if ($section === 'commissions-general-harvest') {
+            return self::generalHarvestCrossFieldErrors($input);
         }
 
         if ($section !== 'transfers') {

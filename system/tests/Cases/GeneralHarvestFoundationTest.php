@@ -1123,7 +1123,6 @@ return [
             '/app/Models/GeneralHarvestBoard.php',
             '/app/Controllers/AdminSettingsController.php',
             '/app/views/admin/settings/_general_harvest.php',
-            '/app/views/admin/settings/_commissions.php',
             '/app/views/admin/settings/index.php',
             /* 21C — the ledger (read + baseline only), the service and
              * the refusal type the arm job throws. */
@@ -1249,7 +1248,6 @@ return [
                 '/app/views/admin/members/show.php',
                 '/app/views/admin/reports/_general_harvest.php',
                 '/app/views/admin/reports/index.php',
-                '/app/views/admin/settings/_commissions.php',
                 '/app/views/admin/settings/_general_harvest.php',
                 '/app/views/admin/settings/index.php',
                 '/app/views/member/dashboard.php',

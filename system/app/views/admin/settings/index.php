@@ -55,6 +55,7 @@ declare(strict_types=1);
  * @var bool $autocomplete_enabled
  * @var bool $maintenance_mode
  * @var bool $manual_open
+ * @var array<string, mixed> $harvest_go_live
  * @var array{surface:string, enabled:bool, revision:int, etag:string, interval:int} $live
  */
 
@@ -94,6 +95,7 @@ $packageBinaryToggles = $package_binary_toggles ?? [];
 $packageBinaryReadiness = $package_binary_readiness ?? [];
 $transferFields   = $transfer_fields ?? [];
 $manualOpen       = (bool) ($manual_open ?? true);
+$harvestGoLive    = is_array($harvest_go_live ?? null) ? $harvest_go_live : [];
 
 $live = $live ?? [
     'surface'  => 'admin.settings',
@@ -276,44 +278,21 @@ $action = url('admin/settings');
                     </div>
                   </form>
 
-                  <!-- Commissions -->
+                  <!-- Commissions — the main referral rules -->
                   <form method="POST" action="<?= e($action) ?>" id="settings-commissions" class="card mb-6 settings-form">
                     <?= csrf_field() ?>
                     <input type="hidden" name="section" value="commissions" />
                     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                       <div>
                         <h5 class="mb-1">Commissions</h5>
-                        <p class="text-body-secondary small mb-0">Direct, unilevel, repeat-purchase, Royalty, Team Harvest, General Harvest and registration rules</p>
+                        <p class="text-body-secondary small mb-0">Referral bonuses and registration</p>
                       </div>
+                      <span class="badge bg-label-primary">Main</span>
                     </div>
 <?= View::capture('admin/settings/_commissions', [
     'settings'           => $settings,
     'commission_fields'  => $commissionFields,
     'commission_toggles' => $commissionToggles,
-    'repeat_fields'      => $repeatFields,
-    'repeat_toggles'     => $repeatToggles,
-    'royalty_fields'     => $royaltyFields,
-    'royalty_toggles'    => $royaltyToggles,
-    'royalty_ladder'     => $royaltyLadder,
-    'team_harvest_fields'  => $teamFields,
-    'team_harvest_toggles' => $teamToggles,
-    'team_harvest_amounts' => $teamAmounts,
-    'team_harvest_ladder'  => $teamLadder,
-    'team_harvest_status'  => $teamStatus,
-    'team_harvest_preset'  => $teamPreset,
-    'general_harvest_fields'    => $ghFields,
-    'general_harvest_toggles'   => $ghToggles,
-    'general_harvest_amounts'   => $ghAmounts,
-    'general_harvest_ladder'    => $ghLadder,
-    'general_harvest_positions' => $ghPositions,
-    'general_harvest_board'     => $ghBoard,
-    'general_harvest_preset'    => $ghPreset,
-    'binary_fields'  => $binaryFields,
-    'binary_toggles' => $binaryToggles,
-    'binary_readiness' => $binaryReadiness,
-    'package_binary_fields'  => $packageBinaryFields,
-    'package_binary_toggles' => $packageBinaryToggles,
-    'package_binary_readiness' => $packageBinaryReadiness,
 ]) ?>
                     <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
                       <span class="small text-body-secondary">
@@ -325,6 +304,185 @@ $action = url('admin/settings');
                       </button>
                     </div>
                   </form>
+
+                  <!-- Repeat-purchase bonus -->
+                  <form method="POST" action="<?= e($action) ?>" id="settings-commissions-repeat" class="card mb-6 settings-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="commissions-repeat" />
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="mb-1">Repeat-purchase bonus</h5>
+                        <p class="text-body-secondary small mb-0">Paid on every paid shop order, at each product's ladder</p>
+                      </div>
+                      <span class="badge bg-label-primary">Levels 1–10, per product</span>
+                    </div>
+<?= View::capture('admin/settings/_commissions_repeat', [
+    'settings'       => $settings,
+    'repeat_fields'  => $repeatFields,
+    'repeat_toggles' => $repeatToggles,
+]) ?>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <span class="small text-body-secondary">
+                        <i class="icon-base bx bx-repeat me-1"></i>
+                        Held until delivery plus the release delay; cancelling an order cancels its pending award.
+                      </span>
+                      <button type="submit" class="btn btn-primary" aria-label="Save repeat-purchase bonus settings">
+                        <i class="icon-base bx bx-save me-1"></i> Save settings
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Royalty bonus -->
+                  <form method="POST" action="<?= e($action) ?>" id="settings-commissions-royalty" class="card mb-6 settings-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="commissions-royalty" />
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="mb-1">Royalty bonus</h5>
+                        <p class="text-body-secondary small mb-0">Monthly override on the sponsor tree</p>
+                      </div>
+                      <span class="badge bg-label-primary">Monthly · 5 ranks</span>
+                    </div>
+<?= View::capture('admin/settings/_commissions_royalty', [
+    'settings'        => $settings,
+    'royalty_fields'  => $royaltyFields,
+    'royalty_toggles' => $royaltyToggles,
+    'royalty_ladder'  => $royaltyLadder,
+]) ?>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <span class="small text-body-secondary">
+                        <i class="icon-base bx bx-crown me-1"></i>
+                        Supervisor, Manager and Director only; a month already closed keeps its ladder.
+                      </span>
+                      <button type="submit" class="btn btn-primary" aria-label="Save royalty bonus settings">
+                        <i class="icon-base bx bx-save me-1"></i> Save settings
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Team Harvest bonus -->
+                  <form method="POST" action="<?= e($action) ?>" id="settings-commissions-team-harvest" class="card mb-6 settings-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="commissions-team-harvest" />
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="mb-1">Team Harvest bonus</h5>
+                        <p class="text-body-secondary small mb-0">A private 3&times;10 matrix per qualified member</p>
+                      </div>
+                      <span class="badge bg-label-primary">Levels 1–10 · 3×10 matrix</span>
+                    </div>
+<?= View::capture('admin/settings/_team_harvest', [
+    'settings'             => $settings,
+    'team_harvest_fields'  => $teamFields,
+    'team_harvest_toggles' => $teamToggles,
+    'team_harvest_amounts' => $teamAmounts,
+    'team_harvest_ladder'  => $teamLadder,
+    'team_harvest_status'  => $teamStatus,
+    'team_harvest_preset'  => $teamPreset,
+]) ?>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <span class="small text-body-secondary">
+                        <i class="icon-base bx bx-group me-1"></i>
+                        A level pays once, when its block is full; saving never moves a member's position.
+                      </span>
+                      <button type="submit" class="btn btn-primary" aria-label="Save team harvest settings">
+                        <i class="icon-base bx bx-save me-1"></i> Save settings
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- General Harvest bonus -->
+                  <form method="POST" action="<?= e($action) ?>" id="settings-commissions-general-harvest" class="card mb-6 settings-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="commissions-general-harvest" />
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="mb-1">General Harvest bonus</h5>
+                        <p class="text-body-secondary small mb-0">One board for the whole network</p>
+                      </div>
+                      <span class="badge bg-label-primary">One board · levels 1–10</span>
+                    </div>
+<?= View::capture('admin/settings/_general_harvest', [
+    'settings'                  => $settings,
+    'general_harvest_fields'    => $ghFields,
+    'general_harvest_toggles'   => $ghToggles,
+    'general_harvest_amounts'   => $ghAmounts,
+    'general_harvest_ladder'    => $ghLadder,
+    'general_harvest_positions' => $ghPositions,
+    'general_harvest_board'     => $ghBoard,
+    'general_harvest_preset'    => $ghPreset,
+]) ?>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <span class="small text-body-secondary">
+                        <i class="icon-base bx bx-globe me-1"></i>
+                        Nothing pays until the board is armed in the Harvest go-live card below.
+                      </span>
+                      <button type="submit" class="btn btn-primary" aria-label="Save general harvest settings">
+                        <i class="icon-base bx bx-save me-1"></i> Save settings
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Product binary -->
+                  <form method="POST" action="<?= e($action) ?>" id="settings-commissions-product-binary" class="card mb-6 settings-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="commissions-product-binary" />
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="mb-1">Product binary</h5>
+                        <p class="text-body-secondary small mb-0">Placement tree over repeat-purchase points</p>
+                      </div>
+                      <span class="badge bg-label-<?= (string) ($settings['binary_enabled'] ?? '0') === '1' ? 'success' : 'secondary' ?>"><?= (string) ($settings['binary_enabled'] ?? '0') === '1' ? 'Configured — money engine arrives next' : 'Off — nothing pays' ?></span>
+                    </div>
+<?= View::capture('admin/settings/_commissions_product_binary', [
+    'settings'         => $settings,
+    'binary_fields'    => $binaryFields,
+    'binary_toggles'   => $binaryToggles,
+    'binary_readiness' => $binaryReadiness,
+]) ?>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <span class="small text-body-secondary">
+                        <i class="icon-base bx bx-git-branch me-1"></i>
+                        A product controls only its switch and its P.V.; no per-product pair size or rate.
+                      </span>
+                      <button type="submit" class="btn btn-primary" aria-label="Save product binary settings">
+                        <i class="icon-base bx bx-save me-1"></i> Save settings
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Package binary -->
+                  <form method="POST" action="<?= e($action) ?>" id="settings-commissions-package-binary" class="card mb-6 settings-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="section" value="commissions-package-binary" />
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="mb-1">Package binary</h5>
+                        <p class="text-body-secondary small mb-0">Package points contributed once, to the team only</p>
+                      </div>
+                      <span class="badge bg-label-<?= (string) ($settings['package_binary_enabled'] ?? '0') === '1' ? 'success' : 'secondary' ?>"><?= (string) ($settings['package_binary_enabled'] ?? '0') === '1' ? 'Configured — money engine arrives next' : 'Off — nothing pays' ?></span>
+                    </div>
+<?= View::capture('admin/settings/_commissions_package_binary', [
+    'settings'                 => $settings,
+    'package_binary_fields'    => $packageBinaryFields,
+    'package_binary_toggles'   => $packageBinaryToggles,
+    'package_binary_readiness' => $packageBinaryReadiness,
+]) ?>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <span class="small text-body-secondary">
+                        <i class="icon-base bx bx-package me-1"></i>
+                        Pair rate, cap and hold are shared — they live on the Product binary card above.
+                      </span>
+                      <button type="submit" class="btn btn-primary" aria-label="Save package binary settings">
+                        <i class="icon-base bx bx-save me-1"></i> Save settings
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Harvest go-live: the two one-time jobs, outside every settings form -->
+<?= View::capture('admin/settings/_harvest_go_live', [
+    'harvest_go_live' => $harvestGoLive,
+]) ?>
 
                   <!-- Transfers -->
                   <form method="POST" action="<?= e($action) ?>" id="settings-transfers" class="card settings-form">

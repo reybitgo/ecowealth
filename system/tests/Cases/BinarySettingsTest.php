@@ -36,7 +36,7 @@ $renderPage = static function (array $overrides = []): string {
 
 /** The markup of the Commissions card form. */
 $commissions = static function () use ($renderPage): string {
-    $pattern = '/<form\b[^>]*\bid="settings-commissions"[^>]*>(.*?)<\/form>/s';
+    $pattern = '/<form\b[^>]*\bid="settings-commissions-product-binary"[^>]*>(.*?)<\/form>/s';
 
     preg_match($pattern, $renderPage(), $m);
 
@@ -61,7 +61,7 @@ $baseline = static function () use ($sectionMethod): array {
     $settings = setting_all();
     $posted   = [];
 
-    foreach ($sectionMethod('sectionKeys', 'commissions') as $key) {
+    foreach ($sectionMethod('sectionKeys', 'commissions-product-binary') as $key) {
         if (str_starts_with($key, 'team_harvest_amounts.')) {
             $level        = (int) substr($key, strlen('team_harvest_amounts.'));
             $posted[$key] = (string) (TeamHarvestLevel::forForm(TeamHarvestLevel::amounts())[$level] ?? '');
@@ -77,7 +77,7 @@ $baseline = static function () use ($sectionMethod): array {
         $posted[$key] = (string) ($settings[$key] ?? '');
     }
 
-    foreach ($sectionMethod('sectionToggles', 'commissions') as $key) {
+    foreach ($sectionMethod('sectionToggles', 'commissions-product-binary') as $key) {
         $posted[$key] = (string) ($settings[$key] ?? '0');
     }
 
@@ -95,19 +95,19 @@ $validate = static function (array $changes = []) use ($posted, $sectionMethod):
 
     $errors = Validator::check(
         $input,
-        $sectionMethod('sectionRules', 'commissions'),
-        $sectionMethod('sectionLabels', 'commissions')
+        $sectionMethod('sectionRules', 'commissions-product-binary'),
+        $sectionMethod('sectionLabels', 'commissions-product-binary')
     );
 
     $cross = new ReflectionMethod(AdminSettingsController::class, 'sectionCrossFieldErrors');
     $cross->setAccessible(true);
 
-    return array_merge($errors, $cross->invoke(null, 'commissions', $input));
+    return array_merge($errors, $cross->invoke(null, 'commissions-product-binary', $input));
 };
 
 /** Apply one card payload through the real controller path. */
 $apply = static function (array $changes = []) use ($posted): array {
-    return (new AdminSettingsController())->applySection('commissions', $posted($changes));
+    return (new AdminSettingsController())->applySection('commissions-product-binary', $posted($changes));
 };
 
 return [
@@ -116,7 +116,10 @@ return [
     'P22B-T18 the commissions card carries the nine binary keys, master first, no baseline' => function () use ($sectionMethod, $commissions): void {
         test_signed_in_as(test_user('p22b_card_admin', 'admin'));
 
-        $keys  = $sectionMethod('sectionKeys', 'commissions');
+        $keys  = array_merge(
+            $sectionMethod('sectionToggles', 'commissions-product-binary'),
+            $sectionMethod('sectionKeys', 'commissions-product-binary')
+        );
         $html  = $commissions();
 
         $binaryKeys = array_values(array_filter(
@@ -248,7 +251,7 @@ return [
         assert_same((int) $admin['id'], (int) $rows[0]['actor_id']);
 
         $meta = json_decode((string) $rows[0]['meta_json'], true);
-        assert_same('commissions', $meta['section']);
+        assert_same('commissions-product-binary', $meta['section']);
         assert_true(isset($meta['changes']));
         assert_true(array_key_exists('binary_enabled', $meta['changes']));
         assert_same('0', $meta['changes']['binary_enabled']['from']);

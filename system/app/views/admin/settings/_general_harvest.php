@@ -4,10 +4,10 @@ declare(strict_types=1);
 /**
  * Admin settings — the General Harvest bonus sub-block (Phase 21B, plan §6).
  *
- * ONE CARD, ONE FORM, ONE SAVE (Rule 12). This partial is rendered inside
- * the Commissions card, after the Team Harvest sub-block, so its switch, its
- * depth and its ten amounts post with the hidden `section=commissions` field
- * and save through AdminSettingsController::save().
+ * ONE CARD, ONE FORM, ONE SAVE (Rule 12). This partial is the body of its
+ * own card — the card header, form and hidden `section=commissions-general-harvest`
+ * field live in index.php — so its switch, depth and ten amounts save on
+ * their own through AdminSettingsController::save().
  *
  * THREE REGIONS, THREE JOBS:
  *
@@ -30,9 +30,10 @@ declare(strict_types=1);
  * With JavaScript off the form still saves and still validates (Rule 12);
  * only the live cumulative, the live total and the calculator are missing.
  *
- * Arming is not reachable from this page (Rule 13): there is no field and no
- * button for it. While the board is armed the ten amounts are frozen (Rule
- * 14, D-23): they render disabled and the card says why.
+ * Arming is not a field or a button inside this card (Rule 13): it lives in
+ * the separate superadmin-only **Harvest go-live** card, so saving this form
+ * can never arm the board. While the board is armed the ten amounts are
+ * frozen (Rule 14, D-23): they render disabled and the card says why.
  *
  * @var array<string, mixed> $settings
  * @var list<array<string, mixed>> $general_harvest_fields   the depth and the ten amounts
@@ -160,17 +161,12 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
         'warning',
         'bx-error-circle',
         'Not armed — no baseline has been recorded.',
-        'Run <code>bin/general_harvest_arm.php</code> before enabling; nothing can pay until the board has a baseline.',
+        'Run <code>bin/general_harvest_arm.php</code> before enabling; nothing can pay until the board has a baseline. Or use the <a href="#harvest-go-live">Harvest go-live</a> card below.',
     ],
 };
 ?>
-<hr class="my-5" />
-
+<div class="card-body" data-live-region="settings-commissions-general-harvest" data-live-hold="dirty">
 <div data-general-harvest-card>
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-    <h6 class="mb-0">General Harvest bonus</h6>
-    <span class="badge bg-label-primary">One board · levels 1–10</span>
-  </div>
   <p class="text-body-secondary small mb-4">
     One board for the whole network. Every qualified member holds a <strong>node</strong> — their
     position in the Harvest queue minus one. Node <code>q</code>'s level 1 is the 3 positions after
@@ -465,4 +461,5 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
       </div>
     </div>
   </div>
+</div>
 </div>

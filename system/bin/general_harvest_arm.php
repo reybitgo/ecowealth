@@ -13,10 +13,12 @@ declare(strict_types=1);
  *  then arms the board. Nothing is paid: every row is `baseline` with
  *  `ledger_id NULL`, and the wallet is untouched (P21C-T9).
  *
- *  It is a CLI-only act on purpose (Rule 2): there is no web entry and
- *  no settings-page button, so there is no URL to authenticate and no
- *  stale form that could arm an old queue. The order the refusals
- *  enforce is **configure → arm → enable**:
+ *  It has two entry points: this CLI job (the full report and the only
+ *  repair path) and the superadmin-only Settings → Commissions →
+ *  Harvest go-live card. The card calls the same service with a typed
+ *  `ARM` and a fingerprint of the queue, so a stale form cannot arm an
+ *  old queue; either entry point writes the same rows and audit entry.
+ *  The order the refusals enforce is **configure → arm → enable**:
  *
  *      enabled         switch the stream off before arming (Rule 3)
  *      armed           one baseline per network; there is no --force

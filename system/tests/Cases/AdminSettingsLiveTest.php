@@ -4,10 +4,11 @@ declare(strict_types=1);
 /* ==============================================================
  *  AdminSettingsLiveTest — the settings page
  *
- *  One surface (`admin.settings`) with nine regions: the placeholder
- *  notice and the eight card bodies (general, shop, receiving accounts,
- *  payout methods, payment windows, fulfilment, commissions, transfers).
- *  The bodies are held regions; the forms, headers and footers stay static.
+ *  One surface (`admin.settings`) with fifteen regions: the placeholder
+ *  notice and the fourteen card bodies (general, shop, receiving accounts,
+ *  payout methods, payment windows, fulfilment, the seven commission cards,
+ *  transfers). The bodies are held regions; the forms, headers and footers
+ *  stay static.
  * ============================================================== */
 
 $makeAdmin = static function (): array {
@@ -51,7 +52,7 @@ return [
         assert_not_same($etag, $nextEtag, 'a config move changes a membership ETag');
     },
 
-    'the settings feed renders the notice and eight held card bodies' => function () use ($makeAdmin): void {
+    'the settings feed renders the notice and fourteen held card bodies' => function () use ($makeAdmin): void {
         $admin = $makeAdmin();
 
         test_signed_in_as($admin);
@@ -74,6 +75,12 @@ return [
                 'settings-windows',
                 'settings-fulfilment',
                 'settings-commissions',
+                'settings-commissions-repeat',
+                'settings-commissions-royalty',
+                'settings-commissions-team-harvest',
+                'settings-commissions-general-harvest',
+                'settings-commissions-product-binary',
+                'settings-commissions-package-binary',
                 'settings-transfers',
             ],
             array_keys($payload['fragments'])
@@ -87,6 +94,12 @@ return [
         $windows    = $payload['fragments']['settings-windows'];
         $fulfilment = $payload['fragments']['settings-fulfilment'];
         $commissions = $payload['fragments']['settings-commissions'];
+        $repeat      = $payload['fragments']['settings-commissions-repeat'];
+        $royalty     = $payload['fragments']['settings-commissions-royalty'];
+        $teamHarvest = $payload['fragments']['settings-commissions-team-harvest'];
+        $generalHarvest = $payload['fragments']['settings-commissions-general-harvest'];
+        $productBinary  = $payload['fragments']['settings-commissions-product-binary'];
+        $packageBinary  = $payload['fragments']['settings-commissions-package-binary'];
         $transfers  = $payload['fragments']['settings-transfers'];
 
         assert_contains('data-live-region="settings-notice"', $notice);
@@ -132,41 +145,61 @@ return [
         assert_contains('name="commission_direct_enabled"', $commissions);
         assert_contains('name="free_registration_enabled"', $commissions);
 
-        /* Phase 19B: the Royalty sub-block lives in the same held card. */
-        assert_contains('Royalty bonus', $commissions);
-        assert_contains('name="royalty_enabled"', $commissions);
-        assert_contains('name="royalty_pay_enabled"', $commissions);
-        assert_contains('name="royalty_leader_directs"', $commissions);
-        assert_contains('name="royalty_director_personal_pct"', $commissions);
-        assert_contains('data-royalty-ladder', $commissions);
-        assert_contains('data-royalty-rank="member"', $commissions);
-        assert_contains('3.000%', $commissions);
-        assert_not_contains('name="royalty_ledger_since"', $commissions);
+        /* Each commission block is its own held card since the split. */
+        assert_contains('data-live-region="settings-commissions-repeat"', $repeat);
+        assert_contains('data-live-hold="dirty"', $repeat);
+        assert_contains('Repeat-purchase bonus', $repeat);
+        assert_contains('name="unilevel_max_levels"', $repeat);
+        assert_contains('name="unilevel_release_enabled"', $repeat);
 
-        /* Phase 20B: the Team Harvest sub-block lives in the same card. */
-        assert_contains('Team Harvest bonus', $commissions);
-        assert_contains('name="team_harvest_enabled"', $commissions);
-        assert_contains('name="team_harvest_qualify_directs"', $commissions);
-        assert_contains('name="team_harvest_max_levels"', $commissions);
-        assert_contains('name="team_harvest_amounts[1]"', $commissions);
-        assert_contains('name="team_harvest_amounts[10]"', $commissions);
-        assert_contains('data-team-harvest-table', $commissions);
-        assert_contains('data-team-harvest-state="unseeded"', $commissions);
-        assert_contains('bin/harvest_queue_seed.php', $commissions);
-        assert_contains('₱5,095,000.00', $commissions);
-        assert_not_contains('name="team_harvest_ledger_since"', $commissions);
+        assert_contains('data-live-region="settings-commissions-royalty"', $royalty);
+        assert_contains('data-live-hold="dirty"', $royalty);
+        assert_contains('Royalty bonus', $royalty);
+        assert_contains('name="royalty_enabled"', $royalty);
+        assert_contains('name="royalty_pay_enabled"', $royalty);
+        assert_contains('name="royalty_leader_directs"', $royalty);
+        assert_contains('name="royalty_director_personal_pct"', $royalty);
+        assert_contains('data-royalty-ladder', $royalty);
+        assert_contains('data-royalty-rank="member"', $royalty);
+        assert_contains('3.000%', $royalty);
+        assert_not_contains('name="royalty_ledger_since"', $royalty);
 
-        /* Phase 21B: the General Harvest sub-block lives in the same card. */
-        assert_contains('General Harvest bonus', $commissions);
-        assert_contains('name="general_harvest_enabled"', $commissions);
-        assert_contains('name="general_harvest_max_levels"', $commissions);
-        assert_contains('name="general_harvest_amounts[1]"', $commissions);
-        assert_contains('name="general_harvest_amounts[10]"', $commissions);
-        assert_contains('data-general-harvest-table', $commissions);
-        assert_contains('data-general-harvest-positions', $commissions);
-        assert_contains('data-general-harvest-state="unarmed"', $commissions);
-        assert_contains('bin/general_harvest_arm.php', $commissions);
-        assert_contains('₱8,381,000.00', $commissions);
+        assert_contains('data-live-region="settings-commissions-team-harvest"', $teamHarvest);
+        assert_contains('data-live-hold="dirty"', $teamHarvest);
+        assert_contains('Team Harvest bonus', $teamHarvest);
+        assert_contains('name="team_harvest_enabled"', $teamHarvest);
+        assert_contains('name="team_harvest_qualify_directs"', $teamHarvest);
+        assert_contains('name="team_harvest_max_levels"', $teamHarvest);
+        assert_contains('name="team_harvest_amounts[1]"', $teamHarvest);
+        assert_contains('name="team_harvest_amounts[10]"', $teamHarvest);
+        assert_contains('data-team-harvest-table', $teamHarvest);
+        assert_contains('data-team-harvest-state="unseeded"', $teamHarvest);
+        assert_contains('bin/harvest_queue_seed.php', $teamHarvest);
+        assert_contains('₱5,095,000.00', $teamHarvest);
+        assert_not_contains('name="team_harvest_ledger_since"', $teamHarvest);
+
+        assert_contains('data-live-region="settings-commissions-general-harvest"', $generalHarvest);
+        assert_contains('data-live-hold="dirty"', $generalHarvest);
+        assert_contains('General Harvest bonus', $generalHarvest);
+        assert_contains('name="general_harvest_enabled"', $generalHarvest);
+        assert_contains('name="general_harvest_max_levels"', $generalHarvest);
+        assert_contains('name="general_harvest_amounts[1]"', $generalHarvest);
+        assert_contains('name="general_harvest_amounts[10]"', $generalHarvest);
+        assert_contains('data-general-harvest-table', $generalHarvest);
+        assert_contains('data-general-harvest-positions', $generalHarvest);
+        assert_contains('data-general-harvest-state="unarmed"', $generalHarvest);
+        assert_contains('bin/general_harvest_arm.php', $generalHarvest);
+        assert_contains('₱8,381,000.00', $generalHarvest);
+
+        assert_contains('data-live-region="settings-commissions-product-binary"', $productBinary);
+        assert_contains('data-live-hold="dirty"', $productBinary);
+        assert_contains('name="binary_enabled"', $productBinary);
+        assert_contains('Product binary readiness', $productBinary);
+
+        assert_contains('data-live-region="settings-commissions-package-binary"', $packageBinary);
+        assert_contains('data-live-hold="dirty"', $packageBinary);
+        assert_contains('name="package_binary_enabled"', $packageBinary);
+        assert_contains('Package binary readiness', $packageBinary);
 
         assert_contains('data-live-region="settings-transfers"', $transfers);
         assert_contains('data-live-hold="dirty"', $transfers);
@@ -285,14 +318,14 @@ return [
         assert_contains('data-live-region="settings-payouts"', $html);
         assert_contains('data-live-region="settings-windows"', $html);
         assert_contains('data-live-region="settings-fulfilment"', $html);
-        assert_same(8, substr_count($html, 'data-live-hold="dirty"'), 'one held body per card');
+        assert_same(14, substr_count($html, 'data-live-hold="dirty"'), 'one held body per card');
         assert_contains('data-live-status', $html);
         assert_contains('data-live-stale', $html);
         assert_contains('admin-live.js', $html);
         assert_contains('admin-settings.js', $html);
         assert_contains('data-settings-tabs', $html);
-        assert_same(8, substr_count($html, 'Save settings'), 'one save button per card');
-        assert_same(8, substr_count($html, 'name="section"'), 'one section marker per form');
+        assert_same(14, substr_count($html, 'Save settings'), 'one save button per card');
+        assert_same(14, substr_count($html, 'name="section"'), 'one section marker per form');
 
         /* UX-46: the tab strip already lists the sections; the header does not repeat them. */
         assert_not_contains('General, payments, payouts, fulfilment, commissions', $html);

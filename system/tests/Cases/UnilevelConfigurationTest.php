@@ -879,7 +879,7 @@ return [
             $html = (string) ob_get_clean();
         }
 
-        preg_match('/<form\b[^>]*\bid="settings-commissions"[^>]*>(.*?)<\/form>/s', $html, $match);
+        preg_match('/<form\b[^>]*\bid="settings-commissions-repeat"[^>]*>(.*?)<\/form>/s', $html, $match);
         $card = $match[0] ?? '';
         assert_true($card !== '', 'the commissions card renders');
 
@@ -926,8 +926,8 @@ return [
         $rulesMethod->setAccessible(true);
         $labelsMethod->setAccessible(true);
 
-        $rules  = $rulesMethod->invoke(null, 'commissions');
-        $labels = $labelsMethod->invoke(null, 'commissions');
+        $rules  = $rulesMethod->invoke(null, 'commissions-repeat');
+        $labels = $labelsMethod->invoke(null, 'commissions-repeat');
 
         assert_contains('gte:1', $rules['unilevel_max_levels'] ?? '');
         assert_contains('lte:10', $rules['unilevel_max_levels'] ?? '');

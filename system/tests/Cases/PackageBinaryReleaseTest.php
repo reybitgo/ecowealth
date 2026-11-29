@@ -27,7 +27,7 @@ return [
         assert_not_contains("assert_same(21, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 21');
     },
 
-    'P23G-T2 measured release counts: 42 tables, 89 seed settings, migration 027, source columns, no phase-23 route' => function (): void {
+    'P23G-T2 measured release counts: 42 tables, 89 seed settings, migration 027, source columns, one Harvest route' => function (): void {
         $tables   = (int) db()->query("SELECT COUNT(*) FROM information_schema.tables
                                        WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'")->fetchColumn();
         $settings = (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn();
@@ -62,15 +62,17 @@ return [
         assert_true(in_array('source', $volumeCols, true), 'binary_volume.source must exist');
         assert_true(in_array('activation_id', $volumeCols, true), 'binary_volume.activation_id must exist');
 
-        /* D-14: no new route in Phase 23. The extension inventory gains no
-         * phase-23 entry; the phase-22 placement route remains the only
-         * phase-≥22 extension. */
+        /* D-14 held at the 23G release: 23G itself added no route. The
+         * 2026-11-28 Harvest go-live card is the one phase-23 extension
+         * since then; the 22 placement route remains the earlier one. */
         $inventory  = require dirname(__DIR__, 2) . '/app/routes_inventory.php';
         $extensions = $inventory['extensions'] ?? [];
         $late       = array_filter($extensions, static fn (array $e): bool => (int) ($e['phase'] ?? 0) >= 22);
-        assert_same(1, count($late), 'exactly one phase-≥22 route extension (the 22 placement route)');
-        $phase23 = array_filter($extensions, static fn (array $e): bool => (int) ($e['phase'] ?? 0) === 23);
-        assert_same(0, count($phase23), 'no phase-23 route extension (D-14: no new route)');
+        assert_same(2, count($late), 'the 22 placement route and the later Harvest go-live route');
+        $phase23 = array_values(array_filter($extensions, static fn (array $e): bool => (int) ($e['phase'] ?? 0) === 23));
+        assert_same(1, count($phase23), 'exactly one phase-23 route extension (the Harvest go-live card)');
+        assert_same('POST', $phase23[0]['method'] ?? '', 'the phase-23 extension is a POST');
+        assert_same('/admin/settings/harvest', $phase23[0]['path'] ?? '', 'the phase-23 extension is the Harvest go-live action');
 
         /* The seven phase deliverables are present as files. */
         $appRoot = dirname(__DIR__, 2);

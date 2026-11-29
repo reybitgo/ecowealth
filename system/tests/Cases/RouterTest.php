@@ -98,7 +98,7 @@ return [
             $live[$route['method'] . ' ' . $route['path']] = $route['guard'];
         }
 
-        assert_count(90, $live);
+        assert_count(91, $live);
         assert_same('any', $live['GET /']);
         assert_same('member', $live['GET /search']);
         assert_same('member', $live['GET /shop']);
@@ -145,6 +145,7 @@ return [
         assert_same('admin', $live['POST /admin/orders/{id}/transition']);
         assert_same('admin', $live['GET /admin/settings']);
         assert_same('admin', $live['POST /admin/settings']);
+        assert_same('superadmin', $live['POST /admin/settings/harvest']);
         assert_same('member', $live['GET /orders/{id}/invoice']);
         assert_same('member', $live['POST /orders/{id}/confirm']);
         assert_same('admin', $live['POST /admin/orders/{id}/ship']);

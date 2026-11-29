@@ -70,7 +70,7 @@ and the ten reference amounts (migration `025`, **39 tables / 79 settings**), wi
 the ten amounts, the generated ladder and position tables, the four-state strip, the "if the queue
 reaches N" calculator and `GeneralHarvestLevel` / `GeneralHarvestBoard`, which are the only way any
 later phase may read an amount, a threshold, a block or a board total; **21C** added the go-live arm —
-the one-time CLI job and `GeneralHarvestService` record `N₀` and one `baseline` row for every block
+the one-time arm (the CLI job or the superadmin Harvest go-live card) and `GeneralHarvestService` record `N₀` and one `baseline` row for every block
 already full at all ten levels, and `GeneralHarvestAward` is the ledger (read plus the baseline write
 only), so no money moves; **21D** pays the armed board — `GeneralHarvestService::settle()` credits one
 withdrawable wallet movement per completed block, honouring the baseline, the depth cap and the
@@ -1927,8 +1927,10 @@ php bin/general_harvest_arm.cmd --dry-run    # the Windows launcher
 
 Exit codes: `0` success (or a clean dry run), `1` refused, `2` database unreachable or a table
 missing. `--json` prints exactly `armed`, `n`, `rows`, `excluded`, `per_level` and `dry_run`. There is
-no web entry and no settings-page button: arming is a CLI act, so there is no URL to authenticate. The
-order — and every refusal — is in `docs/runbook.md` → *General Harvest go-live order, part 1*.
+A superadmin can also arm from the **Harvest go-live** card on `/admin/settings` → Commissions: it runs
+the same service, shows the dry run, asks for a typed `ARM` and refuses a stale fingerprint. There is
+no arm field inside the General Harvest settings card itself. The order — and every refusal — is in
+`docs/runbook.md` → *General Harvest go-live order, part 1*.
 
 ```bash
 php tests/run.php GeneralHarvestConfiguration  # 35 configuration + arithmetic cases (21B)

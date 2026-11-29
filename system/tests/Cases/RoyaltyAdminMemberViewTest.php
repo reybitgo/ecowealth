@@ -281,7 +281,7 @@ return [
         $teamAmounts   = TeamHarvestLevel::forForm(TeamHarvestLevel::amounts());
         $generalAmounts = GeneralHarvestLevel::forForm(GeneralHarvestLevel::amounts());
 
-        foreach (array_merge($sectionMethod('sectionKeys', 'commissions'), $sectionMethod('sectionToggles', 'commissions')) as $key) {
+        foreach (array_merge($sectionMethod('sectionKeys', 'commissions-royalty'), $sectionMethod('sectionToggles', 'commissions-royalty')) as $key) {
             if (str_starts_with($key, TeamHarvestLevel::AMOUNT_FIELD . '.')) {
                 $level        = (int) substr($key, strlen(TeamHarvestLevel::AMOUNT_FIELD . '.'));
                 $posted[$key] = (string) ($teamAmounts[$level] ?? '');
@@ -301,7 +301,7 @@ return [
         $posted['royalty_supervisor_leaders'] = '11';
         $posted['royalty_supervisor_quota']   = '550000.00';
 
-        $result = (new AdminSettingsController)->applySection('commissions', $posted);
+        $result = (new AdminSettingsController)->applySection('commissions-royalty', $posted);
 
         assert_same([], $result['errors']);
         assert_same('11', setting('royalty_supervisor_leaders'));

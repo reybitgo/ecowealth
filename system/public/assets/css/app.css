@@ -207,6 +207,102 @@
   font-weight: 600;
 }
 
+/* The Commissions entry is a drop-down: its seven cards would push every
+ * other tab off the strip. It is a native <details> disclosure, so it needs
+ * no JavaScript to open, and its menu is drawn over the cards below. */
+.section-nav-more {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* Higher specificity than `.section-nav .nav-link`, whose transparent
+ * bottom border would otherwise win and leave the button open. */
+.section-nav .section-nav-more > summary {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.35rem;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.section-nav-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.section-nav-more > summary::marker {
+  content: '';
+}
+
+.section-nav .section-nav-more > summary:hover,
+.section-nav .section-nav-more > summary:focus-visible,
+.section-nav .section-nav-more[open] > summary,
+.section-nav .section-nav-more > summary.active {
+  border-color: var(--bs-primary);
+  color: var(--bs-primary);
+}
+
+.section-nav .section-nav-more > summary.active {
+  font-weight: 600;
+}
+
+.section-nav-more-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: 16rem;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  background-color: var(--bs-paper-bg, var(--bs-body-bg));
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12);
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+}
+
+.section-nav .section-nav-more-menu .nav-link {
+  display: flex;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 0;
+  border-radius: 0.375rem;
+}
+
+.section-nav .section-nav-more-menu .nav-link:hover,
+.section-nav .section-nav-more-menu .nav-link:focus-visible {
+  background-color: var(--bs-secondary-bg);
+}
+
+.section-nav .section-nav-more-menu .nav-link.active {
+  border-bottom: 0;
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+/* The strip scrolls sideways on a phone, so an absolutely placed menu can
+ * open past the left edge of the screen. admin-settings.js pins the open
+ * menu to the viewport; this is the layout when scripts are off. */
+@media (max-width: 767.98px) {
+  .section-nav-more-menu {
+    position: fixed;
+    inset-inline: 0.5rem;
+    inset-block-start: auto;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* The Transfers tab keeps its place after the drop-down without taking a
+ * share of the scrolling strip. */
+.settings-tab-tail {
+  flex: 0 0 auto;
+}
+
 @media (min-width: 768px) {
   .section-nav {
     position: sticky;

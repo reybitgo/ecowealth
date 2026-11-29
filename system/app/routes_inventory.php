@@ -268,5 +268,6 @@ return [
         $extension('GET', '/admin/audit', 15, 'Admin audit desk over the append-only audit_log.'),
         $extension('POST', '/admin/members/{id}/placement', 22, 'Audited empty-subtree placement move — extension, no reference page.'),
         $extension('GET', '/search', 21, 'Grouped global search: products, members, orders and registration codes (UX-26).'),
+        $extension('POST', '/admin/settings/harvest', 23, 'Superadmin-only Harvest go-live: the Team Harvest seed and the General Harvest arm without a terminal.'),
     ],
 ];

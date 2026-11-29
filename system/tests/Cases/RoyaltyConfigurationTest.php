@@ -53,7 +53,7 @@ $form = static function (string $html, string $id): string {
 
 /** The Commissions card of a freshly rendered page. */
 $commissions = static function () use ($renderPage, $form): string {
-    return $form($renderPage(), 'settings-commissions');
+    return $form($renderPage(), 'settings-commissions-royalty');
 };
 
 /** Call a private static method on the settings controller. */
@@ -119,16 +119,16 @@ $posted = static function (array $changes = []) use ($baseline): array {
 $validate = static function (array $changes = []) use ($posted, $sectionMethod): array {
     $input = $posted($changes);
 
-    $errors = Validator::check($input, $sectionMethod('sectionRules', 'commissions'), $sectionMethod('sectionLabels', 'commissions'));
+    $errors = Validator::check($input, $sectionMethod('sectionRules', 'commissions-royalty'), $sectionMethod('sectionLabels', 'commissions-royalty'));
     $cross  = new ReflectionMethod(AdminSettingsController::class, 'sectionCrossFieldErrors');
     $cross->setAccessible(true);
 
-    return array_merge($errors, $cross->invoke(null, 'commissions', $input));
+    return array_merge($errors, $cross->invoke(null, 'commissions-royalty', $input));
 };
 
 /** Apply one card payload through the real controller path. */
 $apply = static function (array $changes = []) use ($posted): array {
-    return (new AdminSettingsController())->applySection('commissions', $posted($changes));
+    return (new AdminSettingsController())->applySection('commissions-royalty', $posted($changes));
 };
 
 /** The Royalty keys and switches, in catalogue order (filled at load). */
@@ -137,11 +137,11 @@ $GLOBALS['__p19bToggles'] = [];
 
 $fieldKeys = new ReflectionMethod(AdminSettingsController::class, 'sectionKeys');
 $fieldKeys->setAccessible(true);
-$GLOBALS['__p19bKeys'] = $fieldKeys->invoke(null, 'commissions');
+$GLOBALS['__p19bKeys'] = $fieldKeys->invoke(null, 'commissions-royalty');
 
 $toggleKeys = new ReflectionMethod(AdminSettingsController::class, 'sectionToggles');
 $toggleKeys->setAccessible(true);
-$GLOBALS['__p19bToggles'] = $toggleKeys->invoke(null, 'commissions');
+$GLOBALS['__p19bToggles'] = $toggleKeys->invoke(null, 'commissions-royalty');
 
 /** The thirteen Royalty numeric keys (the commissions keys minus referral/repeat ones). */
 $royaltyKeys = static fn (): array => array_values(array_filter(
@@ -243,7 +243,7 @@ return [
         setting_set('royalty_manager_personal_pct', '11.000');
         setting_cache_clear();
 
-        $html   = $form($renderPage(), 'settings-commissions');
+        $html   = $form($renderPage(), 'settings-commissions-royalty');
         $ladder = RoyaltyRank::ladder();
 
         assert_same(6.0, $ladder['rates']['manager']['group']);
@@ -423,7 +423,7 @@ return [
         assert_same('11', setting('royalty_leader_directs'), 'the threshold persisted');
         assert_same('600000.00', setting('royalty_supervisor_quota'), 'the quota persisted');
 
-        $html = $form($renderPage(), 'settings-commissions');
+        $html = $form($renderPage(), 'settings-commissions-royalty');
 
         assert_contains('name="royalty_leader_directs"', $html);
         assert_contains('value="11"', $html, 'the card re-renders the new threshold');
@@ -465,7 +465,7 @@ return [
         assert_same((int) $admin['id'], (int) $rows[0]['actor_id']);
 
         $meta = json_decode((string) $rows[0]['meta_json'], true);
-        assert_same('commissions', $meta['section'] ?? '');
+        assert_same('commissions-royalty', $meta['section'] ?? '');
         assert_true(isset($meta['changes']['royalty_enabled']));
         assert_true(isset($meta['changes']['royalty_manager_supervisors']));
         assert_true(isset($meta['changes']['royalty_director_personal_pct']));
