@@ -143,6 +143,27 @@ $referral_link = $referral_link ?? ($member['referral_code'] === null
                 </div>
               </div>
 
+              <div class="row g-6 mb-6">
+                <!-- Product binary — its own full-width row: the split and
+                     detail tables need more than the side rail's 354 px. -->
+                <div class="col-12">
+<?= View::capture('admin/members/_binary', [
+    'member'        => $member,
+    'member_id'     => $member_id,
+    'binary'        => $binary ?? [
+        'node'          => null,
+        'has_node'      => false,
+        'totals'        => [],
+        'awards'        => [],
+        'volume'        => [],
+        'blocked'       => [],
+        'pairs_today'   => 0,
+        'daily_cap'     => setting_int('binary_daily_pair_cap', 20),
+    ],
+]) ?>
+                </div>
+              </div>
+
               <div class="row g-6">
                 <!-- Activations -->
                 <div class="col-xl-8">
@@ -160,21 +181,6 @@ $referral_link = $referral_link ?? ($member['referral_code'] === null
     'member'        => $member,
     'member_id'     => $member_id,
     'binary_placement' => $binary_placement ?? ['node' => null, 'has_node' => false, 'slots' => []],
-]) ?>
-
-<?= View::capture('admin/members/_binary', [
-    'member'        => $member,
-    'member_id'     => $member_id,
-    'binary'        => $binary ?? [
-        'node'          => null,
-        'has_node'      => false,
-        'totals'        => [],
-        'awards'        => [],
-        'volume'        => [],
-        'blocked'       => [],
-        'pairs_today'   => 0,
-        'daily_cap'     => setting_int('binary_daily_pair_cap', 20),
-    ],
 ]) ?>
 
 <?= View::capture('admin/members/_audit', ['audits' => $audits]) ?>

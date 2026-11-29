@@ -17,7 +17,7 @@ declare(strict_types=1);
                 data-live-region="member-heading"
               >
                 <div>
-                  <div class="d-flex align-items-center gap-2 mb-1">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                     <a href="<?= e(url('admin/members')) ?>" class="btn btn-sm btn-icon btn-text-secondary" aria-label="Back to members">
                       <i class="icon-base bx bx-chevron-left"></i>
                     </a>
