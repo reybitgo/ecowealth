@@ -315,10 +315,39 @@
   }
 }
 
+/* The shared bar only sticks from `md` up. The settings page is the longest
+ * screen in the back office, so below `md` it stays pinned under the fixed
+ * navbar (4rem tall + its 1rem top margin) as well. The label steps aside,
+ * the strip takes the first row and scrolls sideways, and the Commissions
+ * drop-down and Transfers share the next row. The bar is ~104 px there, so
+ * the jump margin below reserves that height plus a gap, keeping a
+ * jumped-to card clear. */
 @media (max-width: 767.98px) {
+  .settings-page .section-nav {
+    position: sticky;
+    z-index: 8;
+    inset-block-start: 5rem;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .settings-page .section-nav-label {
+    display: none;
+  }
+
   .settings-page .settings-form,
   .settings-page .harvest-go-live-card {
-    scroll-margin-top: 5.75rem;
+    scroll-margin-top: 12.5rem;
+  }
+}
+
+/* Below ~375 px the Commissions drop-down and Transfers no longer share
+ * their row, so the bar grows to a third row (~146 px). Reserve that too,
+ * or a jumped-to card would land under it. */
+@media (max-width: 374.98px) {
+  .settings-page .settings-form,
+  .settings-page .harvest-go-live-card {
+    scroll-margin-top: 15rem;
   }
 }
 

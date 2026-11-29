@@ -40,6 +40,8 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const navbar = document.getElementById('layout-navbar');
   let active = null;
+  let jumping = null;
+  let jumpTimer = 0;
 
   /* Keep the selected pill inside the horizontally scrolling strip. A
    * drop-down item is not in that strip, so it never moves it. */
@@ -96,9 +98,17 @@
     reveal(link);
   };
 
-  /* Everything above this line is the fixed navbar plus the sticky tab
-   * bar, so the first card whose top has crossed it is the active one. */
+  /* A jump lands a card under the sticky bar at exactly its
+   * scroll-margin-top, so that is the line the active link follows. The
+   * two stay in step at every breakpoint: the bar sticks on a phone too,
+   * where the cards reserve a taller offset than the navbar. */
   const readingLine = () => {
+    const margin = parseFloat(window.getComputedStyle(sections[0].section).scrollMarginTop || '0');
+
+    if (margin > 0) {
+      return margin + 8;
+    }
+
     const navbarBottom = navbar ? navbar.getBoundingClientRect().bottom : 0;
     const tabsHeight = root.getBoundingClientRect().height;
     const sticky = window.getComputedStyle(root).position === 'sticky';
@@ -129,12 +139,49 @@
     setActive(current.link);
   };
 
+  /* A smooth jump fires scroll events along the way, and each section
+   * passing the reading line would steal the underline from the one that
+   * was pressed. The pressed link stays active from the click until the
+   * scroll settles; a manual scroll hands control back to the page. */
+  const endJump = () => {
+    if (jumping === null) {
+      return;
+    }
+
+    const link = jumping;
+    jumping = null;
+    window.clearTimeout(jumpTimer);
+
+    setActive(link);
+  };
+
+  const startJump = (link) => {
+    jumping = link;
+    window.clearTimeout(jumpTimer);
+    jumpTimer = window.setTimeout(endJump, 1500);
+  };
+
+  /* Wheel, touch and key scrolling mean the reader took over the page, so
+   * the section actually on screen wins again. */
+  const cancelJump = () => {
+    if (jumping === null) {
+      return;
+    }
+
+    jumping = null;
+    window.clearTimeout(jumpTimer);
+    sync();
+  };
+
   const goTo = (link, updateHash, moveFocus = false) => {
     const section = document.getElementById(link.dataset.settingsTab);
 
     if (!section) {
       return;
     }
+
+    startJump(link);
+    setActive(link);
 
     section.scrollIntoView({
       behavior: reducedMotion.matches ? 'auto' : 'smooth',
@@ -149,8 +196,6 @@
     if (updateHash && window.location.hash !== '#' + section.id) {
       window.history.pushState(null, '', '#' + section.id);
     }
-
-    setActive(link);
   };
 
   links.forEach((link) => {
@@ -235,7 +280,10 @@
 
     ticking = true;
     window.requestAnimationFrame(() => {
-      sync();
+      if (jumping === null) {
+        sync();
+      }
+
       dropdowns.forEach((details) => {
         if (details.open) {
           placeMenu(details);
@@ -249,6 +297,16 @@
   window.addEventListener('resize', onScroll);
   window.addEventListener('popstate', onScroll);
   window.addEventListener('hashchange', onScroll);
+
+  /* scrollend marks the end of a smooth jump where it is supported; the
+   * startJump timer is the fallback for browsers without it. */
+  if ('onscrollend' in window) {
+    window.addEventListener('scrollend', endJump, { passive: true });
+  }
+
+  ['wheel', 'touchmove', 'keydown'].forEach((type) => {
+    window.addEventListener(type, cancelJump, { passive: true });
+  });
 
   /* A save returns to /admin/settings#settings-<section>; the browser has
    * already scrolled there, so only the active pill needs updating. */

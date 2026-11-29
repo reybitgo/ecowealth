@@ -245,8 +245,11 @@
   color: var(--bs-primary);
 }
 
+/* The drop-down's toggle carries the same underline as a section link
+ * while one of its cards is on screen, inside its pill border. */
 .section-nav .section-nav-more > summary.active {
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--bs-primary);
 }
 
 .section-nav-more-menu {
