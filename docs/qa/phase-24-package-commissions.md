@@ -702,7 +702,7 @@ this document depends on this check.
 | **Before** | QA24-08 passed (points are on). You can sign in as admin and you have an Incognito window. |
 | **Where** | Commerce → Codes (issue) → `/register` (redeem) |
 | **Evidence** | `QA24-02-register-code.png`, `QA24-02-code-used.png`, `QA24-02-three-members.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
