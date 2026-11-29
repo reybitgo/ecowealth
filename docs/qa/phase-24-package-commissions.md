@@ -787,7 +787,7 @@ after step 2. If a member is created but stays **Pending**, the code mode was no
 | **Before** | QA24-02 approved all three activations. |
 | **Where** | phpMyAdmin (`binary_awards`, `ewallet_ledger`); member E-wallet |
 | **Evidence** | `QA24-16-binary-award.png`, `QA24-16-binary-wallet.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
