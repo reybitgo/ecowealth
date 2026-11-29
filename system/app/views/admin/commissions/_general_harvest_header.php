@@ -24,7 +24,7 @@ $pager = $pager ?? new Paginator(0);
 $armed = (bool) ($armed ?? false);
 $enabled = (bool) ($enabled ?? false);
 ?>
-                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3" data-live-region="general-harvest-header">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3 pb-6" data-live-region="general-harvest-header">
                   <div>
                     <h5 class="mb-1">General Harvest bonus</h5>
                     <p class="text-body-secondary mb-0 small">
