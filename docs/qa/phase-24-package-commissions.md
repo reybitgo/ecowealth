@@ -1043,7 +1043,7 @@ as the member named in each check (Window B) and as admin (Window A).
 | **Before** | QA24-09 passed. |
 | **Where** | Finance → Commissions (filter **Type = Indirect referral**) |
 | **Evidence** | `QA24-10-admin-ledger-indirect.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
