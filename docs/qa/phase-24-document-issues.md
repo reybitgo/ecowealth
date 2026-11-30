@@ -479,9 +479,13 @@ The following are manual or UI-specific expectations in the document. They were 
 | QA24-22 admin Team Harvest export/audit | Not exercised beyond the page render. |
 | QA24-23 header badges and Level distribution table | The runner checked the board row and awards in SQL; the UI table was not parsed. |
 | QA24-24 wallet label and withdrawable movement | The runner checked the award/ledger link, not the wallet screen label. |
-| QA24-25 member General Harvest tab and next-block card | Not exercised. |
 | QA24-26 General Harvest export/audit and tiles | Not exercised beyond page render. |
 | All screenshot evidence files | No screenshots were produced by the automated run. |
+
+QA24-25 is no longer outstanding: its member General Harvest tab, next-block card and the admin
+level table were exercised manually on 2026-11-30, captured in
+`QA24-25-general-harvest-levels.png` and `QA24-25-member-next-block.png`, and the check is marked
+**Pass** in `phase-24-package-commissions.md`.
 
 ## Run result summary
 
