@@ -1271,7 +1271,7 @@ in positions (1,2,4) is a **Fail**.
 | **Before** | QA24-20 passed. |
 | **Where** | Finance → Commissions → **team_harvest** tab |
 | **Evidence** | `QA24-22-admin-team-harvest.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
