@@ -12,7 +12,7 @@ you never "fix" data.
 | | |
 |---|---|
 | **Phase** | 24 — package commissions: registration, activation, direct, indirect, binary package, team harvest and general harvest |
-| **Document version** | **v3.20** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers. v3.18 makes QA24-18 use the form's automatic upline sweep instead of typed free-slot uplines, and v3.19 adds QA24-06's level-3 `admin` skip to the expected ledger rows, and v3.20 states that QA24-27's **Product binary** section covers both binary sources |
+| **Document version** | **v3.21** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers. v3.18 makes QA24-18 use the form's automatic upline sweep instead of typed free-slot uplines, and v3.19 adds QA24-06's level-3 `admin` skip to the expected ledger rows, and v3.20 states that QA24-27's **Product binary** section covers both binary sources, and v3.21 names QA24-18's three skipped `admin` rows and records QA24-28's 9 skipped / 14 credited / ₱4,040 commission counts |
 | **Who this is for** | A tester with no prior knowledge of EcoWealth |
 | **App URL** | `http://localhost/ecowealth/system/` |
 | **Admin login** | the admin account of **this copy** — see §3.1. On the development copy `ecowealth_sneat` that is `admin` / `Admin@123`; a schema installed with `bin\db_install.php` uses the password chosen at install time, because the installer refuses `Admin@123` |
@@ -190,6 +190,14 @@ you never "fix" data.
 >     that ₱100 award is QA24-16's **package pair** — not a product-order award that should not exist.
 >     The split belongs to the admin ledger's two tabs (`?ledger=product_binary` and `?ledger=binary`),
 >     not to the command, so the check now says so.
+>
+> 28. **QA24-18's three skipped `admin` rows are named, and QA24-28 states the run's counts.** Each
+>     `QA24_Zero*` activation walks the sponsor chain `QA24_Zero* → QA24_Sponsor → admin`: level 1
+>     `QA24_Sponsor` **₱500.00 credited**, level 2 `admin` **₱100.00 skipped** (*recipient has no
+>     package*). QA24-18's expected list now names both rows instead of only saying that extra rows
+>     are expected, and QA24-28 states what the whole run holds before cleanup — **14 credited**
+>     commission rows totalling **₱4,040** and **9 skipped** rows (4 from Part 5, 2 from QA24-06 and
+>     3 from QA24-18). Part 16's late-activations row records the three skips too.
 
 > **v3.16 — the Harvest go-live card.** The two one-time jobs in Part 1 are now two idempotent
 > buttons on Settings → Commissions → **Harvest go-live**: a superadmin presses **Seed the queue**,
@@ -1612,7 +1620,10 @@ that is money released to an ineligible member.
 - Each of the three activations has `binary_points = 0`, `binary_total = 0.00`, and no volume/award
   rows — step 6's query returns its three rows with `award_rows = 0` and `volume_rows = 0`, whatever
   table-wide counts the copy has by then.
-- The referral ladder still paid its normal amounts for each activation (extra rows are expected).
+- The referral ladder still paid its normal amounts for each activation. Each of the three pays two
+  rows: level 1 `QA24_Sponsor` **₱500.00 credited**, and level 2 `admin` **₱100.00 skipped**
+  (*recipient has no package*), with no wallet entry. Counted with the rest of the run, that is three
+  more credited rows (₱1,500) and three more skipped rows (₱300 not paid).
 - After step 5 the package and switches are back to the QA values.
 
 **If it fails** — any of the three wrote volume or a pair: **Fail**. That is money out of nothing.
@@ -1670,7 +1681,9 @@ is a blocker, not something to work around.
 
 **Steps**
 
-1. Award-to-ledger join:
+1. Award-to-ledger join. By this check the run holds **14 credited** commission rows totalling
+   **₱4,040** and **9 skipped** rows — 4 from Part 5, 2 from QA24-06 and the 3 QA24-18 adds — so the
+   join returns **23 rows** in all:
 
    ```sql
    SELECT c.id, u.username, c.amount, c.status, c.ledger_id, l.amount AS ledger_amount
@@ -1697,9 +1710,11 @@ is a blocker, not something to work around.
 
 **You should see**
 
+- Step 1 returns **23** rows — **14 credited** totalling **₱4,040** and **9 skipped** (4 from
+  Part 5, 2 from QA24-06, 3 from QA24-18).
 - Every **credited** row has a `ledger_id` and `ledger_amount` equal to `amount`.
 - Every **skipped** row has `ledger_id` empty and `ledger_amount` empty.
-- `awards = ledger` in step 2.
+- `awards = ledger` in step 2 — **₱4,040 = ₱4,040**.
 - Step 3's figures match the awards you recorded: team **₱1,000** (one award), general
   **₱4,000** (two awards — position #1 and position #2), pairs **₱100**.
 
@@ -1872,7 +1887,7 @@ it should produce. If you want to keep score:
 | QA24-05 (D registers) side effect | C qualifies (queue reaches 7) → the General Harvest board pays position #2 (`QA24_Member_A`) | +₱2,000 to A |
 | QA24-12 (D activates) | C ₱500 direct, B ₱100 L2, A ₱50 L3, Sponsor ₱40 L4 — no skipped row | +₱690 to members |
 | QA24-06 (no-package sponsor) | NoPkg_Sponsor skipped ₱500, Sponsor ₱100 L2, admin ₱50 L3 skipped | +₱100 to Sponsor |
-| QA24-18 (zero points) | Zero1–3 each pay Sponsor ₱500 direct; no volume, no pair | +₱1,500 to Sponsor |
+| QA24-18 (zero points) | Zero1–3 each pay Sponsor ₱500 direct, and admin ₱100 L2 is skipped; no volume, no pair | +₱1,500 to Sponsor |
 
 This is why the sign-off records the **Part 5** totals: they are the stable, reproducible numbers.
 

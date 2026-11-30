@@ -7,7 +7,7 @@
 | **Copy inspected** | `ecowealth_sneat`, mid-run after QA24-06 and QA24-12 (QA24-18 not yet executed) |
 | **Scope** | **QA24-27, QA24-28 and QA24-29** — the checks that run after QA24-18 in the current sequence. QA24-19…QA24-26 run in Part 5, *before* QA24-18, and are not re-reviewed here. |
 | **Method** | Read the checks and their code paths; ran `php bin\wallet_reconcile.php`, its `--json` form, and `php bin\db_reset.php --dry-run`; ran read-only SQL against `ecowealth_sneat`. No member, code, award or setting was changed; the reset itself was not run. |
-| **Result** | **1 blocker, 2 wording gaps** (G-02 fixed in v3.20 — the doc clause only; G-01 and G-03 stand). The run cannot be signed off at QA24-27 as the document stands. |
+| **Result** | **1 blocker, 2 wording gaps** (G-02 fixed in v3.20 and G-03 fixed in v3.21 — doc clauses only; G-01 stands). The run still cannot be signed off at QA24-27 as the document stands. |
 
 ## Summary
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|
 | **G-01** | QA24-27 | **Blocker** | Every section prints OK; the command ends with *All good …*; exit **0** | **General Harvest prints `[ladder_frozen]` and the command exits 1** | Fix the ladder save/reconcile (recommended), or record QA24-27 **Blocked**. No doc-only workaround exists |
 | **G-02** | QA24-27 | Low | **Product binary** is one of the reconciled sections (QA24-17 defines it as order-sourced) | The CLI's **Product binary** section also counts the **package** pair (₱100); there is no Package binary section | Clarify the section's scope in the doc, or split the reconcile section — **done in v3.20** (the doc clause) |
-| **G-03** | QA24-18 → QA24-28 | Low | QA24-18 only says "extra rows are expected"; QA24-28 does not count skipped rows | After QA24-18 there will be **three more skipped `admin` rows** (L2, ₱100 each) → **9 skipped** and **14 credited** commission rows (₱4,040) | Name the three rows in QA24-18 and the counts in QA24-28 |
+| **G-03** | QA24-18 → QA24-28 | Low | QA24-18 only says "extra rows are expected"; QA24-28 does not count skipped rows | After QA24-18 there will be **three more skipped `admin` rows** (L2, ₱100 each) → **9 skipped** and **14 credited** commission rows (₱4,040) | Name the three rows in QA24-18 and the counts in QA24-28 — **done in v3.21** (the doc clauses) |
 
 ---
 
@@ -168,6 +168,16 @@ tester comparing the ledger's *Skipped* tile with the Part 5 table will see 9, n
 **Fix:** add the three rows to QA24-18's expected list, and/or state the 9 / 14 / ₱4,040 figures in
 QA24-28's step 1.
 
+**Fixed in v3.21 — the doc clauses.** Both halves landed, because the omission is the same class as
+QA24-06's: QA24-18's *You should see* now names the two ladder rows each `QA24_Zero*` activation
+pays — level 1 `QA24_Sponsor` ₱500 credited and level 2 `admin` ₱100 skipped — and states the three
+credited (₱1,500) and three skipped (₱300) rows they add. QA24-28's step 1 now states the whole
+run's figures — **14 credited** rows totalling **₱4,040** and **9 skipped** rows (4 from Part 5,
+2 from QA24-06, 3 from QA24-18, which is the 23 rows the join returns) — with `awards = ledger` at
+₱4,040, and Part 16's late-activations row records the three skips. The change-log item is 28. The
+figures match `docs/qa/evidence/phase-24/run/qa24-29-commissions-before-cleanup.csv` (23 rows: 14
+credited totalling ₱4,040, 9 skipped); no check was re-executed, and G-01 still blocks QA24-27.
+
 ---
 
 ## Checked and consistent (no gap)
@@ -225,5 +235,5 @@ members (16 after QA24-18), all of which the member delete matches.
 | Check | Status for this run |
 |---|---|
 | QA24-27 | **Blocked** on G-01 until the ladder save is made a no-op or the reconcile compares values; do not sign it Pass |
-| QA24-28 | Values are correct and the tie-out holds; record the 9 skipped / 14 credited / ₱4,040 figures if G-03 is added |
+| QA24-28 | Values are correct and the tie-out holds; G-03's 9 skipped / 14 credited / ₱4,040 figures are now stated in the check (v3.21) |
 | QA24-29 | Steps and expected state match the build; still gated by QA24-27 per the document's own "stop on mismatch" rule |
