@@ -1423,7 +1423,7 @@ afterwards: the queue and the board will have moved.
 | **Before** | QA24-04 passed, Part 5 finished and its totals recorded (registering D adds a Harvest position) |
 | **Where** | `/membership` (member) → Commerce → Activations (admin) |
 | **Evidence** | `QA24-05-admin-reject.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
