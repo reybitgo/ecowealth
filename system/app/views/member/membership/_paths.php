@@ -21,6 +21,7 @@ declare(strict_types=1);
  * @var array<string, mixed>|null  $open_activation
  * @var array<string, mixed>       $channels
  * @var bool                       $free_registration
+ * @var bool                       $placement_needed
  */
 ?>
               <div data-live-region="membership-paths" data-live-hold="dirty">

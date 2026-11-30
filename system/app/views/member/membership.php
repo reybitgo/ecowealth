@@ -117,6 +117,7 @@ $live = $live ?? [
     'open_activation'   => $open_activation,
     'channels'          => $channels,
     'free_registration' => $free_registration,
+    'placement_needed'  => $placement_needed ?? false,
 ]) ?>
 
               <div class="row g-6">
