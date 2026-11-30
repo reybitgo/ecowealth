@@ -1546,20 +1546,25 @@ final class AdminSettingsController
              * (plan §6 Phase 21B): the two streams never share a ledger, a
              * baseline or a trail (D-22). */
             if ($generalLadder !== null && $generalLadder['changed']) {
-                GeneralHarvestLevel::save(self::generalHarvestFloats($input), $admin);
+                $saved = GeneralHarvestLevel::save(self::generalHarvestFloats($input), $admin);
 
-                AuditLog::record([
-                    'action'       => 'general_harvest.ladder.update',
-                    'actor_id'     => $admin === null ? null : (int) $admin['id'],
-                    'actor_role'   => $admin === null ? null : (string) $admin['role'],
-                    'subject_type' => 'settings',
-                    'subject_id'   => null,
-                    'meta'         => [
-                        'before'  => $generalLadder['before'],
-                        'after'   => $generalLadder['after'],
-                        'changes' => $generalLadder['changes'],
-                    ],
-                ]);
+                /* A frozen ladder that did not move writes nothing, so there
+                 * is no ladder event to audit: the `settings.update` row
+                 * below still records the switch and the depth that moved. */
+                if ($saved['written']) {
+                    AuditLog::record([
+                        'action'       => 'general_harvest.ladder.update',
+                        'actor_id'     => $admin === null ? null : (int) $admin['id'],
+                        'actor_role'   => $admin === null ? null : (string) $admin['role'],
+                        'subject_type' => 'settings',
+                        'subject_id'   => null,
+                        'meta'         => [
+                            'before'  => $generalLadder['before'],
+                            'after'   => $generalLadder['after'],
+                            'changes' => $generalLadder['changes'],
+                        ],
+                    ]);
+                }
             }
 
             if ($changes !== []) {

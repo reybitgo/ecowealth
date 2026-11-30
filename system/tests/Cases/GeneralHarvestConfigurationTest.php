@@ -786,6 +786,60 @@ return [
         assert_same(9000.0, GeneralHarvestLevel::amount(3));
     },
 
+    'P21B-T37 the card saves the switch on an armed board without rewriting the frozen ladder' => function () use ($apply, $armBoard, $disarmBoard, $lastAudit): void {
+        test_signed_in_as(test_user('p21b_armed_switch_admin', 'admin'));
+
+        /* QA24 Part 1: configure the ladder, arm the board, then switch the
+         * stream on through the settings card. The ten amounts are posted
+         * back unchanged. */
+        $armBoard(0, '2026-11-20 09:14:00');
+        db()->exec("UPDATE general_harvest_levels SET updated_at = '2026-11-20 09:00:00'");
+
+        $ladderBefore = GeneralHarvestLevel::amounts();
+        $auditBefore  = $lastAudit();
+
+        $result = $apply(['general_harvest_enabled' => '1']);
+
+        assert_same([], $result['errors'], 'the switch saves on an armed board');
+        assert_same('1', setting('general_harvest_enabled'), 'the switch turned on');
+        assert_same(true, $result['general_ladder']['changed'], 'the card saw the switch move');
+
+        /* The frozen rows were not rewritten: no `updated_at` moved past the
+         * arm, which is what GeneralHarvestService::reconcile() checks. */
+        assert_same(
+            0,
+            (int) db()->query(
+                "SELECT COUNT(*) FROM general_harvest_levels WHERE updated_at > '2026-11-20 09:14:00'"
+            )->fetchColumn(),
+            'no ladder row moved after the arm'
+        );
+        assert_same($ladderBefore, GeneralHarvestLevel::amounts(), 'the amounts are untouched');
+
+        /* Nothing was written, so nothing is audited as a ladder event; the
+         * `settings.update` row still records the switch. */
+        $stmt = db()->prepare(
+            "SELECT COUNT(*) FROM audit_log WHERE action = 'general_harvest.ladder.update' AND id > ?"
+        );
+        $stmt->execute([$auditBefore]);
+        assert_same(0, (int) $stmt->fetchColumn(), 'no ladder audit row for a frozen no-op');
+
+        $stmt = db()->prepare(
+            "SELECT COUNT(*) FROM audit_log WHERE action = 'settings.update' AND id > ?"
+        );
+        $stmt->execute([$auditBefore]);
+        assert_same(1, (int) $stmt->fetchColumn(), 'the switch is still audited as settings.update');
+
+        /* QA24-27's reconcile now passes the configured → armed → enabled
+         * order. */
+        $reconcile = (new GeneralHarvestService())->reconcile();
+
+        assert_true((bool) $reconcile['ok'], 'reconcile is ok after the switch save');
+        assert_same(true, (bool) ($reconcile['checks']['ladder_ok']['ok'] ?? false), 'the ladder check passes');
+        assert_false(isset($reconcile['checks']['ladder_frozen']), 'no ladder_frozen mismatch');
+
+        $disarmBoard();
+    },
+
     'P21B-T36 the reference toolbar freezes with the board' => function () use ($commissions, $block, $armBoard, $disarmBoard): void {
         test_signed_in_as(test_user('p21b_toolbar_admin', 'admin'));
 

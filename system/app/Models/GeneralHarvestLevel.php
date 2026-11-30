@@ -757,6 +757,12 @@ final class GeneralHarvestLevel
      * would make `Σ credited = boardTotal(settled_n) − boardTotal(baseline_n)`
      * a fiction.
      *
+     * A save that leaves the ten amounts as they are writes nothing while
+     * the board is armed: the settings card still saves its switch and its
+     * depth, but rewriting identical rows would only move `updated_at` past
+     * `armed_at` and make `GeneralHarvestService::reconcile()` report
+     * `ladder_frozen` (D-23) over a ladder nobody changed.
+     *
      * `$actor` (the signed-in admin, when there is one) is stamped on
      * every row's `updated_by`. The audit row itself belongs to the card
      * (`general_harvest.ladder.update`), because only the caller knows the
@@ -764,7 +770,7 @@ final class GeneralHarvestLevel
      *
      * @param array<int|string, mixed> $amounts keyed 1 … 10 (blank = 0)
      * @param array<string, mixed>|null $actor
-     * @return array{before: array<int, string>, after: array<int, string>, changes: array<string, array{from:string, to:string}>}
+     * @return array{before: array<int, string>, after: array<int, string>, changes: array<string, array{from:string, to:string}>, written: bool}
      */
     public static function save(array $amounts, ?array $actor = null, ?PDO $pdo = null): array
     {
@@ -774,7 +780,7 @@ final class GeneralHarvestLevel
         $before  = self::snapshot($pdo);
         $after   = self::snapshotOf($values);
         $changes = self::diff($before, $after);
-        $result  = ['before' => $before, 'after' => $after, 'changes' => $changes];
+        $result  = ['before' => $before, 'after' => $after, 'changes' => $changes, 'written' => true];
 
         $ownsTransaction = !$pdo->inTransaction();
 
@@ -787,9 +793,24 @@ final class GeneralHarvestLevel
              * between this save's validation and its write cannot slip past
              * (D-23). */
             $board = GeneralHarvestBoard::state($pdo);
+            $armed = (bool) ($board['armed'] ?? false);
 
-            if (($board['armed'] ?? false) && self::differs($values, self::amounts($pdo))) {
+            if ($armed && self::differs($values, self::amounts($pdo))) {
                 throw new InvalidArgumentException(self::armedMessage((string) ($board['armed_at'] ?? '')));
+            }
+
+            /* An armed board with nothing to change is a no-op: the card's
+             * switch and depth live in `settings`, not here. Rewriting the
+             * ten identical rows would stamp `updated_at` past `armed_at`
+             * and reconcile() would call the ladder frozen. */
+            if ($armed && $changes === []) {
+                if ($ownsTransaction) {
+                    $pdo->commit();
+                }
+
+                $result['written'] = false;
+
+                return $result;
             }
 
             $pdo->exec('DELETE FROM general_harvest_levels');
