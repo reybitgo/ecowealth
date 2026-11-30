@@ -1018,7 +1018,7 @@ as the member named in each check (Window B) and as admin (Window A).
 | **Before** | A is active; B, C and the Team members exist. |
 | **Where** | Membership → **Earnings** and Money → **E-wallet** as `QA24_Sponsor`; Finance → Commissions as admin |
 | **Evidence** | `QA24-09-member-earnings.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
