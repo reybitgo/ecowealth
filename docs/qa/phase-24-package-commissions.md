@@ -884,7 +884,7 @@ either pill opens the other tab's rows, or a Source filter is present: **Fail**.
 | **Before** | `QA24_Sponsor` and `QA24_Member_A` exist (QA24-02). |
 | **Where** | `/register` in Window B (signed out) |
 | **Evidence** | `QA24-01-register-standard.png`, `QA24-01-team-tree.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
