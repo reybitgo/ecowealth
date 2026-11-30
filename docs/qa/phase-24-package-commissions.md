@@ -1333,7 +1333,7 @@ position #1 was frozen as *baseline* and can never pay. That is the ordering err
 | **Before** | QA24-23 passed. |
 | **Where** | phpMyAdmin (`general_harvest_awards`); Money → E-wallet as `QA24_Sponsor` |
 | **Evidence** | `QA24-24-general-harvest-award.png`, `QA24-24-general-harvest-wallet.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
