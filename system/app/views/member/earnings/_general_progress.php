@@ -86,12 +86,16 @@ $rule4    = (bool) ($general_harvest['rule4'] ?? false);
     $nextAmt   = (float) ($next['amount'] ?? 0.0);
     $nextNeeds = (int) ($next['needs_n'] ?? 0);
 ?>
-                  <p class="mb-3">
-                    <strong>Level <?= $nextLevel ?></strong> — block
-                    #<?= number_format($nextFrom) ?>–#<?= number_format($nextTo) ?>:
-                    <span class="fw-semibold"><?= number_format($nextFilled) ?> of <?= number_format($nextSlots) ?></span>
-                    filled · <span class="fw-semibold"><?= e(number_format($nextPct, 1, '.', '')) ?>%</span>.
-                  </p>
+                  <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
+                    <span>
+                      <strong>Level <?= $nextLevel ?></strong>
+                      <span class="text-body-secondary small">· block #<?= number_format($nextFrom) ?>–#<?= number_format($nextTo) ?></span>
+                    </span>
+                    <span class="small text-body-secondary">
+                      <strong class="text-body"><?= number_format($nextFilled) ?> of <?= number_format($nextSlots) ?></strong>
+                      filled · <?= e(number_format($nextPct, 1, '.', '')) ?>%
+                    </span>
+                  </div>
                   <div class="progress commission-progress" role="progressbar" aria-valuenow="<?= (int) round($nextPct) ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Slots filled in level <?= $nextLevel ?>">
                     <div class="progress-bar bg-primary" style="width: <?= $nextPct ?>%"></div>
                   </div>

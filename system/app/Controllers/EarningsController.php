@@ -1852,6 +1852,7 @@ final class EarningsController
             'fragments' => [
                 'earnings-general-header' => View::capture('member/earnings/_general_header', [
                     'general_harvest' => $status,
+                    'pager'           => $pager,
                 ]),
                 'earnings-general-stats' => View::capture('member/earnings/_general_stats', [
                     'general_harvest' => $status,

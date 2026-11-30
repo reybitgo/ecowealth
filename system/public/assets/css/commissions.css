@@ -260,6 +260,16 @@
   border-radius: 0.25rem;
 }
 
+/* The ten-block grid carries a thin fill bar under each fraction. The
+ * fraction is the accessible value, so the bar is decorative and stays
+ * narrow enough not to dominate the row. */
+.commission-block-fill {
+  height: 0.3rem;
+  margin-top: 0.35rem;
+  margin-left: auto;
+  max-width: 7rem;
+}
+
 /* The third pill already wraps on a 390 px screen (the Phase 17E
  * shared `.view-tabs` rule). The monthly row is wider than the
  * repeat row — group sales, personal sales, the quota and two rates —

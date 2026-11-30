@@ -228,6 +228,14 @@ if ($isTeam) {
     foreach (UnilevelAward::STATUSES as $statusKey) {
         $statusOptions[$statusKey] = UnilevelAward::STATUS_LABELS[$statusKey] ?? ucfirst($statusKey);
     }
+} elseif ($isGeneral) {
+    /* General Harvest carries its own filter shape (`level`, `status`,
+     * `from`, `to`): the package defaults have no `type`, and reading one
+     * here raised an undefined-key warning on every page load. */
+    $hasFilters = (string) $filters['level'] !== ''
+        || (string) $filters['status'] !== ''
+        || (string) $filters['from'] !== ''
+        || (string) $filters['to'] !== '';
 } elseif (!$isBinary) {
     /* Package commissions — the default tab. The binary tab keeps its own
      * filter shape (`kind`, `status`, `side`, `source`, no `type`) and builds
@@ -263,12 +271,14 @@ $headerTitle = match (true) {
     $isTeam    => 'Your Team Harvest bonus',
     $isRoyalty => 'Your Royalty bonus',
     $isRepeat  => 'Repeat-purchase bonus',
+    $isGeneral => 'General Harvest',
     default    => 'Earnings',
 };
 $headerDescription = match (true) {
     $isTeam => 'A private 3×10 matrix: levels fill with qualified teammates and each level pays once, when its block is full.',
     $isRoyalty => "Royalty is paid once a month, after the month closes, when your rank and your team's group sales meet the quota.",
     $isRepeat => 'Every repeat-purchase award your <strong>Team chain</strong>\'s paid purchases earned you.',
+    $isGeneral => 'A shared 3×10 board: each level pays its configured amount once, when the queue reaches the last position of your block.',
     default => 'Every commission comes from one activation and moves real wallet money. Awards are final.',
 };
 $headerDescription .= ' <span class="small text-body-secondary" data-live-status aria-live="polite"></span>';
@@ -706,11 +716,17 @@ foreach ($moreStatements as $moreStatement) {
 <?= View::capture('member/earnings/_general_progress', ['general_harvest' => $general_harvest]) ?>
 <?php else: ?>
               <?= View::capture('member/earnings/_general_stats', ['general_harvest' => $general_harvest]) ?>
-              <?= View::capture('member/earnings/_general_blocks', ['general_harvest' => $general_harvest]) ?>
               <?= View::capture('member/earnings/_general_progress', ['general_harvest' => $general_harvest]) ?>
+              <?= View::capture('member/earnings/_general_blocks', ['general_harvest' => $general_harvest]) ?>
+
+<?= View::capture('member/earnings/_general_roster', [
+    'roster' => $general_harvest['roster'] ?? null,
+]) ?>
+
               <div class="card">
 <?= View::capture('member/earnings/_general_header', [
     'general_harvest' => $general_harvest,
+    'pager'           => $pager,
 ]) ?>
 
                 <div class="card-body border-bottom">
@@ -749,7 +765,6 @@ foreach ($moreStatements as $moreStatement) {
 
                     <div class="commission-filter-actions">
                       <button type="submit" class="btn btn-primary">Filter</button>
-<?php $hasFilters = (string) $filters['level'] !== '' || (string) $filters['status'] !== '' || (string) $filters['from'] !== '' || (string) $filters['to'] !== ''; ?>
 <?php if ($hasFilters): ?>
                       <a href="<?= e($statement_url) ?>" class="btn btn-label-secondary ms-2">
                         <i class="icon-base bx bx-x me-1"></i> Clear filters
@@ -783,9 +798,6 @@ foreach ($moreStatements as $moreStatement) {
 <?= View::capture('member/earnings/_general_pagination', ['pager' => $pager]) ?>
               </div>
 
-<?= View::capture('member/earnings/_general_roster', [
-    'roster' => $general_harvest['roster'] ?? null,
-]) ?>
 <?php endif; ?>
 <?php elseif ($isBinary): ?>
 <?php
