@@ -756,8 +756,13 @@ final class BinaryPlacementService
     /** Whether `$upline` sits inside `$who`'s subtree (`who` itself counts). */
     private function uplineInSubtree(array $upline, array $who, PDO $pdo): bool
     {
-        $uplineNode = BinaryNode::forUser((int) $upline['user_id'] ?? (int) $upline['id'], $pdo);
-        $whoNode    = BinaryNode::forUser((int) $who['id'], $pdo);
+        /* Both rows are binary_nodes rows: the primary key is user_id, not
+         * id, so a missing user_id must not silently become user #0. */
+        $uplineUser = (int) ($upline['user_id'] ?? $upline['id'] ?? 0);
+        $whoUser    = (int) ($who['user_id'] ?? $who['id'] ?? 0);
+
+        $uplineNode = BinaryNode::forUser($uplineUser, $pdo);
+        $whoNode    = BinaryNode::forUser($whoUser, $pdo);
 
         if ($uplineNode === null || $whoNode === null) {
             return false;

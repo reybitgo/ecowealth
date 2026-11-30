@@ -1387,6 +1387,48 @@ return [
         assert_same('left', (string) ($node['side'] ?? ''));
     },
 
+    'P22C-T27 a signed-in registrar auto-places under their full node' => function () use ($demoUser): void {
+        $juan  = $demoUser('juan');
+        $david = $demoUser('david');
+        assert_not_null($juan);
+        assert_not_null($david);
+
+        test_signed_in_as($juan);
+
+        /* The live preview uses the signed-in registrar for the subtree
+         * check, and juan's node is full: the target is david's left. */
+        $preview = (new BinaryPlacementService())->firstOpenSlot((int) $juan['id'], 0, [
+            'registrar' => $juan,
+            'sponsor'   => $juan,
+        ]);
+        assert_not_null($preview, 'a signed-in registrar gets a sweep target');
+        assert_same((int) $david['id'], (int) ($preview['upline_id'] ?? 0));
+        assert_same('left', (string) ($preview['side'] ?? ''));
+
+        /* The same registration submitted by that registrar is placed. */
+        $result = (new RegistrationService())->register([
+            'mode'             => 'standard',
+            'username'         => 'registrar_' . bin2hex(random_bytes(2)),
+            'email'            => 'registrar_' . bin2hex(random_bytes(2)) . '@test.local',
+            'full_name'        => 'Registrar Placement',
+            'phone'            => '',
+            'password'         => 'Member@123',
+            'password_confirm' => 'Member@123',
+            'sponsor'          => 'juan',
+            'package_id'       => '',
+            'reg_code'         => '',
+            'terms'            => '1',
+            'binary_upline'    => 'juan',
+            'binary_position'  => '',
+        ], $juan);
+
+        $node = BinaryNode::forUser((int) ($result['user_id'] ?? 0));
+        assert_not_null($node);
+        assert_same((int) $david['id'], (int) ($node['upline_id'] ?? 0));
+        assert_same('left', (string) ($node['side'] ?? ''));
+        assert_same((int) $juan['id'], (int) ($result['sponsor_id'] ?? 0));
+    },
+
     'P22C-T26 an explicitly chosen full upline is refused, no spillover' => function () use ($demoUser): void {
         $maria = $demoUser('maria');
         assert_not_null($maria);
