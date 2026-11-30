@@ -921,7 +921,7 @@ shown on the form and note the deviation. A standard member who cannot register 
 | **Before** | QA24-02 passed: you have three used codes, and you are signed in as admin in Window A. |
 | **Where** | `/register` (code mode); Commerce → Codes; phpMyAdmin (`ecowealth_sneat` → SQL) |
 | **Evidence** | `QA24-03-code-refused.png`, `QA24-03-code-expired.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
