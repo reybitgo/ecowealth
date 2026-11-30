@@ -1582,7 +1582,7 @@ that is money released to an ineligible member.
 | **Before** | Every earlier binary number is verified and recorded. |
 | **Where** | `/membership` (as `QA24_Zero1`–`Zero3`); Commerce → Activations; Catalogue → Packages → Package A; System → Settings |
 | **Evidence** | `QA24-18-binary-zeros.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
@@ -1603,7 +1603,20 @@ that is money released to an ineligible member.
    `QA24-Z1`) → a small PNG or PDF receipt → **Submit for review**. The page then shows **Activation
    in progress** and no longer offers the forms — this is QA24-04 steps 2–3, once per member.
    **Window A:** Commerce → **Activations** → *Awaiting review* now lists all three proofs.
-2. Set Package A `binary_points = 0` (flag still on). Approve `QA24_Zero1`'s proof. Then check:
+2. Set Package A `binary_points = 0` (flag still on). **The edit screen cannot do this** — with the
+   switch on it refuses the save and shows *"Set points above 0 or turn the package's binary switch
+   off."* on **Points per activation** (Phase 23B Rule 3), leaving the row unchanged. Write it in the
+   database instead: phpMyAdmin (`ecowealth_sneat` → **SQL**).
+
+   ```sql
+   UPDATE packages SET binary_points = 0 WHERE slug = 'package-a';
+   SELECT slug, binary_enabled, binary_points FROM packages WHERE slug = 'package-a';
+   ```
+
+   The `SELECT` must return one row, `package-a | 1 | 0` — zero points with the flag still on. Do
+   not save Package A from the admin screen while it is in this state; step 3 turns the switch off
+   (a save the screen does accept with zero points), and step 5 restores both values. Approve
+   `QA24_Zero1`'s proof. Then check:
 
    ```sql
    SELECT a.id, a.binary_points, a.binary_total, a.binary_processed_at
