@@ -1117,8 +1117,8 @@ as the member named in each check (Window B) and as admin (Window A).
 | **What it proves** | Finance has one auditable record of every award, filterable, read-only, with an export that is itself audited. |
 | **Before** | QA24-13 passed. |
 | **Where** | `/admin/commissions` |
-| **Evidence** | `QA24-14-admin-ledger.png`, `QA24-14-admin-ledger-export.png`, `QA24-14-audit-row.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Evidence** | `QA24-14-admin-ledger.png`, `QA24-14-admin-ledger-export.csv`, `QA24-14-audit-row.png` |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
