@@ -1494,7 +1494,7 @@ afterwards: the queue and the board will have moved.
 | **Before** | Part 5 finished. `admin`'s right binary slot is free. |
 | **Where** | `/register` (Window B) → Commerce → Codes → Finance → Commissions |
 | **Evidence** | `QA24-06-admin-ledger-skipped.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
