@@ -7,13 +7,13 @@
 | **Copy inspected** | `ecowealth_sneat`, mid-run after QA24-06 and QA24-12 (QA24-18 not yet executed) |
 | **Scope** | **QA24-27, QA24-28 and QA24-29** — the checks that run after QA24-18 in the current sequence. QA24-19…QA24-26 run in Part 5, *before* QA24-18, and are not re-reviewed here. |
 | **Method** | Read the checks and their code paths; ran `php bin\wallet_reconcile.php`, its `--json` form, and `php bin\db_reset.php --dry-run`; ran read-only SQL against `ecowealth_sneat`. No member, code, award or setting was changed; the reset itself was not run. |
-| **Result** | **1 blocker, 2 wording gaps** (G-02 fixed in v3.20 and G-03 fixed in v3.21 — doc clauses only; G-01 stands). The run still cannot be signed off at QA24-27 as the document stands. |
+| **Result** | **1 blocker, 2 wording gaps** (G-02 fixed in v3.20 and G-03 fixed in v3.21 — doc clauses; G-01 fixed in the app in `8e56e3e`). This copy still reports `ladder_frozen` on its pre-fix rows, so QA24-27 remains **Blocked** here until a reset or a fresh run. |
 
 ## Summary
 
 | Gap | Check | Severity | The document says | This copy / this build does | What has to happen |
 |---|---|---|---|---|---|
-| **G-01** | QA24-27 | **Blocker** | Every section prints OK; the command ends with *All good …*; exit **0** | **General Harvest prints `[ladder_frozen]` and the command exits 1** | Fix the ladder save/reconcile (recommended), or record QA24-27 **Blocked**. No doc-only workaround exists |
+| **G-01** | QA24-27 | **Blocker** | Every section prints OK; the command ends with *All good …*; exit **0** | **General Harvest prints `[ladder_frozen]` and the command exits 1** | Fix the ladder save/reconcile — the **app fix landed in `8e56e3e`** (P21B-T37); a copy already stamped after its arm still needs a reset or a fresh run before QA24-27 passes |
 | **G-02** | QA24-27 | Low | **Product binary** is one of the reconciled sections (QA24-17 defines it as order-sourced) | The CLI's **Product binary** section also counts the **package** pair (₱100); there is no Package binary section | Clarify the section's scope in the doc, or split the reconcile section — **done in v3.20** (the doc clause) |
 | **G-03** | QA24-18 → QA24-28 | Low | QA24-18 only says "extra rows are expected"; QA24-28 does not count skipped rows | After QA24-18 there will be **three more skipped `admin` rows** (L2, ₱100 each) → **9 skipped** and **14 credited** commission rows (₱4,040) | Name the three rows in QA24-18 and the counts in QA24-28 — **done in v3.21** (the doc clauses) |
 
@@ -109,6 +109,23 @@ and its reconcile was clean. A manual run that follows Part 1 as written always 
    refused ("one baseline per network"), and it also refuses while the stream is on. The only
    supported way to unarm is `bin\db_reset.php`, which ends the run's data. Until fix 1 (or 2) lands,
    record QA24-27 as **Blocked** with this output and do not mark it Pass.
+
+**Fixed in `8e56e3e` — the app fix.** Fix 1 landed: `GeneralHarvestLevel::save()` still throws when
+the board is armed and the posted amounts differ (D-23), but when they are identical it commits and
+returns `written = false` without the `DELETE`/`INSERT`, so the ten rows keep their `updated_at`. The
+settings card audits `general_harvest.ladder.update` only when `written` is true, while
+`settings.update` still records the switch and the depth. The commit carries **P21B-T37**, which runs
+the card's configure → arm → enable order and asserts that no row moved past `armed_at`, that no
+ladder audit row was written and that `reconcile()` reports no `ladder_frozen`; it passes
+(`php tests/run.php P21B-T37` → 1 passed).
+
+**Reset caveat — the fix is forward-looking.** It does not rewrite stamps already stored, so a copy
+whose ladder was re-stamped after its arm still fails: this copy's ten rows keep
+`updated_at = 2026-11-29 15:30:53` against `armed_at = 15:20:58`, and `wallet_reconcile.php` here
+still exits 1 with `[ladder_frozen]` — re-checked after the fix. Nothing in the CLI repairs that
+state; clear it with a business reset (`bin\db_reset.php`, which ends the run's data) and start
+Part 1 again, or start from a fresh copy. A run that follows Part 1 on this build passes QA24-27 as
+written. The walkthrough records the change as v3.22, change-log item 29.
 
 ---
 
@@ -234,6 +251,6 @@ members (16 after QA24-18), all of which the member delete matches.
 
 | Check | Status for this run |
 |---|---|
-| QA24-27 | **Blocked** on G-01 until the ladder save is made a no-op or the reconcile compares values; do not sign it Pass |
+| QA24-27 | App fix landed (`8e56e3e`, P21B-T37) and a fresh run passes as written; **this copy** still reports `ladder_frozen` on its pre-fix rows, so record QA24-27 **Blocked** here until a business reset or a fresh run |
 | QA24-28 | Values are correct and the tie-out holds; G-03's 9 skipped / 14 credited / ₱4,040 figures are now stated in the check (v3.21) |
 | QA24-29 | Steps and expected state match the build; still gated by QA24-27 per the document's own "stop on mismatch" rule |
