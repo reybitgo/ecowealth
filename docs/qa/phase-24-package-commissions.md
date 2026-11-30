@@ -1293,7 +1293,7 @@ in positions (1,2,4) is a **Fail**.
 | **Before** | The arm was run in the "Before QA24-08" block; QA24-19 shows six positions. |
 | **Where** | Finance → Commissions → **general_harvest** tab; phpMyAdmin |
 | **Evidence** | `QA24-23-general-harvest-board.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
