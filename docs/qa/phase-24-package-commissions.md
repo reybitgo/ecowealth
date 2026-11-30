@@ -1094,7 +1094,7 @@ as the member named in each check (Window B) and as admin (Window A).
 | **Before** | QA24-11 passed. |
 | **Where** | `/earnings` as `QA24_Sponsor` |
 | **Evidence** | `QA24-13-member-earnings.png`, `QA24-13-earnings.csv` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
