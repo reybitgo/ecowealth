@@ -1152,7 +1152,7 @@ as the member named in each check (Window B) and as admin (Window A).
 | **Before** | Parts 2–4 passed. |
 | **Where** | phpMyAdmin (`harvest_queue`, `settings`); System → Settings → Commissions (the **Seeded** status strip) |
 | **Evidence** | `QA24-19-harvest-queue.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
