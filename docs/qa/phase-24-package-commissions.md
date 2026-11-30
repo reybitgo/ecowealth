@@ -12,7 +12,7 @@ you never "fix" data.
 | | |
 |---|---|
 | **Phase** | 24 — package commissions: registration, activation, direct, indirect, binary package, team harvest and general harvest |
-| **Document version** | **v3.19** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers. v3.18 makes QA24-18 use the form's automatic upline sweep instead of typed free-slot uplines, and v3.19 adds QA24-06's level-3 `admin` skip to the expected ledger rows |
+| **Document version** | **v3.20** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers. v3.18 makes QA24-18 use the form's automatic upline sweep instead of typed free-slot uplines, and v3.19 adds QA24-06's level-3 `admin` skip to the expected ledger rows, and v3.20 states that QA24-27's **Product binary** section covers both binary sources |
 | **Who this is for** | A tester with no prior knowledge of EcoWealth |
 | **App URL** | `http://localhost/ecowealth/system/` |
 | **Admin login** | the admin account of **this copy** — see §3.1. On the development copy `ecowealth_sneat` that is `admin` / `Admin@123`; a schema installed with `bin\db_install.php` uses the password chosen at install time, because the installer refuses `Admin@123` |
@@ -40,7 +40,8 @@ you never "fix" data.
 > **23 is new in v3.15** and makes QA24-29 prove the Team Harvest seed marker was cleared;
 > **24 is new in v3.17** and splits QA24-17 across the new Product binary and Package binary tabs;
 > **25 is new in v3.18** and lets the form place QA24-18's three zero-point members;
-> **26 is new in v3.19** and records QA24-06's second skipped row:
+> **26 is new in v3.19** and records QA24-06's second skipped row; **27 is new in v3.20** and states
+> that QA24-27's Product binary section covers both binary sources:
 >
 > 1. The settings and Package A's binary points are now switched on **before** the first package
 >    activation. The system stamps points **when the member activates**; switching the feature on
@@ -181,6 +182,14 @@ you never "fix" data.
 >     root holds no package either, so that row is skipped for ₱50, *recipient has no package*, with
 >     no wallet movement. The check now lists both skipped rows (and the table's **2 rows** badge)
 >     instead of only `QA24_NoPkg_Sponsor`'s.
+>
+> 27. **QA24-27's Product binary section covers both binary sources.** `wallet_reconcile.php`
+>     predates v3.17's split and has no **Package binary** section: its **Product binary** section
+>     counts the order-sourced awards *and* the activation-sourced package pair, and the `--json` form
+>     reports the same figures under `binary`. On this run it reads `credited awards: 1 (100.00)`, and
+>     that ₱100 award is QA24-16's **package pair** — not a product-order award that should not exist.
+>     The split belongs to the admin ledger's two tabs (`?ledger=product_binary` and `?ledger=binary`),
+>     not to the command, so the check now says so.
 
 > **v3.16 — the Harvest go-live card.** The two one-time jobs in Part 1 are now two idempotent
 > buttons on Settings → Commissions → **Harvest go-live**: a superadmin presses **Seed the queue**,
@@ -1639,6 +1648,11 @@ that is money released to an ineligible member.
   **Repeat-purchase**, **Royalty**, **Team Harvest**, **General Harvest**, **Product binary** — and the
   command ends with *All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty,
   team-harvest, general-harvest and product-binary awards reconcile.* Exit code **0**.
+- The **Product binary** section covers **both** binary sources, not just the order-sourced tab: the
+  command predates the QA24-17 split and has no **Package binary** section. Its
+  `credited awards: 1 (100.00)` line is the **package pair** from QA24-16 — an activation award, not
+  a product-order award that should not exist. The `--json` form reports the same figures under
+  `binary`.
 - No mismatch lines.
 
 **If it fails** — copy the whole output to the evidence file and **stop**: a reconciliation mismatch

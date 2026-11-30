@@ -7,14 +7,14 @@
 | **Copy inspected** | `ecowealth_sneat`, mid-run after QA24-06 and QA24-12 (QA24-18 not yet executed) |
 | **Scope** | **QA24-27, QA24-28 and QA24-29** — the checks that run after QA24-18 in the current sequence. QA24-19…QA24-26 run in Part 5, *before* QA24-18, and are not re-reviewed here. |
 | **Method** | Read the checks and their code paths; ran `php bin\wallet_reconcile.php`, its `--json` form, and `php bin\db_reset.php --dry-run`; ran read-only SQL against `ecowealth_sneat`. No member, code, award or setting was changed; the reset itself was not run. |
-| **Result** | **1 blocker, 2 wording gaps.** The run cannot be signed off at QA24-27 as the document stands. |
+| **Result** | **1 blocker, 2 wording gaps** (G-02 fixed in v3.20 — the doc clause only; G-01 and G-03 stand). The run cannot be signed off at QA24-27 as the document stands. |
 
 ## Summary
 
 | Gap | Check | Severity | The document says | This copy / this build does | What has to happen |
 |---|---|---|---|---|---|
 | **G-01** | QA24-27 | **Blocker** | Every section prints OK; the command ends with *All good …*; exit **0** | **General Harvest prints `[ladder_frozen]` and the command exits 1** | Fix the ladder save/reconcile (recommended), or record QA24-27 **Blocked**. No doc-only workaround exists |
-| **G-02** | QA24-27 | Low | **Product binary** is one of the reconciled sections (QA24-17 defines it as order-sourced) | The CLI's **Product binary** section also counts the **package** pair (₱100); there is no Package binary section | Clarify the section's scope in the doc, or split the reconcile section |
+| **G-02** | QA24-27 | Low | **Product binary** is one of the reconciled sections (QA24-17 defines it as order-sourced) | The CLI's **Product binary** section also counts the **package** pair (₱100); there is no Package binary section | Clarify the section's scope in the doc, or split the reconcile section — **done in v3.20** (the doc clause) |
 | **G-03** | QA24-18 → QA24-28 | Low | QA24-18 only says "extra rows are expected"; QA24-28 does not count skipped rows | After QA24-18 there will be **three more skipped `admin` rows** (L2, ₱100 each) → **9 skipped** and **14 credited** commission rows (₱4,040) | Name the three rows in QA24-18 and the counts in QA24-28 |
 
 ---
@@ -128,6 +128,13 @@ binary is order-only can read the ₱100 as a product award that should not exis
 
 **Fix:** either add one clause to QA24-27 — *the CLI's Product binary section covers both sources;
 the ₱100 pair is the only award here* — or give the CLI a Package binary section to match the tabs.
+
+**Fixed in v3.20 — the doc clause.** QA24-27's *You should see* now states that the CLI's **Product
+binary** section covers both sources (order and package activation), that its ₱100 award is QA24-16's
+package pair, and that the `--json` form reports the same figures under `binary`; the change-log item
+is 27. The command is unchanged: its section reconciles one money stream, and splitting it would
+change QA24-27's documented output and the run evidence that quotes it. Not re-executed — the change
+is documentation only, and G-01 still blocks the check itself.
 
 ---
 
