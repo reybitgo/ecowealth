@@ -1211,7 +1211,7 @@ in positions (1,2,4) is a **Fail**.
 | **Before** | QA24-19 shows the queue. The rows were written by the Part 3 registrations, when each member's block filled. |
 | **Where** | phpMyAdmin (`team_harvest_awards`); Money → E-wallet as `QA24_Sponsor`, then `QA24_Member_A` |
 | **Evidence** | `QA24-20-team-harvest-award.png`, `QA24-20-team-harvest-wallet.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
