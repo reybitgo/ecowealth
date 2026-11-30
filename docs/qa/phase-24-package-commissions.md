@@ -1369,7 +1369,7 @@ position #1 was frozen as *baseline* and can never pay. That is the ordering err
 | **Before** | QA24-24 passed. |
 | **Where** | Finance → Commissions → **general_harvest** (Level distribution table); `/earnings?ledger=general_harvest` as `QA24_Sponsor` |
 | **Evidence** | `QA24-25-general-harvest-levels.png`, `QA24-25-member-next-block.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
