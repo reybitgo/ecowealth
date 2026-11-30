@@ -1394,7 +1394,7 @@ position #1 was frozen as *baseline* and can never pay. That is the ordering err
 | **Before** | QA24-24 passed. |
 | **Where** | Finance → Commissions → general_harvest |
 | **Evidence** | `QA24-26-admin-general-harvest.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
