@@ -1462,7 +1462,7 @@ afterwards: the queue and the board will have moved.
 | **Before** | QA24-05 rejected D; D is still pending. Part 5 is finished and the totals recorded. |
 | **Where** | `/membership` (D) → Commerce → Activations → Finance → Commissions |
 | **Evidence** | `QA24-12-admin-ledger-skipped.png`, `QA24-12-levels.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
