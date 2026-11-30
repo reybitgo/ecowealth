@@ -126,7 +126,7 @@
     if (positionGroup) {
       var chosen = form.querySelector('[data-binary-position]:checked');
 
-      if (!chosen) {
+      if (!chosen && !autoPlacement) {
         event.preventDefault();
 
         if (positionGroup.classList.contains('is-unavailable')) {
@@ -319,6 +319,9 @@
   var uplineRequest = 0;
   var placementAbort = null;
   var placementTimeout = null;
+  /* Set when the server says a full default upline will sweep to the next
+   * open slot: no side is chosen, and the form may still submit. */
+  var autoPlacement = null;
 
   /* The picker is locked while availability is checked. A request that
    * never answers must not keep it locked, so every check is abandoned
@@ -449,6 +452,8 @@
   }
 
   function resetSlots(message) {
+    autoPlacement = null;
+
     ['left', 'right'].forEach(function (side) {
       var parts = slotParts(side);
 
@@ -486,6 +491,8 @@
   /* While the upline is being looked up the slots must not look settled:
    * "Select" would invite a click on a side nobody has verified yet. */
   function setSlotsChecking() {
+    autoPlacement = null;
+
     ['left', 'right'].forEach(function (side) {
       var parts = slotParts(side);
 
@@ -542,6 +549,21 @@
       return;
     }
 
+    if (autoPlacement) {
+      if (summaryUpline) {
+        summaryUpline.textContent = autoPlacement.upline
+          ? '@' + autoPlacement.upline
+          : 'the next open slot';
+      }
+
+      if (summarySide) {
+        summarySide.textContent = autoPlacement.side === 'left' ? 'Left side' : 'Right side';
+      }
+
+      summary.classList.remove('d-none');
+      return;
+    }
+
     var chosen = form.querySelector('[data-binary-position]:checked');
 
     if (!chosen || chosen.disabled) {
@@ -563,7 +585,10 @@
   function applyPlacement(data) {
     var slots = data.slots || {};
     var suggested = typeof data.suggested === 'string' ? data.suggested : '';
+    var auto = data.auto || null;
     var available = [];
+
+    autoPlacement = auto;
 
     clearPositionError();
 
@@ -581,6 +606,23 @@
         available.push(side);
       }
     });
+
+    if (auto) {
+      if (positionGroup) {
+        positionGroup.classList.remove('is-unavailable');
+        positionGroup.removeAttribute('aria-busy');
+      }
+
+      setHint(
+        positionHint,
+        'Both sides under @' + (data.username || 'this upline') + ' are full. '
+          + 'The next open slot is under @' + (auto.upline || 'the next member')
+          + ' on the ' + auto.side + ' — it will be used automatically.',
+        ''
+      );
+      updateSummary();
+      return;
+    }
 
     var checked = form.querySelector('[data-binary-position]:checked');
 
@@ -631,6 +673,7 @@
   }
 
   function handlePlacementError(message) {
+    autoPlacement = null;
     setUplineState('invalid');
 
     if (upline && upline.value.trim() !== '') {
@@ -741,7 +784,9 @@
       setHint(
         uplineHint,
         data.defaulted
-          ? 'Using @' + (data.username || value) + ' — leave this blank to keep your sponsor’s placement.'
+          ? (value === ''
+            ? 'Using @' + (data.username || 'your sponsor') + ' — leave this blank to keep your sponsor’s placement.'
+            : 'Using @' + (data.username || value) + ' — this is your sponsor’s placement.')
           : 'Upline found: @' + (data.username || value) + '.',
         'success'
       );

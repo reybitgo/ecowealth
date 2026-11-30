@@ -124,19 +124,27 @@ final class BinaryPlacementService
 
         $uplineUser = Member::find($uplineId, $this->pdo);
 
+        $meta = [
+            'upline_id'   => $uplineId,
+            'upline'      => (string) ($uplineUser['username'] ?? ''),
+            'side'        => $side,
+            'depth'       => (int) ($node['depth'] ?? 0),
+            'path'        => (string) ($node['path'] ?? ''),
+        ];
+
+        if (!empty($context['auto'])) {
+            $meta['auto']                = true;
+            $meta['requested_upline_id'] = (int) ($context['requested_upline_id'] ?? 0);
+            $meta['requested_upline']    = (string) ($context['requested_upline'] ?? '');
+        }
+
         AuditLog::record([
             'action'       => 'binary.placement.create',
             'actor_id'     => $actorId,
             'actor_role'   => null,
             'subject_type' => 'user',
             'subject_id'   => $userId,
-            'meta'         => [
-                'upline_id'   => $uplineId,
-                'upline'      => (string) ($uplineUser['username'] ?? ''),
-                'side'        => $side,
-                'depth'       => (int) ($node['depth'] ?? 0),
-                'path'        => (string) ($node['path'] ?? ''),
-            ],
+            'meta'         => $meta,
         ], $this->pdo);
 
         /* An open tree showing this upline (or the new member) should
@@ -242,6 +250,141 @@ final class BinaryPlacementService
     {
         $member = Member::findByUsername($identifier, $this->pdo);
         return $member !== null ? $member : Member::findByReferralCode($identifier, $this->pdo);
+    }
+
+    /**
+     * The default upline for a registration: the sponsor's own node, or the
+     * company root when the sponsor is staff or has no node yet.
+     *
+     * @param array<string, mixed> $sponsor
+     * @return array<string, mixed>|null
+     */
+    public function defaultUpline(array $sponsor): ?array
+    {
+        $sponsorId = (int) ($sponsor['id'] ?? 0);
+
+        if ((string) ($sponsor['role'] ?? 'member') === 'member'
+            && BinaryNode::forUser($sponsorId, $this->pdo) !== null) {
+            return $sponsor;
+        }
+
+        $root = $this->ensureRoot();
+
+        return Member::find((int) ($root['user_id'] ?? 0), $this->pdo);
+    }
+
+    /**
+     * The first open slot under `$rootId` that `$newMemberId` may take,
+     * breadth-first: shallow before deep, left before right — the same
+     * order as freeSlotsInSubtree(). Used when a registration keeps its
+     * default upline and both of that node's slots are occupied: the
+     * member sweeps to the next open slot instead of being refused.
+     *
+     * With `$lock = true` the walk takes locking reads, so a placement
+     * racing another writer sees committed slots and holds the one it
+     * picks until the caller's transaction ends.
+     *
+     * @return array{upline_id:int, upline:string, side:string, depth:int}|null
+     */
+    public function firstOpenSlot(
+        int $rootId,
+        int $newMemberId,
+        array $context = [],
+        bool $lock = false
+    ): ?array {
+        if (BinaryNode::find($rootId, $this->pdo) === null) {
+            return null;
+        }
+
+        $queue   = [$rootId];
+        $visited = [$rootId => true];
+        $steps   = 0;
+
+        while ($queue !== [] && $steps < 2000) {
+            $current = (int) array_shift($queue);
+            $steps++;
+
+            $currentNode = BinaryNode::find($current, $this->pdo);
+            if ($currentNode === null) {
+                continue;
+            }
+
+            foreach (BinaryNode::SIDES as $side) {
+                $child = $lock
+                    ? $this->slotChildForUpdate($current, $side)
+                    : BinaryNode::slotChild($current, $side, $this->pdo);
+
+                if ($child !== null || !$this->legalUpline($current, $newMemberId, $side, $context)) {
+                    continue;
+                }
+
+                $uplineMember = Member::find($current, $this->pdo);
+
+                return [
+                    'upline_id' => $current,
+                    'upline'    => (string) ($uplineMember['username'] ?? ''),
+                    'side'      => $side,
+                    'depth'     => (int) ($currentNode['depth'] ?? 0) + 1,
+                ];
+            }
+
+            foreach (BinaryNode::children($current, $this->pdo) as $child) {
+                $childId = (int) ($child['user_id'] ?? 0);
+
+                if ($childId > 0 && !isset($visited[$childId])) {
+                    $visited[$childId] = true;
+                    $queue[] = $childId;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Place a member in the first legal open slot under `$rootId`.
+     *
+     * The default upline and every probed slot are locked for the sweep,
+     * so registrations competing for the same upline serialize; the
+     * unique (upline_id, side) key stays the final guard.
+     *
+     * @param array<string, mixed> $context registrar, sponsor, auto, requested_upline_*
+     * @return array{node:array<string,mixed>, target:array<string,mixed>}
+     */
+    public function placeFirstOpen(int $userId, int $rootId, array $context = []): array
+    {
+        $this->ensureRoot();
+        $this->lockNode($rootId);
+
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $target = $this->firstOpenSlot($rootId, $userId, $context, true);
+
+            if ($target === null) {
+                throw BinaryException::state('No open slot is available under that upline.');
+            }
+
+            try {
+                $node = $this->placeNew(
+                    $userId,
+                    (int) $target['upline_id'],
+                    (string) $target['side'],
+                    $context
+                );
+
+                return ['node' => $node, 'target' => $target];
+            } catch (BinaryException $e) {
+                if ($e->reason !== 'slot_taken' || $attempt === 2) {
+                    throw $e;
+                }
+            } catch (PDOException $e) {
+                /* A unique-key race on (upline_id, side): sweep again. */
+                if ((string) $e->getCode() !== '23000' || $attempt === 2) {
+                    throw $e;
+                }
+            }
+        }
+
+        throw BinaryException::state('The placement slot changed while it was being written.');
     }
 
     /**
@@ -485,6 +628,27 @@ final class BinaryPlacementService
     /* ----------------------------------------------------------
      *  Internals
      * ---------------------------------------------------------- */
+
+    /** Lock one node row for the caller's transaction (auto placement). */
+    private function lockNode(int $userId): void
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT user_id FROM binary_nodes WHERE user_id = ? LIMIT 1 FOR UPDATE'
+        );
+        $stmt->execute([$userId]);
+        $stmt->fetch();
+    }
+
+    /** A slot occupant read under a row lock; null when the slot is free. */
+    private function slotChildForUpdate(int $uplineId, string $side): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM binary_nodes WHERE upline_id = ? AND side = ? LIMIT 1 FOR UPDATE'
+        );
+        $stmt->execute([$uplineId, $side]);
+
+        return $stmt->fetch() ?: null;
+    }
 
     /**
      * Whether the moved subtree (node + descendants) already carries

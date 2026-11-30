@@ -871,10 +871,12 @@ return [
 
         $sponsor = test_user('p20b_sponsor', 'member');
 
-        /* Placement is explicit and validated — there is no spillover, so a
-         * second "right" under the same upline is refused. The sponsor has no
-         * node yet, so the first direct lands on the company root's first free
-         * side; the other two go on that direct's left and right. */
+        /* Placement is explicit and validated for a typed upline — there is
+         * no spillover, so a second "right" under the same upline is refused.
+         * (Only a default, blank-upline signup sweeps when its sponsor is
+         * full.) The sponsor has no node yet, so the first direct lands on the
+         * company root's first free side; the other two go on that direct's
+         * left and right. */
         $rootId   = (int) BinaryNode::root()['user_id'];
         $rootFree = array_values(array_filter(
             BinaryNode::freeSlots($rootId),

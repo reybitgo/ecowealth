@@ -430,7 +430,7 @@ $feedback = static function (string $field, string $attributes = ''): string {
           <span class="binary-placement-icon" aria-hidden="true"><i class="icon-base bx bx-git-branch"></i></span>
           <div class="binary-placement-heading">
             <h6 class="binary-placement-title" id="binary-placement-title">Binary placement</h6>
-            <p class="binary-placement-subtitle">Every member joins one side of an upline’s tree. Set the upline, then pick an open side.</p>
+            <p class="binary-placement-subtitle">Every member joins one side of an upline’s tree. Set the upline, then pick an open side — if both of your sponsor’s sides are full, the nearest open slot is chosen for you.</p>
           </div>
           <span class="binary-placement-badge">Required</span>
         </div>
@@ -462,6 +462,7 @@ $feedback = static function (string $field, string $attributes = ''): string {
           <?= $feedback('binary_upline', ' data-upline-feedback') ?>
           <div class="form-text" id="binary-upline-hint" data-binary-upline-hint aria-live="polite">
             Leave blank to place under your sponsor’s node, or type another member to choose a different upline.
+            When the sponsor’s left and right slots are both taken, the next open slot is used automatically.
           </div>
         </div>
 
@@ -560,7 +561,8 @@ $feedback = static function (string $field, string $attributes = ''): string {
           </div>
 
           <div class="form-text binary-position-hint" id="binary-position-hint" data-binary-position-hint aria-live="polite">
-            Pick an open side. The placement is written when the account is created.
+            Pick an open side. The placement is written when the account is created. If your sponsor is full,
+            the system places the member in the next open slot instead.
           </div>
 
           <details class="binary-placement-help">
@@ -569,6 +571,11 @@ $feedback = static function (string $field, string $attributes = ''): string {
               Every member has two legs — one left slot, one right slot — and each slot holds a
               single member. A side already taken by someone else cannot be chosen. The picker
               marks which sides are open and suggests one; the final choice is yours.
+            </p>
+            <p>
+              If both slots under your sponsor are already filled, the system scans the tree
+              level by level, left before right, and places the new member in the first open
+              slot instead of refusing the registration.
             </p>
           </details>
         </div>

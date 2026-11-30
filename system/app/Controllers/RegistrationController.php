@@ -144,7 +144,9 @@ final class RegistrationController
      * the sponsor is staff / not placed) and report both immediate
      * slots. A side is `legal` only when it is free **and** the current
      * registrar may place there, so the picker never promises a slot
-     * the final validation would refuse.
+     * the final validation would refuse. When the default upline is full,
+     * `auto` reports the first open slot of the breadth-first sweep so the
+     * form can say where the member will land.
      */
     private function checkPlacement(): void
     {
@@ -165,6 +167,8 @@ final class RegistrationController
             ? $sponsors->defaultSponsor()
             : $sponsors->resolve($currentSponsor);
 
+        $defaultUpline = $contextSponsor === null ? null : $placement->defaultUpline($contextSponsor);
+
         if ($typed !== '') {
             $upline = $placement->resolveUpline($typed);
 
@@ -176,12 +180,7 @@ final class RegistrationController
                 ]);
             }
         } else {
-            /* Mirror RegistrationService::placeBinaryNode(): the sponsor's
-             * node is the default upline; staff accounts and sponsors
-             * without a node fall back to the company root. */
-            $base = $contextSponsor;
-
-            if ($base === null) {
+            if ($defaultUpline === null) {
                 json_response([
                     'ok'      => true,
                     'valid'   => false,
@@ -189,14 +188,7 @@ final class RegistrationController
                 ]);
             }
 
-            if ((string) ($base['role'] ?? 'member') !== 'member') {
-                $root   = $placement->ensureRoot();
-                $upline = Member::find((int) $root['user_id']);
-            } else {
-                $upline = BinaryNode::forUser((int) $base['id']) === null
-                    ? Member::find((int) $placement->ensureRoot()['user_id'])
-                    : $base;
-            }
+            $upline = $defaultUpline;
         }
 
         if ($upline === null) {
@@ -262,14 +254,27 @@ final class RegistrationController
             }
         }
 
+        $defaulted = $typed === ''
+            || ($defaultUpline !== null && $uplineId === (int) ($defaultUpline['id'] ?? 0));
+        $full = $slots['left']['free'] === false && $slots['right']['free'] === false;
+        $auto = null;
+
+        if ($defaulted && $full) {
+            $auto = $placement->firstOpenSlot($uplineId, 0, [
+                'registrar' => $registrar,
+                'sponsor'   => $contextSponsor,
+            ]);
+        }
+
         json_response([
             'ok'        => true,
             'valid'     => true,
             'message'   => 'Upline found.',
             'username'  => (string) $upline['username'],
-            'defaulted' => $typed === '',
+            'defaulted' => $defaulted,
             'slots'     => $slots,
             'suggested' => $suggested,
+            'auto'      => $auto,
         ]);
     }
 

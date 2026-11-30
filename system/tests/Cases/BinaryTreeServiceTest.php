@@ -1311,6 +1311,136 @@ return [
         assert_contains('data-binary-upline="peter"', $html);
     },
 
+    /* ---------- Auto placement: a full default upline sweeps the tree ---------- */
+
+    'P22C-T24 a full default upline sweeps breadth-first, left to right' => function () use ($demoUser): void {
+        $juan  = $demoUser('juan');
+        $maria = $demoUser('maria');
+        $david = $demoUser('david');
+        assert_not_null($juan);
+        assert_not_null($maria);
+        assert_not_null($david);
+
+        /* Demo tree: juan is full (maria L, david R), maria is full (peter L,
+         * sarah R) and david is open. A blank upline keeps juan as the
+         * default, so the sweep checks juan, then maria, and lands on david's
+         * left — not on maria's deeper left leg. */
+        assert_not_null(BinaryNode::slotChild((int) $juan['id'], 'left'));
+        assert_not_null(BinaryNode::slotChild((int) $juan['id'], 'right'));
+        assert_not_null(BinaryNode::slotChild((int) $maria['id'], 'left'));
+        assert_not_null(BinaryNode::slotChild((int) $maria['id'], 'right'));
+        assert_null(BinaryNode::slotChild((int) $david['id'], 'left'));
+
+        $result = (new RegistrationService())->register([
+            'mode'             => 'standard',
+            'username'         => 'sweep_' . bin2hex(random_bytes(2)),
+            'email'            => 'sweep_' . bin2hex(random_bytes(2)) . '@test.local',
+            'full_name'        => 'Sweep Member',
+            'phone'            => '',
+            'password'         => 'Member@123',
+            'password_confirm' => 'Member@123',
+            'sponsor'          => 'juan',
+            'package_id'       => '',
+            'reg_code'         => '',
+            'terms'            => '1',
+            'binary_upline'    => '',
+            'binary_position'  => '',
+        ]);
+
+        $node = BinaryNode::forUser((int) ($result['user_id'] ?? 0));
+        assert_not_null($node);
+        assert_same((int) $david['id'], (int) ($node['upline_id'] ?? 0), 'the first open slot in the sweep');
+        assert_same('left', (string) ($node['side'] ?? ''), 'left before right');
+        assert_same('LRL', (string) ($node['path'] ?? ''));
+        assert_same(3, (int) ($node['depth'] ?? 0));
+        assert_same((int) $juan['id'], (int) ($result['sponsor_id'] ?? 0), 'the sponsor link is unchanged');
+    },
+
+    'P22C-T25 a sponsor-typed full upline still auto-places into the sweep' => function () use ($demoUser): void {
+        $juan  = $demoUser('juan');
+        $david = $demoUser('david');
+        assert_not_null($juan);
+        assert_not_null($david);
+
+        /* The register form prefills the upline with the sponsor. Naming the
+         * sponsor (or picking a side that is already taken) stays the default
+         * case, so the sweep still applies. */
+        $result = (new RegistrationService())->register([
+            'mode'             => 'standard',
+            'username'         => 'prefill_' . bin2hex(random_bytes(2)),
+            'email'            => 'prefill_' . bin2hex(random_bytes(2)) . '@test.local',
+            'full_name'        => 'Prefilled Upline',
+            'phone'            => '',
+            'password'         => 'Member@123',
+            'password_confirm' => 'Member@123',
+            'sponsor'          => 'juan',
+            'package_id'       => '',
+            'reg_code'         => '',
+            'terms'            => '1',
+            'binary_upline'    => 'juan',
+            'binary_position'  => 'left',
+        ]);
+
+        $node = BinaryNode::forUser((int) ($result['user_id'] ?? 0));
+        assert_not_null($node);
+        assert_same((int) $david['id'], (int) ($node['upline_id'] ?? 0));
+        assert_same('left', (string) ($node['side'] ?? ''));
+    },
+
+    'P22C-T26 an explicitly chosen full upline is refused, no spillover' => function () use ($demoUser): void {
+        $maria = $demoUser('maria');
+        assert_not_null($maria);
+
+        $beforeUsers = (int) db()->query('SELECT COUNT(*) FROM users')->fetchColumn();
+        $beforeNodes = (int) db()->query('SELECT COUNT(*) FROM binary_nodes')->fetchColumn();
+
+        $error = assert_throws(function (): void {
+            (new RegistrationService())->register([
+                'mode'             => 'standard',
+                'username'         => 'explicit_' . bin2hex(random_bytes(2)),
+                'email'            => 'explicit_' . bin2hex(random_bytes(2)) . '@test.local',
+                'full_name'        => 'Explicit Upline',
+                'phone'            => '',
+                'password'         => 'Member@123',
+                'password_confirm' => 'Member@123',
+                'sponsor'          => 'juan',
+                'package_id'       => '',
+                'reg_code'         => '',
+                'terms'            => '1',
+                'binary_upline'    => 'maria',
+                'binary_position'  => 'left',
+            ]);
+        }, RegistrationException::class, 'a taken explicit slot is refused');
+
+        assert_true(isset($error->fieldErrors['binary_position']), 'slot_taken names binary_position');
+        assert_false(array_key_exists('binary_upline', $error->fieldErrors));
+
+        /* A blank side under an explicit upline is still a field error. */
+        $noSide = assert_throws(function (): void {
+            (new RegistrationService())->register([
+                'mode'             => 'standard',
+                'username'         => 'noside_' . bin2hex(random_bytes(2)),
+                'email'            => 'noside_' . bin2hex(random_bytes(2)) . '@test.local',
+                'full_name'        => 'No Side',
+                'phone'            => '',
+                'password'         => 'Member@123',
+                'password_confirm' => 'Member@123',
+                'sponsor'          => 'juan',
+                'package_id'       => '',
+                'reg_code'         => '',
+                'terms'            => '1',
+                'binary_upline'    => 'maria',
+                'binary_position'  => '',
+            ]);
+        }, RegistrationException::class, 'an explicit upline still needs a side');
+
+        assert_true(isset($noSide->fieldErrors['binary_position']), 'the missing side is a field error');
+
+        /* Neither attempt left a user or a node behind. */
+        assert_same($beforeUsers, (int) db()->query('SELECT COUNT(*) FROM users')->fetchColumn());
+        assert_same($beforeNodes, (int) db()->query('SELECT COUNT(*) FROM binary_nodes')->fetchColumn());
+    },
+
     /* ---------- Phase 22G-S5: live refresh, accessibility, responsive, performance ---------- */
 
     'P22G-T23 a new award bumps the binary live surface' => function () use ($demoUser): void {

@@ -389,15 +389,10 @@ final class RegistrationService
             $errors['terms'] = 'You must agree to the privacy policy & terms.';
         }
 
-        /* Binary placement is structural: when the binary_nodes table
-         * exists, every registration needs a side. The upline may be left
-         * blank (defaults to the sponsor), but the side is required. */
-        if (BinaryPlacementService::isEnabled()) {
-            $position = strtolower(trim((string) ($input['binary_position'] ?? '')));
-            if ($position === '' || !in_array($position, BinaryNode::SIDES, true)) {
-                $errors['binary_position'] = 'Choose left or right.';
-            }
-        }
+        /* Binary placement is structural, but the side's presence is checked
+         * in placeBinaryNode(): a registration that keeps its default upline
+         * may leave the side blank so a full sponsor can sweep to the next
+         * open slot, which needs the tree and cannot be known here. */
 
         return $errors;
     }
@@ -489,7 +484,9 @@ final class RegistrationService
      *
      * The upline defaults to the sponsor's node; when the sponsor is
      * staff (or has no node), the company root is used instead. The
-     * position is always required.
+     * position is always required, except that a default upline with both
+     * slots taken sweeps the tree breadth-first (left before right) to the
+     * next open slot and places the member there automatically.
      *
      * @throws RegistrationException with field errors on illegal placement
      */
@@ -506,33 +503,13 @@ final class RegistrationService
             return;
         }
 
-        /* Resolve the upline: a typed username/code wins; otherwise the
-         * sponsor's node; when the sponsor is staff, the company root. */
-        $upline = null;
-
-        if ($binaryUpline !== '') {
-            $upline = $this->placement->resolveUpline($binaryUpline);
-        }
-
-        if ($upline === null) {
-            $sponsorRole = (string) ($sponsor['role'] ?? 'member');
-            if ($sponsorRole !== 'member') {
-                /* Staff accounts are not in the tree; fall back to root. */
-                $root = BinaryNode::ensureRoot($this->pdo);
-                $upline = Member::find((int) $root['user_id'], $this->pdo);
-            } else {
-                $sponsorNode = BinaryNode::forUser((int) $sponsor['id'], $this->pdo);
-                if ($sponsorNode === null) {
-                    /* Sponsor has no node yet: place directly under the
-                     * company root instead of creating a sponsor node that
-                     * would consume a root slot. */
-                    $root = BinaryNode::ensureRoot($this->pdo);
-                    $upline = Member::find((int) $root['user_id'], $this->pdo);
-                } else {
-                    $upline = $sponsor;
-                }
-            }
-        }
+        /* Resolve the default upline (the sponsor's node, or the company
+         * root when the sponsor is staff or not placed) and a typed one. */
+        $defaultUpline = $this->placement->defaultUpline($sponsor);
+        $typedUpline   = $binaryUpline !== ''
+            ? $this->placement->resolveUpline($binaryUpline)
+            : null;
+        $upline        = $typedUpline ?? $defaultUpline;
 
         if ($upline === null) {
             throw RegistrationException::validation([
@@ -540,7 +517,47 @@ final class RegistrationService
             ]);
         }
 
-        $uplineId = (int) $upline['id'];
+        $uplineId        = (int) $upline['id'];
+        $defaultUplineId = (int) ($defaultUpline['id'] ?? 0);
+
+        /* A blank upline — or one that names the sponsor/default node itself
+         * — keeps the default. When that node's left and right slots are
+         * both taken, the member sweeps the tree (level by level, left
+         * before right) to the next open slot. A different typed upline
+         * stays explicit and is validated as chosen. */
+        $isDefault = $binaryUpline === ''
+            || ($typedUpline !== null && $defaultUplineId > 0 && (int) $typedUpline['id'] === $defaultUplineId);
+
+        $context = [
+            'registrar' => $registrar,
+            'sponsor'   => $sponsor,
+            'placedBy'  => $registrar === null ? (int) ($sponsor['id'] ?? 0) : (int) ($registrar['id'] ?? 0),
+            'actorId'   => $registrar === null ? (int) ($sponsor['id'] ?? 0) : (int) ($registrar['id'] ?? 0),
+        ];
+
+        $defaultNode = BinaryNode::forUser($uplineId, $this->pdo);
+        $defaultFull = $defaultNode !== null
+            && BinaryNode::slotChild($uplineId, 'left', $this->pdo) !== null
+            && BinaryNode::slotChild($uplineId, 'right', $this->pdo) !== null;
+
+        if ($isDefault && $defaultFull) {
+            /* The default node is full: place in the first open slot of the
+             * sweep, still inside the signup transaction. */
+            try {
+                $this->placement->placeFirstOpen($userId, $uplineId, $context + [
+                    'auto'                => true,
+                    'requested_upline_id' => $uplineId,
+                    'requested_upline'    => (string) ($upline['username'] ?? ''),
+                ]);
+            } catch (BinaryException $e) {
+                $field = $e->reason === 'slot_taken' ? 'binary_position' : 'binary_upline';
+                throw RegistrationException::validation([
+                    $field => $e->getMessage(),
+                ]);
+            }
+
+            return;
+        }
 
         /* The position is always required when placement is enabled. */
         if ($binaryPosition === '' || !in_array($binaryPosition, BinaryNode::SIDES, true)) {
@@ -563,12 +580,7 @@ final class RegistrationService
         }
 
         try {
-            $this->placement->placeNew($userId, $uplineId, $binaryPosition, [
-                'registrar' => $registrar,
-                'sponsor'   => $sponsor,
-                'placedBy'  => $registrar === null ? (int) ($sponsor['id'] ?? 0) : (int) ($registrar['id'] ?? 0),
-                'actorId'   => $registrar === null ? (int) ($sponsor['id'] ?? 0) : (int) ($registrar['id'] ?? 0),
-            ]);
+            $this->placement->placeNew($userId, $uplineId, $binaryPosition, $context);
         } catch (BinaryException $e) {
             /* Map machine reasons to stable field errors: a taken slot
              * names the position; every other reason names the upline. */
