@@ -48,7 +48,7 @@ foreach ($team_levels as $rows) {
                         · <?= $teamCount ?> team member<?= $teamCount === 1 ? '' : 's' ?>
                       </div>
                     </div>
-                    <?= status_badge((string) $member['member_status']) ?>
+                    <?= member_type_badge((string) $member['member_status'], $member['package_name'] !== null) ?>
                   </div>
 <?php if ($team_levels === []): ?>
 <?php

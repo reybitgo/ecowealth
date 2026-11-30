@@ -192,6 +192,32 @@
     }
   })();
 
+  /*
+   * Bootstrap tooltips are initialised by the theme once, on first paint.
+   * A live region replaces its nodes, so a tooltip inside it loses its
+   * instance. Re-create the missing ones after an applied payload. Live
+   * rows carry `data-bs-original-title` (not `title`), so this pass never
+   * mutates the markup and a deferred region stays comparable.
+   */
+  document.addEventListener('ecowealth:live-applied', function (event) {
+    var detail = event.detail || {};
+
+    if (!detail.changed || !window.bootstrap || !bootstrap.Tooltip) {
+      return;
+    }
+
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (trigger) {
+      if (bootstrap.Tooltip.getInstance(trigger)) {
+        return;
+      }
+
+      new bootstrap.Tooltip(trigger, {
+        trigger: 'hover focus',
+        boundary: document.body
+      });
+    });
+  });
+
   document.addEventListener('click', function (event) {
     var trigger = event.target && event.target.closest ? event.target.closest('[data-copy]') : null;
 

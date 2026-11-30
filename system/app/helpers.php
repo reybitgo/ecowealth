@@ -719,6 +719,62 @@ function status_badge(string $status, array $overrides = []): string
     return '<span class="badge bg-label-' . e($tone) . '">' . e($label) . '</span>';
 }
 
+/**
+ * Membership type + account state in one label.
+ *
+ * A green "Active" pill hides the fact that a standard (free,
+ * shopping-only) account has no package. The rest of the app already
+ * distinguishes the two by looking at package ownership as well as the
+ * raw status; this helper is that one rule, so a screen cannot drift
+ * from it.
+ *
+ * @param bool $hasPackage whether a package is attached (package_id not null)
+ */
+function member_type_label(string $status, bool $hasPackage): string
+{
+    return match (true) {
+        $status === 'active' && $hasPackage => 'Active associate',
+        $status === 'active'                => 'Standard member',
+        $status === 'pending'               => 'Pending activation',
+        $status === 'suspended'             => 'Suspended',
+        default                             => ucfirst(str_replace('_', ' ', $status)),
+    };
+}
+
+/**
+ * The membership label as a pill, with a title that explains the term.
+ *
+ * Standard members read blue (not success green) so a shopping-only
+ * account is never mistaken for a package-holding associate.
+ *
+ * $withTitle is false when the caller owns the tooltip (a live-region row):
+ * a native title there would fire alongside the row's Bootstrap tooltip.
+ */
+function member_type_badge(string $status, bool $hasPackage, bool $withTitle = true): string
+{
+    $label = member_type_label($status, $hasPackage);
+
+    $tone = match (true) {
+        $status === 'active' && $hasPackage => 'success',
+        $status === 'active'                => 'info',
+        $status === 'pending'               => 'warning',
+        $status === 'suspended'             => 'danger',
+        default                             => 'secondary',
+    };
+
+    $title = match (true) {
+        $status === 'active' && $hasPackage => 'Package attached — commission-eligible associate.',
+        $status === 'active'                => 'Active account with no package — shopping only, no commissions.',
+        $status === 'pending'               => 'Signed up, but the membership is not activated yet.',
+        $status === 'suspended'             => 'Account suspended.',
+        default                             => 'Membership status: ' . $label . '.',
+    };
+
+    $titleAttribute = $withTitle ? ' title="' . e($title) . '"' : '';
+
+    return '<span class="badge bg-label-' . e($tone) . '"' . $titleAttribute . '>' . e($label) . '</span>';
+}
+
 /* ==============================================================
  *  E-wallet presentation (plan §4.4, §5.8; Phase 5)
  * ============================================================== */

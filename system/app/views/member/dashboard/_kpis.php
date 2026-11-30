@@ -39,13 +39,7 @@ $pending       = is_array($pending) ? $pending : [];
 $pendingTotal  = round((float) ($pending['total'] ?? 0), 2);
 $pendingShown  = $pendingTotal > 0;
 
-$statusLabel = match (true) {
-    $status === 'active' && $hasPackage => 'Active associate',
-    $status === 'active'                => 'Standard member',
-    $status === 'pending'               => 'Pending activation',
-    $status === 'suspended'             => 'Suspended',
-    default                             => ucfirst($status),
-};
+$statusLabel = member_type_label($status, $hasPackage);
 
 $kpis = [
     [

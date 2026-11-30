@@ -110,13 +110,7 @@ final class MembershipController
             ? (string) $member['full_name']
             : (string) $member['username'];
 
-        $statusLabel = match (true) {
-            $status === 'active' && $hasPackage => 'Active associate',
-            $status === 'active'                => 'Standard member',
-            $status === 'pending'               => 'Pending activation',
-            $status === 'suspended'             => 'Suspended',
-            default                             => ucfirst($status),
-        };
+        $statusLabel = member_type_label($status, $hasPackage);
 
         $statusTone = match ($status) {
             'active'    => 'success',

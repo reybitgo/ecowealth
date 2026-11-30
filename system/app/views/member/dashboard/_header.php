@@ -22,13 +22,7 @@ $statusTone = match ($status) {
     default     => 'secondary',
 };
 
-$statusLabel = match (true) {
-    $status === 'active' && $hasPackage => 'Active associate',
-    $status === 'active'                => 'Standard member',
-    $status === 'pending'               => 'Pending activation',
-    $status === 'suspended'             => 'Suspended',
-    default                             => ucfirst($status),
-};
+$statusLabel = member_type_label($status, $hasPackage);
 ?>
                 <div class="d-flex align-items-center gap-2 flex-wrap" data-live-region="dashboard-header">
                   <?= status_badge($status, [

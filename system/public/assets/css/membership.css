@@ -882,6 +882,60 @@
   font-size: 0.9em;
 }
 
+/* Two-line level rows: the name owns the first line, the sponsor /
+ * package / harvest facts the second. The status pill gets its own
+ * column, so the sponsor is not squeezed out by a long name and a
+ * package is never an unlabelled floating line. Both text lines wrap;
+ * the card never hides a member behind an ellipsis. */
+.team-level-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name status"
+    "meta meta";
+  align-items: start;
+  column-gap: 0.5rem;
+  row-gap: 0.1rem;
+}
+
+.team-level-row-name {
+  grid-area: name;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.team-level-row-meta {
+  grid-area: meta;
+  min-width: 0;
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+  overflow-wrap: anywhere;
+}
+
+.team-level-sep {
+  margin-inline: 0.25rem;
+  color: var(--bs-border-color);
+}
+
+/* Keep "· Harvest —" together when the meta line wraps, so the dash
+ * never lands alone on a line of its own. */
+.team-level-harvest {
+  white-space: nowrap;
+}
+
+.team-level-row > .badge {
+  grid-area: status;
+  margin-top: 0.1rem;
+  white-space: nowrap;
+}
+
+/* The full member/sponsor/package identity is longer than the default
+ * 200px tooltip; let it wrap and stay left-aligned. */
+.team-level-tooltip .tooltip-inner {
+  max-width: 20rem;
+  text-align: start;
+}
+
 /* A level card is a column so its pager can stick to the card's bottom
  * edge: cards in the same row line their pagination up, and a short
  * level leaves its spare height between the list and the pager. */

@@ -42,7 +42,7 @@ $harvest_positions = $harvest_positions ?? [];
                           <?php endif; ?>
                         </td>
                         <td><?= $row['package_name'] === null ? '<span class="text-body-secondary">—</span>' : e((string) $row['package_name']) ?></td>
-                        <td><?= status_badge((string) $row['member_status']) ?></td>
+                        <td><?= member_type_badge((string) $row['member_status'], $row['package_name'] !== null) ?></td>
                         <td class="text-nowrap">
 <?php if ($position === null): ?>
                           <span class="text-body-secondary">—</span>

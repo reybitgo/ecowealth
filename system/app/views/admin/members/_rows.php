@@ -94,7 +94,7 @@ foreach (Member::filterDefaults() as $key => $default) {
                               ? '<span class="text-body-secondary">company</span>'
                               : e('@' . (string) $row['sponsor_username']) ?>
                         </td>
-                        <td><?= status_badge($rowStatus) ?></td>
+                        <td><?= member_type_badge($rowStatus, $row['package_name'] !== null) ?></td>
                         <td>
                           <?php if ($rankLevel === null): ?>
                           <span class="text-body-secondary">—</span>

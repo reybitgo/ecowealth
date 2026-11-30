@@ -49,13 +49,7 @@ $display_name = $display_name ?? (
         : (string) $member['username']
 );
 
-$status_label = $status_label ?? match (true) {
-    $status === 'active' && $has_package => 'Active associate',
-    $status === 'active'                 => 'Standard member',
-    $status === 'pending'                => 'Pending activation',
-    $status === 'suspended'              => 'Suspended',
-    default                              => ucfirst($status),
-};
+$status_label = $status_label ?? member_type_label($status, $has_package);
 
 $status_tone = $status_tone ?? match ($status) {
     'active'    => 'success',

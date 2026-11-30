@@ -53,13 +53,7 @@ $display_name = $display_name ?? (
 
 $status = (string) ($member['member_status'] ?? '');
 
-$status_label = $status_label ?? match (true) {
-    $status === 'active' && $member['package_id'] !== null => 'Active associate',
-    $status === 'active'                                  => 'Standard member',
-    $status === 'pending'                                 => 'Pending activation',
-    $status === 'suspended'                               => 'Suspended',
-    default                                               => ucfirst($status),
-};
+$status_label = $status_label ?? member_type_label($status, $member['package_id'] !== null);
 
 $is_suspended  = $is_suspended ?? ($status === 'suspended');
 $referral_link = $referral_link ?? ($member['referral_code'] === null

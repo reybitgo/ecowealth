@@ -351,13 +351,7 @@ final class AdminMemberController
         $userId = (int) $member['id'];
         $status = (string) $member['member_status'];
 
-        $statusLabel = match (true) {
-            $status === 'active' && $member['package_id'] !== null => 'Active associate',
-            $status === 'active'                                  => 'Standard member',
-            $status === 'pending'                                 => 'Pending activation',
-            $status === 'suspended'                               => 'Suspended',
-            default                                               => ucfirst($status),
-        };
+        $statusLabel = member_type_label($status, $member['package_id'] !== null);
 
         $displayName = trim((string) ($member['full_name'] ?? '')) !== ''
             ? (string) $member['full_name']
