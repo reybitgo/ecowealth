@@ -970,7 +970,7 @@ expiry through the form — the date field refuses it by design.
 | **Before** | QA24-02 and QA24-01 passed. |
 | **Where** | `/membership` (as the member) → Commerce → Activations (as admin) |
 | **Evidence** | `QA24-04-membership-proof.png`, `QA24-04-admin-approve.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
