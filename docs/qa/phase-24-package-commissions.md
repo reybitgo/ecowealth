@@ -12,7 +12,7 @@ you never "fix" data.
 | | |
 |---|---|
 | **Phase** | 24 — package commissions: registration, activation, direct, indirect, binary package, team harvest and general harvest |
-| **Document version** | **v3.17** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers |
+| **Document version** | **v3.19** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers. v3.18 makes QA24-18 use the form's automatic upline sweep instead of typed free-slot uplines, and v3.19 adds QA24-06's level-3 `admin` skip to the expected ledger rows |
 | **Who this is for** | A tester with no prior knowledge of EcoWealth |
 | **App URL** | `http://localhost/ecowealth/system/` |
 | **Admin login** | the admin account of **this copy** — see §3.1. On the development copy `ecowealth_sneat` that is `admin` / `Admin@123`; a schema installed with `bin\db_install.php` uses the password chosen at install time, because the installer refuses `Admin@123` |
@@ -38,7 +38,9 @@ you never "fix" data.
 > setup; **21 is new in v3.13** and gives §5's URL column the full `/ecowealth/system/` path;
 > **22 is new in v3.14** and names the accounts QA24-29 expects to survive after the cleanup;
 > **23 is new in v3.15** and makes QA24-29 prove the Team Harvest seed marker was cleared;
-> **24 is new in v3.17** and splits QA24-17 across the new Product binary and Package binary tabs:
+> **24 is new in v3.17** and splits QA24-17 across the new Product binary and Package binary tabs;
+> **25 is new in v3.18** and lets the form place QA24-18's three zero-point members;
+> **26 is new in v3.19** and records QA24-06's second skipped row:
 >
 > 1. The settings and Package A's binary points are now switched on **before** the first package
 >    activation. The system stamps points **when the member activates**; switching the feature on
@@ -62,7 +64,7 @@ you never "fix" data.
 >    `binary_volume` first, and no longer assumes codes are prefixed `QA24`.
 > 9. The three zero-point members need **free binary slots** (upline `QA24_Team_1a/2a/3a`); the
 >    sponsor's own left slot is taken, and the form refuses with *"The left slot under member #3 is
->    already taken."*
+>    already taken."* *(Superseded by item 25: the form now sweeps the tree instead.)*
 > 10. **QA24-29 ends with a business reset.** Deleting the `QA24…` users cascades the General Harvest
 >     awards away, but `general_harvest_board` is a singleton and stays armed, so the next
 >     `wallet_reconcile.php` exits 1 (`board_bounds`). QA24-29 step 5 now runs `bin\db_reset.php`,
@@ -165,6 +167,20 @@ you never "fix" data.
 >     the tab is the filter. QA24-17 now opens the **Package binary** tab, then opens **Product
 >     binary** and requires the package pair to be absent. Its tiles are **Product pairs / Product
 >     points** and **Package pairs / Package points**, respectively.
+>
+> 25. **QA24-18 lets the form place the three zero-point members.** The registration form no longer
+>     refuses a full default upline: it sweeps the tree level by level, left before right, and names
+>     the next open slot before the form is submitted. Step 0 therefore leaves the binary upline
+>     blank for `QA24_Zero1`–`QA24_Zero3` instead of typing `QA24_Team_1a/2a/3a` as free-slot
+>     uplines (item 9's workaround, which this replaces), and expects `QA24_Zero1` under
+>     `QA24_Member_B` and `QA24_Zero2` under `QA24_Team_2`, with `QA24_Zero3` taking the next open
+>     slot the sweep reaches.
+>
+> 26. **QA24-06's skipped filter shows two rows, not one.** The activation's ladder pays
+>     `QA24_Sponsor` at level 2 (₱100, credited), then reaches `admin` at level 3 — and the company
+>     root holds no package either, so that row is skipped for ₱50, *recipient has no package*, with
+>     no wallet movement. The check now lists both skipped rows (and the table's **2 rows** badge)
+>     instead of only `QA24_NoPkg_Sponsor`'s.
 
 > **v3.16 — the Harvest go-live card.** The two one-time jobs in Part 1 are now two idempotent
 > buttons on Settings → Commissions → **Harvest go-live**: a superadmin presses **Seed the queue**,
@@ -1509,15 +1525,20 @@ afterwards: the queue and the board will have moved.
 **You should see**
 
 - The new member is **Active** with Package A.
-- One skipped row: level 1, recipient `QA24_NoPkg_Sponsor`, **₱500.00**, *recipient has no
-  package*, not paid, no ledger link.
+- **Two** skipped rows for source `QA24_NoPkg_Member`, both *recipient has no package*, not paid,
+  with no ledger link:
+  - level 1, recipient `QA24_NoPkg_Sponsor`, **₱500.00** — the sponsor holds no package; and
+  - level 3, recipient `admin`, **₱50.00** — the company root holds no package either. The ladder
+    walks past the credited level 2 and skips it.
+- The filtered table reads **2 rows**, matching this check's screenshot; neither row opens a wallet
+  entry.
 - `QA24_NoPkg_Sponsor`'s wallet and total credited are **unchanged** (₱0).
 - One **credited** row for `QA24_Sponsor` at level 2 (₱100) — the ladder correctly pays the next
   eligible upline; this is expected.
 - `QA24_Sponsor`'s binary pair count is **still 1** (this activation is outside its legs, by design).
 
-**If it fails** — NoPkg's wallet moved, or the row says credited: **Fail**, that is money released to
-an ineligible member.
+**If it fails** — `QA24_NoPkg_Sponsor`'s wallet moved, or either skipped row says credited: **Fail**,
+that is money released to an ineligible member.
 
 ### QA24-18 — Negative control: zero points or a disabled package stamps zeros
 
@@ -1532,10 +1553,16 @@ an ineligible member.
 **Steps**
 
 0. Before you start, register three pending members you will activate here — `QA24_Zero1`,
-   `QA24_Zero2`, `QA24_Zero3`, sponsor `QA24_Sponsor`. **Their binary upline must be a free slot**,
-   because the sponsor's own left slot already holds `QA24_Member_A`: use `QA24_Team_1a` (left),
-   `QA24_Team_2a` (left) and `QA24_Team_3a` (left). Without this the form refuses with *"The left
-   slot under member #3 is already taken."*
+   `QA24_Zero2`, `QA24_Zero3` — in **Activate later** mode, sponsor `QA24_Sponsor`, **binary upline
+   blank** for all three. The sponsor's own node is full (`QA24_Member_A` left, `QA24_Member_B`
+   right), so the form offers no side: it sweeps the tree level by level, left before right, and
+   answers *"The next open slot is under @… on the … — it will be used automatically."* Expect
+   `QA24_Member_B` for `QA24_Zero1`, `QA24_Team_2` for `QA24_Zero2`, and the next open slot after
+   them — `QA24_Zero1` on this copy — for `QA24_Zero3` (a pending member already has a node, so it
+   can be an upline). Press **Create account** with no side chosen, and sign out before the next
+   registration (§3.2). If the summary names a different member, write it down, record the member's
+   **Binary placement** card afterwards, and carry on: this check only needs the three placed,
+   because their points stay zero either way.
 1. **Window B:** submit a proof for each of the three. Step 0 leaves this window signed in as
    `QA24_Zero3`, so sign out first. For `QA24_Zero1`, `QA24_Zero2` and `QA24_Zero3` in turn: sign in,
    open **Membership** → **Payment proof** → **GCash** → Package A → a reference number (for example
