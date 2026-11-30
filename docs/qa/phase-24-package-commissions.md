@@ -1067,7 +1067,7 @@ as the member named in each check (Window B) and as admin (Window A).
 | **Before** | QA24-04 approved C. |
 | **Where** | Finance → Commissions (filter **Source = `QA24_Member_C`**) |
 | **Evidence** | `QA24-11-admin-ledger-levels.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
