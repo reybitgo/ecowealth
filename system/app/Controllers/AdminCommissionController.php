@@ -1442,8 +1442,8 @@ final class AdminCommissionController
                 'general-harvest-header' => View::capture('admin/commissions/_general_harvest_header', [
                     'stats'   => $data['stats'],
                     'pager'   => $pager,
-                    'armed'   => $data['armed'],
-                    'enabled' => $data['enabled'],
+                    'armed'   => (bool) $data['stats']['armed'],
+                    'enabled' => (bool) $data['stats']['enabled'],
                 ]),
                 'general-harvest-stats' => View::capture('admin/commissions/_general_harvest_stats', [
                     'stats' => $data['stats'],
@@ -1451,6 +1451,7 @@ final class AdminCommissionController
                 'general-harvest-levels' => View::capture('admin/commissions/_general_harvest_levels', [
                     'levels'     => $data['levels'],
                     'max_levels' => $data['max_levels'],
+                    'frontier'   => $data['frontier'],
                 ]),
                 'general-harvest-rows' => View::capture('admin/commissions/_general_harvest_rows', [
                     'awards'  => $data['awards'],

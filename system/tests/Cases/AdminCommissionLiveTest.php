@@ -1750,5 +1750,31 @@ return [
 
         assert_same($before, $after, 'rendering reports writes no reversal audit rows');
     },
+
+    /* ----------------------------------------------------------
+     *  P24-T1 — the General Harvest feed keeps the level frontier
+     * ---------------------------------------------------------- */
+
+    'P24-T1 the General Harvest feed keeps the frontier the page renders' => function (): void {
+        test_signed_in_as(test_user('p24_t1_admin', 'admin'));
+
+        $_GET = ['ledger' => 'general_harvest'];
+        $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/commissions?ledger=general_harvest';
+
+        $controller = new AdminCommissionController();
+        $data       = $controller->generalHarvestContext();
+        $payload    = $controller->feedPayload(1, '"x"', $data);
+        $fragment   = $payload['fragments']['general-harvest-levels'];
+
+        /* The page render always carries `frontier`; the feed must too, or
+           every "Next at N" cell falls to 0 after the first live refresh
+           (the QA24-23 evidence caught exactly that). No level's next
+           completion is ever 0: the first block ends at 4. */
+        assert_not_contains(
+            '<td class="text-end text-nowrap">0</td>',
+            $fragment,
+            'no level loses its next completion in the feed'
+        );
+    },
 ];
 
