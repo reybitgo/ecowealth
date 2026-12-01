@@ -1,8 +1,8 @@
 QA24-29 — Restore the settings and remove the QA data
 Evidence for docs/qa/phase-24-package-commissions.md v3.23
 
-Run at:    2026-12-01 14:56:09 (Asia/Manila, UTC+08:00)
-Copy:      ecowealth_sneat (127.0.0.1, MySQL)
+Run at:    2026-12-01 15:36:10 (Asia/Manila, UTC+08:00)
+Copy:      ecowealth_sneat (127.0.0.1, MySQL 8.4.3)
 Folder:    C:\laragon\www\ecowealth\system
 
 Steps this file covers:
@@ -12,6 +12,7 @@ Steps this file covers:
   step 3 — binary_volume cleared, then the QA24 accounts and the five run codes deleted
   step 4 — the staff accounts still present (screenshot: QA24-29-users-after-delete.png)
   step 5 — the business reset: board unarmed and the Team Harvest seed marker cleared
+  step 6 — wallet_reconcile exits 0 (QA24-29-reconcile.txt)
 
 ----- Before the deletes (read-only) -----
 users total            : 19
@@ -38,14 +39,29 @@ After the deletes (read-only):
   binary_awards              : 0
   binary_volume              : 0
 
------ php bin\db_reset.php --dry-run -----
+----- First reset attempt (14:59) — exit 1, kept for the record -----
+  FAIL  verify                 Verify the reset                                  17 rows (726 ms)
+  FAIL  AUTO_INCREMENT counters       26 counter(s) at 1; wrong: ewallet_ledger=17, commissions=20, harvest_queue=9, team_harvest_awards=2, general_harvest_awards=3, activations=11, reg_codes=6, binary_volume=17, binary_awards=2
+Reset committed, but verification failed — read the failing checks above and run
+php bin\wallet_reconcile.php before letting anyone sign in.
+
+The reset itself had already done everything: the named tables' counters were 1,
+but the verifier read them from MySQL's INFORMATION_SCHEMA statistics cache
+(information_schema_stats_expiry = 86400 s). The read, not the reset, was wrong.
+Fixed in commit 9c1ab31: DatabaseResetService::verify() now sets
+  SET SESSION information_schema_stats_expiry = 0
+before reading the counters (MariaDB's refusal is swallowed — its read is live).
+DbResetTest's "AUTO_INCREMENT is reset on empty tables but never on users" and
+"verification runs the seven reconciliations" cases pass. The re-run follows.
+
+----- php bin\db_reset.php --dry-run (after the fix) -----
 EcoWealth database reset
   target : ecowealth_sneat at 127.0.0.1:3306 (8.4.3)
   mode   : dry run — no writes
   rows   : 0 members · 3 staff · 0 orders · 0 ledger · 0 codes
   catalogue: 139 products / 4 packages (kept)
-  options: audit kept (3833 rows) · codes 0 · uploads proofs deleted · demo no
-  last reset: 2026-11-28 18:11:02 by cli
+  options: audit kept (3835 rows) · codes 0 · uploads proofs deleted · demo no
+  last reset: 2026-12-01 15:35:08 by cli
   packages: #20 QA Test Package (active) · #95 QA Package (active) · #1 Package A (active) · #2 Package B (active)
 
 Plan (65 statement(s), 0 writes)
@@ -83,48 +99,47 @@ Plan (65 statement(s), 0 writes)
 Dry run complete — nothing was written.
 Exit code: 0
 
------ php bin\db_reset.php --force --confirm=ecowealth_sneat -----
+----- php bin\db_reset.php --force --confirm=ecowealth_sneat (after the fix) -----
 EcoWealth database reset
   target : ecowealth_sneat at 127.0.0.1:3306 (8.4.3)
   mode   : preview, then the typed confirmation
   rows   : 0 members · 3 staff · 0 orders · 0 ledger · 0 codes
   catalogue: 139 products / 4 packages (kept)
-  options: audit kept (3833 rows) · codes 0 · uploads proofs deleted · demo no
-  last reset: 2026-11-28 18:11:02 by cli
+  options: audit kept (3834 rows) · codes 0 · uploads proofs deleted · demo no
+  last reset: 2026-12-01 14:56:13 by cli
   packages: #20 QA Test Package (active) · #95 QA Package (active) · #1 Package A (active) · #2 Package B (active)
 
 Reset
    OK   lock                   Advisory lock acquired                             0 rows (1 ms)
-   OK   preflight              Preflight check                                    2 rows (6 ms)
-   OK   counts                 Snapshot the row counts                            0 rows (143 ms)
-   OK   impersonation          S-Login sessions                                   0 deleted (1 ms)
-   OK   unilevel               Repeat-purchase bonus awards and month snapshots     0 deleted (5 ms)
-   OK   royalty                Royalty bonus awards and month headers             0 deleted (8 ms)
-   OK   general_harvest        General Harvest award ledger                       0 deleted (1 ms)
-   OK   harvest                Team Harvest queue positions and level awards      0 deleted (1 ms)
-   OK   product_binary         Product binary points, awards and nodes            1 deleted (6 ms)
-   OK   orders                 Shop orders, payments, invoices and fulfilment     0 deleted (15 ms)
-   OK   carts                  Carts and cart lines                               0 deleted (61 ms)
-   OK   addresses              Address book                                       0 deleted (8 ms)
-   OK   wallet                 Wallet ledger, transfers and admin top-ups         0 deleted (40 ms)
+   OK   preflight              Preflight check                                    2 rows (4 ms)
+   OK   counts                 Snapshot the row counts                            0 rows (83 ms)
+   OK   impersonation          S-Login sessions                                   0 deleted (4 ms)
+   OK   unilevel               Repeat-purchase bonus awards and month snapshots     0 deleted (4 ms)
+   OK   royalty                Royalty bonus awards and month headers             0 deleted (3 ms)
+   OK   general_harvest        General Harvest award ledger                       0 deleted (2 ms)
+   OK   harvest                Team Harvest queue positions and level awards      0 deleted (2 ms)
+   OK   product_binary         Product binary points, awards and nodes            0 deleted (7 ms)
+   OK   orders                 Shop orders, payments, invoices and fulfilment     0 deleted (10 ms)
+   OK   carts                  Carts and cart lines                               0 deleted (3 ms)
+   OK   addresses              Address book                                       0 deleted (2 ms)
+   OK   wallet                 Wallet ledger, transfers and admin top-ups         0 deleted (5 ms)
    OK   payouts                Payout requests                                    0 deleted (1 ms)
-   OK   commissions            Commissions and activations                        0 deleted (2 ms)
-   OK   codes                  Registration codes                                 0 deleted (1 ms)
-   OK   sessions               Remember-me sessions (all users)                   0 deleted (1 ms)
-   OK   general_harvest_board  Return the General Harvest board to unarmed        1 rows (21 ms)
-   OK   members                Member accounts                                    0 deleted (31 ms)
+   OK   commissions            Commissions and activations                        0 deleted (3 ms)
+   OK   codes                  Registration codes                                 0 deleted (2 ms)
+   OK   sessions               Remember-me sessions (all users)                   0 deleted (4 ms)
+   OK   general_harvest_board  Return the General Harvest board to unarmed        0 rows (5 ms)
+   OK   members                Member accounts                                    0 deleted (2 ms)
    OK   staff                  Reset the staff accounts                           3 rows (3 ms)
   SKIP  catalogue              Keep the existing catalogue                        0 rows (0 ms)
   SKIP  audit_clear            Keep the audit log                                 0 rows (0 ms)
-   OK   live                   Bump live revisions                             6733 rows (2493 ms)
-   OK   settings               Write the reset metadata                           3 rows (19 ms)
-   OK   audit                  Append the reset audit row                         1 rows (314 ms)
-   OK   auto_increment         Reset AUTO_INCREMENT counters                     26 rows (3243 ms)
-   OK   uploads                Delete orphaned upload files                       6 rows (12 ms)
+   OK   live                   Bump live revisions                             6733 rows (564 ms)
+   OK   settings               Write the reset metadata                           2 rows (2 ms)
+   OK   audit                  Append the reset audit row                         1 rows (101 ms)
+   OK   auto_increment         Reset AUTO_INCREMENT counters                     26 rows (1439 ms)
+   OK   uploads                Delete orphaned upload files                       0 rows (2 ms)
   SKIP  demo                   Install the demo tree                              0 rows (0 ms)
-  SKIP  codes_generate         Generate registration codes                        0 rows (16 ms)
-  FAIL  verify                 Verify the reset                                  17 rows (726 ms)
-        See the failing checks below.
+  SKIP  codes_generate         Generate registration codes                        0 rows (10 ms)
+   OK   verify                 Verify the reset                                  17 rows (687 ms)
 
 Verification
    OK   Member accounts               0 member row(s) (expected 0)
@@ -132,7 +147,7 @@ Verification
    OK   Staff accounts                3 staff, balances zero, package/sponsor null, active
    OK   Catalogue                     139 products, 4 packages, 36 levels, 12 contents (kept: unchanged from the snapshot)
    OK   Registration codes            0 code row(s) (expected 0)
-   OK   Audit trail                   3 system.db_reset row(s) (expected 3)
+   OK   Audit trail                   4 system.db_reset row(s) (expected 4)
    OK   Wallet reconciliation         WalletService::reconcile clean
    OK   Commission reconciliation     CommissionService::reconcile clean
    OK   Transfer reconciliation       TransferService::reconcile clean
@@ -143,75 +158,46 @@ Verification
    OK   General Harvest reconciliation  GeneralHarvestService::reconcile clean
    OK   Product binary points         BinaryService::reconcile clean
    OK   Live revisions                18 of 18 standard surfaces (existing incremented, missing at 1)
-  FAIL  AUTO_INCREMENT counters       26 counter(s) at 1; wrong: ewallet_ledger=17, commissions=20, harvest_queue=9, team_harvest_awards=2, general_harvest_awards=3, activations=11, reg_codes=6, binary_volume=17, binary_awards=2
+   OK   AUTO_INCREMENT counters       26 counter(s) at 1
 
-  deleted: 1 rows · members 0 → 0 · orders 0 → 0 · ledger 0 → 0 · codes 0 → 0
-  catalogue: 139 products / 4 packages · audit 3834 rows · live 6733 surfaces · counters reset 26
+  deleted: 0 rows · members 0 → 0 · orders 0 → 0 · ledger 0 → 0 · codes 0 → 0
+  catalogue: 139 products / 4 packages · audit 3835 rows · live 6733 surfaces · counters reset 26
 
-Reset committed, but verification failed — read the failing checks above and run php bin/wallet_reconcile.php before letting anyone sign in.
-Exit code: 1
+Reset complete and verified.
+  sign in: admin
+  sign in: superadmin
+  sign in: admin_f4ae3a24
+  next:    sign in as admin, confirm the empty member/order lists, then delete bin/db_reset.php on a production host.
+Exit code: 0
 
 ----- Read-only checks after the reset (QA24-29 step 5 and step 4) -----
 SELECT baseline_n, armed_at, armed_by, settled_n FROM general_harvest_board;
-database: ecowealth_sneat
-
---- SELECT baseline_n, armed_at, armed_by, settled_n FROM general_harvest_board
-baseline_n=NULL | armed_at=NULL | armed_by=NULL | settled_n=0
-
---- SELECT COUNT(*) AS general_harvest_awards FROM general_harvest_awards
-general_harvest_awards=0
-
---- SELECT value, CHAR_LENGTH(value) AS length FROM settings WHERE key_name = 'team_harvest_ledger_since'
-value= | length=0
-
---- SELECT username, role, member_status FROM users WHERE username IN ('admin', 'superadmin') ORDER BY id
-username=admin | role=admin | member_status=active
-username=superadmin | role=superadmin | member_status=active
-
---- SELECT COUNT(*) AS users_total FROM users
-users_total=3
-
---- SELECT COUNT(*) AS reg_codes FROM reg_codes
-reg_codes=0
-
-Expected (QA24-29, v3.23)
---------------------------
-The dry run exits 0 and writes nothing. The reset exits 0, prints
-'Reset complete and verified.' and marks the step 'Return the General Harvest board
-to unarmed' OK. The board then reads NULL, NULL, NULL, 0 and general_harvest_awards
-is empty; team_harvest_ledger_since is empty (the shipped default) so the queue is
-not left marked live; admin and superadmin are still there with their roles.
+baseline_n	armed_at	armed_by	settled_n
+NULL	NULL	NULL	0
+SELECT COUNT(*) AS general_harvest_awards FROM general_harvest_awards;
+general_harvest_awards
+0
+SELECT value, CHAR_LENGTH(value) AS length FROM settings WHERE key_name = 'team_harvest_ledger_since';
+value	length
+	0
+SELECT username, role, member_status FROM users WHERE username IN ('admin', 'superadmin') ORDER BY id;
+username	role	member_status
+admin	admin	active
+superadmin	superadmin	active
+SELECT COUNT(*) AS users_total FROM users;
+SELECT COUNT(*) AS reg_codes FROM reg_codes;
+users_total
+3
+reg_codes
+0
 
 ----- Result -----
-The business reset committed every documented change: its "Return the General
-Harvest board to unarmed" step is OK, the board reads NULL / NULL / NULL / 0,
-general_harvest_awards is empty, team_harvest_ledger_since is empty and both
-staff accounts survive. The final wallet_reconcile.php exits 0
-(QA24-29-reconcile.txt).
+PASS — the re-run exits 0 and ends:
+  "Reset complete and verified."
+with the step "Return the General Harvest board to unarmed" OK and
+"AUTO_INCREMENT counters  26 counter(s) at 1" OK.
 
-The reset command itself exited 1 with "Reset committed, but verification failed"
-on one cosmetic check:
-
-  FAIL  AUTO_INCREMENT counters  26 counter(s) at 1; wrong: ewallet_ledger=17,
-        commissions=20, harvest_queue=9, team_harvest_awards=2,
-        general_harvest_awards=3, activations=11, reg_codes=6,
-        binary_volume=17, binary_awards=2
-
-That message is a false negative from MySQL's cached table statistics, not a
-state problem. This server keeps information_schema_stats_expiry at its default
-86400 seconds, so the reset's verification read INFORMATION_SCHEMA.TABLES as it
-was cached before the reset's own ALTER TABLE ... AUTO_INCREMENT = 1 statements
-ran. Read with fresh statistics, every one of the 26 emptied tables reports 1:
-
-  SET SESSION information_schema_stats_expiry = 0;
-  SELECT TABLE_NAME, AUTO_INCREMENT FROM information_schema.TABLES
-   WHERE TABLE_SCHEMA = 'ecowealth_sneat' ORDER BY TABLE_NAME;
-  -> 26 rows, AUTO_INCREMENT = 1 on every one, including the nine named above.
-
-No money table holds a row, so nothing about the reset's data is wrong. The
-counters themselves are cosmetic (D-IR-15); what is wrong is that the reset's
-verification reads them from a cache that is up to a day old, so the command
-exits 1 and tells the operator to stop and check the books. Recorded here rather
-than hidden: a second `php bin\db_reset.php` would print the same block until
-that cache expires. `php bin\wallet_reconcile.php` is the authoritative check,
-and it exits 0.
+The board reads NULL / NULL / NULL / 0, general_harvest_awards is empty,
+team_harvest_ledger_since is empty, admin and superadmin are present, and the
+final wallet_reconcile.php exits 0 (QA24-29-reconcile.txt). The first attempt's
+exit 1 is kept above as the record of the verifier bug the re-run proves fixed.

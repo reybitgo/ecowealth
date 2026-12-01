@@ -1916,16 +1916,14 @@ removes every member and business row by design.
 > `QA24-29-reset.txt` shows the board back to **NULL / NULL / NULL / 0**, `general_harvest_awards`
 > empty and `team_harvest_ledger_since` empty. `QA24-29-reconcile.txt` exits **0** with *All good*.
 >
-> One tool message needs reading before the tick is trusted: the reset printed **Reset committed,
-> but verification failed** (exit **1**) on its cosmetic `AUTO_INCREMENT counters` check, naming
-> nine tables (`ewallet_ledger=17, commissions=20, …`). It is a stale read, not a state problem —
-> MySQL caches `INFORMATION_SCHEMA.TABLES` for `information_schema_stats_expiry` (**86400** s on
-> this server), so the check saw the counters from before its own `ALTER TABLE` statements. Read
-> with `SET SESSION information_schema_stats_expiry = 0`, all **26** emptied tables report `1`,
-> including the nine it named; the query and its output are in `QA24-29-reset.txt`. Every *You
-> should see* bullet holds and no money table holds a row. The verifier should read the counters
-> with fresh statistics (or treat them as the warning D-IR-15 says they are) — recorded rather
-> than hidden so the exit code is not mistaken for a books error.
+> The first reset attempt exited **1**: its cosmetic `AUTO_INCREMENT counters` check named nine
+> tables (`ewallet_ledger=17, commissions=20, …`) that its own `ALTER TABLE` statements had just
+> set to **1**. The cause was MySQL's statistics cache, not the reset — with
+> `information_schema_stats_expiry` at its default **86400** s the verifier read the counters from
+> before the ALTERs. `DatabaseResetService::verify()` now asks for live statistics for that read
+> (commit `9c1ab31`; `DbResetTest`'s AUTO_INCREMENT and verification cases pass), and the re-run
+> exits **0** with *Reset complete and verified* and `AUTO_INCREMENT counters 26 counter(s) at 1`.
+> Both attempts are in `QA24-29-reset.txt`; the tick rests on the clean re-run.
 
 ---
 
