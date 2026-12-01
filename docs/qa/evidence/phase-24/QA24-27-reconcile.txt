@@ -1,0 +1,294 @@
+QA24-27 — Wallet reconciliation is clean
+Evidence for docs/qa/phase-24-package-commissions.md v3.22
+
+Run at:    2026-12-01 12:20:11 (Asia/Manila, UTC+08:00)
+Copy:      ecowealth_sneat (127.0.0.1, MySQL)
+Folder:    C:\laragon\www\ecowealth\system
+Command:   php bin\wallet_reconcile.php
+Exit code: 1
+
+----- php bin\wallet_reconcile.php -----
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat (127.0.0.1)
+  accounts checked:  19
+  accounts with ledger: 4
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   14 (4,040.00)
+  skipped awards:    9
+  ledger total:      4,040.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  8
+  credited awards:   1 (1,000.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 1,000.00
+  counter drift:     0 row(s) · 0 below the baseline
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   2 (4,000.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 4,000.00
+  1 problem(s):
+  - [ladder_frozen] a ladder level changed after the board was armed (D-23) (expected —, actual —)
+
+Product binary
+  credited awards:   1 (100.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     100.00 (pending + credited)
+  binary ledger:     100.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+No automatic repair was attempted. Inspect these records before touching money.
+
+----- php bin\wallet_reconcile.php --json -----
+Exit code: 1
+
+{
+    "database": "ecowealth_sneat",
+    "ok": false,
+    "checked": 19,
+    "ledger_users": 4,
+    "mismatches": [],
+    "violations": [],
+    "commissions": {
+        "ok": true,
+        "credited_rows": 14,
+        "skipped_rows": 9,
+        "credited_total": 4040,
+        "ledger_total": 4040,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    },
+    "transfers": {
+        "ok": true,
+        "checked": 0,
+        "orphans": 0,
+        "mismatches": []
+    },
+    "payouts": {
+        "ok": true,
+        "checked": 0,
+        "orphans": 0,
+        "held": 0,
+        "mismatches": []
+    },
+    "unilevel": {
+        "ok": true,
+        "credited_rows": 0,
+        "skipped_rows": 0,
+        "voided_rows": 0,
+        "pending_rows": 0,
+        "cancelled_rows": 0,
+        "credited_total": 0,
+        "pending_total": 0,
+        "cancelled_total": 0,
+        "awarded_total": 0,
+        "ever_credited_total": 0,
+        "ledger_total": 0,
+        "reversal_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "stuck_pending": 0,
+        "mismatches": []
+    },
+    "royalty": {
+        "ok": true,
+        "periods": 0,
+        "paid_periods": 0,
+        "evaluated_periods": 0,
+        "skipped_periods": 0,
+        "award_rows": 0,
+        "paid_rows": 0,
+        "pending_rows": 0,
+        "skipped_rows": 0,
+        "paid_total": 0,
+        "pending_total": 0,
+        "award_total": 0,
+        "ledger_total": 0,
+        "legacy_rows": 0,
+        "legacy_total": 0,
+        "cycle_members": 0,
+        "mismatches": [],
+        "warnings": []
+    },
+    "team_harvest": {
+        "ok": true,
+        "awards": 1,
+        "credited_rows": 1,
+        "credited_total": 1000,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 1,
+        "ledger_total": 1000,
+        "queued": 8,
+        "drift": 0,
+        "violations": 0,
+        "mismatches": [],
+        "warnings": []
+    },
+    "general_harvest": {
+        "ok": false,
+        "checks": {
+            "ledger_vs_wallet": {
+                "ok": true,
+                "detail": "credited awards and wallet credits both total ₱4,000.00"
+            },
+            "ledger_vs_closed_form": {
+                "ok": true,
+                "detail": "credited awards total ₱4,000.00 equals boardTotal(settled_n) − boardTotal(baseline_n)"
+            },
+            "baseline_vs_closed_form": {
+                "ok": true,
+                "detail": "baseline rows total ₱0.00 equals boardTotal(baseline_n)"
+            },
+            "baseline_no_ledger_id": {
+                "ok": true,
+                "detail": "every baseline row has ledger_id NULL"
+            },
+            "credit_link": {
+                "ok": true,
+                "detail": "every credited award carries its wallet movement"
+            },
+            "orphan_credit": {
+                "ok": true,
+                "detail": "every general_harvest credit names an award"
+            },
+            "per_level_prefix": {
+                "ok": true,
+                "detail": "every level is a contiguous prefix matching settled_n"
+            },
+            "queue_gapless": {
+                "ok": true,
+                "detail": "the queue is gapless"
+            },
+            "board_bounds": {
+                "ok": true,
+                "detail": "baseline_n ≤ settled_n ≤ N"
+            },
+            "ladder_frozen": {
+                "ok": false,
+                "detail": "a ladder level changed after the board was armed (D-23)",
+                "expected": null,
+                "actual": null
+            }
+        },
+        "credited_rows": 2,
+        "credited_total": 4000,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 2,
+        "ledger_total": 4000,
+        "mismatches": [
+            {
+                "kind": "ladder_frozen",
+                "message": "a ladder level changed after the board was armed (D-23)",
+                "expected": null,
+                "actual": null
+            }
+        ],
+        "warnings": []
+    },
+    "binary": {
+        "ok": true,
+        "credited_rows": 1,
+        "voided_rows": 0,
+        "pending_rows": 0,
+        "cancelled_rows": 0,
+        "credited_total": 100,
+        "pending_total": 0,
+        "cancelled_total": 0,
+        "voided_total": 0,
+        "ever_credited_total": 100,
+        "ledger_total": 100,
+        "reversal_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    }
+}
+
+----- Read-only diagnostic: General Harvest board and ladder -----
+Why: the single mismatch is [ladder_frozen], the documented G-01 false positive
+(docs/qa/phase-24-post-qa24-18-gaps.md, document item 29). The ladder amounts are the
+reference ladder; only their updated_at stamps were moved by a settings-card save.
+
+database: ecowealth_sneat
+
+general_harvest_board:
+  id               1
+  baseline_n       0
+  armed_at         2026-11-29 15:20:58
+  armed_by         2
+  settled_n        8
+  updated_at       2026-11-30 19:29:46
+
+general_harvest_levels:
+  lvl  amount         updated_by           updated_at          
+  1    2000.00        2                    2026-11-29 15:30:53 
+  2    4000.00        2                    2026-11-29 15:30:53 
+  3    8000.00        2                    2026-11-29 15:30:53 
+  4    12000.00       2                    2026-11-29 15:30:53 
+  5    25000.00       2                    2026-11-29 15:30:53 
+  6    100000.00      2                    2026-11-29 15:30:53 
+  7    250000.00      2                    2026-11-29 15:30:53 
+  8    480000.00      2                    2026-11-29 15:30:53 
+  9    2500000.00     2                    2026-11-29 15:30:53 
+  10   5000000.00     2                    2026-11-29 15:30:53 
+
+changed rows vs armed_at:
+  10
+
+----- Result -----
+BLOCKED — exit code 1. Every money section is OK: wallets (19 accounts, 4 with ledger),
+commissions 14 credited = 4,040.00 = ledger, transfers, payouts, repeat-purchase, royalty,
+team harvest 1 (1,000.00), general harvest 2 (4,000.00) with the closed form agreeing,
+product binary 1 (100.00). The only mismatch is:
+
+  - [ladder_frozen] a ladder level changed after the board was armed (D-23)
+
+general_harvest_levels.updated_at = 2026-11-29 15:30:53 on all ten rows, armed_at =
+2026-11-29 15:20:58: the pre-fix settings save re-stamped ten identical amounts 10 minutes
+after the arm. This is not a books error and nothing changed the ten amounts, but
+wallet_reconcile.php correctly refuses to call the books clean (exit 1).
+
+Documented resolution (item 29): the app fix (8e56e3e, P21B-T37) is forward-looking and
+repairs nothing already stored. Clear this copy with a business reset (bin\db_reset.php,
+which ends this run's data) and start Part 1 again, or run on a fresh copy.

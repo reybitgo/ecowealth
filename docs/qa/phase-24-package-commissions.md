@@ -1670,7 +1670,7 @@ that is money released to an ineligible member.
 | **Before** | Parts 1–6 finished. Terminal open in `C:\laragon\www\ecowealth\system`. |
 | **Where** | PowerShell |
 | **Evidence** | `QA24-27-reconcile.txt` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☐ Pass ☐ Fail ☑ Blocked |
 
 **Steps**
 
@@ -1698,6 +1698,20 @@ that is money released to an ineligible member.
 
 **If it fails** — copy the whole output to the evidence file and **stop**: a reconciliation mismatch
 is a blocker, not something to work around.
+
+> **Run of 1 December 2026 on `ecowealth_sneat` — Blocked.** `QA24-27-reconcile.txt` holds both
+> outputs, both at exit **1**. Every money section prints its OK line and its totals match the run:
+> wallets (19 accounts, 4 with a ledger), commissions **14 credited = ₱4,040** = the commission
+> ledger, transfers, payouts, repeat-purchase, royalty, Team Harvest **₱1,000**, General Harvest
+> **₱4,000** with the closed form agreeing, Product binary **₱100**. The one mismatch is
+> `[ladder_frozen]` — item 29's documented G-01 false positive, not a books error: this copy's ten
+> `general_harvest_levels` rows were re-stamped at `2026-11-29 15:30:53`, ten minutes after
+> `armed_at` `2026-11-29 15:20:58`, by a pre-fix settings save that rewrote the ten **identical**
+> amounts (the ladder still reads ₱2,000 … ₱5,000,000). The fix (`8e56e3e`, P21B-T37) is
+> forward-looking: nothing in the CLI repairs stamps already stored, and rewriting them would be
+> editing data to make a check pass. The documented resolution is a business reset
+> (`bin\db_reset.php`, which ends this run's data) and a fresh Part 1, or a fresh copy. Do not mark
+> this **Pass** on the current state.
 
 ### QA24-28 — Every credited award has a ledger line; skipped ones do not
 
