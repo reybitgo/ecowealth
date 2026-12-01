@@ -1840,6 +1840,20 @@ final class DatabaseResetService
         );
 
         /* ---- AUTO_INCREMENT --------------------------------------- */
+        /* MySQL 8 caches table statistics for up to
+         * information_schema_stats_expiry seconds (24 hours by default), so a
+         * counter this reset has just lowered can still read as its old value
+         * and fail the check below over nothing — which is exactly what happened
+         * on 1 December 2026 (QA24-29): nine emptied tables reported their
+         * pre-reset counters while every ALTER had in fact succeeded. Ask for
+         * live statistics for this read. MariaDB has no such variable: the SET
+         * is refused there, and its INFORMATION_SCHEMA read is already current. */
+        try {
+            $this->pdo->exec('SET SESSION information_schema_stats_expiry = 0');
+        } catch (PDOException $e) {
+            /* Not MySQL 8, or not permitted: the read below is already live. */
+        }
+
         $checked = 0;
         $wrong   = [];
         $withRows = [];
