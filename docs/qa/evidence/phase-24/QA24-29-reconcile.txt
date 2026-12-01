@@ -1,0 +1,268 @@
+QA24-29 — Restore the settings and remove the QA data (step 6)
+Evidence for docs/qa/phase-24-package-commissions.md v3.23
+
+Run at:    2026-12-01 15:17:22 (Asia/Manila, UTC+08:00)
+Copy:      ecowealth_sneat (127.0.0.1, MySQL)
+Folder:    C:\laragon\www\ecowealth\system
+Command:   php bin\wallet_reconcile.php
+
+State this command reads: 0 members, 3 staff, 0 orders, 0 ledger rows,
+0 registration codes; the General Harvest board unarmed (NULL/NULL/NULL/0);
+team_harvest_ledger_since empty; Package A binary off.
+
+----- php bin\wallet_reconcile.php -----
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat (127.0.0.1)
+  accounts checked:  3
+  accounts with ledger: 0
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   0 (0.00)
+  skipped awards:    0
+  ledger total:      0.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  0
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 0.00
+  counter drift:     0 row(s) · 0 below the baseline
+  warning:           [unseeded] the queue is not seeded; nothing can be evaluated until bin/harvest_queue_seed.php runs
+  warning:           [stream_off] the Team Harvest bonus is switched off (team_harvest_enabled = 0)
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 0.00
+  warning:           [unarmed] the board is unarmed; nothing can pay until bin/general_harvest_arm.php runs
+  warning:           [disabled] the stream is switched off (general_harvest_enabled = 0); the queue still records positions
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  binary ledger:     0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.
+Exit code: 0
+
+----- php bin\wallet_reconcile.php --json -----
+{
+    "database": "ecowealth_sneat",
+    "ok": true,
+    "checked": 3,
+    "ledger_users": 0,
+    "mismatches": [],
+    "violations": [],
+    "commissions": {
+        "ok": true,
+        "credited_rows": 0,
+        "skipped_rows": 0,
+        "credited_total": 0,
+        "ledger_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    },
+    "transfers": {
+        "ok": true,
+        "checked": 0,
+        "orphans": 0,
+        "mismatches": []
+    },
+    "payouts": {
+        "ok": true,
+        "checked": 0,
+        "orphans": 0,
+        "held": 0,
+        "mismatches": []
+    },
+    "unilevel": {
+        "ok": true,
+        "credited_rows": 0,
+        "skipped_rows": 0,
+        "voided_rows": 0,
+        "pending_rows": 0,
+        "cancelled_rows": 0,
+        "credited_total": 0,
+        "pending_total": 0,
+        "cancelled_total": 0,
+        "awarded_total": 0,
+        "ever_credited_total": 0,
+        "ledger_total": 0,
+        "reversal_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "stuck_pending": 0,
+        "mismatches": []
+    },
+    "royalty": {
+        "ok": true,
+        "periods": 0,
+        "paid_periods": 0,
+        "evaluated_periods": 0,
+        "skipped_periods": 0,
+        "award_rows": 0,
+        "paid_rows": 0,
+        "pending_rows": 0,
+        "skipped_rows": 0,
+        "paid_total": 0,
+        "pending_total": 0,
+        "award_total": 0,
+        "ledger_total": 0,
+        "legacy_rows": 0,
+        "legacy_total": 0,
+        "cycle_members": 0,
+        "mismatches": [],
+        "warnings": []
+    },
+    "team_harvest": {
+        "ok": true,
+        "awards": 0,
+        "credited_rows": 0,
+        "credited_total": 0,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 0,
+        "ledger_total": 0,
+        "queued": 0,
+        "drift": 0,
+        "violations": 0,
+        "mismatches": [],
+        "warnings": [
+            {
+                "kind": "unseeded",
+                "message": "the queue is not seeded; nothing can be evaluated until bin/harvest_queue_seed.php runs"
+            },
+            {
+                "kind": "stream_off",
+                "message": "the Team Harvest bonus is switched off (team_harvest_enabled = 0)"
+            }
+        ]
+    },
+    "general_harvest": {
+        "ok": true,
+        "checks": {
+            "ledger_vs_wallet": {
+                "ok": true,
+                "detail": "credited awards and wallet credits both total ₱0.00"
+            },
+            "ledger_vs_closed_form": {
+                "ok": true,
+                "detail": "credited awards total ₱0.00 equals boardTotal(settled_n) − boardTotal(baseline_n)"
+            },
+            "baseline_vs_closed_form": {
+                "ok": true,
+                "detail": "baseline rows total ₱0.00 equals boardTotal(baseline_n)"
+            },
+            "baseline_no_ledger_id": {
+                "ok": true,
+                "detail": "every baseline row has ledger_id NULL"
+            },
+            "credit_link": {
+                "ok": true,
+                "detail": "every credited award carries its wallet movement"
+            },
+            "orphan_credit": {
+                "ok": true,
+                "detail": "every general_harvest credit names an award"
+            },
+            "per_level_prefix": {
+                "ok": true,
+                "detail": "every level is a contiguous prefix matching settled_n"
+            },
+            "queue_gapless": {
+                "ok": true,
+                "detail": "the queue is gapless"
+            },
+            "board_bounds": {
+                "ok": true,
+                "detail": "baseline_n ≤ settled_n ≤ N"
+            },
+            "ladder_ok": {
+                "ok": true,
+                "detail": "the ladder has ten priced rows and has not changed since the arm"
+            }
+        },
+        "credited_rows": 0,
+        "credited_total": 0,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 0,
+        "ledger_total": 0,
+        "mismatches": [],
+        "warnings": [
+            {
+                "kind": "unarmed",
+                "message": "the board is unarmed; nothing can pay until bin/general_harvest_arm.php runs"
+            },
+            {
+                "kind": "disabled",
+                "message": "the stream is switched off (general_harvest_enabled = 0); the queue still records positions"
+            }
+        ]
+    },
+    "binary": {
+        "ok": true,
+        "credited_rows": 0,
+        "voided_rows": 0,
+        "pending_rows": 0,
+        "cancelled_rows": 0,
+        "credited_total": 0,
+        "pending_total": 0,
+        "cancelled_total": 0,
+        "voided_total": 0,
+        "ever_credited_total": 0,
+        "ledger_total": 0,
+        "reversal_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    }
+}
+Exit code: 0
+
+----- Result -----
+PASS — both commands exit 0 and the plain command ends:
+"All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty,
+team-harvest, general-harvest and product-binary awards reconcile."
+Every money table is empty by construction, so every section reports its zero
+totals and the two "not seeded / unarmed" states are warnings, not failures.

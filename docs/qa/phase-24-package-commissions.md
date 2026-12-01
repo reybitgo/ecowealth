@@ -663,15 +663,15 @@ Part 6 30 min · Part 7 15 min.
 
 | Control | Before | QA value | Restored in QA24-29 |
 |---|---|---|---|
-| Direct referral bonus | | on | ☐ |
-| Indirect referral (unilevel) | | on | ☐ |
-| Unilevel depth (levels) | | 4 | ☐ |
-| Enable the Team Harvest bonus | | on | ☐ |
-| Direct members needed to qualify | | 1 | ☐ |
-| Levels that pay (Team Harvest) | | 1 | ☐ |
-| Enable the General Harvest bonus | | off now, on after the arm | ☐ |
-| Levels that pay (General Harvest) | | 1 | ☐ |
-| Package binary enabled | | off now, on in QA24-08 | ☐ |
+| Direct referral bonus | on | on | ☑ |
+| Indirect referral (unilevel) | on | on | ☑ |
+| Unilevel depth (levels) | 10 | 4 | ☑ |
+| Enable the Team Harvest bonus | off | on | ☑ |
+| Direct members needed to qualify | 3 | 1 | ☑ |
+| Levels that pay (Team Harvest) | 10 | 1 | ☑ |
+| Enable the General Harvest bonus | off | off now, on after the arm | ☑ |
+| Levels that pay (General Harvest) | 10 | 1 | ☑ |
+| Package binary enabled | off | off now, on in QA24-08 | ☑ |
 
 > **Two limits you cannot cross.** *Unilevel depth* accepts only **2–10** (so 4 is valid, 1 is not).
 > *Direct members needed to qualify* accepts **1–10** (1 is the minimum this run needs).
@@ -1779,7 +1779,7 @@ is a blocker, not something to work around.
 | **Before** | Every other check is finished and its evidence saved. |
 | **Where** | Settings → Commissions; Catalogue → Packages; phpMyAdmin; PowerShell |
 | **Evidence** | `QA24-29-settings-restored.png`, `QA24-29-users-after-delete.png`, `QA24-29-reset.txt`, `QA24-29-reconcile.txt` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
@@ -1902,6 +1902,30 @@ of a foreign key, report the constraint name instead of disabling checks. The kn
 `binary_volume → binary_awards` (see step 3); a restore from the QA24-07 backup is always an
 acceptable finish. Step 5's business reset is the supported exception to the delete rule above: it
 removes every member and business row by design.
+
+> **Run of 1 December 2026 on `ecowealth_sneat` — Pass.** The four evidence files hold the whole
+> step. `QA24-29-settings-restored.png` is the Commissions, Team Harvest, General Harvest and
+> Package binary cards read after the restore: unilevel depth **10**, direct and indirect **on**,
+> Team Harvest **off** at gate **3** with **10** levels and *Not seeded*, General Harvest **off**
+> at **10** levels and *Not armed*, Package binary **off** — the values QA24-07 recorded. Package A
+> reads `binary_enabled = 0`, `binary_points = 0`. The deletes removed **16** QA24 accounts, the
+> **five** run codes by value (`AETS-N5LN-7ZYJ`, `J5GJ-3YUF-MEDU`, `6VZA-9GFA-8FGC`,
+> `EEJS-JVKF-VC98`, `PYBG-HCBE-MTLT`) and the **2** `binary_volume` rows the join returned (the
+> rest left with their awards). `QA24-29-users-after-delete.png` is the step-4 query in
+> phpMyAdmin: `admin` and `superadmin` are present with their roles and `QA24\_%` counts **0**.
+> `QA24-29-reset.txt` shows the board back to **NULL / NULL / NULL / 0**, `general_harvest_awards`
+> empty and `team_harvest_ledger_since` empty. `QA24-29-reconcile.txt` exits **0** with *All good*.
+>
+> One tool message needs reading before the tick is trusted: the reset printed **Reset committed,
+> but verification failed** (exit **1**) on its cosmetic `AUTO_INCREMENT counters` check, naming
+> nine tables (`ewallet_ledger=17, commissions=20, …`). It is a stale read, not a state problem —
+> MySQL caches `INFORMATION_SCHEMA.TABLES` for `information_schema_stats_expiry` (**86400** s on
+> this server), so the check saw the counters from before its own `ALTER TABLE` statements. Read
+> with `SET SESSION information_schema_stats_expiry = 0`, all **26** emptied tables report `1`,
+> including the nine it named; the query and its output are in `QA24-29-reset.txt`. Every *You
+> should see* bullet holds and no money table holds a row. The verifier should read the counters
+> with fresh statistics (or treat them as the warning D-IR-15 says they are) — recorded rather
+> than hidden so the exit code is not mistaken for a books error.
 
 ---
 
