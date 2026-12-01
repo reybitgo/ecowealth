@@ -262,6 +262,6 @@ members (16 after QA24-18), all of which the member delete matches.
 
 | Check | Status for this run |
 |---|---|
-| QA24-27 | App fix landed (`8e56e3e`, P21B-T37) and a fresh run passes as written; **this copy** still reports `ladder_frozen` on its pre-fix rows, so record QA24-27 **Blocked** here until a business reset or a fresh run |
+| QA24-27 | App fix landed (`8e56e3e`, P21B-T37). This copy's ladder stamps predate the fix, so it reported `ladder_frozen` at review time; the audited adoption repaired them on 2026-12-01, both reconcile commands exit 0, and QA24-27 is **Pass** — see the clearance note above |
 | QA24-28 | Values are correct and the tie-out holds; G-03's 9 skipped / 14 credited / ₱4,040 figures are now stated in the check (v3.21) |
-| QA24-29 | Steps and expected state match the build; still gated by QA24-27 per the document's own "stop on mismatch" rule |
+| QA24-29 | Steps and expected state match the build; executed on 2026-12-01 — 16 QA24 accounts and 5 run codes removed, reset exit 0 with 26 counters at 1, `wallet_reconcile.php` exit 0 — and QA24-29 is **Pass** |

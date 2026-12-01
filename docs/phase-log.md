@@ -9081,3 +9081,53 @@ complete. No phase-23 regressions were introduced; the two 23G-S2 defects
 assertion) were fixed in this slice.
 
 
+
+---
+
+## Phase 24 — QA: package commissions walkthrough (29 checks, document v3.23)
+
+**Date:** 2026-12-01 · **Branch:** `feature/package-binary` · **Gate:** QA walkthrough, no release tag · **Status:** complete — 29/29 checks Pass, *approved with notes*
+
+### Delivered (QA pack and document)
+
+- `docs/qa/phase-24-package-commissions.md` v3.23: 29 checks (`QA24-01` … `QA24-29`) covering registration codes, standard and pending registration, a manual proof approved and another rejected, the direct/indirect ladder, the Package A binary pair, the zero-point controls, Team Harvest and General Harvest, the member and admin ledgers with their exports, reconciliation and cleanup.
+- Corrections 1–29 over v3.2 – v3.23, each recorded in the header's change list and the check it fixes: the QA24-29 cleanup and business reset, QA24-11's ₱40 level-4 skip, QA24-03's expired-code fixture, QA24-18's proof submission, zero-point query and upline sweep, QA24-05's reachable reason validation, QA24-04's second approval moved to the automated checks, the per-copy admin login, QA24-19's Blocked stop-and-restart, code deletion by value, §3.4's Windows backup command, §5's full URLs, QA24-29's surviving accounts and cleared seed marker, the split Product/Package binary tabs, and the Product binary reconcile scope.
+- `docs/qa/evidence/phase-24/`: 43 images and 4 text files, plus `QA24-reconciliation.md` — the per-check reconciliation that closes all 29 checks against their evidence.
+- `docs/qa/sign-off-sheet.md`: Phase 24 row records the closure at 29/29.
+- `docs/qa/README.md` and this log: Phase 24 closure recorded.
+
+### Delivered (application fixes found by the run)
+
+- `system/app/Models/GeneralHarvestLevel.php`: a save on an armed board with unchanged amounts now writes nothing (`written = false`) and audits no `general_harvest.ladder.update`, so the ladder's `updated_at` cannot pass `armed_at` and `GeneralHarvestService::reconcile()` stops reporting a false `[ladder_frozen]` (G-01, `8e56e3e`; pinned by P21B-T37).
+- `system/bin/general_harvest_ladder_adopt.php` (new): the audited repair for a copy whose ladder was re-stamped after its arm. It records the ladder digest only when the post-arm audit rows prove no amount moved, and writes one `general_harvest.ladder.adopt` row. Run on `ecowealth_sneat` on 2026-12-01 (audit #7144, from arm #7062 and save #7063), after which both reconcile forms exit 0.
+- `system/app/Services/DatabaseResetService.php`: `verify()` asks for live `information_schema` statistics, so the AUTO_INCREMENT check no longer reads pre-`ALTER` counters from MySQL's cache and the reset verifies cleanly (`9c1ab31`; `DbResetTest`).
+- `system/app/Controllers/AdminCommissionController.php`: `generalHarvestFeedPayload()` now carries the level frontier, so *Next at N* no longer collapses to 0 after a refresh; the affected screenshots are kept as taken (P24-T1, `AdminCommissionLiveTest`).
+
+### Results
+
+| Run | Scope | Result |
+|---|---|---|
+| 2026-11-23, `ecowealth_sneat_qa24` (fresh schema, HTTP + CLIs) | 30 assertions | 29/30 — QA24-29 blocked by `binary_volume → binary_awards` (`ON DELETE RESTRICT`); the walkthrough corrected to v3 |
+| 2026-11-28, `ecowealth_sneat` | 30 assertions | 30/30 (`evidence/phase-24/run/run-20261128/`) |
+| 2026-12-01, `ecowealth_sneat` | QA24-29 cleanup re-run | Pass — 16 QA24 accounts and 5 run codes removed, `bin\db_reset.php` exit 0 with 26 counters at 1, `wallet_reconcile.php` exit 0 |
+| 2026-12-01, per-check reconciliation | `QA24-01` … `QA24-29` | 29/29 Pass (4 sentences rest on the 28 Nov run/code; 3 harvest screenshots show the pre-fix feed) |
+
+Money observed: commissions credited **₱4,040.00** equal to the commission ledger, Team Harvest **₱1,000.00**, General Harvest **₱4,000.00** (positions #1 and #2), package pair **₱100.00**, 0 orphan awards, 0 skipped rows with a ledger line.
+
+### Gate checklist
+
+- [x] All 29 checks Pass in the walkthrough; §20 signed *Approved with notes*
+- [x] Evidence folder and per-check reconciliation (`QA24-reconciliation.md`)
+- [x] Sign-off sheet Phase 24 row recorded
+- [x] Application fixes merged and pinned (P21B-T37, P24-T1, `DbResetTest`, the adoption CLI)
+- [x] QA24-29 cleanup re-run clean: reset verified, `wallet_reconcile.php` exit 0
+
+### Deviations / limitations
+
+- The 2026-11-23 run passed 29 of 30 assertions; its one failure (QA24-29's foreign key) was fixed in the document and re-run on 2026-12-01, not in a fresh full walkthrough. The closure uses the per-check reconciliation the walkthrough allows, because QA24-29 had already removed the run's data.
+- Part 1's seed/arm evidence (`qa24-harvest-seed.png`, `qa24-general-arm.png`, `qa24-harvest-repeat.png`, or the CLI `qa24-harvest-*.txt` outputs) is not in `evidence/phase-24/`. The block is setup with no result box; the state it proves is covered by QA24-29 step 5 (board `NULL/NULL/NULL/0`, `team_harvest_ledger_since` empty).
+- `AdminCommissionLiveTest` is 36/37: `P23D-T6` fails identically on `HEAD` (a pre-existing member-panel label, unrelated). `tests\smoke.ps1` was not re-run for this phase.
+
+### Hand-off
+
+Phase 24 (package commissions) is closed at **29/29, approved with notes**, on document v3.23. The walkthrough, evidence folder, reconciliation, sign-off sheet and this log agree, and the fixes the run produced are pinned by tests. No phase-23 regressions were introduced.

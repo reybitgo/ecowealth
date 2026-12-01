@@ -48,12 +48,14 @@ result, capture evidence and sign the phase off.
 > — A 6 · B 6 · C 8 · D 7 · E 6 · F 5 · G 4. Its evidence lives in `evidence/phase-23/`, indexed by that
 > folder's `README.md`; section G (`QA23G-01` … `QA23G-04`) evidence is captured by 23G-S2.
 
-> **Phase 24 is the Package commissions end-to-end walkthrough**, executed on **2026-11-23** on a
-> fresh isolated schema (`ecowealth_sneat_qa24`) over a real HTTP server and the real CLIs: **29 of 30
-> assertions passed**. That run corrected six of the document's steps (the document is now **v3**) and
-> found one real product defect: the cleanup step is blocked by the `binary_volume → binary_awards`
-> foreign key. The report is [phase-24-run-report.md](phase-24-run-report.md); the driver, logs, CSVs and
-> final state are in `evidence/phase-24/run/`.
+> **Phase 24 is the Package commissions end-to-end walkthrough** — 29 checks, closed **29/29** on
+> **1 December 2026** on `ecowealth_sneat`, document **v3.23**. The initial run of 2026-11-23 on a fresh
+> isolated schema (`ecowealth_sneat_qa24`) passed 29 of 30 assertions and corrected six of the
+> document's steps; its one failure, the cleanup (`QA24-29`) blocked by the `binary_volume → binary_awards`
+> foreign key, was fixed in the document and re-ran clean on 1 December. The per-check closure is
+> [evidence/phase-24/QA24-reconciliation.md](evidence/phase-24/QA24-reconciliation.md); the report is
+> [phase-24-run-report.md](phase-24-run-report.md), and the driver, logs, CSVs and final state are in
+> `evidence/phase-24/run/`.
 
 > **Your job as tester: verify, record, report.** Do not change code, do not edit the database
 > except where a step explicitly tells you to, and never test on anything other than the local
