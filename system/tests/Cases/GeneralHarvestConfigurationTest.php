@@ -919,6 +919,160 @@ return [
         GeneralHarvestLevel::save(GeneralHarvestLevel::referencePreset());
     },
 
+    'P21B-T40 the audited adoption records the digest only when no ladder save moved an amount' => function () use ($armBoard, $disarmBoard): void {
+        $service = new GeneralHarvestService();
+
+        /* A board armed before the column existed: no digest, and the
+         * pre-fix card's no-op save moved every stamp past `armed_at`. */
+        $armBoard(0);
+        db()->exec('UPDATE general_harvest_board SET ladder_hash = NULL WHERE id = 1');
+        db()->exec("UPDATE general_harvest_levels SET updated_at = '2026-11-20 09:30:00'");
+
+        $armAudit = AuditLog::record([
+            'action'       => GeneralHarvestService::AUDIT_ARM,
+            'actor_role'   => 'system',
+            'subject_type' => GeneralHarvestService::SUBJECT,
+            'subject_id'   => GeneralHarvestBoard::SINGLETON_ID,
+            'meta'         => ['baseline_n' => 0],
+        ]);
+
+        /* The card's real payload: the switch moved, the ten amounts did
+         * not — exactly the row that tripped the old stamp rule (#7063). */
+        $amounts = GeneralHarvestLevel::amounts();
+        $noopId  = AuditLog::record([
+            'action'       => 'general_harvest.ladder.update',
+            'actor_role'   => 'superadmin',
+            'subject_type' => 'settings',
+            'meta'         => [
+                'before'  => ['levels' => $amounts, 'enabled' => false, 'max_levels' => 1],
+                'after'   => ['levels' => $amounts, 'enabled' => true, 'max_levels' => 1],
+                'changes' => ['enabled' => ['from' => false, 'to' => true]],
+            ],
+        ]);
+
+        assert_same(false, $service->reconcile()['ok'], 'the stamps still read as a frozen ladder');
+
+        /* The dry run makes the decision and writes nothing. */
+        $dry = $service->adoptLadder(true);
+
+        assert_same(true, $dry['dry_run']);
+        assert_same(false, $dry['adopted'], 'a dry run adopts nothing');
+        assert_same($armAudit, $dry['arm_audit_id'], 'the arm row is the anchor');
+        assert_same([$noopId], $dry['ladder_audit_ids'], 'the no-op save is the evidence');
+        assert_same(GeneralHarvestLevel::fingerprint(), $dry['ladder_hash']);
+        assert_same(null, $dry['audit_id']);
+        assert_same(null, GeneralHarvestBoard::state()['ladder_hash'], 'the dry run writes no digest');
+
+        /* The real run records the digest and one audit row. */
+        $real = $service->adoptLadder(false);
+
+        assert_same(true, $real['adopted']);
+        assert_same(
+            GeneralHarvestLevel::fingerprint(),
+            GeneralHarvestBoard::state()['ladder_hash'],
+            'the digest is recorded'
+        );
+
+        $record = db()->query('SELECT action, meta_json FROM audit_log WHERE id = ' . (int) $real['audit_id'])->fetch();
+        $meta   = json_decode((string) $record['meta_json'], true);
+
+        assert_same(GeneralHarvestService::AUDIT_ADOPT, $record['action']);
+        assert_same($real['ladder_hash'], $meta['ladder_hash']);
+        assert_same([$noopId], $meta['evidence']['ladder_audit_ids'], 'the audit names its evidence');
+        assert_same($armAudit, $meta['evidence']['arm_audit_id']);
+
+        /* The false positive is gone: the ladder is compared by value. */
+        $clean = $service->reconcile();
+
+        assert_same(true, $clean['ok'], 'the adopted digest clears the false ladder_frozen');
+        assert_same(
+            [],
+            array_values(array_filter(
+                $clean['warnings'],
+                static fn (array $warning): bool => $warning['kind'] === 'ladder_unverified'
+            )),
+            'no unverified warning once the digest exists'
+        );
+
+        /* One repair, once: a second run refuses, and an unarmed board has
+         * nothing to adopt. */
+        $again = assert_throws(
+            static fn () => $service->adoptLadder(false),
+            GeneralHarvestException::class,
+            'a second adoption is refused'
+        );
+        assert_same('state', $again->reason);
+
+        $disarmBoard();
+
+        $unarmed = assert_throws(
+            static fn () => $service->adoptLadder(true),
+            GeneralHarvestException::class,
+            'an unarmed board has nothing to adopt'
+        );
+        assert_same('state', $unarmed->reason);
+    },
+
+    'P21B-T41 the audited adoption refuses a ladder a later save changed' => function () use ($armBoard): void {
+        $service = new GeneralHarvestService();
+
+        $armBoard(0);
+        db()->exec('UPDATE general_harvest_board SET ladder_hash = NULL WHERE id = 1');
+
+        AuditLog::record([
+            'action'       => GeneralHarvestService::AUDIT_ARM,
+            'actor_role'   => 'system',
+            'subject_type' => GeneralHarvestService::SUBJECT,
+            'subject_id'   => GeneralHarvestBoard::SINGLETON_ID,
+            'meta'         => ['baseline_n' => 0],
+        ]);
+
+        $before   = GeneralHarvestLevel::amounts();
+        $after    = $before;
+        $after[4] = 9000.0;
+        $changed  = AuditLog::record([
+            'action'       => 'general_harvest.ladder.update',
+            'actor_role'   => 'admin',
+            'subject_type' => 'settings',
+            'meta'         => [
+                'before'  => ['levels' => $before, 'enabled' => false, 'max_levels' => 1],
+                'after'   => ['levels' => $after, 'enabled' => false, 'max_levels' => 1],
+                'changes' => ['levels.4' => ['from' => '8000.00', 'to' => '9000.00']],
+            ],
+        ]);
+
+        $refused = assert_throws(
+            static fn () => $service->adoptLadder(false),
+            GeneralHarvestException::class,
+            'a ladder a later save changed is not adopted'
+        );
+
+        assert_same('ladder_unprovable', $refused->reason);
+        assert_contains('#' . $changed, $refused->getMessage(), 'the refusal names the audit row');
+        assert_same(null, GeneralHarvestBoard::state()['ladder_hash'], 'nothing was written');
+
+        /* An unreadable payload refuses too: the command never guesses. */
+        db()->prepare('UPDATE audit_log SET meta_json = ? WHERE id = ?')->execute(['[]', $changed]);
+
+        $unreadable = assert_throws(
+            static fn () => $service->adoptLadder(false),
+            GeneralHarvestException::class,
+            'an unreadable payload refuses'
+        );
+        assert_same('ladder_unprovable', $unreadable->reason);
+
+        /* The arm refuses an unpriced ladder, so a zero was written outside
+         * the card and the stored ladder is not the one it froze. */
+        db()->exec('UPDATE general_harvest_levels SET amount = 0 WHERE level = 7');
+
+        $zero = assert_throws(
+            static fn () => $service->adoptLadder(false),
+            GeneralHarvestException::class,
+            'a zero amount refuses'
+        );
+        assert_same('invalid_ladder', $zero->reason);
+    },
+
     'P21B-T36 the reference toolbar freezes with the board' => function () use ($commissions, $block, $armBoard, $disarmBoard): void {
         test_signed_in_as(test_user('p21b_toolbar_admin', 'admin'));
 

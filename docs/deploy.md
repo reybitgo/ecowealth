@@ -2116,14 +2116,28 @@ mysql -u <user> -p <database> < database/migrations/028_general_harvest_ladder_h
 
 It is additive and idempotent (a guarded `ALTER`). It backfills nothing, by design: a board armed before
 the column carries no record of the amounts it froze, so writing today's amounts in would bless a ladder
-that may have been edited. Those copies keep the stamp rule until a business reset and a fresh arm.
+that may have been edited. Those copies keep the stamp rule until the fingerprint is adopted:
+
+```sh
+php bin/general_harvest_ladder_adopt.php --dry-run   # prints the digest and the evidence
+php bin/general_harvest_ladder_adopt.php             # records it once
+```
+
+The adoption is not a backfill. It refuses unless every `general_harvest.ladder.update` audit row
+written after the arm carries identical `levels` snapshots and no `levels.*` change (a switch-only
+save is allowed), i.e. no audited ladder save moved an amount. It writes the digest and one `general_harvest.ladder.adopt`
+audit row, nothing else, and refuses a board that already carries a digest. If it refuses, the
+alternative is a business reset and a fresh arm.
 
 ### Verification after the upgrade
 
 - [ ] `php bin/build_install_sql.php --check` exits 0.
 - [ ] `SHOW COLUMNS FROM general_harvest_board;` lists `ladder_hash` after `armed_by`.
 - [ ] `php bin/wallet_reconcile.php` exits 0 on a clean copy; an armed board prints
-      `ladder_unverified` until a business reset and a fresh arm.
+      `ladder_unverified` until `bin/general_harvest_ladder_adopt.php` records the digest (dry run
+      first) or the board is re-armed after a business reset.
+- [ ] On a copy armed before `028`, `php bin/general_harvest_ladder_adopt.php --dry-run` names the
+      arm audit row and the no-op ladder saves, and `--json` prints the digest without writing.
 - [ ] `php tests/run.php GeneralHarvest` is green (P21B-T38 and P21B-T39 cover the digest and the upsert).
 
 ### Rollback

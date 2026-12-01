@@ -129,6 +129,21 @@ final class GeneralHarvestException extends RuntimeException
         return new self($message, 'state');
     }
 
+    /**
+     * The audit trail cannot prove the stored ladder is the one the arm
+     * froze: a later ladder save moved an amount, or its payload cannot be
+     * read. `adoptLadder()` refuses rather than bless a changed ladder.
+     */
+    public static function ladderUnprovable(string $why): self
+    {
+        return new self(
+            'The ladder cannot be adopted: ' . $why
+                . ' Nothing was written. Compare the ten amounts with the audit trail, or start a fresh'
+                . ' run — a business reset re-arms the board on the ladder you choose (plan D-23).',
+            'ladder_unprovable'
+        );
+    }
+
     /** `N < settled_n`: a position vanished since the last settlement (§14.12). */
     public static function queueShrank(int $n, int $settled): self
     {

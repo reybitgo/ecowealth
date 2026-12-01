@@ -1881,8 +1881,10 @@ rewritten: a save that only moves the switch or the depth writes no ladder row, 
 `updated_at` stays put. The arm also stores a SHA-256 digest of the ten amounts in
 `general_harvest_board.ladder_hash`, and the reconciler compares the ladder to that digest **by
 value**, so a row stamp can never make a frozen ladder read as changed (G-01). A board armed before
-the column existed carries `NULL` and keeps the older `updated_at > armed_at` rule until a business
-reset and a fresh arm. `app-general-harvest.js`
+the column existed carries `NULL` and keeps the older `updated_at > armed_at` rule until
+`bin/general_harvest_ladder_adopt.php` records the digest — it adopts the stored amounts only when
+the audit trail proves no ladder save moved one (dry run first) — or a business reset and a fresh
+arm. `app-general-harvest.js`
 re-renders the
 cumulative column, the totals and the calculator as the operator types — progressive enhancement only:
 with JavaScript off the form saves, validates and prints the same server-rendered numbers. **Arming is

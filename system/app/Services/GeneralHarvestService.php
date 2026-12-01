@@ -53,6 +53,9 @@ final class GeneralHarvestService
     /** The audit action every catch-up run writes (§15.4). */
     public const AUDIT_CATCHUP = 'general_harvest.catchup';
 
+    /** The audit action the one-off ladder adoption writes (§15.4, G-01). */
+    public const AUDIT_ADOPT = 'general_harvest.ladder.adopt';
+
     /** The advisory lock that serialises two arm runs (§14.3). */
     public const ARM_LOCK = 'general_harvest_arm';
 
@@ -1510,6 +1513,167 @@ final class GeneralHarvestService
         }
     }
 
+    /**
+     * Adopt the stored ladder as the one the arm froze — the one repair
+     * path for a board armed before `ladder_hash` existed (migration 028).
+     *
+     * It is not a backfill. It refuses unless the **audit trail** proves no
+     * audited ladder save changed an amount after the arm: every
+     * `general_harvest.ladder.update` row written after the arm must carry
+     * identical `levels` snapshots and no `levels.*` change — the card may
+     * move the switch or the depth in the same save — which is exactly what
+     * the pre-fix settings card recorded when it re-stamped the ten
+     * identical amounts (G-01, QA24-27).
+     *
+     * When the proof holds it writes the digest and one
+     * `general_harvest.ladder.adopt` audit row, and nothing else. A dry run
+     * makes the same decision and writes nothing.
+     *
+     * @param array<string, mixed>|null $actor
+     * @return array{dry_run:bool, adopted:bool, armed_at:string, baseline_n:int, settled_n:int,
+     *               amounts:array<int,float>, ladder_hash:string, arm_audit_id:?int,
+     *               ladder_audit_ids:list<int>, audit_id:?int}
+     */
+    public function adoptLadder(bool $dryRun = false, ?array $actor = null): array
+    {
+        $board = GeneralHarvestBoard::state($this->pdo);
+
+        if (!$board['exists'] || !$board['armed']) {
+            throw GeneralHarvestException::state(
+                'The General Harvest board is unarmed: there is no frozen ladder to adopt.'
+                    . ' Arm it first (bin/general_harvest_arm.php).'
+            );
+        }
+
+        if ($board['ladder_hash'] !== null) {
+            throw GeneralHarvestException::state(
+                'The board already carries a ladder fingerprint (armed ' . (string) $board['armed_at']
+                    . '); there is nothing to adopt. Run bin/wallet_reconcile.php to check it.'
+            );
+        }
+
+        $rows = (int) $this->pdo->query('SELECT COUNT(*) FROM general_harvest_levels')->fetchColumn();
+
+        if ($rows !== GeneralHarvestLevel::LEVEL_MAX) {
+            throw GeneralHarvestException::state(sprintf(
+                'The ladder holds %d row(s), not %d, so the amounts the arm froze cannot be'
+                    . ' reconstructed. Nothing was written — restore the ladder, or start a fresh run (D-11).',
+                $rows,
+                GeneralHarvestLevel::LEVEL_MAX
+            ));
+        }
+
+        $amounts = GeneralHarvestLevel::amounts($this->pdo);
+
+        for ($level = GeneralHarvestLevel::LEVEL_MIN; $level <= GeneralHarvestLevel::LEVEL_MAX; $level++) {
+            if ($amounts[$level] <= 0) {
+                /* The arm refuses an unpriced ladder, so a zero here was
+                 * written outside the card: the stored ladder is not the
+                 * one the arm froze. */
+                throw GeneralHarvestException::invalidLadder($level);
+            }
+        }
+
+        [$armAuditId, $ladderAuditIds] = $this->postArmLadderAudit($board);
+        $hash = GeneralHarvestLevel::fingerprint($amounts);
+
+        if ($dryRun) {
+            return [
+                'dry_run'          => true,
+                'adopted'          => false,
+                'armed_at'         => (string) $board['armed_at'],
+                'baseline_n'       => (int) $board['baseline_n'],
+                'settled_n'        => (int) $board['settled_n'],
+                'amounts'          => $amounts,
+                'ladder_hash'      => $hash,
+                'arm_audit_id'     => $armAuditId,
+                'ladder_audit_ids' => $ladderAuditIds,
+                'audit_id'         => null,
+            ];
+        }
+
+        $owns = !$this->pdo->inTransaction();
+
+        if ($owns) {
+            $this->pdo->beginTransaction();
+        }
+
+        try {
+            /* Lock the board row: a settlement takes the same lock, so the
+             * digest cannot land in the middle of a closed-form read. */
+            $locked = $this->pdo->query(
+                'SELECT baseline_n, armed_at, settled_n, ladder_hash FROM general_harvest_board'
+                    . ' WHERE id = ' . GeneralHarvestBoard::SINGLETON_ID . ' FOR UPDATE'
+            )->fetch();
+
+            if ($locked === false || $locked['armed_at'] === null || $locked['ladder_hash'] !== null) {
+                throw GeneralHarvestException::state(
+                    'The board changed while the adoption was prepared; nothing was written.'
+                );
+            }
+
+            $update = $this->pdo->prepare(
+                'UPDATE general_harvest_board SET ladder_hash = ?'
+                    . ' WHERE id = ' . GeneralHarvestBoard::SINGLETON_ID . ' AND ladder_hash IS NULL'
+            );
+            $update->execute([$hash]);
+
+            if ($update->rowCount() !== 1) {
+                throw GeneralHarvestException::state(
+                    'Another run recorded a ladder fingerprint first; nothing was written.'
+                );
+            }
+
+            $auditId = AuditLog::record([
+                'action'       => self::AUDIT_ADOPT,
+                'actor_id'     => $this->actorId($actor),
+                'actor_role'   => $actor === null ? 'system' : (string) ($actor['role'] ?? 'admin'),
+                'subject_type' => self::SUBJECT,
+                'subject_id'   => GeneralHarvestBoard::SINGLETON_ID,
+                'meta'         => [
+                    'trigger'     => 'cli',
+                    'dry_run'     => false,
+                    'armed_at'    => (string) $locked['armed_at'],
+                    'baseline_n'  => (int) $locked['baseline_n'],
+                    'settled_n'   => (int) $locked['settled_n'],
+                    'amounts'     => array_map(
+                        static fn (float $amount): string => number_format($amount, 2, '.', ''),
+                        $amounts
+                    ),
+                    'ladder_hash' => $hash,
+                    'evidence'    => [
+                        'arm_audit_id'     => $armAuditId,
+                        'ladder_audit_ids' => $ladderAuditIds,
+                        'post_arm_saves'   => count($ladderAuditIds),
+                    ],
+                ],
+            ], $this->pdo);
+
+            if ($owns) {
+                $this->pdo->commit();
+            }
+        } catch (Throwable $e) {
+            if ($owns && $this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+
+        return [
+            'dry_run'          => false,
+            'adopted'          => true,
+            'armed_at'         => (string) $board['armed_at'],
+            'baseline_n'       => (int) $board['baseline_n'],
+            'settled_n'        => (int) $board['settled_n'],
+            'amounts'          => $amounts,
+            'ladder_hash'      => $hash,
+            'arm_audit_id'     => $armAuditId,
+            'ladder_audit_ids' => $ladderAuditIds,
+            'audit_id'         => $auditId,
+        ];
+    }
+
     /* ----------------------------------------------------------
      *  Internals
      * ---------------------------------------------------------- */
@@ -1682,6 +1846,83 @@ final class GeneralHarvestService
         $id = $actor === null ? 0 : (int) ($actor['id'] ?? 0);
 
         return $id > 0 ? $id : null;
+    }
+
+    /**
+     * The arm's audit row and every ladder save written after it — the
+     * evidence `adoptLadder()` requires. A row that moved an amount, or
+     * whose payload cannot be read, refuses the adoption.
+     *
+     * @param array<string, mixed> $board
+     * @return array{0:?int, 1:list<int>}
+     */
+    private function postArmLadderAudit(array $board): array
+    {
+        $anchor = $this->pdo->query(
+            "SELECT id FROM audit_log WHERE action = '" . self::AUDIT_ARM . "' ORDER BY id DESC LIMIT 1"
+        )->fetchColumn();
+        $armAuditId = $anchor === false ? null : (int) $anchor;
+
+        $sql = "SELECT id, meta_json FROM audit_log WHERE action = 'general_harvest.ladder.update'";
+
+        if ($armAuditId !== null) {
+            $statement = $this->pdo->prepare($sql . ' AND id > ? ORDER BY id');
+            $statement->execute([$armAuditId]);
+        } else {
+            /* A board armed by hand has no arm row: its instant is the anchor. */
+            $statement = $this->pdo->prepare($sql . ' AND created_at > ? ORDER BY id');
+            $statement->execute([(string) $board['armed_at']]);
+        }
+
+        $ids = [];
+
+        foreach ($statement->fetchAll() as $row) {
+            $id   = (int) $row['id'];
+            $meta = json_decode((string) ($row['meta_json'] ?? ''), true);
+
+            if (!is_array($meta) || !is_array($meta['before'] ?? null) || !is_array($meta['after'] ?? null)) {
+                throw GeneralHarvestException::ladderUnprovable(
+                    'audit row #' . $id . ' has no readable before/after ladder payload.'
+                );
+            }
+
+            $changes = $meta['changes'] ?? null;
+            $before  = $meta['before']['levels'] ?? null;
+            $after   = $meta['after']['levels'] ?? null;
+
+            if (!is_array($changes) || !is_array($before) || !is_array($after)
+                || count($before) !== GeneralHarvestLevel::LEVEL_MAX
+                || count($after) !== GeneralHarvestLevel::LEVEL_MAX) {
+                throw GeneralHarvestException::ladderUnprovable(
+                    'audit row #' . $id . ' has no readable ten-level before/after payload.'
+                );
+            }
+
+            $moved = [];
+
+            foreach (array_keys($changes) as $key) {
+                if (str_starts_with((string) $key, 'levels.')) {
+                    $moved[] = (string) $key;
+                }
+            }
+
+            /* The switch and the depth may move in the same save: only a
+             * ladder amount is the freeze's business (D-23). */
+            ksort($before);
+            ksort($after);
+
+            if ($moved !== [] || $before !== $after) {
+                throw GeneralHarvestException::ladderUnprovable(
+                    'audit row #' . $id . ' changed '
+                        . ($moved === [] ? 'its ladder amounts' : implode(', ', $moved))
+                        . ' after the arm.'
+                );
+            }
+
+            $ids[] = $id;
+        }
+
+        return [$armAuditId, $ids];
     }
 
     /**
