@@ -1877,8 +1877,12 @@ one save — the hidden `section=commissions` field). It renders:
 The save writes the switch, the depth and the ten rows **in one transaction** and audits
 `general_harvest.ladder.update` (before/after) only when something changed; the tenant-wide
 `settings.update` row still records the keys that moved. An armed board's unchanged ladder is never
-rewritten: a save that only moves the switch or the depth writes no ladder row and leaves the ten rows'
-`updated_at` alone, so the reconcile does not read the frozen ladder as changed. `app-general-harvest.js`
+rewritten: a save that only moves the switch or the depth writes no ladder row, and the ten rows'
+`updated_at` stays put. The arm also stores a SHA-256 digest of the ten amounts in
+`general_harvest_board.ladder_hash`, and the reconciler compares the ladder to that digest **by
+value**, so a row stamp can never make a frozen ladder read as changed (G-01). A board armed before
+the column existed carries `NULL` and keeps the older `updated_at > armed_at` rule until a business
+reset and a fresh arm. `app-general-harvest.js`
 re-renders the
 cumulative column, the totals and the calculator as the operator types — progressive enhancement only:
 with JavaScript off the form saves, validates and prints the same server-rendered numbers. **Arming is

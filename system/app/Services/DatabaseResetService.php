@@ -1110,7 +1110,8 @@ final class DatabaseResetService
 
         $boardReset = $this->exec(
             'UPDATE general_harvest_board
-                SET baseline_n = NULL, armed_at = NULL, armed_by = NULL, settled_n = 0
+                SET baseline_n = NULL, armed_at = NULL, armed_by = NULL, settled_n = 0,
+                    ladder_hash = NULL
               WHERE id = 1'
         );
 

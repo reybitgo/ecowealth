@@ -2084,3 +2084,48 @@ None of the four is a button; each links to the filtered package list (Rule 7).
 Switch every package off (`binary_enabled = 0`, `binary_points = 0`) and set
 `package_binary_enabled = '0'`, then revert the code. The settings and the package flags may stay: they
 are inert, no money has moved, and nothing reads them until 23C.
+---
+
+## Phase 21 follow-up — the armed ladder fingerprint (migration `028`)
+
+**No new hosting requirement.** Migration `028_general_harvest_ladder_hash.sql` adds one nullable column,
+`general_harvest_board.ladder_hash` (`CHAR(64)`), and no application setting.
+
+### Why
+
+`GeneralHarvestService::reconcile()` proved D-23 ("the ladder is frozen while the board is armed") by
+counting `general_harvest_levels` rows whose `updated_at` had moved past `armed_at`. A settings card save
+that rewrote the ten **identical** amounts therefore reported `[ladder_frozen]` and made
+`wallet_reconcile.php` exit 1 over a ladder nobody changed (G-01, QA24-27).
+
+The arm now stores a SHA-256 of the ten amounts in `ladder_hash`, and the reconcile compares the stored
+ladder to it **by value**:
+
+- armed board **with** a digest — a changed amount is a mismatch; a restamp alone is not;
+- armed board **without** a digest (armed before this column) — the older stamp rule still applies, and
+  the report adds a `ladder_unverified` warning naming the remedy.
+
+`GeneralHarvestLevel::save()` also writes the ten rows with one upsert instead of `DELETE` + ten
+`INSERT`s, so a level whose amount did not move keeps its `updated_at` and `updated_by`.
+
+### Apply
+
+```sql
+mysql -u <user> -p <database> < database/migrations/028_general_harvest_ladder_hash.sql
+```
+
+It is additive and idempotent (a guarded `ALTER`). It backfills nothing, by design: a board armed before
+the column carries no record of the amounts it froze, so writing today's amounts in would bless a ladder
+that may have been edited. Those copies keep the stamp rule until a business reset and a fresh arm.
+
+### Verification after the upgrade
+
+- [ ] `php bin/build_install_sql.php --check` exits 0.
+- [ ] `SHOW COLUMNS FROM general_harvest_board;` lists `ladder_hash` after `armed_by`.
+- [ ] `php bin/wallet_reconcile.php` exits 0 on a clean copy; an armed board prints
+      `ladder_unverified` until a business reset and a fresh arm.
+- [ ] `php tests/run.php GeneralHarvest` is green (P21B-T38 and P21B-T39 cover the digest and the upsert).
+
+### Rollback
+
+Revert the code. The column is nullable and no older build selects it by name, so it may stay.

@@ -108,7 +108,7 @@ SET time_zone = '+08:00';
 
 -- ===========================================================================
 --  SECTION 1/7 — SCHEMA
---  source: database/schema.sql sha256=d3f49ed44aed8a00718779f1bfbe3365b2baa6fd50629f160aa3bd4db66e1ab7
+--  source: database/schema.sql sha256=9e90db6e26695d602ae1656fa562bf507d67a86227b6a43f949f775a590e0403
 -- ===========================================================================
 
 -- =============================================================
@@ -1489,6 +1489,13 @@ CREATE TABLE IF NOT EXISTS general_harvest_levels (
 --
 --  `armed_at` and `armed_by` record when and by whom the baseline was
 --  taken; `armed_by` is NULL when the CLI armed it without a session.
+--  `ladder_hash` is the SHA-256 digest of the ten amounts at the arm
+--  instant (`GeneralHarvestLevel::fingerprint()`). The reconcile
+--  compares the stored ladder to it **by value**, so a save that
+--  rewrote identical amounts can never read as a changed ladder
+--  (G-01). A board armed before the column existed carries NULL and
+--  keeps the older `updated_at > armed_at` rule until a business
+--  reset and a fresh arm.
 --  The row is created by the migration and the install seed, RESET
 --  (never deleted) by a business reset, and locked FOR UPDATE by every
 --  settlement: it is the stream's serialisation point (D-05).
@@ -1498,6 +1505,7 @@ CREATE TABLE IF NOT EXISTS general_harvest_board (
   baseline_n  INT UNSIGNED     NULL,
   armed_at    DATETIME         NULL,
   armed_by    INT UNSIGNED     NULL,
+  ladder_hash CHAR(64)         NULL,
   settled_n   INT UNSIGNED     NOT NULL DEFAULT 0,
   updated_at  TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP
                                ON UPDATE CURRENT_TIMESTAMP,

@@ -43,8 +43,9 @@ declare(strict_types=1);
  *  Rollback: the rows and the board may stay — they are a correct record
  *  of what was already earned at go-live, and nothing was paid. To
  *  abandon the stream, `UPDATE general_harvest_board SET baseline_n =
- *  NULL, armed_at = NULL, armed_by = NULL, settled_n = 0` and truncate
- *  `general_harvest_awards`; there is no money to reverse.
+ *  NULL, armed_at = NULL, armed_by = NULL, settled_n = 0, ladder_hash =
+ *  NULL` and truncate `general_harvest_awards`; there is no money to
+ *  reverse.
  * ============================================================== */
 
 $root = dirname(__DIR__);

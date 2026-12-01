@@ -80,14 +80,14 @@ final class GeneralHarvestBoard
      * absent row means.
      *
      * @return array{id:int, exists:bool, armed:bool, baseline_n:?int, armed_at:?string,
-     *               armed_by:?int, settled_n:int, updated_at:?string}
+     *               armed_by:?int, ladder_hash:?string, settled_n:int, updated_at:?string}
      */
     public static function state(?PDO $pdo = null): array
     {
         $pdo ??= db();
 
         $statement = $pdo->query(
-            'SELECT id, baseline_n, armed_at, armed_by, settled_n, updated_at
+            'SELECT id, baseline_n, armed_at, armed_by, ladder_hash, settled_n, updated_at
                FROM general_harvest_board
               WHERE id = ' . self::SINGLETON_ID . '
               LIMIT 1'
@@ -96,26 +96,28 @@ final class GeneralHarvestBoard
 
         if ($row === false) {
             return [
-                'id'         => self::SINGLETON_ID,
-                'exists'     => false,
-                'armed'      => false,
-                'baseline_n' => null,
-                'armed_at'   => null,
-                'armed_by'   => null,
-                'settled_n'  => 0,
-                'updated_at' => null,
+                'id'          => self::SINGLETON_ID,
+                'exists'      => false,
+                'armed'       => false,
+                'baseline_n'  => null,
+                'armed_at'    => null,
+                'armed_by'    => null,
+                'ladder_hash' => null,
+                'settled_n'   => 0,
+                'updated_at'  => null,
             ];
         }
 
         return [
-            'id'         => (int) $row['id'],
-            'exists'     => true,
-            'armed'      => $row['baseline_n'] !== null,
-            'baseline_n' => $row['baseline_n'] === null ? null : (int) $row['baseline_n'],
-            'armed_at'   => $row['armed_at'] === null ? null : (string) $row['armed_at'],
-            'armed_by'   => $row['armed_by'] === null ? null : (int) $row['armed_by'],
-            'settled_n'  => (int) $row['settled_n'],
-            'updated_at' => $row['updated_at'] === null ? null : (string) $row['updated_at'],
+            'id'          => (int) $row['id'],
+            'exists'      => true,
+            'armed'       => $row['baseline_n'] !== null,
+            'baseline_n'  => $row['baseline_n'] === null ? null : (int) $row['baseline_n'],
+            'armed_at'    => $row['armed_at'] === null ? null : (string) $row['armed_at'],
+            'armed_by'    => $row['armed_by'] === null ? null : (int) $row['armed_by'],
+            'ladder_hash' => $row['ladder_hash'] === null ? null : (string) $row['ladder_hash'],
+            'settled_n'   => (int) $row['settled_n'],
+            'updated_at'  => $row['updated_at'] === null ? null : (string) $row['updated_at'],
         ];
     }
 

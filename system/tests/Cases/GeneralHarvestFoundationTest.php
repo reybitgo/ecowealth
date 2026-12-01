@@ -1279,12 +1279,12 @@ return [
         setting_cache_clear();
         assert_false(setting_bool('general_harvest_enabled', true));
 
-        /* The suite's own count guard: the migration list ends at 026 and
+        /* The suite's own count guard: the migration list ends at 028 and
          * the reset list, the schema and the bundle all agree at 42. */
         $migrations = array_map('basename', glob($appRoot . '/database/migrations/*.sql') ?: []);
         sort($migrations, SORT_STRING);
 
-        assert_same('027_package_binary.sql', end($migrations), '027 is the newest migration');
+        assert_same('028_general_harvest_ladder_hash.sql', end($migrations), '028 is the newest migration');
         assert_same(42, count(test_table_list(test_pdo(['db' => DB_NAME]))));
         assert_same(42, count(DatabaseResetService::ALL_TABLES));
         assert_same(42, DbTarget::fromConfig()->tableCount(DB_NAME));

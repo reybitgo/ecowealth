@@ -208,13 +208,13 @@ $lastAudit = static function (): int {
 /** Arm the board by hand (the real arm job is 21C's). */
 $armBoard = static function (int $baselineN, string $at = '2026-11-20 09:14:00'): void {
     db()->prepare(
-        'UPDATE general_harvest_board SET baseline_n = ?, armed_at = ?, settled_n = ? WHERE id = 1'
-    )->execute([$baselineN, $at, $baselineN]);
+        'UPDATE general_harvest_board SET baseline_n = ?, armed_at = ?, settled_n = ?, ladder_hash = ? WHERE id = 1'
+    )->execute([$baselineN, $at, $baselineN, GeneralHarvestLevel::fingerprint()]);
 };
 
 /** Disarm the board again (the reset's shape). */
 $disarmBoard = static function (): void {
-    db()->exec('UPDATE general_harvest_board SET baseline_n = NULL, armed_at = NULL, armed_by = NULL, settled_n = 0 WHERE id = 1');
+    db()->exec('UPDATE general_harvest_board SET baseline_n = NULL, armed_at = NULL, armed_by = NULL, settled_n = 0, ladder_hash = NULL WHERE id = 1');
 };
 
 /**
@@ -638,11 +638,17 @@ return [
         assert_same(4000000.0, GeneralHarvestLevel::amount(10));
         assert_same(7381500.00, GeneralHarvestLevel::total(), 'the full ladder follows the edit');
 
-        /* The saved ladder stamps its actor on all ten rows. */
+        /* The save attributes the rows it moved to the actor; the eight it
+         * left alone keep their previous writer (the upsert writes only
+         * what changed — G-01). */
         assert_same(
-            10,
-            (int) db()->query('SELECT COUNT(*) FROM general_harvest_levels WHERE updated_by = ' . (int) $admin['id'])->fetchColumn(),
-            'ten rows carry the actor'
+            [1, 10],
+            array_map(
+                'intval',
+                db()->query('SELECT level FROM general_harvest_levels WHERE updated_by = ' . (int) $admin['id'] . ' ORDER BY level')
+                    ->fetchAll(PDO::FETCH_COLUMN)
+            ),
+            'the two moved levels carry the actor'
         );
 
         /* One ladder audit row with the whole before/after payload. */
@@ -838,6 +844,79 @@ return [
         assert_false(isset($reconcile['checks']['ladder_frozen']), 'no ladder_frozen mismatch');
 
         $disarmBoard();
+    },
+
+    'P21B-T38 the arm fingerprints the ladder, so a restamp of identical amounts is not a change' => function () use ($armBoard, $disarmBoard): void {
+        $reference = GeneralHarvestLevel::referencePreset();
+
+        /* The arm records the digest of the ten amounts it froze. */
+        $armBoard(0, '2026-11-20 09:14:00');
+
+        assert_same(
+            GeneralHarvestLevel::fingerprint($reference),
+            GeneralHarvestBoard::state()['ladder_hash'],
+            'the armed board carries the digest of the ten amounts'
+        );
+
+        /* G-01: the pre-fix settings card rewrote all ten identical rows,
+         * moving every `updated_at` past `armed_at`. Nothing changed by
+         * value, so the books are clean. */
+        db()->exec("UPDATE general_harvest_levels SET updated_at = '2026-11-20 09:30:00'");
+
+        $reconcile = (new GeneralHarvestService())->reconcile();
+
+        assert_same(true, (bool) ($reconcile['checks']['ladder_ok']['ok'] ?? false), 'the ladder still matches the arm');
+        assert_false(isset($reconcile['checks']['ladder_frozen']), 'a restamp alone is not a ladder change');
+        assert_true((bool) $reconcile['ok'], 'a restamped but unchanged ladder reconciles');
+
+        /* A real amount moved behind the card's back is still caught —
+         * even when no stamp is touched. */
+        db()->exec("UPDATE general_harvest_levels SET amount = '9000.00' WHERE level = 3");
+
+        $broken = (new GeneralHarvestService())->reconcile();
+
+        assert_same(false, (bool) ($broken['checks']['ladder_frozen']['ok'] ?? true), 'a changed amount is a mismatch');
+        assert_contains(
+            'differs from the amounts the board armed with',
+            (string) ($broken['checks']['ladder_frozen']['detail'] ?? '')
+        );
+
+        $disarmBoard();
+    },
+
+    'P21B-T39 a ladder save writes only the levels whose amount moved' => function (): void {
+        /* One old stamp on every row, so "did it move?" is exact. */
+        db()->exec("UPDATE general_harvest_levels SET updated_at = '2026-11-20 07:00:00'");
+
+        $unchanged = GeneralHarvestLevel::save(GeneralHarvestLevel::amounts());
+
+        assert_same([], $unchanged['changes'], 'an identical save changes nothing');
+        assert_same(true, $unchanged['written'], 'the save still writes the ten rows');
+        assert_same(
+            0,
+            (int) db()->query("SELECT COUNT(*) FROM general_harvest_levels WHERE updated_at > '2026-11-20 07:00:00'")->fetchColumn(),
+            'ten identical amounts move no row'
+        );
+
+        /* One moved amount rewrites that row, and only that row. */
+        $amounts    = GeneralHarvestLevel::amounts();
+        $amounts[4] = 13000.0;
+        $saved      = GeneralHarvestLevel::save($amounts);
+
+        assert_same(['levels.4'], array_keys($saved['changes']), 'one level changed');
+        assert_same(
+            [4],
+            array_map(
+                'intval',
+                db()->query("SELECT level FROM general_harvest_levels WHERE updated_at > '2026-11-20 07:00:00' ORDER BY level")
+                    ->fetchAll(PDO::FETCH_COLUMN)
+            ),
+            'only the changed level is rewritten'
+        );
+        assert_same(10, (int) db()->query('SELECT COUNT(*) FROM general_harvest_levels')->fetchColumn(), 'still ten rows');
+
+        /* Leave the shared fixture on the reference ladder. */
+        GeneralHarvestLevel::save(GeneralHarvestLevel::referencePreset());
     },
 
     'P21B-T36 the reference toolbar freezes with the board' => function () use ($commissions, $block, $armBoard, $disarmBoard): void {

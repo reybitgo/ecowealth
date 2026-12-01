@@ -1222,14 +1222,27 @@ final class GeneralHarvestService
             }
         }
 
-        $ladderChanged = false;
+        /* The ladder is frozen at the arm (D-23). Compare it **by value**
+         * when the board carries the arm's fingerprint: a settings save that
+         * rewrote identical amounts used to move every `updated_at` and read
+         * as a change (G-01). A board armed before the column existed has no
+         * digest, so the older stamp rule still applies to it. */
+        $ladderChanged  = false;
+        $ladderVerified = $board['ladder_hash'] !== null;
 
         if ($board['armed_at'] !== null) {
-            $changed = (int) $this->pdo->query(
-                "SELECT COUNT(*) FROM general_harvest_levels
-                  WHERE updated_at > (SELECT armed_at FROM general_harvest_board WHERE id = " . GeneralHarvestBoard::SINGLETON_ID . ")"
-            )->fetchColumn();
-            $ladderChanged = $changed > 0;
+            if ($ladderVerified) {
+                $ladderChanged = !hash_equals(
+                    (string) $board['ladder_hash'],
+                    GeneralHarvestLevel::fingerprint($amounts)
+                );
+            } else {
+                $changed = (int) $this->pdo->query(
+                    "SELECT COUNT(*) FROM general_harvest_levels
+                      WHERE updated_at > (SELECT armed_at FROM general_harvest_board WHERE id = " . GeneralHarvestBoard::SINGLETON_ID . ")"
+                )->fetchColumn();
+                $ladderChanged = $changed > 0;
+            }
         }
 
         if ($ladderRows !== GeneralHarvestLevel::LEVEL_MAX) {
@@ -1239,9 +1252,11 @@ final class GeneralHarvestService
         } elseif ($unpricedBelowDepth > 0) {
             $fail('ladder_unpriced', "$unpricedBelowDepth level(s) at or below max_levels are unpriced");
         } elseif ($ladderChanged) {
-            $fail('ladder_frozen', 'a ladder level changed after the board was armed (D-23)');
+            $fail('ladder_frozen', 'a ladder level differs from the amounts the board armed with (D-23)');
         } else {
-            $pass('ladder_ok', 'the ladder has ten priced rows and has not changed since the arm');
+            $pass('ladder_ok', $ladderVerified
+                ? 'the ladder has ten priced rows and matches the amounts the board armed with'
+                : 'the ladder has ten priced rows and has not changed since the arm');
         }
 
         /* Σ credited awards and wallet credits — captured for the report */
@@ -1275,6 +1290,13 @@ final class GeneralHarvestService
             $warnings[] = [
                 'kind'    => 'disabled',
                 'message' => 'the stream is switched off (general_harvest_enabled = 0); the queue still records positions',
+            ];
+        }
+
+        if ($board['armed'] && $board['ladder_hash'] === null) {
+            $warnings[] = [
+                'kind'    => 'ladder_unverified',
+                'message' => 'the board was armed before the ladder fingerprint existed, so the ladder is still checked by row stamps; a business reset and a fresh arm record the digest',
             ];
         }
 
@@ -1448,7 +1470,7 @@ final class GeneralHarvestService
                     );
                 }
 
-                $this->writeBoard($plan['n'], $instant, $actor);
+                $this->writeBoard($plan['n'], $instant, $actor, $plan['amounts']);
 
                 $auditId = AuditLog::record([
                     'action'       => self::AUDIT_ARM,
@@ -1618,33 +1640,40 @@ final class GeneralHarvestService
     }
 
     /**
-     * Set the singleton: `N₀`, the arm instant, the actor and `settled_n`.
+     * Set the singleton: `N₀`, the arm instant, the actor, `settled_n` and
+     * the ladder's fingerprint.
+     *
+     * The digest is taken from the same amounts the arm freezes, so the
+     * reconcile can later prove the ladder is the one the arm saw, by value
+     * rather than by a row stamp (D-23, G-01).
      *
      * The row is normally created by migration 025; a hand-built schema may
      * lack it, and a board that cannot be armed because a convenience row
      * is absent would be a worse answer than writing it here (the
      * singleton's CHECKs still apply).
      *
+     * @param array<int, float>         $amounts the ten amounts the arm froze
      * @param array<string, mixed>|null $actor
      */
-    private function writeBoard(int $n, string $instant, ?array $actor): void
+    private function writeBoard(int $n, string $instant, ?array $actor, array $amounts): void
     {
         $actorId = $this->actorId($actor);
+        $hash    = GeneralHarvestLevel::fingerprint($amounts);
 
         if (GeneralHarvestBoard::state($this->pdo)['exists']) {
             $this->pdo->prepare(
                 'UPDATE general_harvest_board
-                    SET baseline_n = ?, armed_at = ?, armed_by = ?, settled_n = ?
+                    SET baseline_n = ?, armed_at = ?, armed_by = ?, settled_n = ?, ladder_hash = ?
                   WHERE id = ' . GeneralHarvestBoard::SINGLETON_ID
-            )->execute([$n, $instant, $actorId, $n]);
+            )->execute([$n, $instant, $actorId, $n, $hash]);
 
             return;
         }
 
         $this->pdo->prepare(
-            'INSERT INTO general_harvest_board (id, baseline_n, armed_at, armed_by, settled_n)
-             VALUES (?, ?, ?, ?, ?)'
-        )->execute([GeneralHarvestBoard::SINGLETON_ID, $n, $instant, $actorId, $n]);
+            'INSERT INTO general_harvest_board (id, baseline_n, armed_at, armed_by, settled_n, ladder_hash)
+             VALUES (?, ?, ?, ?, ?, ?)'
+        )->execute([GeneralHarvestBoard::SINGLETON_ID, $n, $instant, $actorId, $n, $hash]);
     }
 
     /** The signed-in staff member's id, or null when the CLI armed it (D-05). */

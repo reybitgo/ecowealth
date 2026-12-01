@@ -32,9 +32,12 @@ declare(strict_types=1);
  *  reads `0.00` rather than failing, so a truncated ladder pays
  *  nothing instead of paying at a default nobody chose.
  *
- *  Writes happen in exactly one method (`save()`), which rewrites all
- *  ten rows — never nine (Rule 1, D-11) — inside the caller's
- *  transaction and records the actor on each row. The ten amounts are
+ *  Writes happen in exactly one method (`save()`), which writes all ten
+ *  rows — never nine (Rule 1, D-11) — inside the caller's transaction
+ *  and records the actor on each row. The write is an upsert, so a row
+ *  whose amount did not move keeps its `updated_at` and a save can never
+ *  restamp a frozen ladder; `fingerprint()` is the digest the arm stores
+ *  and `reconcile()` compares. The ten amounts are
  *  **frozen from the arm** (D-23): while `general_harvest_board` holds
  *  a baseline, a save that changes one is refused, because a shared
  *  board's whole liability is a closed form over one ladder.
@@ -206,6 +209,31 @@ final class GeneralHarvestLevel
         }
 
         return self::map($pdo)[$level];
+    }
+
+    /**
+     * A stable digest of the ten amounts — the value the board records at
+     * the arm instant so `reconcile()` can ask whether the ladder is still
+     * the one the arm froze (D-23).
+     *
+     * Cents, level order, one fixed format: the digest depends on what the
+     * amounts are, never on how they were typed or when a row was last
+     * written. A board armed before the column existed carries no digest;
+     * `GeneralHarvestService::reconcile()` then keeps the older
+     * `updated_at > armed_at` rule for it.
+     *
+     * @param array<int, float|int|string>|null $amounts null = the stored ladder
+     */
+    public static function fingerprint(?array $amounts = null, ?PDO $pdo = null): string
+    {
+        $ladder = $amounts ?? self::map($pdo);
+        $parts  = [];
+
+        for ($level = self::LEVEL_MIN; $level <= self::LEVEL_MAX; $level++) {
+            $parts[] = number_format((float) ($ladder[$level] ?? 0.0), 2, '.', '');
+        }
+
+        return hash('sha256', implode('|', $parts));
     }
 
     /* ----------------------------------------------------------
@@ -746,7 +774,7 @@ final class GeneralHarvestLevel
      * ---------------------------------------------------------- */
 
     /**
-     * Rewrite the ladder: **ten** rows, levels 1 … 10, never nine
+     * Write the ladder: **ten** rows, levels 1 … 10, never nine
      * (Rule 1, D-11). Runs inside the caller's transaction when there is
      * one, so the card's switch, its depth and its amounts are atomic; a
      * refusal anywhere leaves both stores untouched.
@@ -761,10 +789,13 @@ final class GeneralHarvestLevel
      * the board is armed: the settings card still saves its switch and its
      * depth, but rewriting identical rows would only move `updated_at` past
      * `armed_at` and make `GeneralHarvestService::reconcile()` report
-     * `ladder_frozen` (D-23) over a ladder nobody changed.
+     * `ladder_frozen` (D-23) over a ladder nobody changed. The write
+     * itself is an upsert for the same reason: only a level whose amount
+     * moved is rewritten, so even an unguarded caller cannot restamp the
+     * ten identical rows (G-01).
      *
-     * `$actor` (the signed-in admin, when there is one) is stamped on
-     * every row's `updated_by`. The audit row itself belongs to the card
+     * `$actor` (the signed-in admin, when there is one) is stamped on the
+     * `updated_by` of every row whose amount moved. The audit row belongs to the card
      * (`general_harvest.ladder.update`), because only the caller knows the
      * switch and the depth that belong in the same before/after payload.
      *
@@ -813,21 +844,25 @@ final class GeneralHarvestLevel
                 return $result;
             }
 
-            $pdo->exec('DELETE FROM general_harvest_levels');
-
-            $insert = $pdo->prepare(
-                'INSERT INTO general_harvest_levels (level, amount, updated_by) VALUES (?, ?, ?)'
-            );
-
             $actorId = $actor === null ? null : (int) ($actor['id'] ?? 0);
             $actorId = $actorId !== null && $actorId > 0 ? $actorId : null;
 
+            /* An upsert, not DELETE + INSERT: a row whose amount did not
+             * move keeps its `updated_at`, so no caller can restamp the
+             * frozen ladder by writing the same ten amounts again (G-01).
+             * The level CHECK (1 … 10) and the primary key keep the table
+             * at exactly ten rows, so Rule 1/D-11 still holds. */
+            $upsert = $pdo->prepare(
+                'INSERT INTO general_harvest_levels (level, amount, updated_by) VALUES (?, ?, ?)
+                 ON DUPLICATE KEY UPDATE
+                    updated_by = IF(amount = ?, updated_by, ?),
+                    amount     = ?'
+            );
+
             for ($level = self::LEVEL_MIN; $level <= self::LEVEL_MAX; $level++) {
-                $insert->execute([
-                    $level,
-                    number_format($values[$level], 2, '.', ''),
-                    $actorId,
-                ]);
+                $amount = number_format($values[$level], 2, '.', '');
+
+                $upsert->execute([$level, $amount, $actorId, $amount, $actorId, $amount]);
             }
 
             if ($ownsTransaction) {
