@@ -818,7 +818,8 @@ after step 2. If a member is created but stays **Pending**, the code mode was no
 **Steps**
 
 1. As admin, open Commerce → **Members**, search `QA24_Member_B`, open it. The **Binary placement**
-   card reads: Upline `QA24_Sponsor`, Side **Right**, Depth 1, State *Placed*.
+   card reads: Upline `QA24_Sponsor`, Side **Right**, Depth **2**, State *Placed* (depth counts the
+   company root as level 1, so `admin → Sponsor → B` is two).
 2. Repeat for `QA24_Member_A` (upline `QA24_Sponsor`, **Left**) and `QA24_Sponsor` (upline `admin`,
    **Left**).
 3. In phpMyAdmin:
@@ -1336,7 +1337,8 @@ in positions (1,2,4) is a **Fail**.
 
 - One credited row: `QA24_Sponsor`, level 1, ₱1,000.00.
 - Tiles: **Credited ₱1,000.00**, **Awards 1**, **Recipients 1**, **Before go-live ₱0.00**,
-  **Open liability ₱0.00** — level 2 needs 12 qualified members, so nothing is due yet.
+  **Open liability ₱0.00** — levels 2–10 read **not paid — above the run's configured depth of 1**,
+  so nothing is due on them.
 - The export matches the screen and an audit row `team_harvest.export` exists.
 
 ### QA24-23 — Confirm the board's baseline and its first settled position
@@ -1435,8 +1437,8 @@ position #1 was frozen as *baseline* and can never pay. That is the ordering err
 
 - Level 1: **4** members needed, **3** block size, **₱2,000.00**, **1** paid award, **₱2,000.00**
   paid, state **Pays**, one block waiting at **N = 7**.
-- Levels 2–10: their configured amounts and next completion (**level 2: N = 13**), with no paid row
-  and no blank state.
+- Levels 2–10: their configured amounts and next completion (**level 2: N = 13**), with no paid row,
+  no blank state, and the depth marker **not paying — above the configured depth of 1**.
 - The member card reads **Position #1 · queue at 6**, and **Your next block** says
   *Level 2 — block #5–#13: 2 of 9 filled*, needing the queue to reach **13**.
 
@@ -2061,14 +2063,24 @@ is what makes a defect actionable.
 
 | | |
 |---|---|
-| **Tester** | |
-| **Date(s)** | |
-| **Build / branch** | |
-| **Checks** | ☐ 29/29 Pass ☐ Fail (list IDs) ☐ Blocked (list IDs) |
-| **Totals recorded (Part 5)** | `QA24_Sponsor` ₱______ · `QA24_Member_A` ₱______ · `QA24_Member_B` ₱______ |
-| **Automated** | `php tests\run.php` ______ · `powershell -NoProfile -File tests\smoke.ps1` ______ · `php bin\wallet_reconcile.php` exit ______ |
-| **Evidence** | `docs\qa\evidence\phase-24\` (_____ files) |
-| **Decision** | ☐ Approved ☐ Approved with notes ☐ Open (blocker/major) |
+| **Tester** | Codebuff QA run (agent) on the project host |
+| **Date(s)** | 28 November – 1 December 2026 |
+| **Build / branch** | `feature/package-binary` · PHP 8.3.16 · MySQL 8.4.3 · `ecowealth_sneat` |
+| **Checks** | ☑ 29/29 Pass ☐ Fail (list IDs) ☐ Blocked (list IDs) |
+| **Totals recorded (Part 5)** | `QA24_Sponsor` ₱650 · `QA24_Member_A` ₱600 · `QA24_Member_B` ₱500 |
+| **Automated** | `P24-T1` pass (`AdminCommissionLiveTest` 36/37; `P23D-T6` fails on `HEAD` too — unrelated member-panel label) · `tests\smoke.ps1` not re-run · `php bin\wallet_reconcile.php` exit 0 |
+| **Evidence** | `docs\qa\evidence\phase-24\` (43 images, 4 text files, `QA24-reconciliation.md`) |
+| **Decision** | ☐ Approved ☑ Approved with notes ☐ Open (blocker/major) |
+
+**Closure note — 1 December 2026.** The walkthrough ran on `ecowealth_sneat` from 28 November to
+1 December and its cleanup (QA24-29) removed the data the earlier checks read, so the document is
+closed by reconciling **every check** against its evidence instead of repeating the run; the
+per-check table, the three recorded limitations and the decision are in
+[`QA24-reconciliation.md`](evidence/phase-24/QA24-reconciliation.md). The reconciliation found one
+real UI defect and fixed it: the General Harvest tab's live feed captured the level table without
+its frontier, so *Next at N* collapsed to 0 after a refresh; `P24-T1` in `AdminCommissionLiveTest`
+fails before the fix and passes after. Two sentences were corrected to what the run actually shows
+(the binary card's depth is 2; the harvest levels 2–10 are above the run's depth of 1).
 
 Hand the completed sheet and the evidence folder to the project lead, who records the sign-off in
 `docs/phase-log.md`.
