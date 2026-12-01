@@ -292,3 +292,288 @@ wallet_reconcile.php correctly refuses to call the books clean (exit 1).
 Documented resolution (item 29): the app fix (8e56e3e, P21B-T37) is forward-looking and
 repairs nothing already stored. Clear this copy with a business reset (bin\db_reset.php,
 which ends this run's data) and start Part 1 again, or run on a fresh copy.
+
+================================================================================
+SECOND RUN — after migration 028 and the audited ladder adoption
+================================================================================
+
+Run at:    2026-12-01 06:13:49 (Asia/Manila, UTC+08:00)
+Copy:      ecowealth_sneat (127.0.0.1, MySQL)
+Folder:    C:\laragon\www\ecowealth\system
+
+What changed between the runs
+-----------------------------
+Migration 028 added general_harvest_board.ladder_hash (it was absent). The board was armed
+before the column existed, so the digest was adopted, never guessed:
+
+  php bin\general_harvest_ladder_adopt.php --dry-run
+  php bin\general_harvest_ladder_adopt.php
+
+The command refuses to write unless the audit trail proves the ten amounts never moved after
+the arm. It named arm audit #7062 and the only ladder row after it, #7063 (2026-11-29
+15:30:53 — the pre-fix settings save): before and after carry the same ten amounts, and its
+only change is enabled false -> true. It wrote digest
+b9db032cd58d21d0f8e2f60010660f42db9b9851ce0ae69460fce19bc100eb71 and audit row #7144,
+and nothing else. A dry run afterwards refuses (the board already carries the digest), which
+is the one-off guard working.
+
+----- php bin\general_harvest_ladder_adopt.php --dry-run (before the adoption) -----
+EcoWealth General Harvest ladder adoption (dry run — nothing is written)
+  database:    ecowealth_sneat (127.0.0.1)
+  board:       armed 2026-11-29 15:20:58 · baseline_n = 0 · settled_n = 8
+  evidence:    arm audit #7062 · 1 ladder save(s) after the arm, none changed an amount (#7063)
+  fingerprint: b9db032cd58d21d0f8e2f60010660f42db9b9851ce0ae69460fce19bc100eb71
+  audit:       none (a dry run writes nothing)
+
+Nothing was written. Run it again without --dry-run to record the digest.
+Exit code: 0
+
+----- php bin\general_harvest_ladder_adopt.php -----
+EcoWealth General Harvest ladder adoption
+  database:    ecowealth_sneat (127.0.0.1)
+  board:       armed 2026-11-29 15:20:58 · baseline_n = 0 · settled_n = 8
+  evidence:    arm audit #7062 · 1 ladder save(s) after the arm, none changed an amount (#7063)
+  fingerprint: b9db032cd58d21d0f8e2f60010660f42db9b9851ce0ae69460fce19bc100eb71
+  audit:       #7144 general_harvest.ladder.adopt
+
+The board now carries the digest. Run php bin/wallet_reconcile.php to confirm;
+a restamp of identical amounts is no longer a change, a different amount still is.
+Exit code: 0
+
+----- php bin\wallet_reconcile.php -----
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat (127.0.0.1)
+  accounts checked:  19
+  accounts with ledger: 4
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   14 (4,040.00)
+  skipped awards:    9
+  ledger total:      4,040.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  8
+  credited awards:   1 (1,000.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 1,000.00
+  counter drift:     0 row(s) · 0 below the baseline
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   2 (4,000.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 4,000.00
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   1 (100.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     100.00 (pending + credited)
+  binary ledger:     100.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.
+Exit code: 0
+
+----- php bin\wallet_reconcile.php --json -----
+{
+    "database": "ecowealth_sneat",
+    "ok": true,
+    "checked": 19,
+    "ledger_users": 4,
+    "mismatches": [],
+    "violations": [],
+    "commissions": {
+        "ok": true,
+        "credited_rows": 14,
+        "skipped_rows": 9,
+        "credited_total": 4040,
+        "ledger_total": 4040,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    },
+    "transfers": {
+        "ok": true,
+        "checked": 0,
+        "orphans": 0,
+        "mismatches": []
+    },
+    "payouts": {
+        "ok": true,
+        "checked": 0,
+        "orphans": 0,
+        "held": 0,
+        "mismatches": []
+    },
+    "unilevel": {
+        "ok": true,
+        "credited_rows": 0,
+        "skipped_rows": 0,
+        "voided_rows": 0,
+        "pending_rows": 0,
+        "cancelled_rows": 0,
+        "credited_total": 0,
+        "pending_total": 0,
+        "cancelled_total": 0,
+        "awarded_total": 0,
+        "ever_credited_total": 0,
+        "ledger_total": 0,
+        "reversal_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "stuck_pending": 0,
+        "mismatches": []
+    },
+    "royalty": {
+        "ok": true,
+        "periods": 0,
+        "paid_periods": 0,
+        "evaluated_periods": 0,
+        "skipped_periods": 0,
+        "award_rows": 0,
+        "paid_rows": 0,
+        "pending_rows": 0,
+        "skipped_rows": 0,
+        "paid_total": 0,
+        "pending_total": 0,
+        "award_total": 0,
+        "ledger_total": 0,
+        "legacy_rows": 0,
+        "legacy_total": 0,
+        "cycle_members": 0,
+        "mismatches": [],
+        "warnings": []
+    },
+    "team_harvest": {
+        "ok": true,
+        "awards": 1,
+        "credited_rows": 1,
+        "credited_total": 1000,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 1,
+        "ledger_total": 1000,
+        "queued": 8,
+        "drift": 0,
+        "violations": 0,
+        "mismatches": [],
+        "warnings": []
+    },
+    "general_harvest": {
+        "ok": true,
+        "checks": {
+            "ledger_vs_wallet": {
+                "ok": true,
+                "detail": "credited awards and wallet credits both total ₱4,000.00"
+            },
+            "ledger_vs_closed_form": {
+                "ok": true,
+                "detail": "credited awards total ₱4,000.00 equals boardTotal(settled_n) − boardTotal(baseline_n)"
+            },
+            "baseline_vs_closed_form": {
+                "ok": true,
+                "detail": "baseline rows total ₱0.00 equals boardTotal(baseline_n)"
+            },
+            "baseline_no_ledger_id": {
+                "ok": true,
+                "detail": "every baseline row has ledger_id NULL"
+            },
+            "credit_link": {
+                "ok": true,
+                "detail": "every credited award carries its wallet movement"
+            },
+            "orphan_credit": {
+                "ok": true,
+                "detail": "every general_harvest credit names an award"
+            },
+            "per_level_prefix": {
+                "ok": true,
+                "detail": "every level is a contiguous prefix matching settled_n"
+            },
+            "queue_gapless": {
+                "ok": true,
+                "detail": "the queue is gapless"
+            },
+            "board_bounds": {
+                "ok": true,
+                "detail": "baseline_n ≤ settled_n ≤ N"
+            },
+            "ladder_ok": {
+                "ok": true,
+                "detail": "the ladder has ten priced rows and matches the amounts the board armed with"
+            }
+        },
+        "credited_rows": 2,
+        "credited_total": 4000,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 2,
+        "ledger_total": 4000,
+        "mismatches": [],
+        "warnings": []
+    },
+    "binary": {
+        "ok": true,
+        "credited_rows": 1,
+        "voided_rows": 0,
+        "pending_rows": 0,
+        "cancelled_rows": 0,
+        "credited_total": 100,
+        "pending_total": 0,
+        "cancelled_total": 0,
+        "voided_total": 0,
+        "ever_credited_total": 100,
+        "ledger_total": 100,
+        "reversal_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    }
+}
+Exit code: 0
+
+Result: PASS
+------------
+Both commands exit 0 and the plain command ends "All good". The ledger figures are the first
+run's, unchanged: 14 credited commission rows at 4,040.00, Team Harvest 1,000.00, General
+Harvest 4,000.00 with the closed form agreeing, Product binary 100.00. The first run's
+[ladder_frozen] mismatch is retained above as the failure it recorded; what changed is the
+digest, not money. The first run's resolution note (a business reset or a fresh copy) is
+superseded: the audited adoption repaired the copy without a reset and without touching a
+ladder row.
