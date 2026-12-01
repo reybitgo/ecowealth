@@ -1,0 +1,108 @@
+QA24-28 — Every credited award has a ledger line; skipped ones do not
+Evidence for docs/qa/phase-24-package-commissions.md v3.23
+
+Run at:    2026-12-01 14:24:59 (Asia/Manila, UTC+08:00)
+Copy:      ecowealth_sneat (127.0.0.1, MySQL)
+Tool:      mysql.exe — the documented queries from QA24-28 steps 1-3
+
+----- Step 1 — award-to-ledger join -----
+SELECT c.id, u.username, c.amount, c.status, c.ledger_id, l.amount AS ledger_amount
+  FROM commissions c
+  JOIN users u ON u.id = c.user_id
+  LEFT JOIN ewallet_ledger l ON l.id = c.ledger_id
+ ORDER BY c.id;
+
++----+--------------------+--------+----------+-----------+---------------+
+| id | username           | amount | status   | ledger_id | ledger_amount |
++----+--------------------+--------+----------+-----------+---------------+
+|  1 | admin              | 500.00 | skipped  |      NULL |          NULL |
+|  2 | QA24_Sponsor       | 500.00 | credited |         1 |        500.00 |
+|  3 | admin              | 100.00 | skipped  |      NULL |          NULL |
+|  4 | QA24_Member_A      | 500.00 | credited |         2 |        500.00 |
+|  5 | QA24_Sponsor       | 100.00 | credited |         3 |        100.00 |
+|  6 | admin              |  50.00 | skipped  |      NULL |          NULL |
+|  7 | QA24_Member_B      | 500.00 | credited |         7 |        500.00 |
+|  8 | QA24_Member_A      | 100.00 | credited |         8 |        100.00 |
+|  9 | QA24_Sponsor       |  50.00 | credited |         9 |         50.00 |
+| 10 | admin              |  40.00 | skipped  |      NULL |          NULL |
+| 11 | QA24_Member_C      | 500.00 | credited |        11 |        500.00 |
+| 12 | QA24_Member_B      | 100.00 | credited |        12 |        100.00 |
+| 13 | QA24_Member_A      |  50.00 | credited |        13 |         50.00 |
+| 14 | QA24_Sponsor       |  40.00 | credited |        14 |         40.00 |
+| 15 | QA24_NoPkg_Sponsor | 500.00 | skipped  |      NULL |          NULL |
+| 16 | QA24_Sponsor       | 100.00 | credited |        15 |        100.00 |
+| 17 | admin              |  50.00 | skipped  |      NULL |          NULL |
+| 18 | QA24_Sponsor       | 500.00 | credited |        16 |        500.00 |
+| 19 | admin              | 100.00 | skipped  |      NULL |          NULL |
+| 20 | QA24_Sponsor       | 500.00 | credited |        17 |        500.00 |
+| 21 | admin              | 100.00 | skipped  |      NULL |          NULL |
+| 22 | QA24_Sponsor       | 500.00 | credited |        18 |        500.00 |
+| 23 | admin              | 100.00 | skipped  |      NULL |          NULL |
++----+--------------------+--------+----------+-----------+---------------+
+
+----- Step 2 — sum comparison -----
+SELECT (SELECT COALESCE(SUM(amount),0) FROM commissions WHERE status = 'credited') AS awards,
+       (SELECT COALESCE(SUM(amount),0) FROM ewallet_ledger WHERE ref_type = 'commission') AS ledger;
+
++---------+---------+
+| awards  | ledger  |
++---------+---------+
+| 4040.00 | 4040.00 |
++---------+---------+
+
+----- Step 3 — the other streams -----
+SELECT (SELECT COALESCE(SUM(amount),0) FROM team_harvest_awards)   AS team_awards,
+       (SELECT COALESCE(SUM(amount),0) FROM general_harvest_awards) AS general_awards,
+       (SELECT COALESCE(SUM(amount),0) FROM binary_awards WHERE status = 'credited') AS pairs;
+
++-------------+----------------+--------+
+| team_awards | general_awards | pairs  |
++-------------+----------------+--------+
+|     1000.00 |        4000.00 | 100.00 |
++-------------+----------------+--------+
+
+----- Row-level assertions behind the three steps -----
+a) every credited row has a ledger line whose amount equals the award:
++---------------+----------------------------+----------------------------------+--------------------------+
+| credited_rows | credited_without_ledger_id | credited_with_missing_ledger_row | credited_amount_mismatch |
++---------------+----------------------------+----------------------------------+--------------------------+
+|            14 |                          0 |                                0 |                        0 |
++---------------+----------------------------+----------------------------------+--------------------------+
+
+b) every skipped row has no ledger line:
++--------------+------------------------+
+| skipped_rows | skipped_with_ledger_id |
++--------------+------------------------+
+|            9 |                      0 |
++--------------+------------------------+
+
+c) row counts: all commission rows, and one row per harvest/binary award:
++-----------------+---------------+--------------+-----------+--------------+-----------+
+| commission_rows | credited_rows | skipped_rows | team_rows | general_rows | pair_rows |
++-----------------+---------------+--------------+-----------+--------------+-----------+
+|              23 |            14 |            9 |         1 |            2 |         1 |
++-----------------+---------------+--------------+-----------+--------------+-----------+
+
+d) no commission ledger movement exists without its award:
++------------------------+-------------------------+--------------------------------+
+| commission_ledger_rows | ledger_rows_without_ref | ledger_rows_without_commission |
++------------------------+-------------------------+--------------------------------+
+|                     14 |                       0 |                              0 |
++------------------------+-------------------------+--------------------------------+
+
+----- Expected (QA24-28, v3.23) -----
+Step 1: 23 rows — 14 credited (4,040.00) and 9 skipped (4 from Part 5, 2 from QA24-06,
+        3 from QA24-18); every credited row's ledger_amount equals its amount; every
+        skipped row's ledger_id and ledger_amount are empty.
+Step 2: awards = ledger = 4,040.00.
+Step 3: team 1,000.00 (one award), general 4,000.00 (two awards — positions #1 and #2),
+        pairs 100.00 (one credited pair).
+
+Result: PASS
+------------
+All three steps match the document. The join returns the documented 23 rows: 14 credited
+totalling 4,040.00, each naming a ledger line of the same amount, and 9 skipped rows,
+none of which names one. The commission sum and the commission ledger both read 4,040.00,
+and the other streams agree with the amounts recorded during the run — Team Harvest
+1,000.00, General Harvest 4,000.00, package binary pair 100.00. No wallet money moved
+without an accounting line, and no skipped award moved any money at all.

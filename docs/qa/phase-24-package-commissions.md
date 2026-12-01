@@ -1722,7 +1722,7 @@ is a blocker, not something to work around.
 | **Before** | QA24-27 passed. |
 | **Where** | phpMyAdmin |
 | **Evidence** | `QA24-28-tieout.txt` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Steps**
 
@@ -1762,6 +1762,14 @@ is a blocker, not something to work around.
 - `awards = ledger` in step 2 — **₱4,040 = ₱4,040**.
 - Step 3's figures match the awards you recorded: team **₱1,000** (one award), general
   **₱4,000** (two awards — position #1 and position #2), pairs **₱100**.
+
+> **Run of 1 December 2026 on `ecowealth_sneat` — Pass.** `QA24-28-tieout.txt` holds the three
+> documented queries and their output. Step 1 returns **23 rows** — **14 credited** totalling
+> **₱4,040.00** and **9 skipped** — with every credited row naming a ledger line of the same amount
+> and every skipped row naming none; step 2 reads **₱4,040.00 = ₱4,040.00**; step 3 reads Team
+> Harvest **₱1,000.00**, General Harvest **₱4,000.00** and the package pair **₱100.00**. The
+> row-level assertions behind the steps agree: 14 commission ledger rows, 0 credited rows without a
+> ledger, 0 skipped rows with one, 0 amount mismatches, and 0 commission movements without an award.
 
 ### QA24-29 — Restore the settings and remove the QA data
 
