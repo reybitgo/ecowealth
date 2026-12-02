@@ -615,6 +615,15 @@ return [
             $parents = $next;
         }
 
+        /* Three paid leaves under every depth-2 member: they are not queued
+         * (the queue stays N = 13), but they make each queued depth-2 member
+         * hold the activation gate (Phase 26E). */
+        foreach ($parents as $parent) {
+            for ($i = 1; $i <= 3; $i++) {
+                $account('p21d_t11_leaf_' . $parent . '_' . $i, $parent);
+            }
+        }
+
         /* N₀ = 13 from the h = 2 queue, then the arm. */
         $n13 = $queue($users);
         assert_same(13, $n13, 'N₀ = 13 at the arm');
@@ -697,6 +706,12 @@ return [
             $parents = $next;
         }
 
+        foreach ($parents as $parent) {
+            for ($i = 1; $i <= 3; $i++) {
+                $account('p21d_t12_leaf_' . $parent . '_' . $i, $parent);
+            }
+        }
+
         $queue($users); /* N₀ = 13 */
         assert_same(13, (int) GeneralHarvestBoard::queueN()['n'], 'N₀ = 13 at the arm');
 
@@ -752,6 +767,14 @@ return [
             }
 
             $parents = $next;
+        }
+
+        /* Every queued depth-3 member needs three paid directs to hold the
+         * activation gate; the 81 leaves are not queued. */
+        foreach ($parents as $parent) {
+            for ($i = 1; $i <= 3; $i++) {
+                $account('p21d_t13_leaf_' . $parent . '_' . $i, $parent);
+            }
         }
 
         $n = $queue($users);

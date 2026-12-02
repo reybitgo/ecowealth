@@ -85,18 +85,47 @@ $clean = static function (): void {
 };
 
 /**
- * One account, at a fixed instant, with a sponsor.
+ * One **paid** account, at a fixed instant, with a sponsor.
  *
  * Deliberately not the harness's `test_user()`: that helper takes no
- * sponsor and no timestamp, and both are the subject of this phase.
+ * sponsor and no timestamp, and both are the subject of this phase. Under
+ * the activation gate a free account is not a direct, so every member this
+ * fixture creates carries an approved activation unless `$paid = false`
+ * says otherwise (P26C-T11). The explicit `member_status` is preserved:
+ * a suspended buyer is still a buyer (P26B-T11).
  */
+$pay = static function (int $userId, string $at): void {
+    $package = db()->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+
+    if ($package === false) {
+        fail('The seeded packages are missing; the gate fixtures need one.');
+    }
+
+    db()->prepare(
+        'INSERT INTO activations
+           (user_id, package_id, amount, payment_method, status, reviewed_at)
+         VALUES (?, ?, ?, \'code\', \'approved\', ?)'
+    )->execute([
+        $userId,
+        (int) $package['id'],
+        number_format((float) $package['price'], 2, '.', ''),
+        $at,
+    ]);
+
+    db()->prepare('UPDATE users SET package_id = ?, activated_at = ? WHERE id = ?')
+        ->execute([(int) $package['id'], $at, $userId]);
+};
+
 $account = static function (
     string $username,
     ?int $sponsorId = null,
     string $role = 'member',
     string $createdAt = '',
-    string $status = 'active'
-): int {
+    string $status = 'active',
+    bool $paid = true
+) use ($pay): int {
+    $createdAt = $createdAt === '' ? date('Y-m-d H:i:s') : $createdAt;
+
     db()->prepare(
         'INSERT INTO users
            (username, email, password_hash, full_name, role, member_status,
@@ -111,10 +140,16 @@ $account = static function (
         $status,
         $sponsorId,
         strtoupper(bin2hex(random_bytes(4))),
-        $createdAt === '' ? date('Y-m-d H:i:s') : $createdAt,
+        $createdAt,
     ]);
 
-    return (int) db()->lastInsertId();
+    $userId = (int) db()->lastInsertId();
+
+    if ($paid && $role === 'member') {
+        $pay($userId, $createdAt);
+    }
+
+    return $userId;
 };
 
 /** A queue row, or null. */
@@ -221,8 +256,8 @@ return [
         assert_same(3, $row['directs_at_qualification'], 'the direct count that opened the gate');
         assert_same(0, $row['teammates'], 'nobody is below the very first member');
         assert_same(0, $row['baseline_n'], 'a live row is not a baseline row');
-        assert_same('registration', $row['source']);
-        assert_same($createdAt($third), $row['qualified_at'], 'Rule 12: the third direct\'s created_at');
+        assert_same('activation', $row['source'], 'the live row comes from the activation hook (P26C-T24)');
+        assert_same($createdAt($third), $row['qualified_at'], 'the later of the two first purchases');
 
         /* The gate is a count, not a schedule: nothing is deferred. */
         assert_same('2026-11-01 00:00:00', (string) setting('team_harvest_ledger_since', ''), 'the baseline is untouched');
@@ -249,7 +284,7 @@ return [
         assert_not_null($after);
         assert_same($before['position'], $after['position'], 'the position is frozen');
         assert_same(3, $after['directs_at_qualification'], 'the audit fact is never re-read');
-        assert_same('registration', $after['source']);
+        assert_same('activation', $after['source']);
         assert_same(1, (int) db()->query('SELECT COUNT(*) FROM harvest_queue WHERE user_id = ' . $sponsor)->fetchColumn());
     },
 
@@ -258,8 +293,8 @@ return [
         $arm();
         $queue = new HarvestQueue();
 
-        $first  = $account('t3_first');
-        $second = $account('t3_second');
+        $first  = $account('t3_first', null, 'member', '2026-09-01 09:00:00');
+        $second = $account('t3_second', null, 'member', '2026-09-02 09:00:00');
 
         foreach (['t3_a1', 't3_a2', 't3_a3'] as $index => $name) {
             $account($name, $first, 'member', '2026-10-0' . ($index + 1) . ' 09:00:00');
@@ -368,33 +403,42 @@ return [
         assert_same(1, $queueCount());
     },
 
-    'P20C-T7 a suspended and a pending direct both count' => function () use ($clean, $arm, $account, $rowOf, $firstPosition): void {
+    'P26C-T12 a paid direct counts whatever its status; an unpaid one never does' => function () use ($clean, $arm, $account, $rowOf): void {
+        /* The deliberate reversal of D-02 (spec §2.2, §3.1): the old rule
+         * counted every member account, so a pending or suspended
+         * registration opened a gate. The new rule counts the purchase, and
+         * suspension never erases it. */
         $clean();
         $arm();
         $queue   = new HarvestQueue();
-        $sponsor = $account('t7_sponsor');
+        $sponsor = $account('t7_sponsor', null, 'member', '2026-09-01 09:00:00');
 
-        $account('t7_active', $sponsor, 'member', '', 'active');
-        $account('t7_suspended', $sponsor, 'member', '', 'suspended');
-        $account('t7_pending', $sponsor, 'member', '', 'pending');
+        $account('t7_paid_1', $sponsor, 'member', '2026-10-01 09:00:00');
+        $account('t7_paid_2', $sponsor, 'member', '2026-10-02 09:00:00');
+        $account('t7_paid_suspended', $sponsor, 'member', '2026-10-03 09:00:00', 'suspended');
+        $account('t7_unpaid_pending', $sponsor, 'member', '2026-10-04 09:00:00', 'pending', false);
+        $account('t7_unpaid_suspended', $sponsor, 'member', '2026-10-05 09:00:00', 'suspended', false);
 
-        assert_same(3, $queue->directs($sponsor), 'status is not read anywhere in this phase (D-02)');
-        assert_not_null($queue->qualifySponsor($sponsor), 'the third direct counts whoever they are');
+        assert_same(5, $queue->directs($sponsor), 'the old count still sees every member account');
+        assert_same(3, count($queue->activeDirects($sponsor)), 'only the three paid directs count (R2)');
+        assert_not_null($queue->qualifySponsor($sponsor), 'the third paid direct opens the gate');
 
         $row = $rowOf($sponsor);
         assert_not_null($row);
         assert_same(3, $row['directs_at_qualification']);
+        assert_same('2026-10-03 09:00:00', $row['qualified_at'], 'the third paid direct\'s first purchase');
 
-        /* A suspended member qualifies exactly like an active one. */
-        $suspended = (int) db()->query("SELECT id FROM users WHERE username = 't7_suspended'")->fetchColumn();
+        /* A second sponsor with only two paid directs and two free accounts
+         * stays out: registration, status and time do not substitute for a
+         * purchase. */
+        $other = $account('t7_other', null, 'member', '2026-09-02 09:00:00');
+        $account('t7_o1', $other, 'member', '2026-10-01 09:00:00');
+        $account('t7_o2', $other, 'member', '2026-10-02 09:00:00');
+        $account('t7_o3', $other, 'member', '2026-10-03 09:00:00', 'active', false);
+        $account('t7_o4', $other, 'member', '2026-10-04 09:00:00', 'suspended', false);
 
-        foreach (['t7_s1', 't7_s2', 't7_s3'] as $name) {
-            $account($name, $suspended);
-            $queue->qualifySponsor($suspended);
-        }
-
-        assert_same($firstPosition() + 1, $queue->positionOf($suspended), 'a suspended member can qualify');
-        assert_same($firstPosition(), $queue->positionOf($sponsor));
+        assert_null($queue->qualifySponsor($other), 'two paid directs and two free accounts are below the gate');
+        assert_null($queue->positionOf($other));
     },
 
     'P20C-T8 the gate is configurable and a change is not retroactive' => function () use ($clean, $arm, $account, $firstPosition): void {
@@ -564,9 +608,10 @@ return [
         $disarm();
 
         /* The member with the lower id qualifies last, so the two orders
-         * genuinely disagree. */
-        $older = $account('t12_older');
-        $newer = $account('t12_newer');
+         * genuinely disagree. Their own purchases must predate their
+         * directs, or the new instant would be the same "now" for both. */
+        $older = $account('t12_older', null, 'member', '2026-09-01 10:00:00');
+        $newer = $account('t12_newer', null, 'member', '2026-09-02 10:00:00');
 
         foreach (['t12_n1', 't12_n2', 't12_n3'] as $name) {
             $account($name, $newer, 'member', '2026-10-01 10:00:00');
@@ -993,17 +1038,20 @@ return [
         assert_same(39, $queue->teammatesOf($tree['root']));
     },
 
-    'P20C-T23 the hook commits and rolls back with the registration' => function () use ($clean, $arm, $account, $firstPosition): void {
+    'P26D-T4 a free registration queues nobody; the activation is the only trigger' => function () use ($clean, $arm, $account, $firstPosition): void {
         $clean();
         $arm();
         $queue   = new HarvestQueue();
-        $sponsor = $account('t23_sponsor');
-        $account('t23_d1', $sponsor);
-        $account('t23_d2', $sponsor);
+        $sponsor = $account('t23_sponsor', null, 'member', '2026-09-01 09:00:00');
+        $account('t23_d1', $sponsor, 'member', '2026-10-01 09:00:00');
+        $account('t23_d2', $sponsor, 'member', '2026-10-02 09:00:00');
 
         /* The harness has already opened a transaction, so register()
          * takes a savepoint and releases it. */
         assert_true(db()->inTransaction());
+
+        $package = db()->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+        assert_not_same(false, $package);
 
         $summary = (new RegistrationService())->register([
             'mode'             => 'standard',
@@ -1019,10 +1067,31 @@ return [
         $newcomer = (int) $summary['user_id'];
 
         assert_same(1, (int) db()->query('SELECT COUNT(*) FROM users WHERE id = ' . $newcomer)->fetchColumn(), 'the account exists');
-        assert_same($firstPosition(), $queue->positionOf($sponsor), 'and the sponsor holds the first position');
-        assert_same(1, (int) db()->query('SELECT COUNT(*) FROM harvest_queue')->fetchColumn());
+        assert_null($queue->positionOf($sponsor), 'a free registration queues nobody (26D)');
+        assert_same(0, (int) db()->query('SELECT COUNT(*) FROM harvest_queue')->fetchColumn());
 
-        /* Roll the whole thing back: neither row may survive. */
+        /* The newcomer pays later: a manual proof approved by an admin is
+         * a real activation route, and it is the event that queues the
+         * sponsor (the newcomer has no directs, so it is not queued itself). */
+        db()->prepare(
+            "INSERT INTO activations
+               (user_id, package_id, amount, payment_method, status, reference_no)
+             VALUES (?, ?, ?, 'gcash', 'pending_review', 'T23-PROOF')"
+        )->execute([
+            $newcomer,
+            (int) $package['id'],
+            number_format((float) $package['price'], 2, '.', ''),
+        ]);
+
+        $activationId = (int) db()->lastInsertId();
+
+        (new ActivationService())->approve($activationId, null);
+
+        assert_same($firstPosition(), $queue->positionOf($sponsor), 'the approval queues the sponsor, not the registration');
+        assert_null($queue->positionOf($newcomer), 'the buyer holds no gate of their own');
+        assert_same('activation', (string) $queue->row($sponsor)['source']);
+
+        /* Roll the whole thing back: no user, no queue row, no activation. */
         db()->rollBack();
 
         $find = db()->prepare('SELECT COUNT(*) FROM users WHERE id = ?');
@@ -1219,18 +1288,36 @@ return [
         [$pdo, $database] = test_scratch_database('tool_b');
         test_run_sql_file($pdo, $appRoot . '/database/schema.sql');
         test_run_sql_file($pdo, $appRoot . '/database/seeds/001_settings.sql');
+        test_run_sql_file($pdo, $appRoot . '/database/seeds/004_packages.sql');
         $pdo->exec("UPDATE settings SET value = '3' WHERE key_name = 'team_harvest_qualify_directs'");
+
+        $package = $pdo->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+        assert_not_same(false, $package, 'the scratch schema has a package');
 
         $insert = $pdo->prepare(
             "INSERT INTO users (username, email, password_hash, role, member_status, sponsor_id, referral_code,
                                 is_active, created_at)
              VALUES (?, ?, 'x', 'member', 'active', ?, ?, 1, ?)"
         );
+        $activate = $pdo->prepare(
+            "INSERT INTO activations (user_id, package_id, amount, payment_method, status, reviewed_at)
+             VALUES (?, ?, ?, 'code', 'approved', ?)"
+        );
+        $markPaid = $pdo->prepare('UPDATE users SET package_id = ?, activated_at = ? WHERE id = ?');
 
-        $add = static function (string $name, ?int $sponsor, string $at) use ($insert, $pdo): int {
+        $add = static function (string $name, ?int $sponsor, string $at) use ($insert, $activate, $markPaid, $package, $pdo): int {
             $insert->execute([$name, $name . '@cli.p20c', $sponsor, strtoupper(bin2hex(random_bytes(4))), $at]);
+            $userId = (int) $pdo->lastInsertId();
 
-            return (int) $pdo->lastInsertId();
+            $activate->execute([
+                $userId,
+                (int) $package['id'],
+                number_format((float) $package['price'], 2, '.', ''),
+                $at,
+            ]);
+            $markPaid->execute([(int) $package['id'], $at, $userId]);
+
+            return $userId;
         };
 
         $top = $add('cli_top', null, '2026-10-01 08:00:00');
@@ -1283,7 +1370,7 @@ return [
         $disarm();
         $queue = new HarvestQueue();
 
-        $sponsor = $account('t28_sponsor');
+        $sponsor = $account('t28_sponsor', null, 'member', '2026-08-01 12:00:00');
 
         /* Five directs at known instants: the gate is three, so both the
          * position and the instant come from the third one. */
@@ -1307,8 +1394,10 @@ return [
         assert_same($firstPosition() + 1, $queue->positionOf($extra));
 
         /* A live row records what the hook observed, and the two agree on
-         * the instant by construction (Rule 12). */
-        $live = $account('t28_live');
+         * the instant by construction (Rule 12). The buyer's own purchase
+         * must predate its directs, or their own activation is the later
+         * side of the qualification instant. */
+        $live = $account('t28_live', null, 'member', '2026-09-19 12:00:00');
         $account('t28_l1', $live, 'member', '2026-09-20 12:00:00');
         $account('t28_l2', $live, 'member', '2026-09-21 12:00:00');
         $account('t28_l3', $live, 'member', '2026-09-22 12:00:00');
@@ -1317,9 +1406,9 @@ return [
 
         $liveRow = $rowOf($live);
         assert_not_null($liveRow);
-        assert_same('2026-09-22 12:00:00', $liveRow['qualified_at'], 'the third direct\'s created_at on the live path too');
+        assert_same('2026-09-22 12:00:00', $liveRow['qualified_at'], 'the later first purchase on the live path too');
         assert_same(3, $liveRow['directs_at_qualification']);
-        assert_same('registration', $liveRow['source']);
+        assert_same('activation', $liveRow['source']);
         assert_same(0, $liveRow['baseline_n'], 'anyone queued after the seed has no baseline');
         assert_same($firstPosition() + 2, $liveRow['position']);
     },

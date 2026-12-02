@@ -35,8 +35,60 @@ declare(strict_types=1);
 $reference = TeamHarvestLevel::referencePreset();
 
 /* --------------------------------------------------------------
+ *  Payment — the Phase 26 gate's proof (an approved activation)
+ *
+ *  Every member this fixture creates is a **paid** account by default,
+ *  because under the activation gate a free registration qualifies
+ *  nobody (Phase 26C/D). The row is written the way
+ *  `ActivationService::complete()` leaves it: an approved activation with
+ *  a package, plus `users.package_id` and `users.activated_at`. The
+ *  member's explicit `member_status` is preserved on purpose — a
+ *  suspended buyer is still a buyer (P26B-T11).
+ * -------------------------------------------------------------- */
+$package = static function (): array {
+    static $row = null;
+
+    if ($row === null) {
+        $row = db()->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+
+        if ($row === false) {
+            fail('The seeded packages are missing; the Harvest fixtures need one.');
+        }
+    }
+
+    return $row;
+};
+
+$pay = static function (int $userId, string $at = '', string $method = 'code') use ($package): int {
+    $row  = $package();
+    $when = $at === '' ? date('Y-m-d H:i:s') : $at;
+
+    db()->prepare(
+        'INSERT INTO activations
+           (user_id, package_id, amount, payment_method, status, reviewed_at)
+         VALUES (?, ?, ?, ?, \'approved\', ?)'
+    )->execute([
+        $userId,
+        (int) $row['id'],
+        number_format((float) $row['price'], 2, '.', ''),
+        $method,
+        $when,
+    ]);
+
+    $activationId = (int) db()->lastInsertId();
+
+    db()->prepare('UPDATE users SET package_id = ?, activated_at = ? WHERE id = ?')
+        ->execute([(int) $row['id'], $when, $userId]);
+
+    return $activationId;
+};
+
+/* --------------------------------------------------------------
  *  One account at a known instant (the harness's test_user() takes no
  *  sponsor and no timestamp, and both are the subject of this stream).
+ *
+ *  `$paid = false` is the deliberate free/pending account the gate tests
+ *  need; every other member is an active buyer (P26C-T11).
  * -------------------------------------------------------------- */
 $account = static function (
     string $username,
@@ -44,8 +96,11 @@ $account = static function (
     string $role = 'member',
     string $createdAt = '',
     string $status = 'active',
-    int $isActive = 1
-): int {
+    int $isActive = 1,
+    bool $paid = true
+) use ($pay): int {
+    $createdAt = $createdAt === '' ? date('Y-m-d H:i:s') : $createdAt;
+
     db()->prepare(
         'INSERT INTO users
            (username, email, password_hash, full_name, role, member_status,
@@ -61,14 +116,21 @@ $account = static function (
         $sponsorId,
         strtoupper(bin2hex(random_bytes(4))),
         $isActive,
-        $createdAt === '' ? date('Y-m-d H:i:s') : $createdAt,
+        $createdAt,
     ]);
 
-    return (int) db()->lastInsertId();
+    $userId = (int) db()->lastInsertId();
+
+    if ($paid && $role === 'member') {
+        $pay($userId, $createdAt);
+    }
+
+    return $userId;
 };
 
 return [
     'account' => $account,
+    'pay'     => $pay,
 
     /**
      * Start a case from an empty member tree, the reference ladder, the

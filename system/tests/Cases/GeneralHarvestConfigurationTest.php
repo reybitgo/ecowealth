@@ -1565,7 +1565,7 @@ return [
         }
     },
 
-    'P21B-T21 three registrations after configuring write no board row, no award and no money' => function (): void {
+    'P21B-T21 three free registrations after configuring write no queue row, no board row, no award and no money' => function (): void {
         test_signed_in_as(test_user('p21b_inert_admin', 'admin'));
 
         /* Configure a real ladder and turn the stream on first. */
@@ -1624,11 +1624,12 @@ return [
             }
         }
 
-        /* Phase 20's hook queues the sponsor; nothing else happens. */
+        /* Phase 26D removed the registration hook: a free registration is
+         * not an eligibility event and queues nobody. Nothing else happens. */
         assert_same(
-            1,
+            0,
             (int) db()->query('SELECT COUNT(*) FROM harvest_queue WHERE user_id = ' . (int) $sponsor['id'])->fetchColumn(),
-            'the sponsor is queued by 20C'
+            'three free registrations queue nobody (26D)'
         );
 
         assert_same($boardBefore, db()->query('SELECT baseline_n, armed_at, settled_n FROM general_harvest_board WHERE id = 1')->fetch(), 'the board row is untouched');
@@ -1640,9 +1641,9 @@ return [
             'the wallet is unchanged'
         );
 
-        /* The board reads N = 1 and the calculator follows it. */
-        assert_same(1, GeneralHarvestBoard::queueN()['n']);
-        assert_same(0.00, GeneralHarvestLevel::boardTotal(1), 'one position pays nothing');
+        /* The board reads N = 0 and the calculator follows it. */
+        assert_same(0, GeneralHarvestBoard::queueN()['n']);
+        assert_same(0.00, GeneralHarvestLevel::boardTotal(0), 'no position pays nothing');
         assert_same('unarmed', GeneralHarvestBoard::status()['state']);
     },
 

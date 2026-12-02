@@ -325,8 +325,10 @@ return [
      *  The phase's shape (T17)
      * ========================================================== */
 
-    'P26B-T17 the phase adds no route, no view and no schema' => function () use ($appRoot): void {
-        assert_count(0, glob($appRoot . '/database/migrations/029_*.sql') ?: [], 'no migration 029 in 26B');
+    'P26B-T17 the gate phase adds no route and no view (26C owns migration 029)' => function () use ($appRoot): void {
+        $migrations = glob($appRoot . '/database/migrations/029_*.sql') ?: [];
+        assert_count(1, $migrations, '26C adds exactly one migration, 029');
+        assert_same('029_general_harvest_activation.sql', basename($migrations[0]), '029 is the activation append');
 
         $type = strtolower((string) db()->query(
             "SELECT COLUMN_TYPE FROM information_schema.COLUMNS
@@ -336,9 +338,9 @@ return [
         )->fetchColumn());
 
         assert_same(
-            "enum('registration','seed','repair')",
+            "enum('registration','seed','repair','activation')",
             $type,
-            'the source ENUM is unchanged until 26C'
+            '029 appends the activation source'
         );
 
         $routes = (string) file_get_contents($appRoot . '/app/routes.php');

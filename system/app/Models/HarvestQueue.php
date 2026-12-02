@@ -13,8 +13,11 @@ declare(strict_types=1);
  *
  *  Three writers, and no others (plan §12.3, D-01/D-03/D-04):
  *
- *      registration  qualifySponsor() from RegistrationService, inside
- *                    the registration's own transaction (P20C-T23)
+ *      activation    qualifyOne() from ActivationService::complete(), the
+ *                    buyer and their sponsor, inside the activation's own
+ *                    transaction (Phase 26C). qualifySponsor() and
+ *                    qualifyMember() are its named aliases; the old
+ *                    registration hook no longer writes (Phase 26D)
  *      seed          seed() — the one-time go-live reconstruction
  *                    (bin/harvest_queue_seed.php, §14.10)
  *      repair        rebuild(apply: true) — appends a gate holder that
@@ -52,11 +55,17 @@ final class HarvestQueue
     /** How long the seed waits for that lock, in seconds. */
     public const SEED_LOCK_TIMEOUT = 5;
 
-    /** The three `harvest_queue.source` values the schema allows (§13.2). */
+    /** The four `harvest_queue.source` values the schema allows (§13.2, Phase 26C). */
     public const SOURCE_REGISTRATION = 'registration';
     public const SOURCE_SEED         = 'seed';
     public const SOURCE_REPAIR       = 'repair';
-    public const SOURCES             = [self::SOURCE_REGISTRATION, self::SOURCE_SEED, self::SOURCE_REPAIR];
+    public const SOURCE_ACTIVATION   = 'activation';
+    public const SOURCES             = [
+        self::SOURCE_REGISTRATION,
+        self::SOURCE_SEED,
+        self::SOURCE_REPAIR,
+        self::SOURCE_ACTIVATION,
+    ];
 
     /** How many positions a seed/rebuild summary carries before it truncates. */
     public const POSITION_LIMIT = 500;
@@ -338,7 +347,7 @@ final class HarvestQueue
      */
     public function qualificationInstant(int $userId): ?string
     {
-        if ($userId <= 0 || !$this->isActiveBuyer($userId)) {
+        if ($userId <= 0) {
             return null;
         }
 
@@ -349,10 +358,13 @@ final class HarvestQueue
             return null;
         }
 
+        /* One read proves the buyer and returns their own first purchase, so
+         * a seed's per-member check costs two queries rather than four. The
+         * predicate is still the one constant above (R8). */
         $statement = $this->pdo->prepare(
             'SELECT COALESCE(' . self::FIRST_PURCHASE . ', u.activated_at) AS purchased_at
                FROM users u
-              WHERE u.id = ?
+              WHERE u.id = ? AND ' . self::ACTIVE_BUYER . '
               LIMIT 1'
         );
         $statement->execute([$userId]);
@@ -740,25 +752,30 @@ final class HarvestQueue
     }
 
     /* ==========================================================
-     *  The registration hook (plan §12.2, §14.3)
+     *  The activation hook (Phase 26C, plan §5.2)
      * ========================================================== */
 
     /**
-     * Check one sponsor after a member account has been created.
+     * Queue one member if the activation gate is open for them.
      *
-     * Returns the new position when this event opened the member's gate,
-     * and null in every other case — not seeded, the account is not a
-     * member, already queued, or below the gate. Null is the normal
-     * answer: it is what keeps the hook free (§14.3).
+     * The one writer of a live position. Returns the new position when
+     * this event opened the member's gate, and null in every other case
+     * — not seeded, the account is not a member, already queued, or the
+     * new gate is not held. Null is the normal answer (§14.3).
      *
-     * Runs inside the caller's transaction (the registration's own), and
-     * opens one only when the caller has none. A failure propagates, so a
-     * registration that cannot record its qualification rolls back
-     * (Rule 3, P20C-T23).
+     * "The gate" is the canonical predicate of 26B: an active buyer with
+     * `gateCount()` direct active buyers, and `qualified_at` is the later
+     * of the two first approved purchases. The live path and the seed call
+     * the same methods, so a live row and a reconstructed row can never
+     * disagree about *who* or *when* (P26E-T1).
+     *
+     * Runs inside the caller's transaction (the activation's own), and
+     * opens one only when the caller has none. A failure propagates, so an
+     * activation that cannot record its qualification rolls back (R7).
      */
-    public function qualifySponsor(int $sponsorId): ?int
+    public function qualifyOne(int $userId): ?int
     {
-        if ($sponsorId <= 0 || !$this->seeded()) {
+        if ($userId <= 0 || !$this->seeded()) {
             return null;   // Rule 2: the hook is inert until the seed has run
         }
 
@@ -769,36 +786,32 @@ final class HarvestQueue
         }
 
         try {
-            /* The locked read serialises two simultaneous registrations
-             * under the same sponsor: the second one waits, then sees the
-             * queue row the first wrote and returns null (P20C-T2). */
+            /* The locked read serialises two simultaneous activations that
+             * can open the same member's gate: the second one waits, then
+             * sees the queue row the first wrote and returns null
+             * (P26C-T21, the old P20C-T2 race). */
             $statement = $this->pdo->prepare('SELECT id, role FROM users WHERE id = ? LIMIT 1 FOR UPDATE');
-            $statement->execute([$sponsorId]);
-            $sponsor = $statement->fetch();
+            $statement->execute([$userId]);
+            $member = $statement->fetch();
 
-            if ($sponsor === false || (string) $sponsor['role'] !== 'member') {
-                return $this->finish($owns, null);   // Rule 4: staff and the company never qualify
+            if ($member === false || (string) $member['role'] !== 'member') {
+                return $this->finish($owns, null);   // Rule 6: staff and the company never qualify
             }
 
-            if ($this->isQueued($sponsorId)) {
-                return $this->finish($owns, null);
+            if ($this->isQueued($userId)) {
+                return $this->finish($owns, null);   // one row per member, for ever (R1)
             }
 
-            $gate    = TeamHarvestLevel::qualifyDirects();
-            $directs = $this->directRows($sponsorId);
+            $qualifiedAt = $this->qualificationInstant($userId);
 
-            if (count($directs) < $gate) {
-                return $this->finish($owns, null);
+            if ($qualifiedAt === null) {
+                return $this->finish($owns, null);   // the gate is not open
             }
 
-            /* Rule 12: the qualification instant is the gate-th direct's
-             * created_at — the same rule the seed reconstructs with, so
-             * a live row and a seeded row can never disagree about what
-             * "qualified at" means. */
-            $qualifiedAt = (string) $directs[$gate - 1]['created_at'];
+            $directs = count($this->activeDirects($userId));
 
             try {
-                $position = $this->insert($sponsorId, $qualifiedAt, count($directs), self::SOURCE_REGISTRATION);
+                $position = $this->insert($userId, $qualifiedAt, max(1, $directs), self::SOURCE_ACTIVATION);
             } catch (PDOException $e) {
                 /* uq_queue_user: a parallel transaction queued the same
                  * member between the check and the insert. It owns the
@@ -811,7 +824,7 @@ final class HarvestQueue
                 throw $e;
             }
 
-            $this->incrementAncestors($sponsorId, $position);
+            $this->incrementAncestors($userId, $position);
 
             return $this->finish($owns, $position);
         } catch (Throwable $e) {
@@ -821,6 +834,24 @@ final class HarvestQueue
 
             throw $e;
         }
+    }
+
+    /**
+     * A sponsor's qualification: the same body, kept under the name every
+     * Phase 20 caller and test already uses (P26C-T5).
+     */
+    public function qualifySponsor(int $sponsorId): ?int
+    {
+        return $this->qualifyOne($sponsorId);
+    }
+
+    /**
+     * A buyer's own qualification: the same body, named for the activation
+     * hook's second call (P26C-T6).
+     */
+    public function qualifyMember(int $userId): ?int
+    {
+        return $this->qualifyOne($userId);
     }
 
     /**
@@ -1287,8 +1318,12 @@ final class HarvestQueue
             }
         }
 
+        $legacy = $this->legacyRows();
+
         return [
-            'ok'          => $apply ? $violations === [] : ($drift === [] && $violations === [] && $missing === []),
+            'ok'          => $apply
+                ? ($violations === [] && $legacy === [])
+                : ($drift === [] && $violations === [] && $missing === [] && $legacy === []),
             'dry_run'     => !$apply,
             'applied'     => $apply,
             'queued'      => count($rows),
@@ -1296,6 +1331,7 @@ final class HarvestQueue
             'drift'       => $drift,
             'violations'  => $violations,
             'missing'     => $missing,
+            'legacy'      => $legacy,
             'appended'    => $appended,
             'repaired'    => $repaired,
             'duration_ms' => (int) round((microtime(true) - $started) * 1000),
@@ -1701,66 +1737,63 @@ final class HarvestQueue
     }
 
     /**
-     * Every member who holds the gate, in reconstruction order:
-     * `(qualified_at, id)` — the gate-th direct's instant — or `id` with
-     * `$byId` (§12.3, Rule 8).
+     * Every member who holds the new gate, in reconstruction order:
+     * `(qualified_at, id)` — the same instant the live path writes — or
+     * `id` with `$byId` (§12.3, Rule 8, P26E-T1).
+     *
+     * Reads the canonical predicate, never the old "any three direct
+     * member accounts" rule: the seed and the live hook must name the same
+     * members at the same instant, or a reconstructed row and a live row
+     * would describe different queues.
      *
      * @return list<array{user_id:int, username:string, qualified_at:string, directs:int}>
      */
     private function candidates(int $gate, bool $byId): array
     {
-        $forest = $this->forest();
-
-        return $this->candidatesFrom($forest, $gate, $byId);
+        return $this->qualifiedCandidates($gate, $byId);
     }
 
     /**
-     * @param array{parents:array<int,int>, roles:array<int,string>, usernames:array<int,string>,
-     *               created:array<int,string>} $forest
+     * The canonical candidate read: every member account whose
+     * `qualificationInstant()` is not null, optionally skipping ids the
+     * queue already holds.
+     *
+     * One read per account (the predicate is three bounded queries), which
+     * is the right trade for an on-demand seed: the alternative is a second
+     * definition of the gate that can drift from the live one (R8).
+     *
+     * @param list<int> $skip user ids already queued
      * @return list<array{user_id:int, username:string, qualified_at:string, directs:int}>
      */
-    private function candidatesFrom(array $forest, int $gate, bool $byId): array
+    private function qualifiedCandidates(int $gate, bool $byId, array $skip = []): array
     {
         if ($gate < 1) {
             return [];
         }
 
-        $directs = [];
+        $skip = array_fill_keys(array_map('intval', $skip), true);
 
-        foreach ($forest['parents'] as $id => $sponsor) {
-            if (($forest['roles'][$id] ?? '') !== 'member') {
-                continue;   // Rule 4: staff never count as a direct
-            }
-
-            if ($sponsor <= 0 || $sponsor === $id) {
-                continue;
-            }
-
-            $directs[$sponsor][] = $id;
-        }
-
+        $statement = $this->pdo->query("SELECT id, username FROM users WHERE role = 'member' ORDER BY id");
         $candidates = [];
 
-        foreach ($directs as $sponsor => $ids) {
-            if (count($ids) < $gate) {
+        foreach ($statement->fetchAll() as $row) {
+            $userId = (int) $row['id'];
+
+            if (isset($skip[$userId])) {
                 continue;
             }
 
-            /* Rule 4: a staff account (and therefore the company) is never
-             * queued, however many member directs it holds. */
-            if (($forest['roles'][$sponsor] ?? '') !== 'member') {
+            $qualifiedAt = $this->qualificationInstant($userId);
+
+            if ($qualifiedAt === null) {
                 continue;
             }
-
-            usort($ids, static fn (int $a, int $b): int => [$forest['created'][$a], $a] <=> [$forest['created'][$b], $b]);
-
-            $qualifying = $ids[$gate - 1];
 
             $candidates[] = [
-                'user_id'      => (int) $sponsor,
-                'username'     => (string) ($forest['usernames'][$sponsor] ?? ''),
-                'qualified_at' => (string) ($forest['created'][$qualifying] ?? ''),
-                'directs'      => count($ids),
+                'user_id'      => $userId,
+                'username'     => (string) $row['username'],
+                'qualified_at' => $qualifiedAt,
+                'directs'      => max(1, $gate),   // a reconstructed row froze exactly the gate
             ];
         }
 
@@ -1772,21 +1805,96 @@ final class HarvestQueue
     }
 
     /**
-     * The members a rebuild would append: they hold the gate and have no
-     * row. Positions are never taken from an existing member, and the
-     * order is the seed's (Rule 10).
+     * The members a rebuild would append: they hold the new gate and have
+     * no row. Positions are never taken from an existing member, and the
+     * order is the seed's (Rule 10, P26E-T3).
      *
+     * @param array<string, mixed> $forest kept for the caller's shape; the predicate reads the accounts
      * @param list<int> $queuedUserIds
      * @return list<array{user_id:int, username:string, qualified_at:string, directs:int}>
      */
     private function missingCandidates(array $forest, int $gate, array $queuedUserIds): array
     {
-        $queued = array_fill_keys(array_map('intval', $queuedUserIds), true);
+        return $this->qualifiedCandidates($gate, false, $queuedUserIds);
+    }
 
-        return array_values(array_filter(
-            $this->candidatesFrom($forest, $gate, false),
-            static fn (array $candidate): bool => !isset($queued[$candidate['user_id']])
-        ));
+    /**
+     * The rows an old-rule seed would have written, with a reason, so an
+     * operator can see them before an arm freezes them as history (P26E-T4,
+     * P26E-T13). Read-only.
+     *
+     *   legacy_gate    the member does not hold the new gate any more, or
+     *                  the stored instant is not the canonical one
+     *   counter_drift  the stored `teammates` disagrees with a recount
+     *   orphan         the row's account is missing or is not a member
+     *
+     * A queue built by the new seed or the activation hook returns [].
+     *
+     * @return list<array{position:int, user_id:int, username:string, qualified_at:string,
+     *                    expected:?string, reason:string, message:string}>
+     */
+    public function legacyRows(int $limit = 0): array
+    {
+        $rows   = $this->queueRows();
+        $counts = $this->recountAll();
+        $users  = [];
+
+        foreach ($this->pdo->query('SELECT id, username, role FROM users') as $row) {
+            $users[(int) $row['id']] = $row;
+        }
+
+        $legacy = [];
+
+        foreach ($rows as $row) {
+            $userId   = (int) $row['user_id'];
+            $user     = $users[$userId] ?? null;
+            $expected = null;
+            $reason   = null;
+            $message  = '';
+
+            if ($user === null || (string) $user['role'] !== 'member') {
+                $reason  = 'orphan';
+                $message = 'The position has no member account behind it; a queued member is suspended, never deleted (26G).';
+            } else {
+                $expected = $this->qualificationInstant($userId);
+
+                if ($expected === null) {
+                    $reason  = 'legacy_gate';
+                    $message = 'The member does not hold the activation gate any more; the old registration rule queued them.';
+                } elseif (!$this->sameInstant((string) $row['qualified_at'], $expected)) {
+                    $reason  = 'legacy_gate';
+                    $message = 'qualified_at is not the later of the member\'s first purchase and the gate-th direct\'s first purchase.';
+                } elseif ((int) $row['teammates'] !== ($counts[$userId] ?? 0)) {
+                    $reason  = 'counter_drift';
+                    $message = 'The stored teammates counter disagrees with a from-scratch recount (run --rebuild --apply).';
+                }
+            }
+
+            if ($reason === null) {
+                continue;
+            }
+
+            $legacy[] = [
+                'position'     => (int) $row['id'],
+                'user_id'      => $userId,
+                'username'     => (string) ($user['username'] ?? ''),
+                'qualified_at' => (string) $row['qualified_at'],
+                'expected'     => $expected,
+                'reason'       => $reason,
+                'message'      => $message,
+            ];
+        }
+
+        return $limit > 0 ? array_slice($legacy, 0, $limit) : $legacy;
+    }
+
+    /** Do two DATETIME values name the same second? */
+    private function sameInstant(string $a, string $b): bool
+    {
+        $left  = strtotime($a);
+        $right = strtotime($b);
+
+        return $left === false || $right === false ? $a === $b : $left === $right;
     }
 
     /**

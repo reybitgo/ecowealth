@@ -92,30 +92,87 @@ $scratch = static function (array $seeds = ['database/seeds/001_settings.sql']) 
  * Committed member accounts on a scratch schema, the first `$queue` of
  * them also given the queue positions `1 … $queue`.
  *
+ * Every queued member gets three paid directs, and every account gets an
+ * approved purchase, so the scratch queue is one the phase-26 activation
+ * gate reproduces — `--legacy` and the arm must accept it. Directs are
+ * extra accounts beyond `$members`; nothing in the CLI cases counts them.
+ *
  * @return list<int>
  */
 $scratchMembers = static function (PDO $pdo, int $members, string $prefix, int $queue = 0): array {
-    $insert = $pdo->prepare(
+    $package = $pdo->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+
+    if ($package === false) {
+        $pdo->exec("INSERT INTO packages (name, slug, price)
+                     VALUES ('Scratch Package', 'scratch-package', 4498.00)");
+        $package = $pdo->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+    }
+
+    $packageId = (int) $package['id'];
+    $amount    = number_format((float) $package['price'], 2, '.', '');
+    $sponsor   = $pdo->prepare('UPDATE users SET sponsor_id = ? WHERE id = ?');
+    $insert    = $pdo->prepare(
         "INSERT INTO users
-           (username, email, password_hash, full_name, role, member_status, referral_code, is_active)
-         VALUES (?, ?, 'x', ?, 'member', 'active', ?, 1)"
+           (username, email, password_hash, full_name, role, member_status, referral_code,
+            is_active, package_id, activated_at)
+         VALUES (?, ?, 'x', ?, 'member', 'active', ?, 1, ?, ?)"
     );
-    $position = $pdo->prepare(
+    $pay       = $pdo->prepare(
+        "INSERT INTO activations
+           (user_id, package_id, amount, payment_method, status, reviewed_at)
+         VALUES (?, ?, ?, 'code', 'approved', ?)"
+    );
+    $position  = $pdo->prepare(
         "INSERT INTO harvest_queue
            (id, user_id, qualified_at, directs_at_qualification, teammates, baseline_n, source)
-         VALUES (?, ?, '2026-11-01 00:00:00', 3, 0, 0, 'seed')"
+         VALUES (?, ?, ?, 3, 0, 0, 'seed')"
     );
 
     $ids = [];
 
-    for ($i = 1; $i <= $members; $i++) {
-        $insert->execute([$prefix . $i, $prefix . $i . '@p21c.scratch', 'Member ' . $i, strtoupper(bin2hex(random_bytes(4)))]);
-        $id    = (int) $pdo->lastInsertId();
-        $ids[] = $id;
+    $make = static function (string $username, string $at, ?int $sponsorId = null) use ($pdo, $insert, $pay, $sponsor, $packageId, $amount): int {
+        $insert->execute([
+            $username,
+            $username . '@p21c.scratch',
+            ucfirst($username),
+            strtoupper(bin2hex(random_bytes(4))),
+            $packageId,
+            $at,
+        ]);
 
-        if ($i <= $queue) {
-            $position->execute([$i, $id]);
+        $id = (int) $pdo->lastInsertId();
+
+        if ($sponsorId !== null) {
+            $sponsor->execute([$sponsorId, $id]);
         }
+
+        $pay->execute([$id, $packageId, $amount, $at]);
+
+        return $id;
+    };
+
+    /* A direct's purchase is later than its sponsor's own purchase; the
+     * third direct's timestamp is therefore the sponsor's qualification
+     * instant, and it rises by one minute per queued member. */
+    $base = strtotime('2026-11-01 00:00:00');
+
+    for ($i = 1; $i <= $queue; $i++) {
+        $own = date('Y-m-d H:i:s', $base + $i * 60);
+        $id  = $make($prefix . $i, $own);
+
+        $third = $own;
+
+        for ($j = 1; $j <= 3; $j++) {
+            $third = date('Y-m-d H:i:s', $base + $i * 60 + 30 + $j);
+            $make($prefix . 'd' . $i . '_' . $j, $third, $id);
+        }
+
+        $position->execute([$i, $id, $third]);
+        $ids[] = $id;
+    }
+
+    for ($i = $queue + 1; $i <= $members; $i++) {
+        $ids[] = $make($prefix . $i, date('Y-m-d H:i:s', $base + $i * 60));
     }
 
     return $ids;
@@ -500,8 +557,9 @@ return [
 
         $arm();
 
-        /* A live registration after the arm still queues and pays nothing:
-         * 21C ships no settlement, and the switch is off. */
+        /* Three free registrations after the arm queue nobody (Phase 26D):
+         * a registration is not an eligibility event, and 21C ships no
+         * settlement while the switch is off. */
         $sponsor = test_user('p21c_t9_sponsor', 'member');
 
         /* One sponsor, three directs: a sponsor without a binary node falls
@@ -537,9 +595,9 @@ return [
             }
         }
 
-        assert_same(41, GeneralHarvestBoard::queueN()['n'], 'the sponsor is queued after the arm');
+        assert_same(40, GeneralHarvestBoard::queueN()['n'], 'the sponsor is not queued by a free registration');
         assert_same(40, GeneralHarvestBoard::state()['settled_n'], 'the settlement has not moved');
-        assert_same(1, GeneralHarvestBoard::backlog()['positions'], 'one position is waiting');
+        assert_same(0, GeneralHarvestBoard::backlog()['positions'], 'no position is waiting');
 
         assert_same(0, $count('general_harvest_awards', "status = 'credited'"), 'not one credited row');
         assert_same(0, $count('ewallet_ledger', "ref_type = 'general_harvest'"), 'not one wallet movement');

@@ -307,6 +307,8 @@ $p20gUsers          = @()
 $p20gBaselineBefore = [string] (Get-SettingValue 'team_harvest_ledger_since')
 $p20gQueueStart     = [int] ((Invoke-MySql 'SELECT COALESCE(MAX(id), 0) FROM harvest_queue;' | Out-String).Trim())
 $p20gAuditStart     = 0
+$p20gCodeStart      = [int] ((Invoke-MySql 'SELECT COALESCE(MAX(id), 0) FROM reg_codes;' | Out-String).Trim())
+$p20gCodeIds        = @()
 
 # Order cancellation ships off (Settings -> Shop -> Enable Cancel of Order).
 # This run exercises the legacy member/admin cancellation and refund paths,
@@ -3618,16 +3620,32 @@ try {
             -and $p20gMemberTab.Body -notmatch 'data-live-region="earnings-team-matrix"') `
         "GET /earnings?ledger=team_harvest shows an unqualified member the gate and no matrix (status=$($p20gMemberTab.Status))"
 
-    # P20G-T9 - the registration hook: a sponsor with no directs is created,
-    # then three direct member registrations queue them at the next position.
+    # P20G-T9 - the activation hook: a sponsor is created **with a code** (so
+    # they are an active buyer), then three direct members register with a
+    # code each and the third approval queues the sponsor.
     $p20gSponsor = 'smoke_harvest_' + (Get-Random -Minimum 100000 -Maximum 999999)
     $p20gUsers  += $p20gSponsor
+
+    $p20gSponsorCodesPage  = Invoke-App -Path '/admin/codes' -Session 'admin'
+    $p20gSponsorCodesToken = Get-Csrf $p20gSponsorCodesPage.Body
+    Invoke-App -Method 'POST' -Path '/admin/codes/generate' -Session 'admin' -Form @{
+        '_csrf'      = $p20gSponsorCodesToken
+        'package_id' = "$p9PackageAId"
+        'quantity'   = '1'
+        'price'      = '4498.00'
+        'expires_at' = ''
+        'code_type'  = 'registration'
+    } | Out-Null
+    $p20gSponsorCode = (Invoke-MySql "SELECT code FROM reg_codes WHERE id > $p20gCodeStart ORDER BY id DESC LIMIT 1;" | Out-String).Trim()
+    $p20gCodeIds += [int]((Invoke-MySql "SELECT id FROM reg_codes WHERE code = '$p20gSponsorCode' LIMIT 1;" | Out-String).Trim())
+
     $p20gRegPage  = Invoke-App -Path '/register' -Session 'p20g'
     $p20gRegToken = Get-Csrf $p20gRegPage.Body
     $p20gSponsorPost = Invoke-App -Method 'POST' -Path '/register' -Session 'p20g' -Form @{
         '_csrf'            = $p20gRegToken
-        'mode'             = 'standard'
+        'mode'             = 'code'
         'sponsor'          = ''
+        'reg_code'         = $p20gSponsorCode
         'username'         = $p20gSponsor
         'email'            = "$p20gSponsor@example.com"
         'password'         = $memberPassword
@@ -3637,19 +3655,36 @@ try {
     $p20gSponsorId = [int] ((Invoke-MySql "SELECT id FROM users WHERE username = '$p20gSponsor';" | Out-String).Trim())
 
     # Seed the baseline for this check only: without it the hook is inert by
-    # design (20C Rule 2), and with it a third direct must queue the sponsor.
+    # design (20C Rule 2). A free registration still queues nobody (26D).
     Invoke-MySql "UPDATE settings SET value = NOW() WHERE key_name = 'team_harvest_ledger_since';" | Out-Null
 
     $p20gDirectPosts = @()
     foreach ($p20gIndex in 1..3) {
         $p20gDirect = $p20gSponsor + '_d' + $p20gIndex
         $p20gUsers += $p20gDirect
+
+        # One admin-issued registration code per direct: the code approval is
+        # the activation event that can queue (Phase 26C).
+        $p20gCodesPage  = Invoke-App -Path '/admin/codes' -Session 'admin'
+        $p20gCodesToken = Get-Csrf $p20gCodesPage.Body
+        $p20gGenPost = Invoke-App -Method 'POST' -Path '/admin/codes/generate' -Session 'admin' -Form @{
+            '_csrf'      = $p20gCodesToken
+            'package_id' = "$p9PackageAId"
+            'quantity'   = '1'
+            'price'      = '4498.00'
+            'expires_at' = ''
+            'code_type'  = 'registration'
+        }
+        $p20gCode = (Invoke-MySql "SELECT code FROM reg_codes WHERE id > $p20gCodeStart ORDER BY id DESC LIMIT 1;" | Out-String).Trim()
+        $p20gCodeIds += [int]((Invoke-MySql "SELECT id FROM reg_codes WHERE code = '$p20gCode' LIMIT 1;" | Out-String).Trim())
+
         $p20gDirectPage  = Invoke-App -Path '/register' -Session ('p20g' + $p20gIndex)
         $p20gDirectToken = Get-Csrf $p20gDirectPage.Body
         $p20gDirectPosts += Invoke-App -Method 'POST' -Path '/register' -Session ('p20g' + $p20gIndex) -Form @{
             '_csrf'            = $p20gDirectToken
-            'mode'             = 'standard'
+            'mode'             = 'code'
             'sponsor'          = $p20gSponsor
+            'reg_code'         = $p20gCode
             'username'         = $p20gDirect
             'email'            = "$p20gDirect@example.com"
             'password'         = $memberPassword
@@ -3668,14 +3703,14 @@ try {
         -and $p20gParts[2] -eq '3' `
         -and $p20gParts[3] -eq '0' `
         -and $p20gParts[4] -eq '0' `
-        -and $p20gParts[5] -eq 'registration'
+        -and $p20gParts[5] -eq 'activation'
     Assert-That 'P20G-T9' ($p20gSponsorPost.Status -eq 302 `
             -and $p20gDirectPosts.Count -eq 3 `
             -and $p20gDirectPosts[2].Status -eq 302 `
             -and $p20gQueueOk) `
-        "three direct registrations queue the sponsor at the next position (sponsor=$p20gSponsorId, position=$p20gPosition, row=$p20gQueueRow)"
+        "three code activations queue the sponsor at the next position (sponsor=$p20gSponsorId, position=$p20gPosition, row=$p20gQueueRow)"
 
-    # P20G-T10 - a fourth direct changes nothing: one row, one position.
+    # P20G-T10 - a fourth, free direct changes nothing: one row, one position.
     $p20gFourth = $p20gSponsor + '_d4'
     $p20gUsers += $p20gFourth
     $p20gFourthPage  = Invoke-App -Path '/register' -Session 'p20g4'
@@ -4590,6 +4625,11 @@ try {
     }
     try {
         Invoke-MySql "DELETE FROM harvest_queue WHERE id > $p20gQueueStart;" | Out-Null
+        foreach ($p20gCodeId in $p20gCodeIds) {
+            if ($p20gCodeId -gt 0) {
+                try { Invoke-MySql "DELETE FROM reg_codes WHERE id = $p20gCodeId;" | Out-Null } catch { }
+            }
+        }
         if ($p20gAuditStart -gt 0) {
             Invoke-MySql "DELETE FROM audit_log WHERE id > $p20gAuditStart AND action IN ('report.export', 'member.register', 'team_harvest.export');" | Out-Null
         }

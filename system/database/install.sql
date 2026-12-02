@@ -108,7 +108,7 @@ SET time_zone = '+08:00';
 
 -- ===========================================================================
 --  SECTION 1/7 — SCHEMA
---  source: database/schema.sql sha256=9e90db6e26695d602ae1656fa562bf507d67a86227b6a43f949f775a590e0403
+--  source: database/schema.sql sha256=18ca4c684503b1eae2c2307819238ac711edbdf33a4777517483f7468583db8c
 -- ===========================================================================
 
 -- =============================================================
@@ -1365,17 +1365,18 @@ CREATE TABLE IF NOT EXISTS royalty_awards (
 --  these rows: a node's `seq` is `id − 1`, and the money is attached
 --  to that node (general_harvest_awards).
 --
---  `qualified_at`      the Nth direct's created_at (seed) or the new
---                      member's created_at (live hook, 20C)
+--  `qualified_at`      the later of the member's first approved
+--                      purchase and the gate-th direct's first approved
+--                      purchase (Phase 26C, spec §3.3)
 --  `directs_at_qualification`  the direct count that opened the gate;
 --                      an audit fact, never re-read
 --  `teammates`         n — the maintained counter (D-05, 20C)
 --  `baseline_n`        n at the go-live baseline instant; written once
 --                      by the seed job, 0 for anyone queued later
---  `source`            registration | seed | repair
+--  `source`            registration | seed | repair | activation
 --
 --  The queue is populated by bin/harvest_queue_seed.php and the
---  registration hook, never by this file: 20A ships it empty (D-04).
+--  activation hook, never by this file: 20A ships it empty (D-04).
 --  chk_hq_baseline is a data-integrity assertion, not a business rule:
 --  teammates only grows after the baseline, so a recount below it means
 --  a descendant left the tree.
@@ -1387,7 +1388,7 @@ CREATE TABLE IF NOT EXISTS harvest_queue (
   directs_at_qualification SMALLINT UNSIGNED NOT NULL,
   teammates               INT UNSIGNED     NOT NULL DEFAULT 0,
   baseline_n              INT UNSIGNED     NOT NULL DEFAULT 0,
-  source                  ENUM('registration','seed','repair') NOT NULL DEFAULT 'registration',
+  source                  ENUM('registration','seed','repair','activation') NOT NULL DEFAULT 'registration',
   created_at              TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_queue_user (user_id),

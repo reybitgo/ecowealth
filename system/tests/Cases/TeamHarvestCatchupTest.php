@@ -83,15 +83,45 @@ $scratch = static function (string $slot, array $settings = []) use ($appRoot): 
     return [$pdo, $database];
 };
 
-/** One committed member account on a scratch schema. */
+/** One committed paid member account on a scratch schema. */
 $addUser = static function (PDO $pdo, string $name, ?int $sponsor, string $at): int {
+    $package = $pdo->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+
+    if ($package === false) {
+        $pdo->exec("INSERT INTO packages (name, slug, price)
+                     VALUES ('Scratch Package', 'scratch-package', 4498.00)");
+        $package = $pdo->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+    }
+
     $pdo->prepare(
         "INSERT INTO users
-           (username, email, password_hash, role, member_status, sponsor_id, referral_code, is_active, created_at)
-         VALUES (?, ?, 'x', 'member', 'active', ?, ?, 1, ?)"
-    )->execute([$name, $name . '@p20d.scratch', $sponsor, strtoupper(bin2hex(random_bytes(4))), $at]);
+           (username, email, password_hash, role, member_status, sponsor_id, referral_code,
+            is_active, created_at, package_id, activated_at)
+         VALUES (?, ?, 'x', 'member', 'active', ?, ?, 1, ?, ?, ?)"
+    )->execute([
+        $name,
+        $name . '@p20d.scratch',
+        $sponsor,
+        strtoupper(bin2hex(random_bytes(4))),
+        $at,
+        (int) $package['id'],
+        $at,
+    ]);
 
-    return (int) $pdo->lastInsertId();
+    $userId = (int) $pdo->lastInsertId();
+
+    $pdo->prepare(
+        "INSERT INTO activations
+           (user_id, package_id, amount, payment_method, status, reviewed_at)
+         VALUES (?, ?, ?, 'code', 'approved', ?)"
+    )->execute([
+        $userId,
+        (int) $package['id'],
+        number_format((float) $package['price'], 2, '.', ''),
+        $at,
+    ]);
+
+    return $userId;
 };
 
 /**

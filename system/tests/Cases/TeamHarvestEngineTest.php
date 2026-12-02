@@ -512,7 +512,7 @@ return [
 
         assert_not_null($row);
         assert_same(0, $row['baseline_n'], 'queued after go-live: no baseline');
-        assert_same('registration', $row['source']);
+        assert_same('activation', $row['source'], 'Phase 26C: the live path is the activation');
 
         $levels = array_column($awards($tree['root']), 'status');
         assert_same(['credited', 'credited'], $levels);

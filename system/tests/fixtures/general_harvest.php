@@ -37,7 +37,44 @@ $reference = GeneralHarvestLevel::referencePreset();
  *  One account at a known instant (the harness's test_user() takes no
  *  sponsor, and the tree is the subject of this stream).
  * -------------------------------------------------------------- */
-$account = static function (string $username, ?int $sponsorId = null): int {
+$package = static function (): array {
+    static $row = null;
+
+    if ($row === null) {
+        $row = db()->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+
+        if ($row === false) {
+            fail('The seeded packages are missing; the Harvest fixtures need one.');
+        }
+    }
+
+    return $row;
+};
+
+$pay = static function (int $userId, string $at) use ($package): void {
+    $row = $package();
+
+    db()->prepare(
+        "INSERT INTO activations
+           (user_id, package_id, amount, payment_method, status, reviewed_at)
+         VALUES (?, ?, ?, 'code', 'approved', ?)"
+    )->execute([
+        $userId,
+        (int) $row['id'],
+        number_format((float) $row['price'], 2, '.', ''),
+        $at,
+    ]);
+
+    db()->prepare('UPDATE users SET package_id = ?, activated_at = ? WHERE id = ?')
+        ->execute([(int) $row['id'], $at, $userId]);
+};
+
+/* Every account is a paid buyer at `$at` (default now): under the activation
+ * gate a free account qualifies nobody, and the queue fixture must be one the
+ * canonical predicate reproduces (Phase 26B/26E). */
+$account = static function (string $username, ?int $sponsorId = null, string $at = '') use ($pay): int {
+    $at = $at === '' ? date('Y-m-d H:i:s') : $at;
+
     db()->prepare(
         'INSERT INTO users
            (username, email, password_hash, full_name, role, member_status,
@@ -54,7 +91,10 @@ $account = static function (string $username, ?int $sponsorId = null): int {
         strtoupper(bin2hex(random_bytes(4))),
     ]);
 
-    return (int) db()->lastInsertId();
+    $userId = (int) db()->lastInsertId();
+    $pay($userId, $at);
+
+    return $userId;
 };
 
 return [
@@ -110,8 +150,13 @@ return [
      * @return array{root:int, levels:array<int, list<int>>}
      */
     'grow' => static function (int $height, string $prefix) use ($account): array {
-        $root   = $account($prefix . '_root');
-        $levels = [];
+        /* Purchases are stamped by generation, so every queued member's
+         * qualification instant is the later of their own purchase and their
+         * third direct's: root 00:01, generation 1 00:02, and so on. */
+        $instant = static fn (int $depth): string => date('Y-m-d H:i:s', strtotime('2026-11-01 00:00:00') + $depth * 60);
+
+        $root    = $account($prefix . '_root', null, $instant(0));
+        $levels  = [];
         $parents = [$root];
 
         for ($depth = 1; $depth <= $height; $depth++) {
@@ -119,7 +164,7 @@ return [
 
             foreach ($parents as $parent) {
                 for ($i = 1; $i <= 3; $i++) {
-                    $level[] = $account($prefix . '_n' . $depth . '_' . $parent . '_' . $i, $parent);
+                    $level[] = $account($prefix . '_n' . $depth . '_' . $parent . '_' . $i, $parent, $instant($depth));
                 }
             }
 
@@ -129,7 +174,7 @@ return [
 
         foreach ($parents as $parent) {
             for ($i = 1; $i <= 3; $i++) {
-                $account($prefix . '_x' . $parent . '_' . $i, $parent);
+                $account($prefix . '_x' . $parent . '_' . $i, $parent, $instant($height + 1));
             }
         }
 
@@ -168,13 +213,24 @@ return [
                (id, user_id, qualified_at, directs_at_qualification, teammates, baseline_n, source)
              VALUES (?, ?, ?, 3, 0, 0, 'seed')"
         );
+        $rules = new HarvestQueue();
 
         foreach (array_values($userIds) as $index => $userId) {
-            $insert->execute([
-                $index + 1,
-                (int) $userId,
-                date('Y-m-d H:i:s', strtotime('2026-11-01 00:00:00') + $index * 60),
-            ]);
+            /* Tree fixtures reproduce the gate exactly. A flat fixture (the
+             * engine's positions) may queue a leaf the gate would not write;
+             * those cases never arm the board after the write. */
+            $instant = $rules->qualificationInstant((int) $userId)
+                ?? date('Y-m-d H:i:s', strtotime('2026-11-01 00:00:00') + $index * 60);
+
+            $insert->execute([$index + 1, (int) $userId, $instant]);
+        }
+
+        /* The seed writes the counters it reconstructs; a queue the arm will
+         * accept must carry them, or 26E calls every row counter_drift. */
+        $update = db()->prepare('UPDATE harvest_queue SET teammates = ?, baseline_n = ? WHERE user_id = ?');
+
+        foreach ($rules->recountAll() as $userId => $count) {
+            $update->execute([$count, $count, $userId]);
         }
 
         return count($userIds);

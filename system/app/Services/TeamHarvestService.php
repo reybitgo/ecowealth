@@ -161,18 +161,12 @@ final class TeamHarvestService
      * ---------------------------------------------------------- */
 
     /**
-     * One registration: qualify the sponsor when this event opens their
-     * gate, then evaluate every member whose counter moved.
+     * A sponsor-level qualification: qualify the member, then evaluate every
+     * member whose counter moved.
      *
-     * The newly qualified sponsor is evaluated too (on the live path
-     * their `n` is 0, so it is a cheap no-op, but the engine is
-     * state-based and never assumes it). Every **queued ancestor** with
-     * a smaller position had its counter incremented by
-     * `HarvestQueue::qualifySponsor()` and is therefore exactly the set
-     * that can have just completed a level (§1.2's "evaluate every A").
-     *
-     * Runs inside the registration's transaction: a failure propagates
-     * and the registration rolls back (Rule 1, §14.7).
+     * Kept for Team Harvest's own call sites and tests; the live path is
+     * `onActivated()` below, which applies this to the sponsor **and** the
+     * buyer in one event (P26C-T7).
      *
      * @return array<string, mixed> `qualified`, `position`, `replayed` plus evaluate()'s result
      */
@@ -198,16 +192,97 @@ final class TeamHarvestService
             ];
         }
 
-        $members = [$sponsorId];
+        return ['qualified' => true, 'position' => $position, 'replayed' => false]
+            + $this->evaluateQualification($sponsorId, $position);
+    }
 
-        foreach ($this->queue->ancestorsOf($sponsorId) as $ancestor) {
+    /**
+     * One successful activation: the buyer's sponsor first, then the buyer
+     * (Phase 26C, plan §5.2 P26C-T7).
+     *
+     * Ancestor first is the specification's order: when the same event opens
+     * both gates, the sponsor's position is lower and the buyer becomes one
+     * of the sponsor's teammates. Each appended position is evaluated in the
+     * same transaction, so a completed Team level pays before the activation
+     * commits (R7).
+     *
+     * Returns both positions and the evaluations, so the activation can settle
+     * General Harvest once per appended position and audit what happened.
+     *
+     * @return array{qualified:bool, positions:list<int>, sponsor_position:?int,
+     *               member_position:?int, replayed:bool, evaluations:list<array<string, mixed>>,
+     *               paid:int, baseline:int, written:int, amount:float}
+     */
+    public function onActivated(int $userId): array
+    {
+        $statement = $this->pdo->prepare('SELECT sponsor_id FROM users WHERE id = ? LIMIT 1');
+        $statement->execute([$userId]);
+        $sponsorId = (int) ($statement->fetchColumn() ?: 0);
+
+        $positions        = [];
+        $evaluations      = [];
+        $sponsorPosition  = null;
+        $memberPosition   = null;
+
+        if ($sponsorId > 0) {
+            $sponsorPosition = $this->queue->qualifySponsor($sponsorId);
+
+            if ($sponsorPosition !== null) {
+                $positions[]   = $sponsorPosition;
+                $evaluations[] = $this->evaluateQualification($sponsorId, $sponsorPosition);
+            }
+        }
+
+        $memberPosition = $this->queue->qualifyMember($userId);
+
+        if ($memberPosition !== null) {
+            $positions[]   = $memberPosition;
+            $evaluations[] = $this->evaluateQualification($userId, $memberPosition);
+        }
+
+        $paid = 0;
+        $baseline = 0;
+        $written = 0;
+        $amount = 0.0;
+
+        foreach ($evaluations as $evaluation) {
+            $paid       += (int) ($evaluation['paid'] ?? 0);
+            $baseline   += (int) ($evaluation['baseline'] ?? 0);
+            $written    += (int) ($evaluation['written'] ?? 0);
+            $amount     += (float) ($evaluation['amount'] ?? 0.0);
+        }
+
+        return [
+            'qualified'       => $positions !== [],
+            'positions'       => $positions,
+            'sponsor_position'=> $sponsorPosition,
+            'member_position' => $memberPosition,
+            'replayed'        => $positions === [],
+            'evaluations'     => $evaluations,
+            'paid'            => $paid,
+            'baseline'        => $baseline,
+            'written'         => $written,
+            'amount'          => round($amount, 2),
+        ];
+    }
+
+    /**
+     * Evaluate the newly queued member and every queued ancestor below their
+     * position — exactly the set whose counter the append incremented (§1.2).
+     *
+     * @return array<string, mixed> evaluate()'s result
+     */
+    private function evaluateQualification(int $userId, int $position): array
+    {
+        $members = [$userId];
+
+        foreach ($this->queue->ancestorsOf($userId) as $ancestor) {
             if ((int) $ancestor['position'] < $position) {
                 $members[] = (int) $ancestor['user_id'];
             }
         }
 
-        return ['qualified' => true, 'position' => $position, 'replayed' => false]
-            + $this->evaluate($members);
+        return $this->evaluate($members);
     }
 
     /* ----------------------------------------------------------

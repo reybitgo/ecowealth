@@ -216,31 +216,20 @@ final class RegistrationService
                     $summary = array_merge($summary, $this->activateWithWallet($userId, $username, $package, $registrar));
                 }
 
-                /* Phase 20D — Team Harvest qualification **and** award
-                 * (plan §8, §12.2, §12.7, §14.3–§14.5). A member account
-                 * now exists, so its sponsor may have just reached the
-                 * qualification gate: one queue row, one increment per
-                 * queued ancestor, and — when the stream is on and the
-                 * queue is seeded — the level evaluation that pays any
-                 * block this registration completed. Nothing happens
-                 * while the queue is unseeded or the stream is off.
-                 * Inside this transaction on purpose: a registration that
-                 * cannot record its qualification or pay its award rolls
-                 * back rather than leaving half a fact behind
-                 * (P20C-T23, §14.7). */
-                (new TeamHarvestService($this->pdo))->onQualified((int) $sponsor['id']);
-
-                /* Phase 21D — General Harvest settlement (§14.1): one
-                 * position settles inside this transaction, after Phase 20's
-                 * qualification call. The stream is off and the board is
-                 * unarmed until the arm job runs, so nothing pays until
-                 * go-live. Configuration anomalies are caught by the hook;
-                 * money failures propagate and roll the registration back. */
-                (new GeneralHarvestService($this->pdo))->onQueueChanged();
+                /* Phase 26D: a registration is not a qualification event.
+                 * No Harvest row, award or wallet movement is written here —
+                 * not for a free signup, not for a paid one. A signup that
+                 * pays in this same request has already queued and settled
+                 * through `ActivationService::complete()` (Phase 26C), and a
+                 * free or pending signup is not an active buyer. This is the
+                 * removal of the Phase 20/21 registration hook, not a pause
+                 * (plan 26D, D-02). Avoid the instance entirely so a stray
+                 * call cannot return by accident. */
 
                 /* Bump the live surfaces that render General Harvest money
-                 * after a position settles. Never inside the wallet credit:
-                 * a revision failure here must never roll money back. */
+                 * when a signup paid in this request (its activation settled
+                 * through the new hook). Never inside the wallet credit: a
+                 * revision failure here must never roll money back. */
                 Live::touchGeneralHarvestAdmin();
                 Live::touchGeneralHarvestMember($userId);
 

@@ -236,6 +236,29 @@ $queue = static function (
     return (int) db()->lastInsertId();
 };
 
+/**
+ * `test_old_gate_queue($member)`: the row an **old-rule** seed would have
+ * written for a member — `source = 'registration'` and the third direct's
+ * registration instant rather than the activation instant. 26E's legacy
+ * detector must name it; nothing here is live.
+ *
+ * @param array<string, mixed> $member a row from the gate fixtures
+ */
+$oldGateQueue = static function (
+    array $member,
+    ?string $at = null,
+    int $directs = 3
+) use ($queue, $account, $row): int {
+    $userId = (int) $member['id'];
+
+    if ($at === null) {
+        $direct = $account('p26_old_direct_' . $userId, $userId);
+        $at     = (string) ($row($direct)['created_at'] ?? '2026-01-01 00:00:00');
+    }
+
+    return $queue($userId, $at, 'registration', $directs);
+};
+
 /** A member's position, or null. */
 $position = static fn (int $userId): ?int => (new HarvestQueue())->positionOf($userId);
 
@@ -281,6 +304,7 @@ return [
     'paidLate'       => $paidLate,
     'suspendedBuyer' => $suspendedBuyer,
     'queue'          => $queue,
+    'oldGateQueue'   => $oldGateQueue,
     'position'       => $position,
     'queueCount'     => $queueCount,
     'count'          => $count,

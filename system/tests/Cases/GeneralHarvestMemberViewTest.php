@@ -676,6 +676,20 @@ assert_same('credited', $levels[2]['status'], 'level 3 is credited');
         $e  = $account('p21f_t22_e', $b);
         $f  = $account('p21f_t22_f', $b);
 
+        /* The four leaves need three paid directs each to hold the gate; the
+         * directs are not queued and do not move the seven positions. */
+        foreach ([$c, $d, $e, $f] as $leaf) {
+            for ($i = 1; $i <= 3; $i++) {
+                $account('p21f_t22_leaf_' . $leaf . '_' . $i, $leaf);
+            }
+        }
+
+        /* R, A and B each have only two queued directs; one more paid direct
+         * each closes the gate without entering the queue. */
+        foreach ([$r, $a, $b] as $parent) {
+            $account('p21f_t22_x_' . $parent, $parent);
+        }
+
         $queue([$r, $a, $b, $c, $d, $e, $f]); /* N = 7 */
         $arm();   /* baseline at N = 0 */
         $switch(true);
@@ -729,6 +743,16 @@ assert_same('credited', $levels[2]['status'], 'level 3 is credited');
         $d  = $account('p21f_t23_d', $a);
         $e  = $account('p21f_t23_e', $b);
         $f  = $account('p21f_t23_f', $b);
+
+        foreach ([$c, $d, $e, $f] as $leaf) {
+            for ($i = 1; $i <= 3; $i++) {
+                $account('p21f_t23_leaf_' . $leaf . '_' . $i, $leaf);
+            }
+        }
+
+        foreach ([$r, $a, $b] as $parent) {
+            $account('p21f_t23_x_' . $parent, $parent);
+        }
 
         $queue([$r, $a, $b, $c, $d, $e, $f]);
         $arm();

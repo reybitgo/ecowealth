@@ -92,14 +92,36 @@ $build = static function (PDO $pdo, bool $armed = true): void {
     /* Build fixture C (h = 3): 121 accounts, 40 qualified. Each account
      * is a member with three directs at the leaf level; qualification
      * order is BFS: root, then each generation. */
+    $package = $pdo->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+
+    if ($package === false) {
+        $pdo->exec("INSERT INTO packages (name, slug, price) VALUES ('Scratch Package', 'scratch-package', 4498.00)");
+        $package = $pdo->query('SELECT id, price FROM packages ORDER BY id LIMIT 1')->fetch();
+    }
+
+    $packageId = (int) $package['id'];
+    $amount    = number_format((float) $package['price'], 2, '.', '');
+
     $insertUser = $pdo->prepare(
         'INSERT INTO users
            (username, email, password_hash, full_name, role, member_status,
-            sponsor_id, referral_code, is_active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)'
+            sponsor_id, referral_code, is_active, package_id, activated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)'
+    );
+    $insertPay  = $pdo->prepare(
+        "INSERT INTO activations
+           (user_id, package_id, amount, payment_method, status, reviewed_at)
+         VALUES (?, ?, ?, 'code', 'approved', ?)"
     );
 
-    $add = static function (string $username, ?int $sponsorId) use ($insertUser, $pdo): int {
+    /* Every account is a paid buyer, stamped one minute apart in creation
+     * order (BFS), so each member's third direct is their qualification
+     * instant and those instants rise in the queue's order. */
+    $add = static function (string $username, ?int $sponsorId) use ($insertUser, $insertPay, $pdo, $packageId, $amount): int {
+        static $seq = 0;
+
+        $at = date('Y-m-d H:i:s', strtotime('2026-11-01 00:00:00') + (++$seq) * 60);
+
         $insertUser->execute([
             $username,
             $username . '@p21d_t4x.test',
@@ -109,9 +131,14 @@ $build = static function (PDO $pdo, bool $armed = true): void {
             'active',
             $sponsorId,
             strtoupper(bin2hex(random_bytes(4))),
+            $packageId,
+            $at,
         ]);
 
-        return (int) $pdo->lastInsertId();
+        $userId = (int) $pdo->lastInsertId();
+        $insertPay->execute([$userId, $packageId, $amount, $at]);
+
+        return $userId;
     };
 
     /* h = 3: root (level 0), 3 children (level 1), 9 grandchildren
@@ -166,12 +193,23 @@ $build = static function (PDO $pdo, bool $armed = true): void {
     $first13 = array_slice($qualified, 0, 13);
     assert_same(13, count($first13), 'fixture F: the first 13 members queue before the arm');
 
+    $rules = new HarvestQueue($pdo);
+
     foreach ($first13 as $index => $userId) {
-        $insertQueue->execute([
-            $index + 1,
-            (int) $userId,
-            date('Y-m-d H:i:s', strtotime('2026-11-01 00:00:00') + $index * 60),
-        ]);
+        $instant = $rules->qualificationInstant((int) $userId);
+
+        if ($instant === null) {
+            fail('fixture F queued a member the activation gate does not qualify: ' . $userId);
+        }
+
+        $insertQueue->execute([$index + 1, (int) $userId, $instant]);
+    }
+
+    /* The seed writes the counters; the arm's legacy check compares them. */
+    $recount = $pdo->prepare('UPDATE harvest_queue SET teammates = ? WHERE user_id = ?');
+
+    foreach ($rules->recountAll() as $userId => $count) {
+        $recount->execute([$count, $userId]);
     }
 
     /* Optionally arm at N₀ = 13: baseline rows for levels 1–2 (5 rows),
@@ -188,11 +226,17 @@ $build = static function (PDO $pdo, bool $armed = true): void {
     assert_same(27, count($rest), 'fixture F: 27 members queue after the arm');
 
     foreach ($rest as $index => $userId) {
-        $insertQueue->execute([
-            14 + $index,
-            (int) $userId,
-            date('Y-m-d H:i:s', strtotime('2026-11-01 00:00:00') + (13 + $index) * 60),
-        ]);
+        $instant = $rules->qualificationInstant((int) $userId);
+
+        if ($instant === null) {
+            fail('fixture F queued a member the activation gate does not qualify: ' . $userId);
+        }
+
+        $insertQueue->execute([14 + $index, (int) $userId, $instant]);
+    }
+
+    foreach ($rules->recountAll() as $userId => $count) {
+        $recount->execute([$count, $userId]);
     }
 
     /* Turn the stream on. */

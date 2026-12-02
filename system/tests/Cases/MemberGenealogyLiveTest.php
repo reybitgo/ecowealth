@@ -525,6 +525,12 @@ return [
             $directs[$i] = $account('mgl_gh_d' . $i, $root);
         }
 
+        /* The second position is a real gate holder: three paid directs of
+         * their own (not queued, so the queue stays at two positions). */
+        for ($i = 1; $i <= 3; $i++) {
+            $account('mgl_gh_d1_leaf' . $i, $directs[1]);
+        }
+
         $queue([$root, $directs[1]]);   /* #1 and #2 */
         $arm();                          /* baseline at N = 2, switch off */
         $switch(true);

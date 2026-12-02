@@ -20,7 +20,10 @@ declare(strict_types=1);
  *    2. bail when commission_processed_at is already set
  *    3. set users.package_id / member_status = active / activated_at
  *    4. run CommissionService::onActivation() (one call, same txn)
- *    5. stamp commission_processed_at
+ *    5. run PackageBinaryService::onActivation()
+ *    6. run the Harvest hook: sponsor first, then the buyer (Phase 26C)
+ *    7. settle General Harvest once per appended position
+ *    8. stamp commission_processed_at
  *
  *  Rules (plan §7 Phase 9)
  *    • one package at a time; only from pending / inactive
@@ -437,6 +440,32 @@ final class ActivationService
          * immediate credit — runs inside the same transaction. */
         $binary = (new PackageBinaryService($this->pdo))->onActivation($activationId, $this->pdo);
 
+        /* Phase 26C: the one qualification event, but only for the member's
+         * **first** approved purchase. An upgrade (a later approval for an
+         * already-active member) is not an eligibility event and queues
+         * nobody — the predicate pins the proof to the first purchase. The
+         * buyer's sponsor is evaluated first, then the buyer; each appended
+         * position evaluates Team Harvest in this transaction, and General
+         * Harvest settles once per appended position. A money or structural
+         * failure rolls the whole activation back (R7, P26C-T23). */
+        $prior = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM activations
+              WHERE user_id = ? AND id <> ? AND status = 'approved' AND package_id IS NOT NULL"
+        );
+        $prior->execute([$userId, $activationId]);
+        $isFirstPurchase = (int) $prior->fetchColumn() === 0;
+
+        $harvest     = ['qualified' => false, 'positions' => []];
+        $settlements = [];
+
+        if ($isFirstPurchase) {
+            $harvest = (new TeamHarvestService($this->pdo))->onActivated($userId);
+
+            foreach ((array) ($harvest['positions'] ?? []) as $position) {
+                $settlements[] = (new GeneralHarvestService($this->pdo))->onQueueChanged();
+            }
+        }
+
         Activation::markCommissionProcessed($activationId, $this->pdo);
 
         AuditLog::record([
@@ -451,6 +480,14 @@ final class ActivationService
                 'amount'        => $amount,
                 'method'        => (string) $locked['payment_method'],
                 'binary'        => $binary,
+                'harvest'       => [
+                    'upgrade'   => !$isFirstPurchase,
+                    'positions' => (array) ($harvest['positions'] ?? []),
+                    'settled'   => array_map(
+                        static fn (array $row): string => (string) ($row['state'] ?? 'unknown'),
+                        $settlements
+                    ),
+                ],
             ],
         ], $this->pdo);
 
@@ -493,6 +530,14 @@ final class ActivationService
                 'pairs'     => (int) ($binary['pairs'] ?? 0),
                 'amount'    => round((float) ($binary['amount'] ?? 0.0), 2),
                 'reason'    => $binary['reason'] ?? null,
+            ],
+            /* Phase 26C: what the activation queued and settled, so the caller
+             * can flash it and the tests can assert it without re-reading rows. */
+            'harvest' => [
+                'upgrade'     => !$isFirstPurchase,
+                'qualified'   => (bool) ($harvest['qualified'] ?? false),
+                'positions'   => (array) ($harvest['positions'] ?? []),
+                'settlements' => $settlements,
             ],
         ];
     }
