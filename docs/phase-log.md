@@ -9131,3 +9131,76 @@ Money observed: commissions credited **₱4,040.00** equal to the commission led
 ### Hand-off
 
 Phase 24 (package commissions) is closed at **29/29, approved with notes**, on document v3.23. The walkthrough, evidence folder, reconciliation, sign-off sheet and this log agree, and the fixes the run produced are pinned by tests. No phase-23 regressions were introduced.
+
+---
+
+## Phase 26A — the two General Harvest decisions (documentation only)
+
+**Date:** 2026-12-02 · **Branch:** `feature/package-binary` · **Gate tag:** `p26a-decisions` · **Status:** complete — decisions signed, no code.
+
+### Delivered
+
+| File | Change |
+|---|---|
+| `docs/phase-26-general-harvest-launch.md` | header status; §2.1/§2.2 signed; §18 filled (D-26-1 = A, D-26-2 = C, the three acknowledgements); §18.1 — the rule D-26-2 signs |
+| `docs/general-harvest.md` | status line; §5.1 rewritten to D-26-2 = C; §5.2 demoted to the pre-26F manual/repair path; §5.3 records the accepted reset; §10's launch row and closing note |
+| `docs/qa/evidence/phase-26/decision-26-1.md`, `decision-26-2.md` | the signed records; D-26-2 carries the step-0 audit as its evidence |
+| `docs/qa/evidence/phase-26/audit/` | the step-0 audit output, filed where the sequence's exit gate names it (moved from `phase-26/`, content unchanged) |
+| `docs/phase-26-implementation-sequence.md` | tracked (was untracked) so the plan's link and the release order live in the repository |
+| this log | this row |
+
+### Decisions
+
+| # | Decision | Option | Owner | Date |
+|---|---|---|---|---|
+| D-26-1 | who may arm the board | **A — superadmin only** for the `0 → 1` transition on an unarmed board; pause/resume stays `admin` | product owner (`reybitgo`) | 2026-12-02 |
+| D-26-2 | when the cut is taken | **C — install arms a fresh board at `N₀ = 0`; an unarmed board is armed by its first enable (seed → arm → enable, one transaction)** | product owner (`reybitgo`) | 2026-12-02 |
+
+### Acknowledgements (spec §1a), recorded at 26A
+
+| # | Acknowledged | Where it lands |
+|---|---|---|
+| 1 | The gate is shared with Team Harvest: changing it changes when Team Harvest pays too | 26C rewires both hooks; 26H rewrites the Team docs and copy |
+| 2 | The gate change reverses D-02: a paid direct counts forever, a free or pending direct no longer counts; the tests that pin the old rule are rewritten, never deleted | P26C-T12; plan §1.7 and §12 |
+| 3 | The old-rule queue is not patchable and is reset, not repaired — a maintenance window and a destructive reset of Harvest history (`credited` money stays) | spec §5.3; plan §11; P26E-T4/T5 |
+
+### Evidence
+
+`docs/qa/evidence/phase-26/`:
+
+- `audit/gate-audit-2026-12-02.json` / `.txt` — the accumulated fixture copy (`ecowealth_sneat_test`):
+  19 accounts, 11 active buyers, 2 would qualify, 2 positions queued, and 1 missing / 1 extra / 1
+  instant difference. Exit 1.
+- `audit/gate-audit-dev-2026-12-02.txt` — the development copy (`ecowealth_sneat`): 3 accounts, 0
+  buyers, 0 positions, clean. Exit 0.
+- `decision-26-1.md`, `decision-26-2.md` — the signed records.
+
+The difference is why D-26-2 = C rather than A or B: a fresh board can arm at `N₀ = 0`, while an
+installation that already carries a queue must be reset and then armed at its first enable, or it can
+sit `on + unarmed`.
+
+### Verification
+
+Docs only — no PHP, SQL, route, view or test file changed, so the suite was not re-run for this phase.
+
+Step 0's exit gate was re-checked before signing (CLI commit `faa262a`): `--help` exit 0; `--json`
+exit 0 and byte-identical across two runs, sorted by `user_id`, 19 per-member rows on the fixture
+copy; an unreachable database (`ECO_DB_NAME` → a missing schema) exit 2; `--summary` exit 0.
+
+### Deviations
+
+- **R0's branch.** The sequence puts the audit CLI on a `p26b-predicate` branch that never merges on its
+  own; it was committed on `feature/package-binary` (`faa262a`). It is read-only and inert, so nothing
+  is at risk, but 26B now starts from a mainline that already carries it. Recorded, not rewritten.
+- **R0's scope.** The same commit also added the Phase 26 predicate to `HarvestQueue` (157 lines,
+  unused by any live path). The sequence's Step 0 names only the CLI; the code is inert and belongs to
+  26B, so it stays. 26B's first two commits therefore have less to add than the sequence assumes.
+- **Evidence path.** The audit output first landed in `docs/qa/evidence/phase-26/`; it was moved to
+  `phase-26/audit/` here to match the sequence's exit gate. Content unchanged.
+
+### Next
+
+26B — the predicate, inert and deployable (R2), on a `p26b-predicate` branch: the remaining predicate
+surface and fixture helpers, `GeneralHarvestGateTest` (T10–T15) and the analysis doc, then the exit
+gate (`tests/run.php`, the audit CLI 0/1, `build_install_sql --check`, `wallet_reconcile`) and the tag
+`p26b-predicate`.

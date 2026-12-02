@@ -2,9 +2,11 @@
 
 **Scope:** General Harvest only. Team Harvest shares the same queue of qualified members, but its
 pools, counters and awards are separate; the Team side is in `docs/team-harvest.md`.
-**Status:** this is the design and operating reference for the agreed business rules. The automated
-launch in §5.1 is the recommended target, not yet committed; §5.2 is what exists today. §10 lists
-what the current code already does and what still has to change.
+**Status:** this is the design and operating reference for the agreed business rules. The two go-live
+decisions are signed (26A, 2026-12-02): **D-26-1 = A** (only a superadmin arms) and **D-26-2 = C**
+(the installer arms a fresh board at `N₀ = 0`; an unarmed board is armed by its first enable, seed →
+arm → enable in one transaction). §5.1 is the signed launch contract, §5.2 is what exists today until
+26F ships, and §10 lists what the current code does and what still has to change.
 **Audience:** owner/operator, admin, QA.
 **Related:** `docs/team-harvest.md` (the Team companion), `docs/harvest-go-live-analysis.md`
 (the decisions and the gap analysis), `docs/qa/phase-21-general-harvest.md` (the QA contract),
@@ -439,25 +441,39 @@ positions are below it. Neither stream needs its own queue, its own gate or its 
 
 ## 5. Setup: from zero to live
 
-### 5.1 Target flow (automated launch)
+### 5.1 The launch (D-26-2 = C, signed 2026-12-02)
+
+The launch is **seed + arm**, and it happens where it can be taken without freezing history nobody
+agreed to: at **install** on a fresh board, or at the **first enable** on a board that is still
+unarmed.
 
 1. **Install or upgrade.** Migrations create the tables, the settings and the reference ladder. The
-   board is unarmed; the queue is unseeded; the stream is off.
-2. **Configure the ladder and depth** (before arming). The reference ladder is preloaded; change it
-   only if the business wants different amounts. The ten amounts may not total more than
+   stream is off; the queue is unseeded.
+2. **A fresh install arms at `N₀ = 0`.** The installer seeds and arms in the same step: the marker is
+   set, `ladder_hash` recorded, `baseline_n = 0`, `settled_n = 0`, and no baseline row. The stream
+   stays **off**, so nothing is excluded and nothing is payable until a human enables it. An
+   **upgrade** does not arm an existing board.
+3. **Configure the ladder and depth** before the board is armed. The reference ladder is preloaded;
+   change it only if the business wants different amounts. The ten amounts may not total more than
    ₱25,000,000; every level up to the payable depth must be above zero.
-3. **Launch once** (seed + arm). On a fresh install this is automatic at install/upgrade: `N₀ = 0`,
-   zero baseline rows, ladder hash recorded, `settled_n = 0`. On an existing database it is the
-   go-live event: `N₀ =` the count of qualified members at that instant, baseline rows for every
-   block already complete, and nothing before `N₀` is ever paid.
-4. **Enable the stream** when the operator is ready. This is the money switch. Launch can leave it
-   off; enabling later settles the backlog rather than losing it.
+4. **Enable the stream** when the operator is ready — the money switch. On an **already armed** board
+   this is a plain write, and enabling later settles the backlog rather than losing it. On a board
+   that is **still unarmed** (an upgrade, a restore, a reset) the same save runs **seed (if needed) →
+   arm → enable in one transaction**: `N₀` is the qualified count at the click, one `baseline` row is
+   written for every block already complete, and nothing before `N₀` is ever paid. The switch is the
+   **last** write; a refusal leaves `enabled = 0` and the board unarmed.
 5. **Verify:** run the catch-up doctor and the wallet reconcile.
 
-The launch is deliberately a **money decision**. Auto-launching at install keeps the stream off, so
-nothing can be paid until a human enables it.
+The launch is deliberately a **money decision**: the installer's arm excludes nothing (`N₀ = 0`) and
+keeps the stream off, and an existing board's cut is taken by a superadmin's press (D-26-1 = A). No
+installation type is ever left `on + unarmed`.
 
-### 5.2 Current manual path (until auto-launch ships)
+### 5.2 Current manual path (until 26F ships; then the repair and CLI path)
+
+**What exists today.** The operator seeds and arms by hand, then flips the switch. The switch is a
+plain write that does not read the board, so today the manual order is the only safe one: never
+enable an unarmed board. Once 26F ships, the enable itself performs the launch (D-26-2 = C), and this
+path remains for repair and for the CLI.
 
 ```bash
 # 1. Seed the queue (writes the marker; refuses if the queue is not empty)
@@ -471,7 +487,7 @@ php bin/general_harvest_arm.php
 # 3. Or use the admin card: Settings → Harvest go-live (superadmin)
 #    The card shows seed/arm state and refuses the same preconditions.
 
-# 4. Enable the stream
+# 4. Enable the stream — only after the arm above
 #    Settings → General Harvest → enabled, or set general_harvest_enabled = 1
 
 # 5. Doctor and settle any backlog
@@ -493,7 +509,9 @@ Arm preconditions (the arm refuses otherwise):
 - the depth is within 1–10.
 
 On a fresh install, step 1–2 is a no-op in money terms: `N₀ = 0`, no baseline rows. That is why the
-fresh-install launch can be automated safely.
+fresh-install launch can be automated safely. Under D-26-2 = C those steps move into the install (fresh
+board) or into the enable (an unarmed board); the order and the preconditions do not change, and this
+manual path stays as the repair and CLI fallback.
 
 ### 5.3 If the database already has an old queue
 
@@ -507,7 +525,9 @@ must be reset and rebuilt, not patched:
 
 Reset clears the queue, the awards and the board, unarms it, and clears the marker. Then launch
 again with the new gate. Plan the reset for a maintenance window; it is destructive to Harvest
-history.
+history. 26A accepted this reset when it signed D-26-2 = C (2026-12-02): `credited` money stays in the
+wallets, every `baseline` row does not survive, and the audit's missing/extra/instant counts are read
+before anything moves.
 
 ---
 
@@ -690,15 +710,18 @@ go-live changes are about **when** a member enters and **how** the board is laun
 | Gate | any direct `role='member'`, no package/status filter | active buyer + 3 direct active buyers |
 | `qualified_at` | the gate-th direct's `created_at` | the last required activation timestamp |
 | Ordering | queue insert order at registration | qualification order, append-only; ancestor-first ties |
-| Launch | manual seed + arm; board ships unarmed | automated at install/upgrade, stream off; manual override retained |
+| Launch | manual seed + arm; board ships unarmed; the enable is a plain write | **D-26-2 = C:** the installer seeds and arms a fresh board at `N₀ = 0`, stream off; an unarmed board is armed by its first enable (seed → arm → enable, one transaction); manual seed + arm stays as the repair and CLI path |
 | Registration hook | present | removed or no-op; the activation hook is the only path |
 | Admin | staff excluded by role; already the default sponsor | same; an explicit "never a Harvest participant" guard is optional |
 | Settings copy | "direct member accounts have registered" | "direct active buyers" |
 | Board math / awards / wallet / catch-up / reconcile | built | unchanged |
 | Existing queue | built under the old gate | reset and rebuild; not patchable |
 
-Until the trigger and gate changes ship, the current code can queue members who never paid and can
-order them by registration, not qualification. Do not launch a production board on the current rule.
+The two go-live decisions are signed (26A, 2026-12-02): **D-26-1 = A** (only a superadmin arms) and
+**D-26-2 = C** (§5.1). The trigger, gate, instant and launch are still the current code until 26C–26F
+ship; until then the current code can queue members who never paid and can order them by registration,
+not qualification. Do not launch a production board on the current rule, and do not enable an unarmed
+board on it either.
 
 ---
 

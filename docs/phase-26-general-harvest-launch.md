@@ -1,7 +1,8 @@
 # EcoWealth — Phase 26 implementation plan: the General Harvest gate, the activation trigger and the launch
 
-**Status:** plan — **not started**. Phase 26A (the two product decisions) gates every line of code
-below; nothing in 26B–26H may be started, merged or deployed before 26A is signed.
+**Status:** plan — **26A signed 2026-12-02** (D-26-1 = A, D-26-2 = C; §18). 26B–26H are not started.
+The first release after 26A is R2 (26B, inert); the release order is
+[`phase-26-implementation-sequence.md`](phase-26-implementation-sequence.md).
 **Date:** 2026-12-02.
 **Audience:** the product owner (26A), the developer (26B–26G), QA (26H) and whoever signs the
 go-live.
@@ -179,6 +180,8 @@ superadmin-only, from a card that shows the numbers and takes a typed phrase.
 
 **Decide:** name, date, signature. Record it in §18.
 
+**Signed 2026-12-02: option A**, product owner (`reybitgo`) — §18.
+
 ### 2.2 D-26-2 — what the cut excludes, and when the launch happens
 
 The spec's §5.1 arms at install (`N₀ = 0`, nothing excluded) and leaves the **enable** as the human
@@ -195,8 +198,10 @@ Under **A** and **C**, the answer to "can seed and arm run when General Harvest 
 in this order, in one transaction**, and the switch is the *last* write. Under **B** it is **no** — the
 enable stays a plain write and the launch is an install step.
 
-**Decide:** name, date, signature, and the paragraph that replaces §5.1/§5.2 of the spec. Record it in
-§18.
+**Decide:** name, date, signature, and the paragraph that replaces §5.1/§5.2 of the spec. Record it in §18.
+
+**Signed 2026-12-02: option C**, product owner (`reybitgo`) — §18 and §18.1; the spec's §5.1/§5.2
+were rewritten the same day.
 
 ### 2.3 Acknowledged at 26A, not decided (spec §1a)
 
@@ -873,13 +878,26 @@ Existing tests that change, and why (each entry in the phase log):
 
 ## 18. Decisions and their record
 
+Signed **2026-12-02** by the product owner. The three acknowledgements are recorded on the same date:
+they are consequences of the signed options, not separate choices, and 26C–26E may rely on them.
+
 | Decision | Option | Owner | Date | Evidence |
 |---|---|---|---|---|
-| **D-26-1** — who may arm | _pending_ | | | `docs/qa/evidence/phase-26/decision-26-1.*` |
-| **D-26-2** — when the cut is taken | _pending_ | | | `docs/qa/evidence/phase-26/decision-26-2.*` |
-| Acknowledged: shared gate with Team Harvest | _pending_ | | | |
-| Acknowledged: the reversal of D-02 and its tests | _pending_ | | | |
-| Acknowledged: the old-rule queue is reset, not patched | _pending_ | | | |
+| **D-26-1** — who may arm | **A — superadmin only.** The toggle stays visible to every `admin`; saving `general_harvest_enabled = 0 → 1` on an **unarmed** board requires `is_superadmin()`. On an armed board the switch is a plain pause/resume, never a re-arm | product owner (`reybitgo`) | 2026-12-02 | `docs/qa/evidence/phase-26/decision-26-1.md` |
+| **D-26-2** — when the cut is taken | **C — install arms a fresh board at `N₀ = 0`; a board that is still unarmed (an upgrade, a restore, a reset) is armed by its first enable, seed → arm → enable in one transaction** | product owner (`reybitgo`) | 2026-12-02 | `docs/qa/evidence/phase-26/decision-26-2.md`; the step-0 audit `docs/qa/evidence/phase-26/audit/gate-audit-2026-12-02.{json,txt}` |
+| Acknowledged: shared gate with Team Harvest | **acknowledged** — changing the gate changes when Team Harvest pays too | product owner (`reybitgo`) | 2026-12-02 | spec §1a; 26C/26H tests and copy |
+| Acknowledged: the reversal of D-02 and its tests | **acknowledged** — a paid direct still counts forever, but a free or pending direct no longer counts; the tests that pin D-02 are listed in §12 and rewritten in 26C, never deleted silently | product owner (`reybitgo`) | 2026-12-02 | §1.7, §12, P26C-T12 |
+| Acknowledged: the old-rule queue is reset, not patched | **acknowledged** — a maintenance window and a destructive reset of Harvest history (queue, awards, board; `credited` money stays in the wallets) | product owner (`reybitgo`) | 2026-12-02 | spec §5.3, §11, P26E-T4/T5 |
+
+### 18.1 The rule D-26-2 signs
+
+This is the paragraph that replaces the spec's §5.1/§5.2, and the contract 26F implements: **the launch
+is seed + arm.** A fresh install seeds and arms at `N₀ = 0` with the stream off, so nothing is excluded
+and nothing is payable until a human enables it. A board that is still unarmed — an upgrade, a restore,
+a reset — is armed by its **first enable**, which runs **seed (if needed) → arm → enable in one
+transaction**, the switch being the last write. The cut is therefore taken at install on a fresh board
+and at the click on an existing one; nothing before `N₀` is ever paid, and no installation is ever left
+`on + unarmed`.
 
 ---
 
