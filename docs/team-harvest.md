@@ -718,10 +718,10 @@ already built. The go-live changes are about **when** a member enters and **how*
 
 | Area | Current code | Target (this document) |
 |---|---|---|
-| Trigger | registration completion (`RegistrationService`, line 231) | successful activation approval (`ActivationService::complete`) |
-| Gate | `team_harvest_qualify_directs` direct member accounts (default 3), no package/self-buyer filter | the shared gate: active buyer + 3 direct active buyers |
-| `qualified_at` | the gate-th direct's `created_at` | the last required activation timestamp |
-| Who qualifies | the sponsor only | the buyer and/or the sponsor, ancestor first |
+| Trigger | **shipped in 26C**: successful activation approval (`ActivationService::complete`); the registration hook is removed in 26D | successful activation approval (`ActivationService::complete`) |
+| Gate | **shipped in 26B/26C**: active buyer + 3 direct active buyers (`HarvestQueue::qualifies`) | the shared gate: active buyer + 3 direct active buyers |
+| `qualified_at` | **shipped in 26B/26C**: the later first approved purchase (`qualificationInstant`) | the last required activation timestamp |
+| Who qualifies | **shipped in 26C**: the buyer and/or the sponsor, ancestor first (`TeamHarvestService::onActivated`) | the buyer and/or the sponsor, ancestor first |
 | Queue | one row per member, append-only | unchanged; shared with General |
 | Seed | manual `harvest_queue_seed.php`; per-row `baseline_n` | automated at install/upgrade, stream off; manual override retained |
 | Arm / freeze | none for Team | none; the seed is the cut. General's arm remains separate |
@@ -732,9 +732,10 @@ already built. The go-live changes are about **when** a member enters and **how*
 | Existing queue | built under the old gate | reset and reseed; not patchable |
 | Counter / awards / catch-up / reconcile | built | unchanged |
 
-Until the trigger and gate changes ship, the current code can queue members who never paid and can
-order them by registration, not activation. Do not launch a production Team stream on the current
-rule.
+The trigger, the gate and the seed shipped in Phases 26C–26E on 2026-12-02. An installation that
+still holds a queue built by the old registration rule must be reset and reseeded — `php
+bin/harvest_queue_seed.php --legacy` names every such row, and the General Harvest arm refuses the
+queue rather than freezing it. Do not rewrite a `registration` row by hand.
 
 ---
 

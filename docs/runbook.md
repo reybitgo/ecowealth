@@ -137,8 +137,10 @@ same log, but the CLI is the scheduled path and the one whose exit code your cro
 ### Team Harvest go-live order (once, Phase 20C)
 
 Team Harvest is the **only** stream with no schedule: no month, no close job, no cron entry. Its one
-job is the go-live **seed**, and the order is the whole point of it — the registration hook is inert
+job is the go-live **seed**, and the order is the whole point of it — the activation hook is inert
 until the seed writes the baseline instant, so a deploy can never queue or pay anything by accident.
+Since Phase 26C/26D the only live trigger is a successful package activation: a free registration
+queues nobody, and the buyer and their sponsor are evaluated at approval (spec §3).
 
 > **No terminal?** The same seed is a button in Settings → Commissions → **Harvest go-live**
 > (`/admin/settings#harvest-go-live`), superadmin-only. It shows the same dry-run report before the
@@ -162,8 +164,11 @@ php bin\harvest_queue_seed.php --dry-run
 php bin\harvest_queue_seed.php
 exit 0
 
-# 4. Check the counters against a from-scratch recount. Must report 0 drift.
+# 4. Check the counters against a from-scratch recount and the activation gate.
+#    Must report 0 drift, 0 missing and 0 legacy.
 php bin\harvest_queue_seed.php --rebuild --dry-run
+exit 0
+php bin\harvest_queue_seed.php --legacy
 exit 0
 
 # 5. Only now turn the money on: /admin/settings -> Commissions ->
@@ -173,9 +178,14 @@ exit 0
 
 **Read the result.** Step 2 and step 3 print the same positions; `baseline_n` equals `teammates` on
 every row the seed wrote, and `team_harvest_ledger_since` holds the seed's timestamp. Step 4 says
-every counter equals a recount. `php bin\wallet_reconcile.php` is untouched by the whole sequence: the
-seed moves no money (levels complete at the baseline are recorded by the award engine as `baseline`
-rows and are never credited).
+every counter equals a recount and every position matches the activation gate. `php
+bin\wallet_reconcile.php` is untouched by the whole sequence: the seed moves no money (levels complete
+at the baseline are recorded by the award engine as `baseline` rows and are never credited).
+
+**If `--legacy` names rows** (`exit 1`), the queue was built by the old registration rule: its
+positions are registration order and some members never bought. It is not patchable. Reset the
+Harvest history and reseed in a maintenance window (spec §5.3); the General Harvest arm refuses the
+same queue with `legacy_gate` and writes nothing.
 
 **If the seed is run twice:** it refuses (`exit 1`, "already seeded … holds N position(s)"). That is
 not an error — positions are facts and are never renumbered. Use `--dry-run` to look again, or

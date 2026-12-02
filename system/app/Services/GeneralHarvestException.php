@@ -123,6 +123,42 @@ final class GeneralHarvestException extends RuntimeException
         );
     }
 
+    /**
+     * The queue was built by the old registration gate: arming it would freeze
+     * positions and a baseline the new rule never produced (Phase 26E).
+     *
+     * The old rows are not patchable in place — reset and reseed, then launch
+     * again (spec §5.3). `--legacy` prints the rows without writing anything.
+     *
+     * @param array<string, int> $reasons reason => count
+     */
+    public static function legacyGate(int $rows, array $reasons = []): self
+    {
+        $detail = '';
+
+        if ($reasons !== []) {
+            $parts = [];
+
+            foreach ($reasons as $reason => $count) {
+                $parts[] = $reason . ' ' . $count;
+            }
+
+            $detail = ' (' . implode(', ', $parts) . ')';
+        }
+
+        return new self(
+            sprintf(
+                'The Harvest queue holds %d position(s) that the activation gate would not write%s.'
+                    . ' An arm would freeze the old registration order and a wrong baseline as history, so nothing was written.'
+                    . ' Report them with bin/harvest_queue_seed.php --legacy, then reset and reseed the queue'
+                    . ' in a maintenance window (plan 26E, spec §5.3).',
+                $rows,
+                $detail
+            ),
+            'legacy_gate'
+        );
+    }
+
     /** Any other state violation (a row or a lock the arm cannot represent). */
     public static function state(string $message): self
     {

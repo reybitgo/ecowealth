@@ -456,7 +456,26 @@ function general_harvest_catchup_doctor(): array
         $paid['credited'] . ' credited · ' . $paid['baseline'] . ' baseline (before go-live, never paid)'
     );
 
-    /* 8. The reconcile verdict. */
+    /* 8. The queue predicate (Phase 26E): every position must be one the
+     *    activation gate would write, at the canonical instant. A legacy
+     *    queue is red until it is reset and reseeded. */
+    $legacy = [];
+
+    try {
+        $legacy = (new HarvestQueue())->legacyRows();
+        $check(
+            'legacy_gate',
+            'The activation gate',
+            $legacy === [],
+            $legacy === []
+                ? 'every position matches its member\'s activation instant'
+                : count($legacy) . ' legacy position(s) — run bin/harvest_queue_seed.php --legacy, then reset and reseed'
+        );
+    } catch (Throwable $e) {
+        $check('legacy_gate', 'The activation gate', false, 'could not read the queue predicate: ' . $e->getMessage());
+    }
+
+    /* 9. The reconcile verdict. */
     $reconcile = ['ok' => false, 'checks' => []];
 
     try {
@@ -491,6 +510,7 @@ function general_harvest_catchup_doctor(): array
         'enabled' => $enabled,
         'checks'  => $checks,
         'warnings'=> $warnings,
+        'legacy'  => $legacy,
         'reconcile' => $reconcile,
     ];
 }

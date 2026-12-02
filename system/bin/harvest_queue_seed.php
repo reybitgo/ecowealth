@@ -31,17 +31,25 @@ declare(strict_types=1);
  *  nothing unless `--apply` (which appends only, never renumbers — Rule
  *  10, §14.4).
  *
+ *  Phase 26E: the reconstruction uses the **same** predicate and instant as
+ *  the live activation hook — an active buyer with the gate's direct active
+ *  buyers, qualified at the later of the two first purchases (R8). A queue
+ *  built by the old registration rule is reported, never patched.
+ *
  *  Flags:
  *    --dry-run       compute and print everything, write nothing. Allowed
  *                    on a non-empty queue, where it also reports how the
  *                    would-be order differs from the positions assigned.
- *    --by-id         order by the member's own id instead of the third
- *                    direct's (created_at, id) — the fallback for
- *                    imported or backdated data.
+ *    --by-id         order by the member's own id instead of
+ *                    `(qualified_at, id)` — the fallback for imported or
+ *                    backdated data.
  *    --force         required to run on a non-empty queue; appends only
  *                    the missing members, after the existing positions.
- *    --rebuild       recount instead of seeding; reports drift, violations
- *                    and members that hold the gate but have no row.
+ *    --legacy        report the rows the old gate wrote; write nothing;
+ *                    exit 1 when any row is legacy.
+ *    --rebuild       recount instead of seeding; reports drift, violations,
+ *                    legacy rows and members that hold the gate but have
+ *                    no row.
  *    --apply         with --rebuild: repair the counters and append the
  *                    missing members (dry run otherwise).
  *    --json          machine-readable summary.
@@ -49,8 +57,8 @@ declare(strict_types=1);
  *    --help          this text.
  *
  *  Exit codes: 0 success / nothing to do; 1 refused (already seeded, a
- *  non-empty queue without --force, an invalid gate, drift found by a
- *  rebuild dry run); 2 environment (database unreachable, tables missing).
+ *  non-empty queue without --force, an invalid gate, drift or a legacy row
+ *  found); 2 environment (database unreachable, tables missing).
  * ============================================================== */
 
 $root = dirname(__DIR__);
@@ -67,7 +75,7 @@ date_default_timezone_set(APP_TIMEZONE);
  * -------------------------------------------------------------- */
 
 /**
- * @return array{dry-run:bool, by-id:bool, force:bool, rebuild:bool, apply:bool,
+ * @return array{dry-run:bool, by-id:bool, force:bool, legacy:bool, rebuild:bool, apply:bool,
  *               json:bool, quiet:bool, help:bool}
  */
 function harvest_seed_options(): array
@@ -76,6 +84,7 @@ function harvest_seed_options(): array
         'dry-run' => false,
         'by-id'   => false,
         'force'   => false,
+        'legacy'  => false,
         'rebuild' => false,
         'apply'   => false,
         'json'    => false,
@@ -83,7 +92,7 @@ function harvest_seed_options(): array
         'help'    => false,
     ];
 
-    $parsed = getopt('', ['dry-run', 'by-id', 'force', 'rebuild', 'apply', 'json', 'quiet', 'help']);
+    $parsed = getopt('', ['dry-run', 'by-id', 'force', 'legacy', 'rebuild', 'apply', 'json', 'quiet', 'help']);
 
     if (!is_array($parsed)) {
         return $options;
@@ -106,6 +115,7 @@ function harvest_seed_usage(): string
         '  --dry-run   compute and print everything; write nothing',
         '  --by-id     order by member id instead of the third direct\'s timestamp',
         '  --force     run on a non-empty queue; append only the missing members',
+        '  --legacy    report the rows the old registration gate wrote; write nothing',
         '  --rebuild   recount the counters instead of seeding',
         '  --apply     with --rebuild: repair the drift and append the missing members',
         '  --json      machine-readable summary',
@@ -117,16 +127,18 @@ function harvest_seed_usage(): string
         '  php bin/harvest_queue_seed.php --dry-run',
         '  php bin/harvest_queue_seed.php',
         '',
-        'It reconstructs the queue from the tree, records every member\'s',
-        'baseline and writes team_harvest_ledger_since, which is what makes the',
-        'registration hook live. It moves no money: levels already complete at',
+        'It reconstructs the queue from the approved activations and the direct',
+        'active buyers, records every member\'s baseline and writes',
+        'team_harvest_ledger_since, which is what makes the activation hook live.',
+        'It moves no money: levels already complete at',
         'the baseline are recorded by the award engine (Phase 20D) as',
         '`baseline` rows and are never paid (D-07).',
         '',
-        'The rebuild drill:',
+        'The rebuild and legacy drills:',
         '',
         '  php bin/harvest_queue_seed.php --rebuild            (report only)',
         '  php bin/harvest_queue_seed.php --rebuild --apply    (repair)',
+        '  php bin/harvest_queue_seed.php --legacy             (old-rule rows)',
     ]);
 }
 
@@ -162,18 +174,30 @@ function harvest_seed_emit(array $options, array $lines, array $payload): void
 /** @param array<string, mixed> $payload */
 function harvest_seed_summary_line(array $payload): string
 {
+    if (($payload['legacy'] ?? false) === true) {
+        return sprintf(
+            '[%s] legacy=%d old-rule row(s); %s',
+            ($payload['ok'] ?? false) === true ? 'OK   ' : 'CHECK',
+            (int) ($payload['count'] ?? 0),
+            ($payload['ok'] ?? false) === true
+                ? 'every position matches the activation gate'
+                : 'reset and reseed before arming'
+        );
+    }
+
     if (($payload['ok'] ?? false) !== true) {
         return '[FAIL ] ' . (string) ($payload['error'] ?? $payload['message'] ?? 'the job refused');
     }
 
     if (($payload['rebuild'] ?? false) === true) {
         return sprintf(
-            '[%s] rebuild queued=%d drift=%d violations=%d missing=%d repaired=%d appended=%d',
+            '[%s] rebuild queued=%d drift=%d violations=%d missing=%d legacy=%d repaired=%d appended=%d',
             ($payload['applied'] ?? false) === true ? 'OK   ' : 'CHECK',
             (int) ($payload['queued'] ?? 0),
             count((array) ($payload['drift'] ?? [])),
             count((array) ($payload['violations'] ?? [])),
             count((array) ($payload['missing'] ?? [])),
+            count((array) ($payload['legacy'] ?? [])),
             count((array) ($payload['repaired'] ?? [])),
             count((array) ($payload['appended'] ?? []))
         );
@@ -216,7 +240,7 @@ function harvest_seed_format(array $result): array
     $lines[] = '  gate:      ' . (int) $result['gate'] . ' direct member account(s)';
     $lines[] = '  order:     ' . ((string) $result['order'] === 'id'
         ? 'member id (--by-id)'
-        : 'qualified_at — the gate-th direct\'s created_at');
+        : 'qualified_at — the later first purchase');
     $lines[] = '  members:   ' . (int) $result['members'] . ' member(s) hold the gate';
     $lines[] = '  queued:    ' . (int) $result['queued'] . ' position(s) already assigned · '
         . (int) $result['skipped'] . ' candidate(s) skipped';
@@ -286,7 +310,7 @@ function harvest_seed_format(array $result): array
         $lines[] = 'Nothing was written. Run again without --dry-run to reconstruct the queue.';
     } else {
         $lines[] = '';
-        $lines[] = 'The registration hook is now live (team_harvest_ledger_since is set).';
+        $lines[] = 'The activation hook is now live (team_harvest_ledger_since is set).';
         $lines[] = 'The stream is still switched off: turn on Team Harvest in /admin/settings → Commissions.';
     }
 
@@ -336,6 +360,19 @@ function harvest_rebuild_format(array $result): array
     $missing = (array) ($result['missing'] ?? []);
     $lines[] = '  missing:   ' . count($missing) . ' member(s) hold the gate but have no position';
 
+    $legacy = (array) ($result['legacy'] ?? []);
+    $lines[] = '  legacy:    ' . count($legacy) . ' position(s) were written by the old registration gate';
+
+    foreach ($legacy as $row) {
+        $lines[] = sprintf(
+            '     #%-4d @%-20s %-14s %s',
+            (int) $row['position'],
+            (string) $row['username'],
+            (string) $row['reason'],
+            (string) $row['message']
+        );
+    }
+
     foreach ($missing as $row) {
         $lines[] = sprintf(
             '     @%-20s qualified %s  directs %d',
@@ -352,8 +389,40 @@ function harvest_rebuild_format(array $result): array
 
     $lines[] = '';
     $lines[] = ($result['ok'] ?? false) === true
-        ? 'Every counter equals a full recount: the queue is clean.'
-        : 'The queue is NOT clean — read the drift, violations and missing members above.';
+        ? 'Every counter equals a full recount and every position matches the activation gate: the queue is clean.'
+        : 'The queue is NOT clean — read the drift, violations, legacy rows and missing members above.';
+
+    return $lines;
+}
+
+/**
+ * The legacy-gate report: one line per old-rule row, with what the activation
+ * rule expected. Nothing is written.
+ *
+ * @param list<array<string, mixed>> $rows
+ * @return list<string>
+ */
+function harvest_legacy_format(array $rows): array
+{
+    $lines = ['EcoWealth Team Harvest legacy-gate report'];
+    $lines[] = '  database:  ' . DB_NAME . ' (' . DB_HOST . ')';
+    $lines[] = '  legacy:    ' . count($rows) . ' position(s) the old registration gate wrote';
+
+    foreach ($rows as $row) {
+        $lines[] = sprintf(
+            '     #%-4d @%-20s %-14s stored %s  expected %s',
+            (int) $row['position'],
+            (string) $row['username'],
+            (string) $row['reason'],
+            (string) $row['qualified_at'],
+            (string) ($row['expected'] ?? '—')
+        );
+    }
+
+    $lines[] = '';
+    $lines[] = $rows === []
+        ? 'Every position matches the activation gate; nothing to reset.'
+        : 'These rows cannot be patched in place: reset and reseed the queue before arming (spec §5.3).';
 
     return $lines;
 }
@@ -370,7 +439,12 @@ function harvest_seed_run(array $options): array
 {
     $engine = new HarvestQueue();
 
-    if ($options['rebuild']) {
+    if ($options['legacy']) {
+        $rows    = $engine->legacyRows();
+        $payload = ['ok' => $rows === [], 'legacy' => true, 'count' => count($rows), 'rows' => $rows];
+        $exit    = $rows === [] ? 0 : 1;
+        $lines   = harvest_legacy_format($rows);
+    } elseif ($options['rebuild']) {
         $result  = $engine->rebuild(!$options['apply'], $options['apply']);
         $payload = ['ok' => $result['ok'], 'rebuild' => true] + $result;
         $exit    = ($result['ok'] ?? false) === true ? 0 : 1;

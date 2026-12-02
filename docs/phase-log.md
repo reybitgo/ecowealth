@@ -9247,3 +9247,56 @@ gate (`tests/run.php`, the audit CLI 0/1, `build_install_sql --check`, `wallet_r
 ### Next
 
 26C + 26D + 26E in one release: the paid-activation fixtures, migration 029, the flip and the wiring in one commit, the registration unhook, and the seed/rebuild over `qualifies()`. 26B is the read-only baseline those three move.
+
+---
+
+## Phase 26C/26D/26E — the cutover release (activation trigger, unhook, seed)
+
+**Date:** 2026-12-02 · **Branch:** `feature/package-binary` · **Gate tags:** `p26c-trigger`, `p26d-unhook`, `p26e-seed` · **Status:** complete — one release, because 26C and 26D may never deploy apart.
+
+### Delivered
+
+| File | Change |
+|---|---|
+| `system/app/Models/HarvestQueue.php` | `SOURCE_ACTIVATION`; `qualifyOne()` is the one writer (lock, gate, instant, insert `activation`, ancestor walk, `uq_queue_user` race handling); `qualifySponsor()`/`qualifyMember()` are aliases; `seed()`/`missingCandidates()` read `qualifies()`/`qualificationInstant()`; `legacyRows()` reports `legacy_gate`, `counter_drift`, `orphan`; `rebuild()` returns the legacy list |
+| `system/app/Services/TeamHarvestService.php` | `onActivated(int $userId)`: evaluate the sponsor first, then the buyer, sharing `evaluateQualification()` with `onQualified()` |
+| `system/app/Services/ActivationService.php` | `complete()` runs the trigger after `PackageBinaryService::onActivation()` and before `markCommissionProcessed`; each appended position calls `onQueueChanged()` once; a later approval (upgrade) is not an eligibility event |
+| `system/app/Services/RegistrationService.php` | both Phase 20/21D hook calls removed; a free registration writes no queue row and settles nothing |
+| `system/app/Services/GeneralHarvestService.php` | `plan()` refuses `legacy_gate` before writing; `doctor()` reports `legacy_gate` and folds it into `ok` |
+| `system/app/Services/GeneralHarvestException.php` | `legacyGate()` names the count, `bin/harvest_queue_seed.php --legacy` and the reset |
+| `system/database/migrations/029_general_harvest_activation.sql` | guarded, in-place append of `'activation'` to `harvest_queue.source` |
+| `system/database/schema.sql`, `database/install.sql` | the ENUM and the generated bundle |
+| `system/bin/harvest_queue_seed.php` | `--legacy` (read-only, exit 1), rebuild's legacy summary, activation wording |
+| `system/bin/general_harvest_catchup.php` | the doctor's `legacy_gate` line and payload |
+| `system/tests/fixtures/harvest_money.php`, `harvest_gate.php` | paid activations by default; `oldGateQueue()`; explicit free accounts only where a case needs one |
+| `system/tests/Cases/HarvestQueueTest.php`, `GeneralHarvestTriggerTest.php` | the D-02 reversal, the paid sources, P26C-T10…T25 |
+| `system/tests/Cases/GeneralHarvestSeedTest.php` | P26E-T10…T15, including reset → new seed → arm on a scratch schema |
+| `system/tests/smoke.ps1` | P20G-T9/T10: a paid sponsor plus three code registrations queue once; a free registration queues nobody |
+| `system/README.md`, `docs/team-harvest.md`, `docs/runbook.md`, `docs/general-harvest.md`, `docs/phase-26-general-harvest-launch.md` | trigger, seed, legacy gate and the reset path |
+| this log | this row |
+
+### The release, in one paragraph
+
+A successful **first** activation approval is the only qualification event. Inside the activation transaction, `ActivationService::complete()` asks `TeamHarvestService::onActivated()` to evaluate the buyer's sponsor and then the buyer; each append is written by `HarvestQueue::qualifyOne()` with `source = 'activation'` and the canonical instant (the later of the member's first approved purchase and the third direct active buyer's first approved purchase). General Harvest settles once per appended position. Registration queues and settles nothing. A later approval (an upgrade) is not an eligibility event. The seed and the rebuild use the same predicate, and an old-rule queue is refused by `legacy_gate` rather than frozen as a baseline.
+
+### Verification
+
+- `php tests/run.php GeneralHarvestTrigger` — 7/7 (P26C-T14…T25, including the upgrade guard).
+- `php tests/run.php HarvestQueue` — 30/30 (the paid gate, the D-02 reversal, P26D-T4).
+- `php tests/run.php GeneralHarvestSeed` — 6/6 (T10…T15, including reset → new seed → arm at the new N₀).
+- `php tests/run.php GeneralHarvestGate` — 8/8; `GeneralHarvestBaseline` — 21/21; `GeneralHarvestEngine` — 34/34; `GeneralHarvestConfiguration` — 41/41; `GeneralHarvestAdminView` — 19/19; `GeneralHarvestMemberView` — 21/21; `GeneralHarvestFoundation` — 15/15; `TeamHarvestCatchup` — 6/6; `MigrationTest` — 29/29.
+- `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0; `php bin/harvest_queue_seed.php --rebuild` — 0 drift, 0 missing, 0 legacy.
+- `php bin/general_harvest_catchup.php --doctor` — the `legacy_gate` check is green; the job exits 1 only because the development board is deliberately unarmed before 26F (the pre-existing `armed` check).
+- `powershell -File tests/smoke.ps1` — **blocked before the Harvest cases.** The run aborts at P2-T5 (a null response) after the pre-existing P1-T9/P1-T2/P1-T6 and P2-T9/P2-T8 failures, so P20G-T9/T10 are parsed but not executed. The P20G path itself is covered end-to-end by `GeneralHarvestTrigger` (code, e-wallet and manual approvals).
+- `php tests/run.php` — 1923/1930. The four failures in that run that this release owns (P21D-T41/42/43, P21F-T11) were fixed afterwards and their groups rerun green (4/4 and 10/10); GeneralHarvestSeed T14 was added after the run and is green alone (6/6). The remaining three are the known pre-existing failures: P23D-T6 and the P19A-T3/P20A-T3 migration-vs-install equivalence.
+
+### Deviations
+
+- **Three commits, not five.** `HarvestQueue` carries both the 26C writer and the 26E reconstruction in one file, so the release landed as 26C (writer + fixtures + migration), 26D (unhook + smoke), and 26E (seed/rebuild/legacy + docs). 26C and 26D stay in one release, as the sequence requires.
+- **The upgrade guard.** `complete()` counts the member's earlier approved purchases and skips the trigger when this is not the first; otherwise an upgrade could queue a member the predicate pins to the first purchase. P26C-T10 covers it.
+- **The fixtures are real buyers now.** The P21 baseline fixtures (`grow()` in `tests/fixtures/general_harvest.php`, the scratch members in the baseline and catch-up tests) create approved purchases and reconstruct the counters the seed writes, so `legacyRows()` is not asked to accept fabricated free rows.
+- **Doctor exit.** The development database is unarmed by design; the legacy/queue checks are green, and 26F owns the armed state.
+
+### Next
+
+26F — the launch (seed → arm → enable, or install-time launch), then 26G (DOC-01) and 26H (copy, screens, QA pack, release).

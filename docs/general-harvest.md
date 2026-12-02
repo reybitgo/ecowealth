@@ -5,8 +5,11 @@ pools, counters and awards are separate; the Team side is in `docs/team-harvest.
 **Status:** this is the design and operating reference for the agreed business rules. The two go-live
 decisions are signed (26A, 2026-12-02): **D-26-1 = A** (only a superadmin arms) and **D-26-2 = C**
 (the installer arms a fresh board at `N₀ = 0`; an unarmed board is armed by its first enable, seed →
-arm → enable in one transaction). §5.1 is the signed launch contract, §5.2 is what exists today until
-26F ships, and §10 lists what the current code does and what still has to change.
+arm → enable in one transaction). The trigger, the gate and the seed shipped in 26B–26E (2026-12-02):
+a successful activation approval is the only qualification event, the seed and rebuild use the same
+predicate, and an old-rule queue is refused by `legacy_gate`. §5.1 is the signed launch contract, §5.2
+is the manual path until 26F ships, and §10 lists what the current code does and what still has to
+change (26F and 26H).
 **Audience:** owner/operator, admin, QA.
 **Related:** `docs/team-harvest.md` (the Team companion), `docs/harvest-go-live-analysis.md`
 (the decisions and the gap analysis), `docs/qa/phase-21-general-harvest.md` (the QA contract),
@@ -476,9 +479,12 @@ enable an unarmed board. Once 26F ships, the enable itself performs the launch (
 path remains for repair and for the CLI.
 
 ```bash
-# 1. Seed the queue (writes the marker; refuses if the queue is not empty)
+# 1. Seed the queue (writes the marker; refuses if the queue is not empty).
+#    The seed reads the activation gate: an active buyer with 3 direct active
+#    buyers, qualified at the later of the two first approved purchases.
 php bin/harvest_queue_seed.php --dry-run
 php bin/harvest_queue_seed.php
+php bin/harvest_queue_seed.php --legacy      # exit 1 if the old rule built it
 
 # 2. Arm the board (freezes the ladder, records N0, writes baseline rows)
 php bin/general_harvest_arm.php --dry-run
@@ -506,6 +512,8 @@ Arm preconditions (the arm refuses otherwise):
 - the queue is **seeded** (marker set);
 - the ladder is valid (all payable levels priced, total within the ceiling);
 - the queue is **gapless** (`COUNT(*) = MAX(id)`);
+- the queue has **no legacy row** (`legacyRows()`: an old-rule instant, a drifted counter or an
+  orphan), reported by `php bin/harvest_queue_seed.php --legacy` and by the doctor;
 - the depth is within 1–10.
 
 On a fresh install, step 1–2 is a no-op in money terms: `N₀ = 0`, no baseline rows. That is why the
@@ -528,6 +536,11 @@ again with the new gate. Plan the reset for a maintenance window; it is destruct
 history. 26A accepted this reset when it signed D-26-2 = C (2026-12-02): `credited` money stays in the
 wallets, every `baseline` row does not survive, and the audit's missing/extra/instant counts are read
 before anything moves.
+
+The code side of 26E (2026-12-02) makes this enforceable: `--legacy`, `--rebuild` and the arm report
+the rows an old-rule seed would have written (`legacy_gate`, `counter_drift`, `orphan`), and
+`GeneralHarvestService::plan()` refuses `legacy_gate` before it writes a baseline row. The doctor's
+`legacy_gate` check is red until the queue is reset and reseeded.
 
 ---
 

@@ -1538,13 +1538,19 @@ it. Three writers, and no others:
 
 | Writer | When | `source` |
 |---|---|---|
-| `qualifySponsor($sponsorId)` | inside `RegistrationService::register()`'s transaction, after the new user row exists | `registration` |
+| `qualifyOne($userId)` | inside `ActivationService::complete()`'s transaction: the buyer's sponsor first, then the buyer (Phase 26C) | `activation` |
 | `seed()` | once, at go-live, from `bin/harvest_queue_seed.php` | `seed` |
 | `rebuild(apply: true)` | the repair drill: appends a gate holder with no row (never before an existing position) | `repair` |
 
+A registration writes nothing (Phase 26D). `qualifySponsor($sponsorId)` and
+`qualifyMember($userId)` are named aliases of `qualifyOne()`: the same body, kept for Team Harvest
+and the tests. An old `registration` row is history — never rewritten by the trigger phase.
+
 ```php
 $queue = new HarvestQueue();
-$queue->qualifySponsor($sponsorId);   // ?int — the new position, or null
+$queue->qualifyOne($userId);          // ?int — the new position, or null
+$queue->qualifySponsor($sponsorId);   // the same body, a sponsor's name for it
+$queue->qualifyMember($userId);       // the same body, a buyer's name for it
 $queue->positionOf($userId);          // ?int
 $queue->teammatesOf($userId);         // int  — the stored counter n
 $queue->recount($userId);             // int  — the authoritative count (the proof)
@@ -1559,14 +1565,16 @@ $queue->rebuild($dryRun, $apply);
 
 The rules it owns:
 
-- **The gate** is `team_harvest_qualify_directs` (default 3) **direct `role = 'member'` accounts**.
-  Staff accounts never count, never qualify and are never queued — the company account included.
-  **Status is not read**: a pending, inactive or suspended direct counts exactly like an active one,
-  and a suspended member qualifies like any other.
+- **The gate** is `team_harvest_qualify_directs` (default 3) **direct active buyers** plus the
+  member's own approved purchase (spec §2–§3). Staff accounts never count, never qualify and are
+  never queued — the company account included. A free, pending or rejected account is not a buyer;
+  **suspension is not read**, so a paid suspended direct keeps counting and a suspended member keeps
+  their purchase.
 - **The hook is inert until the queue is seeded.** An empty `team_harvest_ledger_since` makes
-  `qualifySponsor()` return `null` before it reads anything: deploy → seed → live (D-04).
-- **`qualified_at` is the qualification instant**: the gate-th direct's `created_at`, on the live path
-  and in the reconstruction alike, so the two can never disagree.
+  `qualifyOne()` return `null` before it reads anything: deploy → seed → live (D-04).
+- **`qualified_at` is the qualification instant**: the later of the member's first approved purchase
+  and the gate-th direct active buyer's first approved purchase, on the live path and in the
+  reconstruction alike, so the two can never disagree (R4, R8).
 - **The counter is maintained and proved.** Each qualification moves every queued ancestor by one
   (`teammates = teammates + 1`, one statement), at any depth and with no ten-level cap;
   `recount()` computes the definition from the tree and `rebuild()` reports any disagreement. A
@@ -1577,8 +1585,10 @@ The rules it owns:
   level `L` holds `3^L` slots and starts at `(3^L − 3)/2`; `placed_under(r)` is `you` for the first
   three slots and `teammate[r/3 − 1]` after that.
 
-`qualifySponsor()` runs inside the registration's transaction: a registration that cannot record its
-qualification rolls back rather than leaving an unrecorded position behind.
+`qualifyOne()` runs inside the activation's transaction: an activation that cannot record its
+qualification (or its Harvest money) rolls back rather than leaving an unrecorded position behind.
+`ActivationService::complete()` calls the sponsor first, then the buyer, and settles General Harvest
+once per appended position (Phase 26C/26D).
 
 ### The seed job (20C)
 
@@ -1591,18 +1601,26 @@ php bin/harvest_queue_seed.php --dry-run     # preview: positions, order, baseli
 php bin/harvest_queue_seed.php               # reconstruct (refused on a non-empty queue)
 php bin/harvest_queue_seed.php --by-id       # order by member id (imported/backdated data)
 php bin/harvest_queue_seed.php --force       # append only the members that are missing
-php bin/harvest_queue_seed.php --rebuild     # report counter drift (writes nothing)
+php bin/harvest_queue_seed.php --rebuild     # report drift, legacy rows and missing members
 php bin/harvest_queue_seed.php --rebuild --apply   # repair the counters
+php bin/harvest_queue_seed.php --legacy      # old-rule rows, read-only, exit 1 when any
 ```
 
 Windows: `bin\harvest_queue_seed.cmd` takes the same flags. Exit codes: **0** success / nothing to do,
 **1** refused (already seeded, a non-empty queue without `--force`, an invalid gate, drift found by a
 rebuild dry run), **2** environment (database unreachable, tables missing).
 
-The order is deterministic — the gate-th direct's `(created_at, id)`, or the member's own id with
-`--by-id` — and every run is audited (`harvest.seed`, `harvest.queue.repair`). The dry run prints the
-order and **what the baseline excludes**: the levels already complete at that instant, with their
-amount, because those levels are recorded as `baseline` rows and are never credited (D-07).
+The order is deterministic — `(qualified_at, id)`, the same instant the activation hook writes, or
+the member's own id with `--by-id` — and every run is audited (`harvest.seed`,
+`harvest.queue.repair`). The dry run prints the order and **what the baseline excludes**: the levels
+already complete at that instant, with their amount, because those levels are recorded as `baseline`
+rows and are never credited (D-07).
+
+The seed and the rebuild read the canonical predicate (`qualifies()` /
+`qualificationInstant()`), never a second definition of the gate. `--legacy`, `--rebuild` and the arm
+all report a queue built by the old registration rule with a reason (`legacy_gate`, `counter_drift`,
+`orphan`); the arm refuses it rather than freezing the wrong baseline. Reset and reseed, never patch
+(Phase 26E, spec §5.3).
 
 **Go-live order**: [`docs/runbook.md`](docs/runbook.md) §*Team Harvest go-live order* is the one place
 the sequence is written; this section only describes the job it uses. The seed moves no money.
@@ -1624,7 +1642,8 @@ for L = 1 .. team_harvest_max_levels:
 
 ```php
 $engine = new TeamHarvestService();
-$engine->onQualified($sponsorId);     // the registration hook: qualify, then evaluate every moved member
+$engine->onActivated($userId);        // the activation hook: sponsor first, then buyer, each evaluated
+$engine->onQualified($sponsorId);     // the sponsor-only form, kept for Team Harvest's callers
 $engine->evaluate([$userId]);         // {off, paid, baseline, written, amount, members, skipped, levels}
 $engine->evaluateAll(500);            // every queued member, 500 per batch/transaction
 $engine->statusFor($userId);          // the card payload: position, ten levels, next, paid/baseline, open
@@ -1639,7 +1658,7 @@ $engine->reconcile();                 // the finance check (below)
   wallet's own `(user_id, ref_type, ref_id, type)` anchor.
 - **Atomic with its credit** (§14.7): the award row is written first (its id is the wallet `ref_id`),
   the credit follows, and the link is set in the same transaction. A failure propagates — the engine
-  never swallows an error to keep a registration going.
+  never swallows an error to keep an activation going.
 - **The baseline is honoured twice** (`threshold > baseline_n` and the stored `baseline` row). A level
   complete at go-live is recorded with its amount and `ledger_id NULL`, and is **never** credited.
 - **The amount is snapshotted** (`amount`, `threshold_n`, `n_at_award`); editing the ladder prices only
@@ -1647,7 +1666,7 @@ $engine->reconcile();                 // the finance check (below)
 - **The stream off writes nothing** and the queue keeps growing (D-09); an **unseeded** queue is a hard
   refusal (`TeamHarvestException::unseeded()`).
 - **Recipients are sorted ascending** before any wallet lock, and the counter has already moved, so two
-  registrations sharing ancestors cannot deadlock (§14.8).
+  activations sharing ancestors cannot deadlock (§14.8).
 - **No purchase, rank, status or month is read.** A suspended member still earns (withdrawal is the
   existing payout rule); a staff account is never queued and never paid.
 
@@ -1961,7 +1980,7 @@ the next position or the catch-up run. For each level `L` it pays every complete
 is not a baseline block, not above `max_levels`, and not unpriced — writing `status = 'credited'`
 plus one withdrawable wallet credit (`ref_type = 'general_harvest'`, `ref_id` = the award id) in the
 same transaction. The inline hook `(new GeneralHarvestService($this->pdo))->onQueueChanged()` runs
-inside the registration transaction, exactly one position per append (D-09). `settleAll(int $batch =
+inside the activation transaction, exactly one call per appended position (D-09, Phase 26C). `settleAll(int $batch =
 500)` bounds the catch-up; `reconcile()` proves `Σ credited = boardTotal(settled_n) − boardTotal(baseline_n)`
 against the ledger and the wallet; `doctor()` reports clock, tables, gaplessness, the frontier and the
 reconcile verdict. `statusFor(int $userId)` returns a node's position, its ten blocks with fill and
@@ -2018,7 +2037,8 @@ Six scheduled jobs, each with a CLI runner, a guarded URL entry and a Windows la
 | Royalty month close (monthly rank-gated bonus) | `bin/royalty_month_close.php` | `/system/cron/royalty_month_close.php` | `bin/royalty_month_close.cmd` |
 
 **General Harvest adds no scheduled job.** Its engine settles one position inline on every queue
-append (`RegistrationService::onQueueChanged()`, inside the registration transaction), and its
+append (`ActivationService::complete()` → `GeneralHarvestService::onQueueChanged()`, inside the
+activation transaction), and its
 backlog is cleared by the on-demand `bin/general_harvest_catchup.php` (CLI / `.cmd`, its own lock,
 `--dry-run`, `--doctor`, `--limit`, `--member`, `--json`). There is nothing to aggregate on a
 schedule: a block completes when the queue reaches a position, and the amount is fixed (D-08).

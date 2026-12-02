@@ -600,13 +600,14 @@ final class GeneralHarvestService
     }
 
     /**
-     * The registration hook (§14.1): settle exactly one position inside
-     * the caller's transaction, after Phase 20's qualification call.
+     * The activation hook (§14.1): settle exactly one position inside the
+     * caller's transaction, after the qualification that appended it
+     * (Phase 26C; one call per appended position).
      *
      * Structural anomalies (`not gapless`, `queue shrank`, `ledger ahead`)
      * are caught, logged as `general_harvest.anomaly` and returned as
-     * `state`, so the registration succeeds and no money moves
-     * (§14.7 Rule 5). Money failures propagate and roll the registration
+     * `state`, so the activation succeeds and no money moves
+     * (§14.7 Rule 5). Money failures propagate and roll the activation
      * back (§14.7 Rule 2).
      *
      * @return array<string, mixed> the settle result, or `{state: 'anomaly', ...}`
@@ -1348,6 +1349,7 @@ final class GeneralHarvestService
         $backlog  = $this->backlog();
         $open     = $this->openLiability();
         $reconcile = $this->reconcile();
+        $legacy    = (new HarvestQueue($this->pdo))->legacyRows();
 
         return [
             'queue_n'     => (int) $queue['n'],
@@ -1364,8 +1366,9 @@ final class GeneralHarvestService
             'frontier'    => array_values($frontier),
             'paid'        => GeneralHarvestAward::countByStatus($this->pdo),
             'baseline'    => $this->excluded(),
+            'legacy'      => $legacy,
             'reconcile'   => $reconcile,
-            'ok'          => $reconcile['ok'] && $queue['gapless'] && $backlog['armed'],
+            'ok'          => $reconcile['ok'] && $queue['gapless'] && $backlog['armed'] && $legacy === [],
         ];
     }
 
@@ -1733,6 +1736,23 @@ final class GeneralHarvestService
 
         if (!$queue['gapless']) {
             throw GeneralHarvestException::notGapless($queue['n'], $queue['max_id']);
+        }
+
+        /* Phase 26E: an old-rule queue is not a history an arm may freeze.
+         * It is reported, never patched: the positions and the baseline it
+         * would write are the wrong ones (spec §5.3). A dry run refuses in
+         * exactly the same place, so the card and the CLI cannot disagree. */
+        $legacy = (new HarvestQueue($this->pdo))->legacyRows();
+
+        if ($legacy !== []) {
+            $reasons = [];
+
+            foreach ($legacy as $row) {
+                $reason          = (string) ($row['reason'] ?? 'legacy_gate');
+                $reasons[$reason] = ($reasons[$reason] ?? 0) + 1;
+            }
+
+            throw GeneralHarvestException::legacyGate(count($legacy), $reasons);
         }
 
         $n            = $queue['n'];
