@@ -1,0 +1,13 @@
+EcoWealth General Harvest — gate audit (read only; nothing is written)
+  database:   ecowealth_sneat
+  gate:       3 direct active buyer(s) per member
+  rule:       an active buyer with 3 or more direct active buyers
+
+  queue:      0 position(s)
+  marker:     not seeded — the live hook is inert, so nobody is queued (Rule 2)
+
+  members:    3 account(s) · 0 active buyer(s) · 0 would qualify
+  difference: 0 missing · 0 extra · 0 instant
+
+The queue matches the rule: every position is held by a member the new
+gate would queue, at the instant it would record, and nobody is missing.

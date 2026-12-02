@@ -203,6 +203,163 @@ final class HarvestQueue
         return $this->baseline() !== null;
     }
 
+    /* ==========================================================
+     *  The gate (plan Phase 26B, spec §2–§3) — read only
+     *
+     *  One canonical definition of "active buyer", "active direct"
+     *  and the qualification instant, so the live hook, the seed, the
+     *  rebuild, the audit CLI and the tests can never disagree about
+     *  what the gate means (R8, plan §1.6).
+     *
+     *  Nothing here is wired into a live path: Phase 26C moves the
+     *  trigger to the activation and Phase 26E rewrites the seed over
+     *  these methods. Until then they are read by the audit only.
+     * ========================================================== */
+
+    /**
+     * The active-buyer proof, in one place (plan P26B-T1).
+     *
+     * A member is an active buyer when they are an ordinary member,
+     * the package was applied (`package_id`, `activated_at`) and an
+     * approved activation carries that package (spec §2).
+     *
+     * `member_status` is not read on purpose: a paid member who is
+     * later suspended keeps the purchase, the position and the direct
+     * count (spec §2.2, R5), so suspension can never erase money.
+     *
+     * Aliased `u`, so every reader reuses the same clause.
+     */
+    private const ACTIVE_BUYER = "u.role = 'member'
+           AND u.activated_at IS NOT NULL
+           AND u.package_id IS NOT NULL
+           AND EXISTS (SELECT 1 FROM activations a
+                        WHERE a.user_id = u.id
+                          AND a.status = 'approved'
+                          AND a.package_id IS NOT NULL)";
+
+    /**
+     * Is this member an **active buyer**? Pure read (plan P26B-T1).
+     *
+     * Staff, the company account and a free `standard` registration
+     * are never buyers; a pending or rejected activation is not one
+     * either.
+     */
+    public function isActiveBuyer(int $userId): bool
+    {
+        if ($userId <= 0) {
+            return false;
+        }
+
+        $statement = $this->pdo->prepare(
+            'SELECT 1 FROM users u WHERE u.id = ? AND ' . self::ACTIVE_BUYER . ' LIMIT 1'
+        );
+        $statement->execute([$userId]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    /**
+     * The member's **direct active buyers**, earliest activation first
+     * (plan P26B-T4, spec §3.1).
+     *
+     * The gate-th entry of this list is the instant the member became
+     * qualified. Only the direct's own purchase counts — never the
+     * member's, never a downline member, never an account with no
+     * package.
+     *
+     * @return list<array{user_id:int, username:string, activated_at:string}>
+     */
+    public function activeDirects(int $userId): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        $statement = $this->pdo->prepare(
+            'SELECT u.id, u.username, u.activated_at
+               FROM users u
+              WHERE u.sponsor_id = ?
+                AND ' . self::ACTIVE_BUYER . '
+              ORDER BY u.activated_at, u.id'
+        );
+        $statement->execute([$userId]);
+
+        $directs = [];
+
+        foreach ($statement->fetchAll() as $row) {
+            $directs[] = [
+                'user_id'      => (int) $row['id'],
+                'username'     => (string) $row['username'],
+                'activated_at' => (string) $row['activated_at'],
+            ];
+        }
+
+        return $directs;
+    }
+
+    /** The gate: how many direct active buyers a member needs (1 … 10). */
+    public function gateCount(): int
+    {
+        return TeamHarvestLevel::qualifyDirects();
+    }
+
+    /**
+     * The **qualification instant**: the later of the member's own
+     * activation and their gate-th direct active buyer's activation
+     * (spec §3.3, plan R4). Null while the member does not qualify.
+     *
+     * It is a stored DATETIME value, never a computed date — the seed
+     * and the live path compare it to `harvest_queue.qualified_at`
+     * verbatim, so a reconstructed row and a live row can never
+     * disagree about *when* (R8).
+     */
+    public function qualificationInstant(int $userId): ?string
+    {
+        if ($userId <= 0 || !$this->isActiveBuyer($userId)) {
+            return null;
+        }
+
+        $gate    = $this->gateCount();
+        $directs = $this->activeDirects($userId);
+
+        if ($gate < 1 || count($directs) < $gate) {
+            return null;
+        }
+
+        $statement = $this->pdo->prepare('SELECT activated_at FROM users WHERE id = ? LIMIT 1');
+        $statement->execute([$userId]);
+        $own = $statement->fetchColumn();
+
+        if ($own === false || $own === null) {
+            return null;
+        }
+
+        $own    = (string) $own;
+        $direct = $directs[$gate - 1]['activated_at'];
+        $mine   = strtotime($own);
+        $theirs = strtotime($direct);
+
+        /* Both columns share one format; parse them so the answer is
+         * an instant, not a string order, and fall back to the raw
+         * comparison only if a value is malformed. */
+        if ($mine === false || $theirs === false) {
+            return max($own, $direct);
+        }
+
+        return $theirs > $mine ? $direct : $own;
+    }
+
+    /**
+     * Does this member hold the gate right now (plan P26B-T6)?
+     *
+     * Read only: the live trigger moves in 26C, and this method never
+     * queues anybody by itself.
+     */
+    public function qualifies(int $userId): bool
+    {
+        return $this->qualificationInstant($userId) !== null;
+    }
+
     /**
      * The queue's shape, for the seed output and the settings card
      * (§14.2). `positions` is the highest position ever assigned;

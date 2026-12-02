@@ -1,0 +1,19 @@
+EcoWealth General Harvest — gate audit (read only; nothing is written)
+  database:   ecowealth_sneat_test
+  gate:       3 direct active buyer(s) per member
+  rule:       an active buyer with 3 or more direct active buyers
+
+  queue:      2 position(s) · highest #2
+  marker:     2026-01-01 00:00:00 (team_harvest_ledger_since)
+
+  members:    19 account(s) · 11 active buyer(s) · 2 would qualify
+  difference: 1 missing · 1 extra · 1 instant
+
+The queue does NOT match the rule (spec §3). Nothing was changed:
+  verdict  pos    user                buyer directs instant             stored              note
+  missing  -      @qa26_c             yes   3       2026-07-20 09:00:00 -                   would qualify, no position
+  extra    #2     @qa26_b             yes   2       -                   2026-01-15 09:00:00 below the gate
+  instant  #1     @qa26_a             yes   3       2026-06-01 09:00:00 2026-05-01 00:00:00 recorded instant differs
+
+On an unarmed installation the fix is the reset + seed + launch (plan §11);
+do not patch the queue, and never renumber a position.
