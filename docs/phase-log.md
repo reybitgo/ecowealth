@@ -9292,7 +9292,7 @@ A successful **first** activation approval is the only qualification event. Insi
 
 ### Deviations
 
-- **Three commits, not five.** `HarvestQueue` carries both the 26C writer and the 26E reconstruction in one file, so the release landed as 26C (writer + fixtures + migration), 26D (unhook + smoke), and 26E (seed/rebuild/legacy + docs). 26C and 26D stay in one release, as the sequence requires.
+- **Two commits, not five.** `HarvestQueue` carries both the 26C writer and the 26E reconstruction in one file, and the tests cannot stay green with 26C's trigger beside 26D's registration hook. The release therefore landed as one commit for **26C + 26D** (writer, fixtures, migration, unhook, smoke) and one for **26E** (seed/rebuild/legacy, doctor, docs); 26C and 26D stay in one release, as the sequence requires. Tags: `p26c-trigger` and `p26d-unhook` on the first, `p26e-seed` on the second.
 - **The upgrade guard.** `complete()` counts the member's earlier approved purchases and skips the trigger when this is not the first; otherwise an upgrade could queue a member the predicate pins to the first purchase. P26C-T10 covers it.
 - **The fixtures are real buyers now.** The P21 baseline fixtures (`grow()` in `tests/fixtures/general_harvest.php`, the scratch members in the baseline and catch-up tests) create approved purchases and reconstruct the counters the seed writes, so `legacyRows()` is not asked to accept fabricated free rows.
 - **Doctor exit.** The development database is unarmed by design; the legacy/queue checks are green, and 26F owns the armed state.
