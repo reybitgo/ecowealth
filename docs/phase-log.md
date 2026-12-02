@@ -9204,3 +9204,46 @@ copy; an unreachable database (`ECO_DB_NAME` → a missing schema) exit 2; `--su
 surface and fixture helpers, `GeneralHarvestGateTest` (T10–T15) and the analysis doc, then the exit
 gate (`tests/run.php`, the audit CLI 0/1, `build_install_sql --check`, `wallet_reconcile`) and the tag
 `p26b-predicate`.
+
+---
+
+## Phase 26B — the predicate (inert, deployable)
+
+**Date:** 2026-12-02 · **Branch:** `feature/package-binary` (not `p26b-predicate`) · **Gate tag:** `p26b-predicate` · **Status:** complete — the predicate and the audit are in the tree; no live path reads them yet.
+
+### Delivered
+
+| File | Change |
+|---|---|
+| `system/app/Models/HarvestQueue.php` | `isActiveBuyer()`/`activeDirects()`/`qualificationInstant()`/`qualifies()`/`gateCount()` (landed inert in R0, `faa262a`); the instant and the direct list are pinned to the **first approved purchase** (`MIN(activations.reviewed_at)`), so an upgrade cannot move them (P26B-T15) |
+| `system/tests/fixtures/harvest_gate.php` | the Appendix A helpers: `activeBuyer` (`test_active_buyer`), `directs` (`test_directs`), `paidLate`, `suspendedBuyer`, the queue row and the clean tree |
+| `system/tests/Cases/GeneralHarvestGateTest.php` | P26B-T10…T17, eight cases |
+| `docs/harvest-go-live-analysis.md` | §2.4 — the measurement, the observed counts, the proof reconciliation and the first-purchase rule; §11's index |
+| `docs/qa/evidence/phase-26/predicate-reconcile.md` (new) and `audit/*-p26b-*`, `audit/predicate-reconcile-2026-12-02.json` | the evidence |
+| `docs/phase-26-general-harvest-launch.md` | header status: 26B complete |
+| this log | this row |
+
+### Decisions recorded by the predicate
+
+1. **The approved activation is the proof.** The reconciliation found four demo rows with `package_id` and `activated_at` but no activation; they are not buyers (spec §2). No column is added, no row is edited.
+2. **Suspension changes nothing.** `Member::setStatus()` writes only `member_status`/`is_active`; a suspended buyer keeps `isActiveBuyer() = true` and remains a countable direct. No `harvest_buyers` column, no extra join (P26B-T3).
+3. **The instant is the first purchase.** `complete()` moves `users.activated_at` on every completion; the predicate reads `MIN(activations.reviewed_at)` over approved activations, with the column as the fallback when no approval timestamp exists. The gate-th direct is chosen by the same instant.
+
+### Verification
+
+- `php tests/run.php` — 1914/1917. The three failures are the known pre-existing ones and reproduce on `HEAD` without this phase's predicate change: `P23D-T6` (member-panel label), `P19A-T3` and `P20A-T3` (migration-vs-install schema equivalence). No new failure.
+- `php tests/run.php GeneralHarvestGate` — 8/8.
+- `php bin/harvest_gate_audit.php` — exit 0 (development, 3 accounts / 0 buyers / 0 positions); exit 0 on the fixture baseline (7 / 0 / 0). Two `--json` runs byte-identical; `--help` exit 0; an unreachable database exit 2.
+- `php bin/build_install_sql.php --check` — exit 0 (no bundle change).
+- `php bin/wallet_reconcile.php` — exit 0 (all nine streams reconcile).
+- `git diff` — no migration, route, view or schema (`P26B-T17`).
+
+### Deviations
+
+- **R0 carried the predicate methods.** The audit CLI commit (`faa262a`) also added `isActiveBuyer`/`activeDirects`/`qualificationInstant`/`qualifies`/`gateCount`. 26B adds the fixtures, the acceptance tests and the first-purchase refinement instead of re-adding the methods; the sequence's first two commits collapse into that refinement.
+- **Fixtures live in `harvest_gate.php`, not `harvest_money.php`.** P26C-T11 names the money fixture file; 26B's helpers are a gate fixture so 26C can rewire the existing Harvest tests to paid activations without inheriting this file's direct-write rows. `harvest_money.php` is untouched.
+- **The branch.** The sequence puts 26B on `p26b-predicate`; it lands on `feature/package-binary` beside 26A, like R0. The tag is the boundary.
+
+### Next
+
+26C + 26D + 26E in one release: the paid-activation fixtures, migration 029, the flip and the wiring in one commit, the registration unhook, and the seed/rebuild over `qualifies()`. 26B is the read-only baseline those three move.

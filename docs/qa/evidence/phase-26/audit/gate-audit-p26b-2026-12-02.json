@@ -1,0 +1,68 @@
+{
+    "ok": true,
+    "read_only": true,
+    "phase": "26B",
+    "database": "ecowealth_sneat",
+    "gate": 3,
+    "queue": {
+        "queued": 0,
+        "positions": 0,
+        "next": 1,
+        "seeded": false,
+        "baseline": null
+    },
+    "counts": {
+        "members": 3,
+        "buyers": 0,
+        "would_queue": 0,
+        "queued": 0,
+        "missing": 0,
+        "extra": 0,
+        "instant": 0,
+        "ok": 3
+    },
+    "limit": 500,
+    "truncated": false,
+    "members": [
+        {
+            "user_id": 1,
+            "username": "admin",
+            "role": "admin",
+            "buyer": false,
+            "directs": 0,
+            "instant": null,
+            "queued": false,
+            "position": null,
+            "stored": null,
+            "verdict": "ok",
+            "reason": ""
+        },
+        {
+            "user_id": 2,
+            "username": "superadmin",
+            "role": "superadmin",
+            "buyer": false,
+            "directs": 0,
+            "instant": null,
+            "queued": false,
+            "position": null,
+            "stored": null,
+            "verdict": "ok",
+            "reason": ""
+        },
+        {
+            "user_id": 1271,
+            "username": "admin_f4ae3a24",
+            "role": "admin",
+            "buyer": false,
+            "directs": 0,
+            "instant": null,
+            "queued": false,
+            "position": null,
+            "stored": null,
+            "verdict": "ok",
+            "reason": ""
+        }
+    ],
+    "exit": 0
+}

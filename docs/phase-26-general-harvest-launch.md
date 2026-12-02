@@ -1,6 +1,6 @@
 # EcoWealth — Phase 26 implementation plan: the General Harvest gate, the activation trigger and the launch
 
-**Status:** plan — **26A signed 2026-12-02** (D-26-1 = A, D-26-2 = C; §18). 26B–26H are not started.
+**Status:** plan — **26A signed 2026-12-02** (D-26-1 = A, D-26-2 = C; §18). **26B complete** (the predicate and the audit CLI, inert; tag `p26b-predicate`). 26C–26H are not started.
 The first release after 26A is R2 (26B, inert); the release order is
 [`phase-26-implementation-sequence.md`](phase-26-implementation-sequence.md).
 **Date:** 2026-12-02.

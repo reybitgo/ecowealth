@@ -185,6 +185,51 @@ Two derived rules follow from these:
 - `settled_n` is a **position count**, not a money count. It starts at `N₀` and advances as the
   board settles.
 
+### 2.4 The measurement: `bin/harvest_gate_audit.php` (read-only)
+
+26B puts the spec's rule in one place — `HarvestQueue::isActiveBuyer()`, `activeDirects()`,
+`qualificationInstant()` and `qualifies()` — and ships the audit that prints what the rule would do
+before any live path reads it. The audit is a read: no queue row, counter, award, wallet movement or
+lock a live path waits on.
+
+Per member it prints: active buyer (yes/no), direct active buyers, the qualification instant, whether
+a position is held, and whether the new rule would queue them. Then it prints the **difference**:
+
+| Verdict | Meaning |
+|---|---|
+| `missing` | would qualify under the rule and holds no position |
+| `extra` | holds a position and would not qualify (not a buyer, or below the gate, or not a member) |
+| `instant` | holds a position and qualifies, but `qualified_at` is not the qualification instant |
+
+Exit codes: `0` no difference, `1` a difference, `2` environment (an unreachable database or missing
+tables). Two runs against the same data are byte-identical and sorted by member id.
+
+Recorded evidence (`docs/qa/evidence/phase-26/audit/`):
+
+| Copy | Accounts | Active buyers | Would qualify | Queued | Difference | Exit |
+|---|---|---|---|---|---|---|
+| Development (`ecowealth_sneat`), 26A | 3 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
+| Fixture copy (`ecowealth_sneat_test`), 26A | 19 | 11 | 2 | 2 | 1 missing / 1 extra / 1 instant | 1 |
+| Development, 26B | 3 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
+| Fixture copy, 26B (seeded baseline) | 7 | 0 | 0 | 0 | 0 / 0 / 0 | 0 |
+
+The 26A difference is why D-26-2 = C rather than A or B: a fixture queue can be off in all three
+ways, and only a fresh board (`N₀ = 0`) or a reset-then-arm makes it true. The 26B reconciliation of
+the two buyer proofs (`predicate-reconcile-2026-12-02.json`) found the four paid demo rows carry
+`package_id` and `activated_at` with **no** approved activation: the column proof alone would count
+them as buyers, the activation proof does not. Spec §2 settles it in favour of the approved
+activation, which is what the predicate and the audit read. `member_status` is never consulted — the
+suspend path writes only `member_status` and `is_active` — so a suspended buyer still counts.
+
+The qualification instant is the **first** approved purchase, not `users.activated_at` alone.
+`ActivationService::complete()` rewrites that column on every completion, so an upgrade would
+otherwise move the instant; an upgrade is not an eligibility event (P26B-T15). `activeDirects()`
+orders by the same first purchase, so the gate-th direct is the third buyer by purchase, not by a
+later upgrade.
+
+Run the audit before a decision, after 26E and at go-live. It is not a repair tool: positions are
+never renumbered or moved by 26B.
+
 ---
 
 ## 3. Why the seed exists
@@ -468,6 +513,7 @@ reset opt-in, member-delete policy) and then Step 0.
 | Activation approval (sets `package_id`, `member_status`, `activated_at`) | `system/app/Services/ActivationService.php` (the approval `UPDATE`, then the commission/binary hooks) |
 | Activation schema (`status`, `reviewed_at`) | `system/database/schema.sql` → `activations` |
 | Queue, gate, recount, seed, rebuild | `system/app/Models/HarvestQueue.php` |
+| Gate audit (read-only, `--json`/`--summary`/`--limit`) | `system/bin/harvest_gate_audit.php`; evidence in `docs/qa/evidence/phase-26/audit/` |
 | Seed job | `system/bin/harvest_queue_seed.php`, `HarvestQueue::seed()` |
 | Arm, refusals, plan, settle | `system/app/Services/GeneralHarvestService.php` |
 | Board arithmetic (`paid`, `qFor`, `boardTotal`) | `system/app/Models/GeneralHarvestLevel.php` |
