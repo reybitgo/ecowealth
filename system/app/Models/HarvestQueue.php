@@ -238,6 +238,22 @@ final class HarvestQueue
                           AND a.package_id IS NOT NULL)";
 
     /**
+     * The member's **first approved purchase** — the activation that made
+     * them an active buyer (spec §2, plan P26B-T15).
+     *
+     * `users.activated_at` is the denormalised copy `ActivationService::
+     * complete()` writes, but it rewrites that copy on **every** completion,
+     * so a later activation (an upgrade) would move it. An upgrade is not an
+     * eligibility event, so the instant is pinned to the first approval.
+     * Aliased `u`, like ACTIVE_BUYER.
+     */
+    private const FIRST_PURCHASE = "(SELECT MIN(a.reviewed_at)
+                                       FROM activations a
+                                      WHERE a.user_id = u.id
+                                        AND a.status = 'approved'
+                                        AND a.package_id IS NOT NULL)";
+
+    /**
      * Is this member an **active buyer**? Pure read (plan P26B-T1).
      *
      * Staff, the company account and a free `standard` registration
@@ -259,13 +275,15 @@ final class HarvestQueue
     }
 
     /**
-     * The member's **direct active buyers**, earliest activation first
+     * The member's **direct active buyers**, earliest purchase first
      * (plan P26B-T4, spec §3.1).
      *
      * The gate-th entry of this list is the instant the member became
      * qualified. Only the direct's own purchase counts — never the
      * member's, never a downline member, never an account with no
-     * package.
+     * package. Each entry's `activated_at` is that direct's **first**
+     * approved purchase, so a later upgrade can neither reorder the
+     * list nor move the gate-th instant (P26B-T15).
      *
      * @return list<array{user_id:int, username:string, activated_at:string}>
      */
@@ -276,11 +294,12 @@ final class HarvestQueue
         }
 
         $statement = $this->pdo->prepare(
-            'SELECT u.id, u.username, u.activated_at
+            'SELECT u.id, u.username,
+                    COALESCE(' . self::FIRST_PURCHASE . ', u.activated_at) AS purchased_at
                FROM users u
               WHERE u.sponsor_id = ?
                 AND ' . self::ACTIVE_BUYER . '
-              ORDER BY u.activated_at, u.id'
+              ORDER BY purchased_at, u.id'
         );
         $statement->execute([$userId]);
 
@@ -290,7 +309,7 @@ final class HarvestQueue
             $directs[] = [
                 'user_id'      => (int) $row['id'],
                 'username'     => (string) $row['username'],
-                'activated_at' => (string) $row['activated_at'],
+                'activated_at' => (string) $row['purchased_at'],
             ];
         }
 
@@ -304,9 +323,13 @@ final class HarvestQueue
     }
 
     /**
-     * The **qualification instant**: the later of the member's own
-     * activation and their gate-th direct active buyer's activation
-     * (spec §3.3, plan R4). Null while the member does not qualify.
+     * The **qualification instant**: the later of the member's own first
+     * approved purchase and their gate-th direct's first approved
+     * purchase (spec §3.3, plan R4). Null while they do not qualify.
+     *
+     * Both sides are pinned to the **first** approval: an upgrade
+     * rewrites `users.activated_at`, and an upgrade is not an
+     * eligibility event (P26B-T15).
      *
      * It is a stored DATETIME value, never a computed date — the seed
      * and the live path compare it to `harvest_queue.qualified_at`
@@ -326,7 +349,12 @@ final class HarvestQueue
             return null;
         }
 
-        $statement = $this->pdo->prepare('SELECT activated_at FROM users WHERE id = ? LIMIT 1');
+        $statement = $this->pdo->prepare(
+            'SELECT COALESCE(' . self::FIRST_PURCHASE . ', u.activated_at) AS purchased_at
+               FROM users u
+              WHERE u.id = ?
+              LIMIT 1'
+        );
         $statement->execute([$userId]);
         $own = $statement->fetchColumn();
 
