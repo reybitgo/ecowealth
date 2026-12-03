@@ -159,6 +159,57 @@ final class GeneralHarvestException extends RuntimeException
         );
     }
 
+    /**
+     * D-26-1 = A: only a superadmin may arm the board. The toggle is
+     * visible to every admin, but saving `0 → 1` on an unarmed board is
+     * the superadmin's signature (Phase 26F, P26F-A-T3/T9).
+     */
+    public static function superadmin(): self
+    {
+        return new self(
+            'Only a superadmin may launch the General Harvest board: turning the switch on for the first time'
+                . ' records the go-live baseline and freezes the ladder (D-26-1). Nothing was changed — ask a'
+                . ' superadmin to press it, or use Settings → Harvest go-live.',
+            'superadmin'
+        );
+    }
+
+    /**
+     * A non-empty unseeded queue: a web launch never seeds over it. The
+     * rows may be an old-rule registration queue, so the operator must
+     * review `--legacy` and then the seed's reviewed `--force` (26E).
+     */
+    public static function seedBlocked(int $queued): self
+    {
+        return new self(
+            sprintf(
+                'The Harvest queue already holds %d position(s) but has no baseline, so a launch will not seed over it.',
+                $queued
+            )
+                . ' Run bin/harvest_queue_seed.php --dry-run, review the diff (and --legacy), then --force only'
+                . ' after that review. Nothing was written (plan P26F-T6).',
+            'seed_blocked'
+        );
+    }
+
+    /**
+     * A fresh install must arm at `N₀ = 0`; any queue row means the board
+     * is not fresh, so the install-time launch refuses rather than freeze
+     * a history the owner never agreed to (P26F-B-T2).
+     */
+    public static function notEmpty(int $queued): self
+    {
+        return new self(
+            sprintf(
+                'The Harvest queue is not empty (%d position(s)); a fresh install arms at N0 = 0 only.',
+                $queued
+            )
+                . ' Nothing was written. Drop and recreate the schema, or restore a backup before installing'
+                . ' again (plan P26F-B-T2, D-26-2).',
+            'not_empty'
+        );
+    }
+
     /** Any other state violation (a row or a lock the arm cannot represent). */
     public static function state(string $message): self
     {

@@ -1391,6 +1391,27 @@ final class GeneralHarvestService
     }
 
     /**
+     * The launch's read-only preview (Phase 26F plan §8.1).
+     *
+     * The same plan and the same refusals as `arm()`, except that the
+     * seed marker is **not** required: a launch may seed and arm in one
+     * transaction, so its dry run must be able to print `N₀` and the
+     * baseline rows for the queue the seed would produce. Nothing is
+     * written. `$n` is that hypothetical queue length; owners and the
+     * position preview are left empty when it exceeds the rows that
+     * exist today.
+     *
+     * @return array{n:int, rows:int, excluded:float, per_level:array<int, int>,
+     *               amounts:array<int, float>, owners:array<int, array{user_id:int, username:string}>,
+     *               owner_ids:array<int, int>, preview:list<array<string, mixed>>}
+     * @throws GeneralHarvestException enabled | armed | invalid_ladder | not_gapless | legacy_gate
+     */
+    public function preview(?int $n = null): array
+    {
+        return $this->plan($n, false);
+    }
+
+    /**
      * Record the go-live baseline.
      *
      * A dry run returns the same shape with `armed = false` and writes
@@ -1416,13 +1437,20 @@ final class GeneralHarvestService
      * @param array<string, mixed>|null $actor the staff row, when a test or the web card passes one;
      *                                         the CLI has no session, so it arms as the system
      * @param string $trigger `cli` or `web`; recorded in the audit meta
+     * @param string $via `install`, `settings-toggle`, `cli-launch` or `''`; the launch's
+     *                    provenance inside the audit meta (Phase 26F, plan §8.1)
      * @return array{armed:bool, dry_run:bool, n:int, rows:int, excluded:float,
      *               per_level:array<int, int>, amounts:array<int, float>,
      *               preview:list<array<string, mixed>>, armed_at:?string, audit_id:?int}
      */
-    public function arm(bool $dryRun = false, ?array $actor = null, string $trigger = 'cli'): array
-    {
+    public function arm(
+        bool $dryRun = false,
+        ?array $actor = null,
+        string $trigger = 'cli',
+        string $via = ''
+    ): array {
         $trigger = $trigger === 'web' ? 'web' : 'cli';
+        $via     = trim($via) !== '' ? trim($via) : ($trigger === 'web' ? 'settings-toggle' : 'cli');
 
         if (!$this->acquireLock()) {
             throw GeneralHarvestException::state(
@@ -1486,6 +1514,7 @@ final class GeneralHarvestService
                     'subject_id'   => GeneralHarvestBoard::SINGLETON_ID,
                     'meta'         => [
                         'trigger'   => $trigger,
+                        'via'       => $via,
                         'dry_run'   => false,
                         'n'         => $plan['n'],
                         'rows'      => $written,
@@ -1693,7 +1722,7 @@ final class GeneralHarvestService
      *               amounts:array<int, float>, owners:array<int, array{user_id:int, username:string}>,
      *               owner_ids:array<int, int>, preview:list<array<string, mixed>>}
      */
-    private function plan(): array
+    private function plan(?int $nOverride = null, bool $requireSeed = true): array
     {
         if ($this->enabled()) {
             throw GeneralHarvestException::enabled();
@@ -1707,7 +1736,7 @@ final class GeneralHarvestService
 
         $seed = trim($this->settingValue(self::SEED_KEY, ''));
 
-        if ($seed === '' || strtotime($seed) === false) {
+        if ($requireSeed && ($seed === '' || strtotime($seed) === false)) {
             throw GeneralHarvestException::unseeded($seed);
         }
 
@@ -1755,7 +1784,7 @@ final class GeneralHarvestService
             throw GeneralHarvestException::legacyGate(count($legacy), $reasons);
         }
 
-        $n            = $queue['n'];
+        $n            = $nOverride ?? $queue['n'];
         $perLevel     = [];
         $rows         = 0;
         $excludedCents = 0;
@@ -1774,9 +1803,11 @@ final class GeneralHarvestService
         $owners = [];
         $ids    = [];
 
-        if ($n > 0) {
+        if ($n > 0 && $n <= $queue['n']) {
             /* The queue is gapless, so positions 1 … N₀ are exactly the
-             * rows N₀ holds; one bounded read and no per-row query. */
+             * rows N₀ holds; one bounded read and no per-row query. A
+             * preview may name a longer hypothetical queue, whose owners
+             * do not exist yet. */
             $statement = $this->pdo->prepare(
                 'SELECT q.id AS position, q.user_id, u.username
                    FROM harvest_queue q

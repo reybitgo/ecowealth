@@ -201,7 +201,7 @@ final class HarvestQueue
      */
     public function baseline(): ?string
     {
-        $value = trim((string) setting('team_harvest_ledger_since', ''));
+        $value = trim((string) $this->settingValue('team_harvest_ledger_since', ''));
 
         return $value === '' ? null : $value;
     }
@@ -325,10 +325,24 @@ final class HarvestQueue
         return $directs;
     }
 
-    /** The gate: how many direct active buyers a member needs (1 … 10). */
+    /**
+     * The gate: how many direct active buyers a member needs (1 … 10).
+     *
+     * Read through this queue's connection, like the seed marker: the
+     * installer launches a scratch schema before the app's own settings
+     * cache exists, and a job handed a database must read that database's
+     * gate rather than another one (Phase 26F). The clamp is the same one
+     * `TeamHarvestLevel::qualifyDirects()` applies.
+     */
     public function gateCount(): int
     {
-        return TeamHarvestLevel::qualifyDirects();
+        $raw = trim((string) $this->settingValue('team_harvest_qualify_directs', ''));
+
+        if (preg_match('/\A\d+\z/', $raw) !== 1) {
+            return TeamHarvestLevel::GATE_DEFAULT;
+        }
+
+        return max(TeamHarvestLevel::GATE_MIN, min(TeamHarvestLevel::GATE_MAX, (int) $raw));
     }
 
     /**
@@ -1725,15 +1739,42 @@ final class HarvestQueue
      */
     private function rawGate(): ?int
     {
-        $raw = setting('team_harvest_qualify_directs', null);
+        $raw = $this->settingValue('team_harvest_qualify_directs', null);
 
-        if ($raw === null || preg_match('/\A\d+\z/', trim((string) $raw)) !== 1) {
+        if ($raw === null || preg_match('/\A\d+\z/', trim($raw)) !== 1) {
             return null;
         }
 
-        $gate = (int) trim((string) $raw);
+        $gate = (int) trim($raw);
 
         return $gate >= TeamHarvestLevel::GATE_MIN && $gate <= TeamHarvestLevel::GATE_MAX ? $gate : null;
+    }
+
+    /**
+     * One setting, read through this queue's connection (never the global
+     * cache: the seed during a fresh install writes and reads a schema the
+     * application is not connected to yet).
+     */
+    private function settingValue(string $key, ?string $default = null): ?string
+    {
+        /* The app connection's settings are already loaded and cached by
+         * setting(); reading them again per call would add selects to the
+         * ledger and the member tab (P20E-T18/P20F-T19 budgets). The
+         * scratch connection an install or a reset opens has its own row
+         * set, so it still reads through. */
+        if ($this->pdo === db()) {
+            return (string) setting($key, (string) ($default ?? ''));
+        }
+
+        try {
+            $statement = $this->pdo->prepare('SELECT value FROM settings WHERE key_name = ? LIMIT 1');
+            $statement->execute([$key]);
+            $value = $statement->fetchColumn();
+
+            return $value === false || $value === null ? $default : (string) $value;
+        } catch (Throwable) {
+            return $default;
+        }
     }
 
     /**
