@@ -9586,6 +9586,13 @@ screens and guard; no engine, schema, migration, queue write, money or position 
   capitalised in the FAQ and `members register with you` is in none of the original four; both are in
   `TeamHarvestCopyTest`.
 - **No migration, no `APP_PHASE` move.** `APP_PHASE` stays 26; the badge is 27E's.
+- **The count sentences are a 27B follow-up.** The two copy commits fixed the sentences that name the
+  event but left `X of Y direct members` counting accounts (`HarvestQueue::directs()`), which is not
+  what D-27-1's signed text says. `70d2a85` moves the earnings card, the dashboard tile and the admin
+  panel to direct **active buyers** (`HarvestQueue::activeDirects()`), makes the gate bar follow the
+  same count, moves `TeamHarvestMemberViewTest:576` and `TeamHarvestAdminViewTest:836`, and extends
+  `TeamHarvestCopyTest` to forbid the old shape. The extra read runs only on an unqualified card, so
+  the 20F page-cost budget is unchanged (`P20F-T19` green).
 
 ### Next
 
@@ -9625,3 +9632,49 @@ own status line records the tags.
 ### Next
 
 27D — the QA pack, the evidence index and the sign-off row.
+
+## Phase 27D — the QA pack and the evidence (2026-12-03)
+
+**Date:** 2026-12-03 · **Branch:** `p27-sweep` · **Tag:** `p27d-qa` · **Status:** complete — the pack,
+the evidence index, the transcripts and the sign-off row. No code, schema, money or position changed.
+
+### Delivered
+
+| File | Change |
+|---|---|
+| `docs/qa/phase-27-team-harvest.md` | new — sections A–E, **23 checks** (A 8 · B 4 · C 6 · D 2 · E 3), each naming its spec section and evidence file |
+| `docs/qa/evidence/phase-27/README.md` | new — the index, the two pre-existing reds explained, and what a manual check means |
+| `docs/qa/evidence/phase-27/01-copy-guard.txt` … `08-trigger.txt` | new — the automated transcripts, produced one group at a time on `70d2a85` |
+| `docs/qa/evidence/phase-27/manual-read-20261203.txt` | new — QA27-M1, the eight-screen browser read, recorded **as manual and not run** |
+| `docs/qa/sign-off-sheet.md` | the Phase 27 section (the automated gate, the check table, the summary) and the **unsigned** final-decision row, citing D-27-1 and D-27-2 |
+| this log | this row and the 27B follow-up note |
+
+### Verification
+
+- `php tests/run.php TeamHarvestCopy` — **4 / 4**; `TeamHarvestMemberView` — **19 / 19**;
+  `TeamHarvestAdminView` — **23 / 23**; `SettingsPage` — **10 / 10**; `HarvestQueue` — **32 / 32**;
+  `HarvestQueueGuard` — **2 / 2**; `GeneralHarvestTrigger` — **7 / 7**.
+- `TeamHarvestConfiguration` — **23 / 25**, and `04-settings-labels.txt` names the two failures:
+  `P20B-T1` (a settings phrase 26H replaced) and `P20B-T20` (`APP_PHASE = 23`). Both are pre-existing
+  and neither file was edited; they are recorded, not passed.
+- `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0 with all
+  nine sections clean; `php bin/team_harvest_catchup.php --doctor` — exit 0, the doctor green (the two
+  expected warnings on a development copy).
+- The guard's **red run** is in the evidence (`copy-guard-red-20261203.txt`, tree `1952fa8`: 1 / 4,
+  three named failures) next to its green run; the step-0 sweep is `sweep-20261203.txt`.
+- The docs cold read (`07-docs-cold-read.txt`) lists every `register` hit in `team-harvest.md` and
+  explains each as a record or a negative, and finds no operator document that still calls the gate a
+  count of member accounts.
+- **Not run:** QA27-M1, the eight screens in a browser. The pack and the evidence file say **manual**
+  and list the checklist; no screen is claimed as seen. The P19E smoke run is still owed at 27E.
+
+### Deviations and open items
+
+- **The pack's release section is pending.** QA27-21…23 (`APP_PHASE`, the tag, the sign-off tick) are
+  27E's; the pack marks them pending rather than green, because `APP_PHASE` is still 26.
+- **The manual read is a 27D deliverable, not a 27D pass.** A second person who did not write 27B must
+  run it on a scratch schema; a screen that contradicts the card is a 27B defect.
+
+### Next
+
+27E — `APP_PHASE = 27`, the five release guards, `TeamHarvestReleaseTest`, the record and the tag.

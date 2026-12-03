@@ -1,0 +1,24 @@
+Phase 27 · 27D — QA27-01, 05, 19: the copy guard on the corrected tree
+Tree: 70d2a85 (branch p27-sweep)
+Date: 2026-12-03
+Schema: ecowealth_sneat_test (the suite rebuilds it per run; groups are run one at a time)
+
+----- php tests/run.php TeamHarvestCopy -----
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+TeamHarvestCopyTest
+  PASS  P27B-T13 no Team surface says a registration opens the gate
+  PASS  P27B-T13 the constants keep the exclusions, both halves of the footnote and the ladder rule
+  PASS  P27B-T13 the labels, the range and the value are unchanged
+  PASS  P27B-T13 the FAQ and the screens name the paid package and the approval
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+exit: 0
+
+Overall exit: 0

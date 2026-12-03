@@ -1,0 +1,27 @@
+Phase 27 · 27D — QA27-14, 15: the activation trigger and the upgrade
+Tree: 70d2a85 (branch p27-sweep)
+Date: 2026-12-03
+Schema: ecowealth_sneat_test (the suite rebuilds it per run; groups are run one at a time)
+
+----- php tests/run.php GeneralHarvestTrigger -----
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestTriggerTest
+  PASS  P26C-T14 a free registration queues nobody, even over the gate
+  PASS  P26C-T19 a code signup, an e-wallet request and a manual approval queue at approval
+  PASS  P26C-T15/T17 the member buys and is queued at the later purchase
+  PASS  P26C-T16/T18 both qualifiers append ancestor-first, contiguously
+  PASS  P26C-T20 a suspended member cannot newly activate, but still counts
+  PASS  P26C-T10 a second approval (an upgrade) queues no one and moves no position
+  PASS  P26C-T24/T25 the live row says activation and no Harvest money moves
+
+----------------------------------------------------------------
+Cases: 7   Passed: 7   Failed: 0
+All good.
+exit: 0
+
+Overall exit: 0

@@ -1,0 +1,49 @@
+Phase 27 · 27D — QA27-M1: the manual read of the eight gate screens · 2026-12-03
+Tree: ad861ad (branch p27-sweep)
+Status: NOT RUN — recorded as manual, never as green.
+
+Why this is manual
+------------------
+Every check below is a person reading a rendered page. The same fragments are asserted automatically
+from the test fixture (01-copy-guard.txt, 02-member-cards.txt, 03-admin-cards.txt); the manual read adds
+what automation cannot: that the page a member actually opens renders the same words, and that the
+matrix footer and PURCHASES_COPY agree on that page. A screen that contradicts the card is a 27B defect,
+fixed in 27B — never a 27D pass, and never a reason to edit the copy during the QA run.
+
+Environment to use (never a live shop)
+-------------------------------------
+  schema    ecowealth_sneat_qa27 (scratch)
+  fixture   a member with three paid directs and no package;
+            a second member who has paid and is queued; an admin
+  app       start it on 127.0.0.1, never on 0.0.0.0
+  phase     APP_PHASE is 26 in this pass (27E moves it); the copy is 27B's
+  no backup, no reset, no arming: phase 27 writes no money and no position
+
+Checklist — one line per screen
+-------------------------------
+[ ] 1  /earnings as the member without a package
+       the FAQ's "how do I qualify?" answer and the progress card's gate sentence name a PAID PACKAGE
+[ ] 2  /earnings as the member who is queued
+       the qualification sentence names the package approval, and the matrix card's footer and
+       PURCHASES_COPY agree word for word
+[ ] 3  /dashboard, both states (not queued, queued)
+       the tile uses the same words as the earnings card for the same event
+[ ] 4  /admin/members as the admin
+       the queue card, empty and populated, says ACTIVE BUYERS; positions never renumber
+[ ] 5  /admin/members/{id} as the admin
+       the member's Team card names the package approval in both the queue and qualified-at sentences
+[ ] 6  /admin/commissions?ledger=team_harvest
+       the report's empty-state sentence names direct ACTIVE BUYERS
+[ ] 7  /admin/settings -> Commissions -> Team Harvest bonus
+       the label reads "Direct members needed to qualify", the value 3 and the range 1–10 are unchanged,
+       and the hint still names the package
+[ ] 8  Every screen above: no gate sentence says REGISTER or REGISTERED
+
+The signature
+-------------
+Reader (not the author): ______________________________
+Date: ____________________
+Schema: ____________________
+Screens read: ____ / 8
+Result per line (Pass / Fail / Blocked): ______________________________
+Defects raised (a 27B fix, not a 27D pass): ______________________________

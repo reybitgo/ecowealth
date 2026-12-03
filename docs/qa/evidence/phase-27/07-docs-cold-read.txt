@@ -1,0 +1,52 @@
+Phase 27 · 27D — QA27-12 and 27C's cold read · 2026-12-03
+Tree: 70d2a85 (branch p27-sweep)
+
+1. Cold read of docs/team-harvest.md §3.1, §3.2, §6.1 and §10.1
+   Rule: no gate sentence may say register or registered. Allowed: §10.1's record of what the
+   surfaces said before 27B, and a negative ("a registered account does not count").
+   Command: grep -n "register" docs/team-harvest.md
+
+240:paid late but registered early is ordered by the payment, not the registration.
+752:| Admin settings copy | the gate hint reads "…at least this many of their direct members have paid for a package — a registered account does not count" |
+779:| `earnings.php` FAQ | "N members register with you as their sponsor. That is all." | N direct members **pay for a package**; an account that has not paid does not count |
+781:| `_team_progress.php` (not queued) | "You are not qualified yet: X of Y direct members." · "When your Nth direct member registers, you enter the queue" | X of Y direct **active buyers**; the Nth direct's **package approval** is the event |
+782:| `_team_progress.php` (queued) | "you qualified … when you registered your Nth direct member" | when that direct's **package was approved** |
+783:| `admin/members/_team_harvest.php` | "they enter the queue when their Nth direct member registers" | when their Nth direct's **package is approved**; the qualified-at sentence names the approval |
+789:`TeamHarvestCopyTest` fails if a Team surface says *direct member registers*, *when you registered*,
+790:*direct member accounts*, *purchases play no part* or *members register with you* again.
+
+   Verdict per hit:
+     240  §3.3 ordering — 'paid late but registered early is ordered by the payment': a
+          statement that registration does NOT set the instant. Allowed.
+     752  §10 settings-copy row quoting the 26H hint: 'a registered account does not count'.
+          A negative. Allowed.
+     779  §10.1 record, 'Said (26H)' column — what the FAQ used to say. Allowed (record).
+     781  §10.1 record, 'Said (26H)' column — the old progress sentence. Allowed (record).
+     782  §10.1 record, 'Said (26H)' column — the old queued sentence. Allowed (record).
+     783  §10.1 record, 'Said (26H)' column — the old admin sentence. Allowed (record).
+     789  §10.1's guard sentence listing the phrases TeamHarvestCopyTest forbids. Allowed.
+     790  the same sentence. Allowed.
+   No gate sentence in §3.1, §3.2, §6.1 or §10.1's 'Says now' column says register.
+
+2. The three operator-document lines (QA27-12)
+   Command: grep -n "team_harvest_qualify_directs" system/README.md docs/deploy.md
+
+system/README.md:814:| **Commissions** | `commission_direct_enabled`, `commission_indirect_enabled`, `commission_indirect_max_levels`, `commission_requires_active_sponsor`, `commission_compression` (reserved), `free_registration_enabled`; the **Repeat-purchase bonus** sub-block: `unilevel_enabled`, `unilevel_max_levels` (1–10), `unilevel_requires_active_upline`, `unilevel_active_threshold`, `unilevel_reversal_enabled`, `unilevel_hold_days`, `unilevel_release_enabled`; the **Royalty bonus** sub-block: `royalty_enabled`, `royalty_pay_enabled`, four rank thresholds, three quotas and six rates; the **Team Harvest bonus** sub-block: `team_harvest_enabled`, `team_harvest_qualify_directs`, `team_harvest_max_levels` and the ten `team_harvest_levels` amounts (table rows, not settings); the **General Harvest bonus** sub-block: `general_harvest_enabled`, `general_harvest_max_levels` and the ten `general_harvest_levels` amounts (table rows, not settings); the **Product binary** sub-block (22B, inert until 22D): `binary_enabled` (off), `binary_self_pct` (`5.000`), `binary_pair_points` (`1000`), `binary_pair_pct` (`10.000`), `binary_daily_pair_cap` (`20`, 0 = unlimited), `binary_requires_active` (`1`), `binary_hold_days` (`7`), `binary_release_enabled` (`1`), `binary_reversal_enabled` (`1`); `binary_ledger_since` is the reconciliation baseline and is never rendered |
+system/README.md:1481:| `team_harvest_qualify_directs` | `3` | Direct **active buyers** — members who have paid for a package — needed to enter the queue (1–10); staff never count. |
+system/README.md:1570:- **The gate** is `team_harvest_qualify_directs` (default 3) **direct active buyers** plus the
+docs/deploy.md:1519:| `team_harvest_qualify_directs` | `3` | Direct **active buyers** — members who have paid for a package — needed to enter the queue, 1–10; staff never count. |
+
+   Command: grep -n "Direct members needed to qualify" docs/admin-guide.md
+
+770:| **Direct members needed to qualify** | 3 | Whole number 1–10. A member enters the queue as an active buyer with this many direct **active buyers** — members who have paid for a package; staff and unpaid accounts never count. |
+
+   Command: grep -rn "Direct member accounts needed\|direct member accounts needed" system/README.md docs/deploy.md docs/admin-guide.md
+   (no output — no operator document calls the gate a count of member accounts; exit 1 is the expected result)
+
+3. The runbook's Team Harvest commands exist
+   Commands named in docs/runbook.md: harvest_queue_seed.php, team_harvest_catchup.php,
+   wallet_reconcile.php
+
+   OK   system/bin/harvest_queue_seed.php
+   OK   system/bin/team_harvest_catchup.php
+   OK   system/bin/wallet_reconcile.php

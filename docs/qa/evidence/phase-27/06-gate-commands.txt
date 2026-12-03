@@ -1,0 +1,97 @@
+Phase 27 · 27D — QA27-17, 18: the three gate commands
+Tree: 70d2a85 (branch p27-sweep)
+Date: 2026-12-03
+
+----- php bin/build_install_sql.php --check -----
+exit: 0
+
+----- php bin/wallet_reconcile.php -----
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat (127.0.0.1)
+  accounts checked:  3
+  accounts with ledger: 0
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   0 (0.00)
+  skipped awards:    0
+  ledger total:      0.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  0
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 0.00
+  counter drift:     0 row(s) · 0 below the baseline
+  warning:           [unseeded] the queue is not seeded; nothing can be evaluated until bin/harvest_queue_seed.php runs
+  warning:           [stream_off] the Team Harvest bonus is switched off (team_harvest_enabled = 0)
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 0.00
+  warning:           [unarmed] the board is unarmed; nothing can pay until bin/general_harvest_arm.php runs
+  warning:           [disabled] the stream is switched off (general_harvest_enabled = 0); the queue still records positions
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  binary ledger:     0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.
+exit: 0
+
+----- php bin/team_harvest_catchup.php --doctor -----
+EcoWealth Team Harvest — doctor
+  [ OK ]  clock      0 s apart (tolerance 60 s)
+  [ OK ]  tables     harvest_queue, team_harvest_levels and team_harvest_awards exist
+  [ OK ]  settings   all four present · gate 3 · depth 10
+  [ OK ]  seed       not seeded — the switch is off, so nothing can pay (plan D-04)
+  [ OK ]  baseline   not written yet
+  [ OK ]  queue      0 position(s) · next #1 · deepest n 0
+  [ OK ]  awards     0 row(s) · ₱0.00 credited · 0 baseline
+  [ OK ]  drift      0 counter(s) disagree with a recount · 0 below their baseline
+  [ OK ]  reconcile  awards = wallet movements = ₱0.00, counters clean
+  warning: The queue is not seeded: run bin/harvest_queue_seed.php before enabling the stream.
+  warning: The stream is switched off (team_harvest_enabled = 0); the queue still records positions.
+
+The doctor is green.
+exit: 0
