@@ -1,6 +1,6 @@
 # EcoWealth — Phase 26 implementation plan: the General Harvest gate, the activation trigger and the launch
 
-**Status:** plan — **26A signed 2026-12-02** (D-26-1 = A, D-26-2 = C; §18). **26B complete** (the predicate and the audit CLI, inert; tag `p26b-predicate`). **26C–26E complete** (the cutover release: activation trigger, registration unhook, seed/rebuild over the predicate and the legacy gate; tags `p26c-trigger`, `p26d-unhook`, `p26e-seed`). 26F–26H are not started.
+**Status:** plan — **26A signed 2026-12-02** (D-26-1 = A, D-26-2 = C; §18). **26B complete** (the predicate and the audit CLI, inert; tag `p26b-predicate`). **26C–26E complete** (the cutover release: activation trigger, registration unhook, seed/rebuild over the predicate and the legacy gate; tags `p26c-trigger`, `p26d-unhook`, `p26e-seed`). **26F complete** (the launch: install arms a fresh board at `N₀ = 0` off, the first enable arms an unarmed board seed → arm → switch in one transaction, and `bin/general_harvest_launch.php`; tag `p26f-launch`). 26G–26H are not started.
 The first release after 26A is R2 (26B, inert); the release order is
 [`phase-26-implementation-sequence.md`](phase-26-implementation-sequence.md).
 **Date:** 2026-12-02.

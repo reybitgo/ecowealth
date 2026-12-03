@@ -570,7 +570,7 @@ return [
     /* ==========================================================
      *  Fresh install (P21A-T6, P21A-T7)
      * ========================================================== */
-    'P21A-T6 a fresh install reports 42 tables, 92 settings, ten ladder rows and one unarmed board row' => function (): void {
+    'P21A-T6 a fresh install reports 42 tables, 92 settings, ten ladder rows and one board armed at N0 = 0' => function (): void {
         assert_same(42, DatabaseInstaller::EXPECTED['tables_created']);
         assert_same(92, DatabaseInstaller::EXPECTED['settings_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['team_harvest_levels_rows']);
@@ -625,7 +625,8 @@ return [
             assert_same(10, (int) $pdo->query('SELECT COUNT(*) FROM general_harvest_levels')->fetchColumn());
             assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM general_harvest_awards')->fetchColumn());
 
-            /* The verification carries the board check, unarmed. */
+            /* Phase 26F (D-26-2 = C): the verification carries the board
+             * check as armed at N0 = 0 and switched off. */
             $checks = [];
 
             foreach ($report['verification']['checks'] as $check) {
@@ -634,9 +635,11 @@ return [
 
             assert_true(isset($checks['general_harvest']), 'the verification carries the General Harvest check');
             assert_true($checks['general_harvest']['ok']);
-            assert_contains('unarmed', (string) $checks['general_harvest']['detail']);
+            assert_contains('armed at N0 = 0', (string) $checks['general_harvest']['detail']);
+            assert_true(isset($checks['harvest_launch_audit']), 'the verification carries the launch audit check');
+            assert_true($checks['harvest_launch_audit']['ok']);
 
-            /* Off and unarmed out of the box (Rule 4). */
+            /* Armed at N0 = 0, off out of the box. */
             assert_same('0', (string) $pdo->query(
                 "SELECT value FROM settings WHERE key_name = 'general_harvest_enabled'"
             )->fetchColumn());
@@ -644,11 +647,12 @@ return [
                 "SELECT value FROM settings WHERE key_name = 'general_harvest_max_levels'"
             )->fetchColumn());
 
-            $board = $pdo->query('SELECT baseline_n, armed_at, armed_by, settled_n FROM general_harvest_board')->fetch();
-            assert_null($board['baseline_n']);
-            assert_null($board['armed_at']);
+            $board = $pdo->query('SELECT baseline_n, armed_at, armed_by, settled_n, ladder_hash FROM general_harvest_board')->fetch();
+            assert_same(0, (int) $board['baseline_n']);
+            assert_not_null($board['armed_at']);
             assert_null($board['armed_by']);
             assert_same(0, (int) $board['settled_n']);
+            assert_not_null($board['ladder_hash']);
         } finally {
             if (is_file($lockPath)) {
                 @unlink($lockPath);
@@ -711,7 +715,8 @@ return [
             $pdo->exec("UPDATE general_harvest_levels SET amount = '1234.00' WHERE level = 1");
             $pdo->exec("UPDATE general_harvest_board SET baseline_n = 1, armed_at = NOW(), settled_n = 1 WHERE id = 1");
 
-            /* ... but an ARMED board must fail its own check (21A Rule 4). */
+            /* ... but a board that is not armed at N0 = 0 fails its own
+             * check (Phase 26F, D-26-2 = C). */
             $armed = $installer->verify($pdo, ['database' => $database]);
             $armedChecks = [];
 
@@ -719,14 +724,14 @@ return [
                 $armedChecks[(string) $check['key']] = $check;
             }
 
-            assert_false($armed['ok'], 'an armed board fails verification');
+            assert_false($armed['ok'], 'a board armed at N0 = 1 fails verification');
             assert_false($armedChecks['general_harvest']['ok']);
-            assert_contains('not unarmed', (string) $armedChecks['general_harvest']['detail']);
+            assert_contains('not armed at N0 = 0', (string) $armedChecks['general_harvest']['detail']);
 
-            $pdo->exec('UPDATE general_harvest_board SET baseline_n = NULL, armed_at = NULL, settled_n = 0 WHERE id = 1');
+            $pdo->exec('UPDATE general_harvest_board SET baseline_n = 0, settled_n = 0 WHERE id = 1');
 
             $again = $installer->verify($pdo, ['database' => $database]);
-            assert_true($again['ok'], 'the ladder and the unarmed board stay non-transactional');
+            assert_true($again['ok'], 'the armed-at-zero board and the ladder stay non-transactional');
         } finally {
             if (is_file($lockPath)) {
                 @unlink($lockPath);
@@ -1140,6 +1145,8 @@ return [
             '/app/Models/Member.php',
             '/app/Models/Report.php',
             '/app/Services/ReportService.php',
+            /* 26F — the launch (seed → arm → switch) and its refusals. */
+            '/app/Services/GeneralHarvestLaunchService.php',
             /* 21E views — admin commission tab, member board card,
              * report cards and index pages. */
             '/app/views/admin/commissions/_general_harvest_header.php',

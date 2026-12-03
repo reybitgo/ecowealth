@@ -95,14 +95,21 @@ final class DatabaseInstaller
      * exists. `general_harvest_levels` (the ten amounts) and
      * `general_harvest_board` (the singleton state row) are catalogue and
      * state, not money, so they are not in this list — the board is
-     * asserted to be **unarmed** by its own check instead.
+     * asserted to be **armed at N0 = 0 and switched off** by its own check
+     * instead (Phase 26F, D-26-2 = C).
+     *
+     * Phase 26F's launch is the one deliberate write to `audit_log` and
+     * `harvest_queue` during an install: the seed's marker and the arm's
+     * baseline are `harvest.seed` + `general_harvest.arm`, and the queue
+     * stays empty because a fresh install arms at N0 = 0. `audit_log` is
+     * therefore checked by the dedicated launch-audit check (exactly those
+     * two rows), not by the zero pack.
      */
     public const TRANSACTIONAL_TABLES = [
         'binary_awards',
         'binary_volume',
         'addresses',
         'activations',
-        'audit_log',
         'cart_items',
         'carts',
         'commissions',
@@ -661,6 +668,37 @@ final class DatabaseInstaller
                 self::ms($t)
             );
 
+            /* ---- Phase 26F: the launch (D-26-2 = C) ------------------ */
+            /* Seed → arm at N0 = 0, after the bundle and before success.
+             * The board ships ARMED and OFF: the arm freezes the empty
+             * board and the ladder, and the operator's first enable pays
+             * from the next completed block. A fresh install must never be
+             * left `on + unarmed` (P26F-B-T1/T2, P26F-T2).
+             *
+             * This runs before the optional demo tree: a demo member who
+             * happens to hold the gate would make N0 > 0, and an install
+             * never arms over a queue. */
+            $t = microtime(true);
+
+            try {
+                $launch = (new GeneralHarvestLaunchService($pdo))->install($channel);
+            } catch (GeneralHarvestException $e) {
+                throw DatabaseToolException::refused(
+                    $e->getMessage(),
+                    ['database' => $database, 'reason' => $e->reason],
+                    'The bundle was imported but the General Harvest launch refused, so no install lock was '
+                        . 'written. Drop and recreate the schema, fix the cause and install again.'
+                );
+            }
+
+            $record(
+                'harvest_launch',
+                'Seed and arm the General Harvest board at N0 = 0',
+                'ok',
+                (int) $launch['rows'],
+                self::ms($t)
+            );
+
             /* ---- Optional demo tree (plan IR-7-T2) ------------------- */
             if ($withDemo) {
                 $t           = microtime(true);
@@ -847,6 +885,7 @@ final class DatabaseInstaller
                     'bytes'   => (int) (@filesize($bundlePath) ?: 0),
                 ],
                 $demo,
+                $launch,
                 [
                     'database'        => $database,
                     'create_database' => !empty($options['create_database']),
@@ -1059,22 +1098,30 @@ final class DatabaseInstaller
                 . 'the Team Harvest ladder.'
         );
 
-        /* ---- The General Harvest board ships unarmed ---------------- */
-        /* The board is state, not catalogue and not money: exactly one row,
-         * ten configured amounts, and no baseline. A fresh install must
-         * never pretend to have a go-live baseline (21A Rule 4, D-06). */
+        /* ---- The General Harvest board ships armed at N0 = 0 -------- */
+        /* Phase 26F, D-26-2 = C: a fresh install arms the empty board and
+         * leaves the switch off, so nothing is ever `on + unarmed` and no
+         * pre-launch block can be paid. The arm is the installer's last
+         * PHP step; the board row is state, the ledger stays empty. */
         $boardRow = self::row(
             $pdo,
-            'SELECT baseline_n, armed_at, armed_by, settled_n FROM general_harvest_board WHERE id = 1'
+            'SELECT baseline_n, armed_at, armed_by, settled_n, ladder_hash
+               FROM general_harvest_board WHERE id = 1'
+        );
+        $enabledRow = (string) self::scalar(
+            $pdo,
+            "SELECT value FROM settings WHERE key_name = 'general_harvest_enabled'"
         );
 
         $ladderOk  = $counts['general_harvest_levels_rows'] === $expected['general_harvest_levels_rows'];
         $boardOk   = $counts['general_harvest_board_rows'] === $expected['general_harvest_board_rows']
             && $boardRow !== false
-            && $boardRow['baseline_n'] === null
-            && $boardRow['armed_at'] === null
-            && $boardRow['armed_by'] === null
-            && (int) $boardRow['settled_n'] === 0;
+            && $boardRow['baseline_n'] !== null
+            && (int) $boardRow['baseline_n'] === 0
+            && $boardRow['armed_at'] !== null
+            && $boardRow['ladder_hash'] !== null
+            && (int) $boardRow['settled_n'] === 0
+            && $enabledRow === '0';
 
         $checks[] = self::check(
             'general_harvest',
@@ -1083,11 +1130,52 @@ final class DatabaseInstaller
             $counts['general_harvest_levels_rows'] . ' of ' . $expected['general_harvest_levels_rows']
                 . ' ladder rows / ' . $counts['general_harvest_board_rows'] . ' of '
                 . $expected['general_harvest_board_rows'] . ' board row'
-                . ($boardOk ? ' (unarmed)' : ' — the board is not unarmed'),
+                . ($boardOk ? ' (armed at N0 = 0, switch off)' : ' — the board is not armed at N0 = 0 and off'),
             $boardOk
-                ? 'The board must ship unarmed: baseline_n, armed_at and armed_by NULL and settled_n 0.'
-                : 'A fresh install carries one unarmed board row (baseline_n NULL) and ten ladder rows. '
-                    . 'Drop the schema and re-import the bundle; arming is a deliberate CLI job, never a seed.'
+                ? 'A fresh install arms at N0 = 0 and leaves general_harvest_enabled = 0.'
+                : 'A fresh install carries one board row armed at N0 = 0 (baseline_n 0, armed_at and ladder_hash set, '
+                    . 'settled_n 0) and the switch off. Drop the schema and re-import the bundle; the launch is '
+                    . 'install-time, never a hand-written row.'
+        );
+
+        /* ---- The launch's own audit rows ---------------------------- */
+        /* Exactly the seed and the arm, and the arm names `via = install`
+         * and N0 = 0. A fresh install writes no other audit row (Phase 26F,
+         * P26F-B-T1, P26F-T9). */
+        $launchAudit = self::rows($pdo, 'SELECT action, meta_json FROM audit_log ORDER BY id');
+        $seedAudits  = 0;
+        $armAudits   = 0;
+        $armMeta     = [];
+
+        foreach ($launchAudit as $entry) {
+            $action = (string) ($entry['action'] ?? '');
+
+            if ($action === 'harvest.seed') {
+                $seedAudits++;
+            }
+
+            if ($action === GeneralHarvestService::AUDIT_ARM) {
+                $armAudits++;
+                $decoded = json_decode((string) ($entry['meta_json'] ?? ''), true);
+                $armMeta = is_array($decoded) ? $decoded : [];
+            }
+        }
+
+        $auditOk = count($launchAudit) === 2
+            && $seedAudits === 1
+            && $armAudits === 1
+            && (string) ($armMeta['via'] ?? '') === GeneralHarvestLaunchService::VIA_INSTALL
+            && (int) ($armMeta['n'] ?? -1) === 0
+            && (int) ($armMeta['rows'] ?? -1) === 0;
+
+        $checks[] = self::check(
+            'harvest_launch_audit',
+            'Harvest launch audit',
+            $auditOk,
+            $seedAudits . ' seed + ' . $armAudits . ' arm audit row(s)'
+                . ($auditOk ? ' (via install, N0 = 0)' : ' — the launch audit is not the install-time pair'),
+            'A fresh install writes exactly harvest.seed and general_harvest.arm (via = install, n = 0, rows = 0). '
+                . 'Any other audit row means the bundle or a hand edit wrote outside the launch.'
         );
 
         $codesOk = $counts['codes_rows'] === $expected['codes_rows'];
@@ -1389,6 +1477,7 @@ final class DatabaseInstaller
         array $lock,
         array $bundle,
         array $demo,
+        array $launch,
         array $options
     ): array {
         $verificationOk = true;
@@ -1420,6 +1509,7 @@ final class DatabaseInstaller
             'lock'         => $lock,
             'install_sql'  => $bundle,
             'demo'         => $demo,
+            'harvest_launch' => $launch,
             'verification' => ['ok' => $verificationOk, 'checks' => $checks],
             'checks'       => $checks,
             'warnings'     => $warnings,

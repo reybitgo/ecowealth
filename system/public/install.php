@@ -961,11 +961,14 @@ function install_render_report(array $context): void
             <?php endif; ?>
 
             <p class="dbt-hint dbt-mt-2">
-                <strong>Next step — prepare the harvest streams.</strong>
-                Both ship unseeded and unarmed. After signing in as the <strong>superadmin</strong>, open
-                <a href="<?= install_e(url('admin/settings#harvest-go-live')) ?>">Settings &rarr; Harvest go-live</a>
-                and press <em>Seed the queue</em>, then <em>Arm the board</em>. The card shows a dry run
-                before each press; this installer does neither by itself.
+                <strong>Next step — the harvest streams are armed and switched off.</strong>
+                The queue is seeded and the General Harvest board is armed at <strong>N0 = 0</strong>,
+                so nothing recorded before go-live is ever paid; the stream switch is still off. After
+                signing in as the <strong>superadmin</strong>, configure the ladders on
+                <a href="<?= install_e(url('admin/settings#settings-commissions-general-harvest')) ?>">Settings &rarr; Commissions</a>
+                and turn the streams on when you are ready. The
+                <a href="<?= install_e(url('admin/settings#harvest-go-live')) ?>">Harvest go-live</a>
+                card shows the numbers and stays the repair path if a board is ever unarmed.
             </p>
 
             <div class="dbt-stats dbt-mt-3">

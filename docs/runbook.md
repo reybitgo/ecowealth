@@ -311,14 +311,92 @@ would still pay, and the ten-level distribution is always ten rows. Every figure
 wallet movement — if a *Paid* row's reference does not resolve, stop: the reconciler should already be
 red.
 
-### General Harvest go-live order, part 1 (once, Phase 21C)
+### The launch (Phase 26F) — the go-live order
 
 General Harvest is a **shared board**: the money is a closed form over the queue length `N`, not a
-per-member counter. Go-live therefore has one **irreversible** decision — the **arm**, which records
-`N₀` (the queue length at that instant) and one `baseline` row for every block that was already full,
-at all ten levels. Those blocks are recorded for ever and never paid (D-06). The job's refusals enforce
-the only working order: **deploy → configure → arm (dry run) → arm → enable**. This section stops at the
-armed board; switching the stream on is 21D's step 2.
+per-member counter. Go-live has one **irreversible** event — the **launch**, which seeds the queue if
+needed, **arms** it (records `N₀`, the queue length at that instant, and one `baseline` row for every
+block already full at all ten levels) and switches the stream on. Those blocks are recorded for ever
+and never paid (D-06). The order is **deploy → configure → launch (dry run) → launch**, and the switch
+is the **last** write of one transaction (plan §8.1, D-26-2 = C).
+
+A **fresh install is already launched**: the installer seeds and arms at `N₀ = 0` with the stream off,
+so nothing is excluded and nothing is payable until someone enables it. A board that is still unarmed
+— an upgrade, a restore, a reset — is launched by its **first enable** (the superadmin switch, or the
+CLI below).
+
+```powershell
+cd C:\laragon\www\ecowealth\system
+
+# 1. Deploy. A fresh install ends seeded, armed at N0 = 0 and switched OFF.
+#    An upgraded board is unarmed; the launch below arms it.
+
+# 2. Configure the ladder. Settings -> Commissions -> General Harvest bonus:
+#    all TEN amounts and the payable depth, with the switch still off. The arm
+#    freezes the ten amounts (D-23), so price them now; a zero level is refused.
+
+# 3. The decision surface. This writes nothing and prints N0, the row count,
+#    the excluded amount and the first positions, level by level. The superadmin
+#    Harvest go-live card shows the same numbers.
+php bin\general_harvest_launch.php --dry-run
+
+# 4. Read it. Then launch: seed (if needed) -> arm -> switch on, one transaction.
+php bin\general_harvest_launch.php
+exit 0
+
+#    No terminal? The superadmin switch on Settings -> Commissions -> General
+#    Harvest performs the same launch on an unarmed board; on an armed board it
+#    is a plain pause/resume and never re-arms.
+
+# 5. Prove it.
+#    SELECT level, COUNT(*), MIN(seq), MAX(seq) FROM general_harvest_awards GROUP BY level;
+#    SELECT * FROM general_harvest_board;
+php bin\wallet_reconcile.php
+exit 0
+php bin\general_harvest_catchup.php --doctor
+exit 0
+```
+
+**Read the result.** Step 3 and step 4 print the same `N0`, the same row count and the same excluded
+amount — that number is `boardTotal(N₀)`, exactly what the network had already earned. The board then
+reads `baseline_n = settled_n = N₀` with `armed_at` and `ladder_hash` set, and the stream is on. Every
+baseline row has no wallet reference: `wallet_reconcile.php` is untouched, because the launch moves no
+money. `settled_n` is a **position** count, not a money count.
+
+**If the launch is refused.** It writes nothing at all — not the switch, not the seed, not a board
+field — so the fix is always "read the message, fix the cause, run it again":
+
+| Refusal | Meaning | What to do |
+|---|---|---|
+| `superadmin` | An `admin` tried to arm an unarmed board | A superadmin signs the first enable (D-26-1 = A). The switch stays visible but disabled for an `admin` on an unarmed board |
+| `enabled` | The stream is switched on | Turn it off first; the order is configure → launch |
+| `armed` | A baseline already exists | Nothing to do — this is a one-time act. `--dry-run` still prints the numbers; enable/disable is now a plain pause/resume. A re-arm needs a business reset, safe only while nothing has been paid |
+| `seed_blocked` | The queue has positions but no seed marker | Run `bin\harvest_queue_seed.php --dry-run`, review the diff (and `--legacy`), then `--force` only after that review. A web launch never seeds over old rows |
+| `not_empty` | The install-time launch found a non-empty queue | This is not a fresh install; do not arm it at `N₀ = 0`. Restore the board or use the normal launch |
+| `invalid_ladder` | A level is priced at `0.00` | Price **all ten** levels. The arm freezes them (D-23) |
+| `not_gapless` | `COUNT(*) <> MAX(id)` on `harvest_queue` | A queue hole is out-of-band corruption; restore the queue from a backup. Never delete or renumber a position |
+| `legacy_gate` | The queue was built by the old registration rule | Report it with `bin\harvest_queue_seed.php --legacy`, then reset and reseed in a maintenance window (26E, spec §5.3) |
+
+**If the launch is run twice:** the second run refuses `armed`, exits `1` and writes nothing — not a
+row, not a board field, not an audit entry. That is not an error. Do not look for a `--force` on the
+launch: there is none, and the baseline never moves.
+
+**If the dry run's `N0` is not what you expected** (a deploy queued members, a seed ran late): stop.
+The launch records whatever the queue holds at that instant, and the dry run is the only chance to see
+it before it is frozen. Fix the queue first — never launch "and fix it after".
+
+**Never edit `general_harvest_awards` or the board row by hand.** The baseline is the stream's
+auditable record of what was owed before it existed; a manual `UPDATE baseline_n` makes every later
+settlement a fiction. To abandon the stream entirely, the plan's rollback is `UPDATE
+general_harvest_board SET baseline_n = NULL, armed_at = NULL, armed_by = NULL, settled_n = 0,
+ladder_hash = NULL` plus `TRUNCATE general_harvest_awards` — no money exists to reverse at this point.
+
+---
+
+### The manual arm (the repair/diagnostic path, Phase 21C)
+
+The launch above is the normal path. The arm job remains for repairs and diagnosis on an unarmed
+board: it writes only the baseline, never the switch, so the stream still has to be enabled after it.
 
 ```powershell
 cd C:\laragon\www\ecowealth\system
@@ -383,11 +461,11 @@ general_harvest_board SET baseline_n = NULL, armed_at = NULL, armed_by = NULL, s
 
 ---
 
-### General Harvest award and reconcile drill, part 2 (once, Phase 21D)
+### General Harvest award and reconcile drill (Phase 21D)
 
-The board is armed and off after part 1. Part 2 switches the stream on, settles any backlog that built
-up while it was off, and proves the books with the reconciler and the doctor. This is the stream's
-only money movement, and every figure is traceable to a wallet movement.
+After the launch the stream is already on. This drill settles any backlog that built up while it was
+off, and proves the books with the reconciler and the doctor. This is the stream's only money
+movement, and every figure is traceable to a wallet movement.
 
 ```powershell
 cd C:\laragon\www\ecowealth\system
@@ -418,7 +496,7 @@ the queue is gapless, every credited award names its wallet movement, and the cl
 with the ledger.
 
 **If the catch-up is refused `disabled`:** the stream is still off — turn it on first (step 7).
-**If refused `unarmed`:** the board has no baseline — run part 1's arm first.
+**If refused `unarmed`:** the board has no baseline — run the launch first.
 **If the doctor is red:** read the failing check. A `per_level_prefix` failure means a row was
 deleted or hand-edited — restore from backup, never edit the ledger by hand. A `credit_link`
 failure means a wallet movement is missing — the settlement writes award and credit in one

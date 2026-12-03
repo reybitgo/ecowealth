@@ -488,6 +488,17 @@ function db_install_print_report(array $report): void
                 . 'sign in as juan / ' . (string) $report['demo']['credentials'] . PHP_EOL);
         }
 
+        if (isset($report['harvest_launch']) && is_array($report['harvest_launch'])) {
+            $launch = $report['harvest_launch'];
+
+            fwrite(
+                STDOUT,
+                '  harvest: seeded and armed at N0 = ' . (int) ($launch['n'] ?? 0)
+                    . ' (' . (int) ($launch['rows'] ?? 0) . ' baseline row(s), switch off) — turn it on in'
+                    . ' Settings → Commissions when ready.' . PHP_EOL
+            );
+        }
+
         fwrite(
             STDOUT,
             '  next:    change both staff passwords, then delete bin/db_install.php and database/install.sql'

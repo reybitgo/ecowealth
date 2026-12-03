@@ -658,13 +658,17 @@ return [
             assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM harvest_queue')->fetchColumn());
             assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM team_harvest_awards')->fetchColumn());
 
-            /* Off and unseeded out of the box (Rule 4). */
+            /* 26F arms the shared board at N0 = 0 during the install; the
+             * Team Harvest stream itself stays off (Rule 4). */
             assert_same('0', (string) $pdo->query(
                 "SELECT value FROM settings WHERE key_name = 'team_harvest_enabled'"
             )->fetchColumn());
-            assert_same('', (string) $pdo->query(
-                "SELECT value FROM settings WHERE key_name = 'team_harvest_ledger_since'"
+            assert_same(0, (int) $pdo->query(
+                'SELECT baseline_n FROM general_harvest_board WHERE id = 1'
             )->fetchColumn());
+            assert_true((string) $pdo->query(
+                "SELECT value FROM settings WHERE key_name = 'team_harvest_ledger_since'"
+            )->fetchColumn() !== '', '26F seeds the marker during the install');
         } finally {
             if (is_file($lockPath)) {
                 @unlink($lockPath);
@@ -1078,6 +1082,8 @@ return [
             '/app/Services/GeneralHarvestException.php',
             '/app/Services/TeamHarvestService.php',
             '/app/Services/TeamHarvestException.php',
+            /* 26F — the launch reads the queue's size and seeds/arms it. */
+            '/app/Services/GeneralHarvestLaunchService.php',
             '/app/Controllers/AdminSettingsController.php',
             '/app/views/admin/settings/index.php',
             '/app/views/admin/settings/_harvest_go_live.php',
@@ -1237,6 +1243,7 @@ return [
                 '/app/Models/Report.php',
                 '/app/Models/TeamHarvestAward.php',
                 '/app/Services/DatabaseResetService.php',
+                '/app/Services/GeneralHarvestLaunchService.php',
                 '/app/Services/GeneralHarvestService.php',
                 '/app/Services/TeamHarvestService.php',
             ],

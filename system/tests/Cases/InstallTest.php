@@ -177,14 +177,25 @@ return [
             assert_same(92, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
             assert_same(2, (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn());
 
-            /* Phase 21: the board ships unarmed (21A Rule 4). */
-            $board = $pdo->query('SELECT baseline_n, armed_at, armed_by, settled_n FROM general_harvest_board')
+            /* Phase 26F (D-26-2 = C): the board ships armed at N0 = 0 and
+             * switched off, so a fresh install is never on + unarmed. */
+            $board = $pdo->query('SELECT baseline_n, armed_at, armed_by, settled_n, ladder_hash FROM general_harvest_board')
                 ->fetch(PDO::FETCH_ASSOC);
             assert_true($board !== false, 'the board singleton exists after a fresh install');
-            assert_null($board['baseline_n'], 'a fresh install has no go-live baseline');
-            assert_null($board['armed_at']);
-            assert_null($board['armed_by']);
+            assert_same(0, (int) $board['baseline_n'], 'a fresh install arms at N0 = 0');
+            assert_not_null($board['armed_at']);
+            assert_null($board['armed_by'], 'the launch is the system’s, not a staff actor');
             assert_same(0, (int) $board['settled_n']);
+            assert_not_null($board['ladder_hash'], 'the launch froze the ladder');
+            assert_same(
+                '0',
+                (string) $pdo->query("SELECT value FROM settings WHERE key_name = 'general_harvest_enabled'")->fetchColumn(),
+                'the launch never switches the stream on'
+            );
+            $marker = (string) $pdo->query(
+                "SELECT value FROM settings WHERE key_name = 'team_harvest_ledger_since'"
+            )->fetchColumn();
+            assert_true($marker !== '', 'the installer seeds the queue marker');
             assert_same(10, (int) $pdo->query('SELECT COUNT(*) FROM general_harvest_levels')->fetchColumn());
             assert_same(
                 '8381000.00',

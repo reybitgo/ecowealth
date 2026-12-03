@@ -854,6 +854,7 @@ final class AdminSettingsController
             'general_harvest_ladder'    => $this->generalHarvestLadder(),
             'general_harvest_positions' => $this->generalHarvestPositions(),
             'general_harvest_board'     => $this->generalHarvestBoard(),
+            'general_harvest_launch'    => $this->generalHarvestLaunchContext(),
             'general_harvest_preset'    => GeneralHarvestLevel::forForm(GeneralHarvestLevel::referencePreset()),
             'binary_fields'  => self::BINARY_FIELDS,
             'binary_toggles' => self::BINARY_TOGGLES,
@@ -964,6 +965,187 @@ final class AdminSettingsController
                 'available' => false,
                 'error'     => 'The Harvest state could not be read. Check the Team Harvest and General Harvest tables.',
             ];
+        }
+    }
+
+    /**
+     * The General Harvest card's launch numbers, computed and never
+     * written (Phase 26F, P26F-A-T4).
+     *
+     * The card must show what one press does **before** it happens: `N₀`,
+     * the baseline rows, the excluded amount and whether the queue is
+     * clean. The numbers are the dry run's, from the same
+     * `GeneralHarvestLaunchService::launch(true)` the save path runs, so
+     * the screen and the launch can never disagree (P26F-T8).
+     *
+     * Once the board is armed the switch is a plain pause/resume and
+     * there is nothing to preview.
+     *
+     * @return array<string, mixed>
+     */
+    public function generalHarvestLaunchContext(): array
+    {
+        $board   = GeneralHarvestBoard::status();
+        $armed   = (bool) ($board['armed'] ?? false);
+        $enabled = (bool) ($board['enabled'] ?? false);
+
+        $preview = null;
+        $error   = '';
+
+        if (!$armed && !$enabled) {
+            try {
+                $preview = (new GeneralHarvestLaunchService())->launch(null, 'web', true);
+            } catch (GeneralHarvestException $e) {
+                $error = $e->getMessage();
+            } catch (Throwable $e) {
+                error_log('[ecowealth] General Harvest launch preview failed: ' . $e->getMessage());
+                $error = 'The launch preview could not be computed. Check the queue, the ladder and the seed.';
+            }
+        }
+
+        return [
+            'available'      => true,
+            'arms_on_enable' => !$armed && !$enabled,
+            'can_launch'     => is_superadmin(),
+            'armed'          => $armed,
+            'enabled'        => $enabled,
+            'preview'        => $preview,
+            'error'          => $error,
+        ];
+    }
+
+    /**
+     * Save the General Harvest card, and — when the switch is going from
+     * 0 to 1 on an unarmed board — launch it in the same transaction
+     * (Phase 26F, D-26-1 = A, D-26-2 = C).
+     *
+     * The order is the whole point (plan §8.1): the card's ladder and
+     * knobs are written first, then `seed → arm`, then the switch **last**.
+     * The switch write is deferred out of `applySection()` and performed
+     * here after the arm, so there is no instant at which the board is
+     * `enabled = 1` with `armed_at IS NULL` (P26F-T2). A launch refusal
+     * rolls back the whole save: the switch, the ladder and the board
+     * move together or not at all (P26F-A-T1/T3).
+     *
+     * A save while the board is armed never re-arms: it is a plain
+     * pause/resume, and the launch is not called (P26F-A-T2/T10).
+     *
+     * @param array<string, mixed> $posted the card's raw request fields
+     * @return array{
+     *     errors: array<string, string>,
+     *     input: array<string, string>,
+     *     changes: array<string, array{from: string, to: string}>,
+     *     ladder?: array<string, mixed>|null,
+     *     general_ladder?: array<string, mixed>|null,
+     *     refused?: ?string,
+     *     message?: ?string,
+     *     launch?: array<string, mixed>|null
+     * }
+     */
+    public function applyGeneralHarvestCard(array $posted): array
+    {
+        $before   = (string) setting(GeneralHarvestLevel::ENABLED_KEY, '0');
+        $postedOn = (string) ($posted[GeneralHarvestLevel::ENABLED_KEY] ?? '') === '1';
+        $armed    = GeneralHarvestBoard::state()['armed'];
+
+        /* The launch runs only on the transition, and only while the board
+         * has no baseline. An armed board's save is pause/resume. */
+        $arms = $postedOn && $before !== '1' && !$armed;
+
+        if ($arms && !is_superadmin()) {
+            return [
+                'errors'         => [],
+                'input'          => [],
+                'changes'        => [],
+                'ladder'         => null,
+                'general_ladder' => null,
+                'refused'        => 'superadmin',
+                'message'        => GeneralHarvestException::superadmin()->getMessage(),
+                'launch'         => null,
+            ];
+        }
+
+        $pdo      = db();
+        $owns     = !$pdo->inTransaction();
+        $savepoint = 'general_harvest_launch';
+
+        if ($owns) {
+            $pdo->beginTransaction();
+        } else {
+            /* A caller (the test harness, a future outer save) already
+             * owns a transaction. A local savepoint lets a refused launch
+             * undo only this card's work instead of the caller's. */
+            $pdo->exec('SAVEPOINT ' . $savepoint);
+        }
+
+        $undo = static function (PDO $pdo, bool $owns) use ($savepoint): void {
+            if ($owns) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+
+                return;
+            }
+
+            $pdo->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
+        };
+
+        try {
+            $result = $this->applySection(
+                'commissions-general-harvest',
+                $posted,
+                $arms ? [GeneralHarvestLevel::ENABLED_KEY] : []
+            );
+
+            if ($result['errors'] !== []) {
+                $undo($pdo, $owns);
+                setting_cache_clear();
+
+                return $result + ['refused' => null, 'message' => null, 'launch' => null];
+            }
+
+            $launch = null;
+
+            if ($arms) {
+                try {
+                    $launch = (new GeneralHarvestLaunchService($pdo))->enable(auth_user(), 'web');
+                } catch (GeneralHarvestException $e) {
+                    $undo($pdo, $owns);
+                    setting_cache_clear();
+
+                    return [
+                        'errors'         => [],
+                        'input'          => [],
+                        'changes'        => [],
+                        'ladder'         => null,
+                        'general_ladder' => null,
+                        'refused'        => $e->reason,
+                        'message'        => $e->getMessage(),
+                        'launch'         => null,
+                    ];
+                }
+
+                /* The last write (plan §8.1 rule 2): the switch goes on
+                 * only after the arm wrote its baseline in this same
+                 * transaction. `settings.update` already carries the
+                 * before/after pair from applySection(). */
+                setting_set(GeneralHarvestLevel::ENABLED_KEY, '1');
+            }
+
+            if ($owns) {
+                $pdo->commit();
+            } else {
+                $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
+            }
+
+            setting_cache_clear();
+
+            return $result + ['refused' => null, 'message' => null, 'launch' => $launch];
+        } catch (Throwable $e) {
+            $undo($pdo, $owns);
+            setting_cache_clear();
+
+            throw $e;
         }
     }
 
@@ -1235,6 +1417,7 @@ final class AdminSettingsController
                     'general_harvest_ladder'    => $data['general_harvest_ladder'],
                     'general_harvest_positions' => $data['general_harvest_positions'],
                     'general_harvest_board'     => $data['general_harvest_board'],
+                    'general_harvest_launch'    => $data['general_harvest_launch'],
                     'general_harvest_preset'    => $data['general_harvest_preset'],
                 ]),
                 'settings-commissions-product-binary' => View::capture('admin/settings/_commissions_product_binary', [
@@ -1332,7 +1515,16 @@ final class AdminSettingsController
             $posted[$key] = Request::post($key);
         }
 
-        $result = $this->applySection($section, $posted);
+        /* Phase 26F: the General Harvest card's 0 → 1 save may be the
+         * launch, so it owns the transaction and arms before the switch. */
+        $result = $section === 'commissions-general-harvest'
+            ? $this->applyGeneralHarvestCard($posted)
+            : $this->applySection($section, $posted);
+
+        if (($result['refused'] ?? null) !== null) {
+            flash_set('warning', (string) ($result['message'] ?? 'The launch refused.'));
+            redirect($back);
+        }
 
         if ($result['errors'] !== []) {
             errors_set($result['errors']);
@@ -1395,6 +1587,8 @@ final class AdminSettingsController
      * card keeps the other ladder untouched.
      *
      * @param array<string, mixed> $posted the card's raw request fields
+     * @param list<string> $deferWrites keys to audit and change but not write here;
+     *                                  the launch writes the switch last (Phase 26F)
      * @return array{
      *     errors: array<string, string>,
      *     input: array<string, string>,
@@ -1403,7 +1597,7 @@ final class AdminSettingsController
      *     general_ladder?: array{changed: bool, before: array<string, mixed>, after: array<string, mixed>, changes: array<string, array{from: mixed, to: mixed}>}|null
      * }
      */
-    public function applySection(string $section, array $posted): array
+    public function applySection(string $section, array $posted, array $deferWrites = []): array
     {
         $input = [];
 
@@ -1517,7 +1711,13 @@ final class AdminSettingsController
                 ];
             }
 
+            $deferred = array_fill_keys($deferWrites, true);
+
             foreach ($changes as $key => $change) {
+                if (isset($deferred[$key])) {
+                    continue;
+                }
+
                 setting_set($key, $change['to']);
             }
 

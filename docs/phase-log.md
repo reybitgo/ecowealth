@@ -9300,3 +9300,40 @@ A successful **first** activation approval is the only qualification event. Insi
 ### Next
 
 26F — the launch (seed → arm → enable, or install-time launch), then 26G (DOC-01) and 26H (copy, screens, QA pack, release).
+
+## Phase 26F — the launch
+
+### The release, in one paragraph
+
+The launch is one service and one order. `GeneralHarvestLaunchService` seeds an unseeded queue, arms the board (N₀, the baseline rows, the frozen ladder hash) and leaves the switch to its caller, which writes it last in the same transaction. A fresh install runs `install()` after the bundle import, so it ends seeded and armed at `N₀ = 0` with the stream off; an upgrade, a restore or a reset is armed by its first enable — the superadmin's `0 → 1` save or `bin/general_harvest_launch.php`. `general_harvest.arm` now carries `meta.via` (`settings-toggle`, `install`, `cli-launch`) beside the actor and the numbers, and `applyGeneralHarvestCard()` owns the transaction (or a savepoint when a caller already has one), so a refusal rolls the depth, the ladder and the switch back with the launch.
+
+### What shipped
+
+- `app/Services/GeneralHarvestLaunchService.php` — `install()`, `enable()`, `launch()` and the dry run; `seed_blocked`, `not_empty` and `superadmin` are the new refusals. `arm()` gained `string $via` and its audit meta gained `via`; `GeneralHarvestService::preview()` and `plan(?int $n, bool $requireSeed)` let the unseeded dry run print the same numbers as the launch.
+- `AdminSettingsController::applyGeneralHarvestCard()` — one transaction (or a savepoint) around the card, the launch and the switch: a refusal leaves `general_harvest_enabled = 0` and the board untouched. D-26-1 = A: an `admin`'s `0 → 1` on an unarmed board is refused `superadmin`.
+- `_general_harvest.php` — `N₀`, rows, excluded and the clean/legacy copy before the press; the switch is disabled for an `admin` on an unarmed board and links `#harvest-go-live`.
+- `DatabaseInstaller` — the launch after `install.sql` and before the demo tree; a fresh schema ends seeded, armed at N₀ = 0, `ladder_hash` set and the switch `'0'`. `audit_log` left the zero pack (the launch intentionally writes two rows); a dedicated `harvest_launch_audit` check requires exactly `harvest.seed` + `general_harvest.arm` (`via = install`, `n = 0`, `rows = 0`).
+- `bin/general_harvest_launch.php` (+ `.cmd`) — `--dry-run`, `--json`, `--quiet`, `--help`; exit 0/1/2. `bin/db_install.php` and `public/install.php` report the armed-at-zero result.
+- `tests/Cases/GeneralHarvestLaunchTest.php` — 12 cases: the seed/arm/no-money launch, the dry run equality, `legacy_gate`/`invalid_ladder`/`seed_blocked`, admin vs superadmin, pause/resume, the rollback, the post-launch catch-up and the install/re-run. `InstallTest`, `GeneralHarvestFoundationTest` (P21A-T6/T7/T15), `TeamHarvestFoundationTest` (P20A-T6/T15/T16) and the guard in `HarvestQueue`'s settings read are updated.
+- `docs/runbook.md` — the launch is the go-live order; the manual arm is the repair path. The plan's status line is updated; the full copy/spec rewrite stays in 26H.
+
+### Verification
+
+- `php tests/run.php GeneralHarvestLaunch` — 12/12.
+- `GeneralHarvestFoundation` — 15/15; `GeneralHarvestConfiguration` — 41/41; `GeneralHarvestSeed` — 6/6; `HarvestGoLive` — 2/2; `TeamHarvestAdminView` — 23/23; `TeamHarvestMemberView` — 19/19; `TeamHarvestFoundation` — 17/18 (`P20A-T3`, pre-existing); `SettingsPage` — 10/10; `AdminSettingsLive` — 4/4; `Install` — 50/52 (`P19A-T3`/`P20A-T3`, pre-existing).
+- `php tests/run.php` — 1942 cases, 1939 passed, 3 failed: `P23D-T6`, `P19A-T3`, `P20A-T3`, all pre-existing and unrelated to 26F.
+- `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0.
+- `php bin/general_harvest_catchup.php --doctor` — every check green except the `armed` line: the development board is deliberately unarmed until an operator launches it (the phase arms scratch schemas, not the development copy).
+- `powershell -File tests/smoke.ps1` was not run for this phase (it needs the running app).
+
+### Deviations
+
+- **The dry run cannot arm an unseeded board.** `arm(true)` refuses `unseeded`, so an unseeded launch's preview computes `HarvestQueue::seed(true)` for N₀ and `GeneralHarvestService::preview($n)` for the rows and the excluded amount; that is why `plan()` takes an override and `preview()` exists.
+- **The card uses a savepoint when a caller already owns a transaction.** The production path owns and commits its transaction; under a caller (the test harness, a future outer save) a refused launch rolls back to `SAVEPOINT general_harvest_launch` instead of taking the caller's transaction with it.
+- **The install audit check is separate.** Removing `audit_log` from `TRANSACTIONAL_TABLES` would have lost the zero-pack guard; the launch check restores it with the exact seed + arm pair.
+- **Queue settings are PDO-scoped.** `baseline()`, `rawGate()` and `gateCount()` read through the instance's connection so the installer can seed/arm a scratch schema; the app connection still uses the cached `setting()`, keeping the ledger and member-tab select budgets green (P20E-T18/P20F-T19).
+- **The launch tests write explicit queue positions.** AUTO_INCREMENT survives a rolled-back case, so the suite inserts positions 1…N and repairs the counters with `rebuild(false, true)`; the gapless rule is part of the contract and must not be relaxed in the fixture.
+
+### Next
+
+26G (DOC-01: the queue FK and the reset order), then 26H (copy, screens, QA pack, phase log, release).

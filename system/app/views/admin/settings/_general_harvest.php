@@ -30,10 +30,15 @@ declare(strict_types=1);
  * With JavaScript off the form still saves and still validates (Rule 12);
  * only the live cumulative, the live total and the calculator are missing.
  *
- * Arming is not a field or a button inside this card (Rule 13): it lives in
- * the separate superadmin-only **Harvest go-live** card, so saving this form
- * can never arm the board. While the board is armed the ten amounts are
- * frozen (Rule 14, D-23): they render disabled and the card says why.
+ * Phase 26F (D-26-2 = C): on a board that is still **unarmed**, the 0 → 1
+ * save IS the launch — seed → arm → switch in one transaction — so this
+ * card shows the launch numbers (`N₀`, baseline rows, excluded amount)
+ * before the press. Only a superadmin may make that transition (D-26-1 =
+ * A); for an admin the switch is disabled with the reason and a link to
+ * the go-live card. Saving the card never arms an **armed** board: there
+ * the switch is a plain pause/resume. While the board is armed the ten
+ * amounts are frozen (Rule 14, D-23): they render disabled and the card
+ * says why.
  *
  * @var array<string, mixed> $settings
  * @var list<array<string, mixed>> $general_harvest_fields   the depth and the ten amounts
@@ -42,6 +47,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $general_harvest_ladder         rows/total/max_levels/…
  * @var array{levels: list<int>, rows: list<array{position:int, seq:int, cells: array<int, int>}>} $general_harvest_positions
  * @var array<string, mixed> $general_harvest_board          status/queue/backlog/calculator
+ * @var array<string, mixed> $general_harvest_launch         the launch preview (26F)
  * @var array<int, string> $general_harvest_preset           the reference ladder
  */
 
@@ -52,6 +58,7 @@ $ghAmounts   = $general_harvest_amounts ?? [];
 $ghLadder    = $general_harvest_ladder ?? [];
 $ghPositions = $general_harvest_positions ?? [];
 $ghBoard     = $general_harvest_board ?? [];
+$ghLaunch    = $general_harvest_launch ?? [];
 $ghPreset    = $general_harvest_preset ?? [];
 
 $value = static function (string $key) use ($settings): string {
@@ -111,6 +118,11 @@ $armedAt     = (string) ($status['armed_at'] ?? '');
 $settledN    = (int) ($status['settled_n'] ?? 0);
 $backlogN    = (int) ($backlog['positions'] ?? ($status['backlog'] ?? 0));
 $backlogCash = (float) ($backlog['amount'] ?? 0);
+
+$launchPending = (bool) ($ghLaunch['arms_on_enable'] ?? false);
+$launchBlocked = $launchPending && ($ghLaunch['can_launch'] ?? false) !== true;
+$launchPreview = is_array($ghLaunch['preview'] ?? null) ? $ghLaunch['preview'] : [];
+$launchError   = (string) ($ghLaunch['error'] ?? '');
 
 $calcN     = (int) ($calculator['n'] ?? $n);
 $calcTotal = (float) ($calculator['total'] ?? 0);
@@ -211,16 +223,41 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
   <div class="row g-4">
 <?php foreach ($ghToggles as $key => $toggle): ?>
 <?php $key = (string) $key; ?>
+<?php $isSwitch = $key === GeneralHarvestLevel::ENABLED_KEY; ?>
     <div class="col-12">
       <div class="form-check form-switch">
         <input class="form-check-input <?= invalid_class($key) ?>" type="checkbox"
                role="switch" name="<?= e($key) ?>" value="1" id="setting-<?= e($key) ?>"
-               <?= $checked($key) ? 'checked' : '' ?> />
+               <?= $checked($key) ? 'checked' : '' ?>
+               <?= $isSwitch && $launchBlocked ? 'disabled' : '' ?> />
         <label class="form-check-label" for="setting-<?= e($key) ?>">
           <?= e((string) $toggle['label']) ?>
         </label>
       </div>
       <p class="text-body-secondary small mb-0 ms-5 ps-2"><?= e((string) $toggle['hint']) ?></p>
+<?php if ($isSwitch && $launchPending): ?>
+<?php if ($launchBlocked): ?>
+      <p class="small text-warning mb-0 ms-5 ps-2" data-general-harvest-launch-blocked>
+        Only a superadmin can launch the board: turning this switch on for the first time records
+        the go-live baseline and freezes the ladder (D-26-1).
+        <a href="#harvest-go-live">The Harvest go-live card</a> shows the numbers and the reason.
+      </p>
+<?php elseif ($launchError !== ''): ?>
+      <p class="small text-danger mb-0 ms-5 ps-2" data-general-harvest-launch-error>
+        Turning this on cannot launch yet: <?= e($launchError) ?>
+      </p>
+<?php else: ?>
+      <p class="small text-body-secondary mb-0 ms-5 ps-2" data-general-harvest-launch>
+        Turning this on records the go-live baseline
+        (<strong>N&sub0; = <?= number_format((int) ($launchPreview['n'] ?? 0)) ?></strong>),
+        excludes <strong><?= e(money((float) ($launchPreview['excluded'] ?? 0))) ?></strong> of
+        already-complete levels (<?= number_format((int) ($launchPreview['rows'] ?? 0)) ?> baseline
+        row<?= (int) ($launchPreview['rows'] ?? 0) === 1 ? '' : 's' ?>) and starts paying from the next
+        completed block. The queue is <?= ($launchPreview['ok'] ?? false) === true ? 'clean' : 'not clean' ?>.
+        Nothing is written until you save.
+      </p>
+<?php endif; ?>
+<?php endif; ?>
 <?php if (has_error($key)): ?>
       <div class="text-danger small mt-1" data-general-harvest-switch-error><?= e(error_for($key)) ?></div>
 <?php endif; ?>
