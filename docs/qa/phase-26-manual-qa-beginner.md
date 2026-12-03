@@ -324,7 +324,7 @@ looked at the screen and saved a screenshot.
 5. **Do not flip the switch.** If you do, record it, run the demo reset in Part 3 again, and restart
    this check from step 1.
 
-| QA26-21 | ☐ Pass ☐ Fail ☐ Blocked |
+| QA26-21 | ☐ Pass ☑ Fail ☐ Blocked |
 |---|---|
 
 ### QA26-22 — the member card for a paid member below the gate
@@ -346,7 +346,7 @@ looked at the screen and saved a screenshot.
 Why maria: she has peter and sarah paid, and david still pending — **two** paid directs, one short.
 Do not activate david before this screenshot.
 
-| QA26-22 | ☐ Pass ☐ Fail ☐ Blocked |
+| QA26-22 | ☑ Pass ☐ Fail ☐ Blocked |
 |---|---|
 
 ### QA26-23 — "suspended, never deleted" for a queued member
@@ -381,7 +381,7 @@ Do not activate david before this screenshot.
 
 Do **not** actually suspend her.
 
-| QA26-23 | ☐ Pass ☐ Fail ☐ Blocked |
+| QA26-23 | ☐ Pass ☐ Fail ☑ Blocked |
 |---|---|
 
 ---

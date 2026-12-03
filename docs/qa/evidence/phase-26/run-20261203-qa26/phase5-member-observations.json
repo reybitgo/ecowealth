@@ -1,0 +1,15 @@
+{
+  "url": "/ecowealth/system/admin/members/4",
+  "heading": "@maria Active associate Maria Santos · maria@demo.local · joined Dec 3, 2026 11:08 AM Members are suspended, never deleted: a Harvest position is permanent, and the database refuses to delete an account while it holds one (DOC-01). Wallet statement Suspend member",
+  "docSentenceFull": true,
+  "buttons": [
+    "Suspend member"
+  ],
+  "deleteControls": [],
+  "bodyHasDeleteControl": false,
+  "screenshot": {
+    "file": "QA26-23-suspend-never-delete.png",
+    "w": 2256,
+    "h": 274
+  }
+}

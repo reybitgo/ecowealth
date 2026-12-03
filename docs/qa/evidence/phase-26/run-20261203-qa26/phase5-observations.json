@@ -1,0 +1,142 @@
+{
+  "superadminLogin": {
+    "info": {
+      "ok": true,
+      "action": "http://localhost/ecowealth/system/login",
+      "fields": [
+        "_csrf:hidden",
+        "email-username:text",
+        "password:password",
+        ":button",
+        "remember-me:checkbox",
+        ":submit",
+        ":hidden"
+      ],
+      "textName": "email-username"
+    },
+    "url": "/ecowealth/system/dashboard"
+  },
+  "qa21": {
+    "stripTitle": "Not armed — no baseline has been recorded.",
+    "stripText": "Not armed — no baseline has been recorded. Enable the stream (the switch below) to launch the board: the first save records the go-live baseline (N&sub0;), writes the baseline rows and switches the stream on in one transaction, with the numbers shown before the press; nothing can pay until the board has a baseline. The Harvest go-live card below is the manual cut and repair path; the one-time bin/general_harvest_arm.php job is kept for repairs on an unarmed board. The queue is at 0 qualified members.",
+    "switchHelp": "Enable the General Harvest bonus Off means no award is written and no money moves. The queue is still recorded, so nothing is lost while it is off — and nothing can pay until the board has been armed.",
+    "launchPreviewPresent": false,
+    "launchPreviewText": null,
+    "goLiveText": "Harvest go-live Seed the shared queue and arm the General Harvest board without a terminal. The order is fixed: configure → launch → switch the streams on. On a fresh install the installer has already seeded and armed the board at N&sub0; = 0 with the stream off, so this card is then the repair path. After a reset (or on an upgraded board) it is the required manual cut. Superadmin Both actions freeze a baseline. Anything already complete at that instant is recorded and never paid, and a second seed or arm cannot undo it. That is why each press shows a dry run and asks for the word below. The stream switches are never changed here. 1 · Team Harvest queue Not seeded Baseline marker not written Gate at the seed 3 direct member(s) Positions recorded 0 Team Harvest stream off Dry run — what this press would write 0 member(s) hold the gate. 0 position(s) already assigned; this run would add 0. Baseline: 0 level(s), ₱0.00 over 0 member(s) — recorded, never paid. Type SEED to confirm Seed the queue 2 · General Harvest board Not armed Baseline N₀ — Armed at — Settled to 0 position(s) Queue 0 position(s) General Harvest stream off Arm the board A fresh install runs the launch itself and only links here. After a reset, or on an upgraded board, this card is the manual cut; the first enable of the General Harvest stream must never happen before the board is armed. The CLI remains the repair path: bin/harvest_queue_seed.php --rebuild reports and repairs a counter drift, and --force appends missing members to a non-empty queue. Neither option is offered here, on purpose.",
+    "cardPresent": true
+  },
+  "shot21a": {
+    "file": "QA26-21a-admin-card.png",
+    "w": 744,
+    "h": 2854
+  },
+  "shot21b": {
+    "file": "QA26-21b-go-live-card.png",
+    "w": 744,
+    "h": 834
+  },
+  "mariaLogin": {
+    "info": {
+      "ok": true,
+      "action": "http://localhost/ecowealth/system/login",
+      "fields": [
+        "_csrf:hidden",
+        "email-username:text",
+        "password:password",
+        ":button",
+        "remember-me:checkbox",
+        ":submit",
+        ":hidden"
+      ],
+      "textName": "email-username"
+    },
+    "url": "/ecowealth/system/dashboard"
+  },
+  "qa22": {
+    "tilePresent": true,
+    "badgeNotQueued": true,
+    "paidSentence": true,
+    "registeredSentence": true,
+    "helper": true,
+    "positionBadge": false,
+    "peso": false,
+    "text": "General Harvest bonus Not queued yet You are paid for blocks only while you and 3 direct members have a package. A registered account does not count: each direct member must have paid for a package. The board is shared and pays by position, in the order members qualify. Your position appears the moment you and 3 direct members hold a paid package; nothing is owed before it does."
+  },
+  "shot22": {
+    "file": "QA26-22-member-below-gate.png",
+    "w": 1152,
+    "h": 212
+  },
+  "davidLogin": {
+    "info": {
+      "ok": true,
+      "action": "http://localhost/ecowealth/system/login",
+      "fields": [
+        "_csrf:hidden",
+        "email-username:text",
+        "password:password",
+        ":button",
+        "remember-me:checkbox",
+        ":submit",
+        ":hidden"
+      ],
+      "textName": "email-username"
+    },
+    "url": "/ecowealth/system/dashboard"
+  },
+  "activation": {
+    "submitted": true,
+    "after": "SHOPPING Dashboard Shop Cart My orders MEMBERSHIP Packages Membership Register Genealogy Earnings MONEY E-wallet Send funds Payouts ACCOUNT Profile Change password Sign out D Welcome aboard! Your membership is active with Package A. Membership Your associate status, package and activation history. Active associate D David Tan @david · joined Dec 3, 2026 11:08 AM PACKAGE Package A ACTIVATED Dec 3, 2026 11:22 AM Active associate. Your referral link below is live, and every activation in your team is recorded on the genealogy page. Referral link Share it or give your code to a recruit. Your referral link Referral code DAVI0001 Sponsor: @maria Activation history Every request, in order. PACKAGE METHOD AMOUNT STATUS WHEN Package A #1 Code ₱4,498.00 Approved Dec 3, 2026 11:22 AM Rows per page 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 Requests Showing 1–1 of 1 © 2026 EcoWealth — Membership, shop and e-wallet. All rights reserved.",
+    "flash": [
+      "Welcome aboard! Your membership is active with Package A.",
+      "Your membership changed in another tab. Your unsaved activation input was kept, so this page may be out of date. Reload the page to see the latest.",
+      "Active associate. Your referral link below is live, and every activation in your team is recorded on the genealogy page."
+    ]
+  },
+  "adminLogin": {
+    "info": {
+      "ok": true,
+      "action": "http://localhost/ecowealth/system/login",
+      "fields": [
+        "_csrf:hidden",
+        "email-username:text",
+        "password:password",
+        ":button",
+        "remember-me:checkbox",
+        ":submit",
+        ":hidden"
+      ],
+      "textName": "email-username"
+    },
+    "url": "/ecowealth/system/dashboard"
+  },
+  "memberList": {
+    "hasDelete": false,
+    "rows": [
+      "D @david David Tan Package A @maria Active associate Member — — ₱0.00 ₱0.00 withdrawable Dec 3, 2026 11:08 AM",
+      "S @sarah Sarah Lim Package A @maria Active associate Member — — ₱0.00 ₱0.00 withdrawable Dec 3, 2026 11:08 AM",
+      "P @peter Peter Reyes Package A @maria Active associate Member — — ₱500.00 ₱400.00 withdrawable Dec 3, 2026 11:08 AM",
+      "M @maria Maria Santos Package A @juan Active associate Member — — ₱1,500.00 ₱1,300.00 withdrawable Dec 3, 2026 11:08 AM"
+    ]
+  },
+  "shotList": {
+    "file": "QA26-23-member-list.png",
+    "w": 1350,
+    "h": 326
+  },
+  "memberLink": "http://localhost/ecowealth/system/admin/members/7",
+  "qa23": {
+    "heading": "@david Active associate David Tan · david@demo.local · joined Dec 3, 2026 11:08 AM Members are suspended, never deleted: a Harvest position is permanent, and the database refuses to delete an account while it holds one (DOC-01). Wallet statement Suspend member",
+    "docSentence": true,
+    "docSentenceFull": true,
+    "buttons": [
+      "Suspend member"
+    ],
+    "hasDelete": true
+  },
+  "shot23": {
+    "file": "QA26-23-suspend-never-delete.png",
+    "w": 1128,
+    "h": 137
+  }
+}
