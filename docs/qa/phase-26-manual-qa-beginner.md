@@ -178,7 +178,9 @@ admin (company root)
 ```
 
 Maria is one paid direct short of the gate — perfect for QA26-22. Activating david later gives her
-the third paid direct and puts her in the queue for QA26-23.
+the third paid direct and puts her in the queue for QA26-23. The demo tree also writes the four paid
+members' approved **activation** rows: juan, maria, peter and sarah count as buyers. A registered
+account alone does not, so david's code is what tips maria over the line.
 
 Run the reset **against qa26**. The reset keeps the settings and the ladder, clears the board to
 unarmed, deletes the business rows, then seeds the demo tree.
@@ -212,6 +214,15 @@ mysql -u root -N -e "SELECT username, member_status, package_id FROM ecowealth_s
 
 Expect five rows: `juan`, `maria`, `peter` and `sarah` active with a package id; `david` pending with
 `NULL`.
+
+Confirm the four paid members have their purchase records (the gate reads these, not the package
+column alone):
+
+```powershell
+mysql -u root -N -e "SELECT u.username FROM ecowealth_sneat_qa26.activations a JOIN ecowealth_sneat_qa26.users u ON u.id = a.user_id WHERE a.status = 'approved' ORDER BY u.username;"
+```
+
+Expect `juan`, `maria`, `peter`, `sarah` (david has none yet).
 
 ```powershell
 mysql -u root -N -e "SELECT baseline_n, armed_at, settled_n, ladder_hash FROM ecowealth_sneat_qa26.general_harvest_board;"
@@ -248,6 +259,31 @@ $env:ECO_DB_NAME='ecowealth_sneat_qa26'; php bin\wallet_reconcile.php; Remove-It
 Expect exit `0`. Save as `04-wallet-reconcile.txt`.
 
 If it exits non-zero, record the exact output — that is a finding, not something to fix.
+
+### 3.3 Seed the queue (required for QA26-23)
+
+A reset deliberately leaves the activation hook **inert**: `team_harvest_ledger_since` is empty, so
+`HarvestQueue::qualifyOne()` writes nothing even when a member qualifies. Seed the queue once, after
+the reset and before the screen checks. This is safe: it records the baseline and touches no money.
+
+**PowerShell** (one line; the `Remove-Item` always runs):
+
+```powershell
+$env:ECO_DB_NAME='ecowealth_sneat_qa26'; php bin\harvest_queue_seed.php; Remove-Item Env:ECO_DB_NAME
+```
+
+**Git Bash:**
+
+```bash
+ECO_DB_NAME=ecowealth_sneat_qa26 php bin/harvest_queue_seed.php
+```
+
+Expect exit `0`; `members: 0` (nobody holds the gate yet), `inserted: 0`, a `baseline:` timestamp,
+both streams off, and the last line **The activation hook is now live (team_harvest_ledger_since is
+set).** Save as `04a-queue-seed.txt`.
+
+Do **not** skip this step: without it, david's activation queues nobody and QA26-23 cannot pass. Do
+not run the real launch instead.
 
 ---
 
@@ -364,8 +400,9 @@ Do not activate david before this screenshot.
    mysql -u root -N -e "SELECT u.username, q.id, q.qualified_at, q.source FROM ecowealth_sneat_qa26.harvest_queue q JOIN ecowealth_sneat_qa26.users u ON u.id = q.user_id ORDER BY q.id;"
    ```
 
-   Expect one row for `maria`, with `source = activation`. If there is no row, record QA26-23 as
-   **Blocked** and tell the lead; do not insert a queue row.
+   Expect one row for `maria`, with `source = activation`. If there is no row, first check that
+   Part 3.3 ran (its last line says the activation hook is live). If it did, record QA26-23 as
+   **Blocked** with the exact output and tell the lead; do not insert a queue row.
 
 3. Sign out david. Sign in as `admin` / `Admin@123`.
 
@@ -381,7 +418,7 @@ Do not activate david before this screenshot.
 
 Do **not** actually suspend her.
 
-| QA26-23 | ☐ Pass ☐ Fail ☑ Blocked |
+| QA26-23 | ☑ Pass ☐ Fail ☐ Blocked |
 |---|---|
 
 ---
@@ -624,7 +661,7 @@ Tester: ______________________ · Date: __________ · Schema: `ecowealth_sneat_q
 | The browser still shows development data | The `DB_NAME` line is missing or misspelled. Check `app\config.local.php`, save, and restart Laragon once. |
 | QA26-21 shows **Armed and switched off** | The board has a baseline. Run the demo reset in Part 3 again, then reload the card. Do not flip anything. |
 | QA26-22 shows a position instead of **Not queued yet** | David was activated before the screenshot. Run the demo reset in Part 3, then redo Part 5 in order (21 → 22 → activate david → 23). |
-| No queue row after david's code | Confirm the code was unused and david was pending; record **Blocked** with the message. Do not insert a row by hand. |
+| No queue row after david's code | Check Part 3.3 ran: `team_harvest_ledger_since` must hold a timestamp and the seed must print that the activation hook is live. If it did not run, run 3.3 and repeat the demo reset and activation (david's code is now used). If it did run, record **Blocked** with the exact output; never insert a queue row by hand. |
 | A test group says the schema is in use, or several groups collide | Another group is running. Wait for it to finish, then rerun the one you need. Never run two at once. |
 | `db_reset` refuses | Check that both database names are `ecowealth_sneat_qa26`. Read the first error; do not add flags. `APP_ENV` is development, so `--allow-production` is not the fix. |
 | `ECO_DB_NAME` is still set | Clear it (`Remove-Item Env:ECO_DB_NAME` or `unset ECO_DB_NAME`) before running any test group. It would point the harness at qa26. |

@@ -1,0 +1,22 @@
+{
+  "memberRows": [
+    "D @david David Tan Package A @maria Active associate Member — — ₱0.00 ₱0.00 withdrawable Dec 3, 2026 11:42 AM",
+    "S @sarah Sarah Lim Package A @maria Active associate Member — — ₱0.00 ₱0.00 withdrawable Dec 3, 2026 11:42 AM",
+    "P @peter Peter Reyes Package A @maria Active associate Member — — ₱500.00 ₱400.00 withdrawable Dec 3, 2026 11:42 AM",
+    "M @maria Maria Santos Package A @juan Active associate Member #1 — ₱1,500.00 ₱1,300.00 withdrawable Dec 3, 2026 11:42 AM"
+  ],
+  "queueRows": [
+    "#1 @maria Dec 3, 2026 0 0 0 ₱0.00 activation"
+  ],
+  "deleteControls": [],
+  "memberShot": {
+    "file": "QA26-23-member-list.png",
+    "w": 1350,
+    "h": 326
+  },
+  "queueShot": {
+    "file": "QA26-23-queue.png",
+    "w": 1128,
+    "h": 98
+  }
+}

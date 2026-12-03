@@ -1600,6 +1600,7 @@ final class DatabaseResetService
         if ($demo) {
             $zeroTables = array_values(array_diff($zeroTables, [
                 'ewallet_ledger',
+                'activations',
                 'binary_nodes',
                 'binary_volume',
                 'binary_awards',

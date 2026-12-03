@@ -1,0 +1,16 @@
+QA26-23 - the queue row maria earned by david's activation
+Recorded: Thu Dec  3 11:43:40 MPST 2026
+
+== command ==
+mysql -u root -N -e "SELECT u.username, q.id, q.qualified_at, q.source FROM ecowealth_sneat_qa26.harvest_queue q JOIN ecowealth_sneat_qa26.users u ON u.id = q.user_id ORDER BY q.id;"
+
+maria	1	2026-12-03 11:43:11	activation
+EXIT:0
+
+== david's activation ==
+david	8	1	approved	code	2026-12-03 11:43:11
+
+== maria's paid directs ==
+peter	active	1
+sarah	active	1
+david	active	1

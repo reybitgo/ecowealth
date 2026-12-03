@@ -120,6 +120,30 @@ VALUES
 ON DUPLICATE KEY UPDATE username = username;
 
 -- -------------------------------------------------------------
+-- 2b. Approved activation rows for the four paid demo members.
+--
+--    The Harvest gate (HarvestQueue::ACTIVE_BUYER) calls a member an
+--    active buyer only when an approved activation carries the package,
+--    so "active with Package A" is not enough on its own. These rows
+--    give juan, maria, peter and sarah the purchase a real code
+--    activation would have written, reviewed at their activated_at.
+--    Idempotent: a member that already has an activation is skipped.
+-- -------------------------------------------------------------
+INSERT INTO activations
+  (user_id, package_id, amount, payment_method, status, reviewed_by,
+   reviewed_at, commission_processed_at)
+SELECT u.id, u.package_id, p.price, 'code', 'approved', @admin_id,
+       COALESCE(u.activated_at, NOW()), COALESCE(u.activated_at, NOW())
+  FROM users u
+  JOIN packages p ON p.id = u.package_id
+ WHERE u.username IN ('juan', 'maria', 'peter', 'sarah')
+   AND u.role = 'member'
+   AND u.package_id IS NOT NULL
+   AND NOT EXISTS (
+         SELECT 1 FROM activations a WHERE a.user_id = u.id
+       );
+
+-- -------------------------------------------------------------
 -- 3. Demo wallet ledger rows.
 --
 --    The balance lives on `users`; the ledger row is the immutable

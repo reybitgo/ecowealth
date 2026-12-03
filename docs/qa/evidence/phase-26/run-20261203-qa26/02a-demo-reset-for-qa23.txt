@@ -1,0 +1,95 @@
+Part 3 (rerun for QA26-23) - demo reset against ecowealth_sneat_qa26
+Recorded: Thu Dec  3 11:42:18 MPST 2026
+
+== command ==
+ECO_DB_NAME=ecowealth_sneat_qa26 php bin/db_reset.php --force --confirm=ecowealth_sneat_qa26 --demo
+
+EcoWealth database reset
+  target : ecowealth_sneat_qa26 at 127.0.0.1:3306 (8.4.3)
+  mode   : preview, then the typed confirmation
+  rows   : 5 members · 2 staff · 0 orders · 5 ledger · 3 codes
+  catalogue: 7 products / 2 packages (kept)
+  options: audit kept (7 rows) · codes 0 · uploads proofs deleted · demo yes
+  last reset: 2026-12-03 11:37:02 by cli
+  packages: #1 Package A (active) · #2 Package B (active)
+
+Reset
+   OK   lock                   Advisory lock acquired                             0 rows (1 ms)
+   OK   preflight              Preflight check                                    2 rows (6 ms)
+   OK   counts                 Snapshot the row counts                            0 rows (112 ms)
+   OK   impersonation          S-Login sessions                                   0 deleted (2 ms)
+   OK   unilevel               Repeat-purchase bonus awards and month snapshots     0 deleted (2 ms)
+   OK   royalty                Royalty bonus awards and month headers             0 deleted (3 ms)
+   OK   general_harvest        General Harvest award ledger                       0 deleted (1 ms)
+   OK   harvest                Team Harvest queue positions and level awards      0 deleted (2 ms)
+   OK   product_binary         Product binary points, awards and nodes            1 deleted (7 ms)
+   OK   orders                 Shop orders, payments, invoices and fulfilment     0 deleted (9 ms)
+   OK   carts                  Carts and cart lines                               0 deleted (5 ms)
+   OK   addresses              Address book                                       0 deleted (1 ms)
+   OK   wallet                 Wallet ledger, transfers and admin top-ups         5 deleted (12 ms)
+   OK   payouts                Payout requests                                    0 deleted (1 ms)
+   OK   commissions            Commissions and activations                        8 deleted (6 ms)
+   OK   codes                  Registration codes                                 3 deleted (5 ms)
+   OK   sessions               Remember-me sessions (all users)                   0 deleted (2 ms)
+   OK   general_harvest_board  Return the General Harvest board to unarmed        0 rows (1 ms)
+   OK   members                Member accounts                                    5 deleted (8 ms)
+   OK   staff                  Reset the staff accounts                           2 rows (4 ms)
+  SKIP  catalogue              Keep the existing catalogue                        0 rows (0 ms)
+  SKIP  audit_clear            Keep the audit log                                 0 rows (0 ms)
+   OK   live                   Bump live revisions                               55 rows (17 ms)
+   OK   settings               Write the reset metadata                           3 rows (12 ms)
+   OK   audit                  Append the reset audit row                         1 rows (103 ms)
+   OK   auto_increment         Reset AUTO_INCREMENT counters                     26 rows (1770 ms)
+   OK   uploads                Delete orphaned upload files                       0 rows (4 ms)
+   OK   demo                   Install the demo tree                             11 rows (477 ms)
+  SKIP  codes_generate         Generate registration codes                        0 rows (10 ms)
+  FAIL  verify                 Verify the reset                                  18 rows (907 ms)
+        See the failing checks below.
+
+Verification
+   OK   Member accounts               5 member row(s) (expected 5)
+  FAIL  Business rows                 rows remain: activations=4
+   OK   Staff accounts                2 staff, balances zero, package/sponsor null, active
+   OK   Catalogue                     7 products, 2 packages, 18 levels, 10 contents (kept: unchanged from the snapshot)
+   OK   Registration codes            3 code row(s) (expected 3)
+   OK   Demo fixtures                 5 demo members: juan, maria, peter, sarah, david; david is pending with no package; juan 2000.00/1500.00, maria 1000.00/800.00, peter 500.00/400.00; 3 of 3 adjustment rows (ref_ids 9001–9003); 3 of 3 demo codes: DEMO-EXPD-4C9M, DEMO-PKGA-2A7K, DEMO-PKGB-3B8L
+   OK   Audit trail                   3 system.db_reset row(s) (expected 3)
+   OK   Wallet reconciliation         WalletService::reconcile clean
+   OK   Commission reconciliation     CommissionService::reconcile clean
+   OK   Transfer reconciliation       TransferService::reconcile clean
+   OK   Payout reconciliation         PayoutService::reconcile clean
+   OK   Repeat-purchase reconciliation  UnilevelService::reconcile clean
+   OK   Royalty reconciliation        RoyaltyService::reconcile clean
+   OK   Team Harvest reconciliation   TeamHarvestService::reconcile clean
+   OK   General Harvest reconciliation  GeneralHarvestService::reconcile clean
+   OK   Product binary points         BinaryService::reconcile clean
+   OK   Live revisions                18 of 18 standard surfaces (existing incremented, missing at 1)
+   OK   AUTO_INCREMENT counters       23 counter(s) at 1 (3 table(s) hold rows, so their counter continues)
+
+  deleted: 22 rows · members 5 → 5 · orders 0 → 0 · ledger 5 → 3 · codes 3 → 3
+  catalogue: 7 products / 2 packages · audit 8 rows · live 55 surfaces · counters reset 26
+
+Demo fixtures (development/QA only)
+  members: 5 · codes: 3 · ledger rows: 3
+  sign in: juan / Demo@1234
+
+Reset committed, but verification failed — read the failing checks above and run php bin/wallet_reconcile.php before letting anyone sign in.
+RESET_EXIT:1
+
+== members ==
+juan	active	1
+maria	active	1
+peter	active	1
+sarah	active	1
+david	pending	NULL
+== approved demo activations (expect 4: juan, maria, peter, sarah) ==
+juan	approved	1	4498.00
+maria	approved	1	4498.00
+peter	approved	1	4498.00
+sarah	approved	1	4498.00
+== board ==
+NULL	NULL	0	NULL
+== queue ==
+0
+== team_harvest_ledger_since ==
+(empty)

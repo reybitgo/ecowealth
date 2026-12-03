@@ -137,7 +137,7 @@ final class DatabaseInstaller
     ];
 
     /** Tables the demo seed writes, so the zero pack must not require them (IR-7). */
-    public const DEMO_TABLES = ['ewallet_ledger', 'reg_codes'];
+    public const DEMO_TABLES = ['ewallet_ledger', 'reg_codes', 'activations'];
 
     /** The expected production counts — the numbers the footer prints (plan §6.5). */
     public const EXPECTED = [

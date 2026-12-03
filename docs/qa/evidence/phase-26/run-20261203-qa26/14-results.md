@@ -1,6 +1,7 @@
 # Phase 26 — Part 5 screen-check results
 
-**Date:** 2026-12-03 · **Schema:** `ecowealth_sneat_qa26` · **Commit under test:** `3d78796`
+**Date:** 2026-12-03 · **Schema:** `ecowealth_sneat_qa26` · **Build:** `3d78796` + the QA26-21 fix
+(`074595e`) + the demo-activation fixture fix described below
 **Scope:** Part 4 (point the browser at the scratch schema) and Part 5 (the three screen checks) of
 [`docs/qa/phase-26-manual-qa-beginner.md`](../../../phase-26-manual-qa-beginner.md).
 Parts 6–7 (the seven automated groups and the runbook check) were **not run** in this session.
@@ -17,7 +18,7 @@ The app was reading `ecowealth_sneat_qa26`, not the development copy.
 |---|---|---|---|
 | QA26-21 | **Pass** | `QA26-21a-admin-card.png`, `QA26-21b-go-live-card.png`, `phase5-qa21-recheck.json` | the first pass found two defects (below); both were fixed and the check re-run on the same qa26 board |
 | QA26-22 | **Pass** | `QA26-22-member-below-gate.png` | badge, both sentences, helper; no position, peso amount or date |
-| QA26-23 | **Blocked** | `QA26-23-suspend-never-delete.png`, `QA26-23-member-list.png` | david activated, but no queue row was written; the scratch schema is unseeded, so the activation hook is inert (Rule 2). Page copy and the Suspend action were still verified |
+| QA26-23 | **Pass** | `QA26-23-queue.png`, `QA26-23-queue.txt`, `QA26-23-member-list.png`, `QA26-23-suspend-never-delete.png` | the first pass was Blocked by an unseeded queue and an incomplete demo fixture; both were fixed and the full reset → seed → activate → check sequence re-run |
 
 ### QA26-21 — what matched
 
@@ -47,37 +48,59 @@ save.”* `phase5-qa21-recheck.json` is the post-fix capture; `phase5-observatio
 pre-fix capture kept as the finding. `GeneralHarvestLaunch` 12/12, `SettingsPage` 10/10 and
 `GeneralHarvestRelease` 4/4 pass.
 
-### QA26-23 — why it is blocked
+### QA26-23 — how it was made to pass
 
-- Signing in as `david` / `Demo@1234` and redeeming `DEMO-PKGA-2A7K` succeeded:
-  *“Welcome aboard! Your membership is active with Package A.”* Activation #1 is `approved`, and
-  `users` shows david active with package 1.
-- Maria now has **3 paid direct members** (`peter`, `sarah`, `david`).
-- `harvest_queue` is still empty:
+The first pass was recordable only as **Blocked**, for two setup reasons that were not product bugs:
 
-  ```sql
-  SELECT u.username, q.id, q.qualified_at, q.source
-    FROM ecowealth_sneat_qa26.harvest_queue q
-    JOIN ecowealth_sneat_qa26.users u ON u.id = q.user_id
-   ORDER BY q.id;
-  -- (no rows)
+1. **The queue was unseeded.** A demo reset leaves `team_harvest_ledger_since` empty on purpose, and
+   `HarvestQueue::qualifyOne()` writes nothing until the queue is seeded. The guide had no step for
+   this, so the activation hook was inert.
+2. **The demo fixture had no purchase records.** `005_demo_tree.sql` gave juan, maria, peter and
+   sarah `package_id` and `activated_at`, but no `activations` rows. The gate
+   (`HarvestQueue::ACTIVE_BUYER`) requires an **approved activation** carrying the package, so peter
+   and sarah did not count as paid directs and maria never reached three when david activated.
+
+Both were fixed rather than hand-patched:
+
+- `system/database/seeds/005_demo_tree.sql` now writes an approved `code` activation for each of the
+  four paid demo members (amount = package price, `reviewed_at` = `activated_at`,
+  `commission_processed_at` set so a replay cannot pay twice, `binary_processed_at` null). The insert
+  is idempotent: a member with an existing activation is skipped. Re-running the seed left the count
+  at five (four demo + david's).
+- `DemoDataService::verify()` now checks the four approved, package-matched activations, and the
+  reset/install verifiers count demo activations as fixture rows instead of leftover business rows.
+- The guide gained **Part 3.3 — Seed the queue** (the required `bin/harvest_queue_seed.php` step, run
+  after the reset and before the screens) and its QA26-23 troubleshooting row now points there
+  first.
+
+The re-run, from a clean reset on `ecowealth_sneat_qa26`:
+
+- Reset (`02a-demo-reset-for-qa23.txt`): five members, four approved demo activations
+  (`juan`, `maria`, `peter`, `sarah`), board unarmed, queue empty, ledger unseeded.
+- Seed (`04a-queue-seed.txt`): `members: 0`, `inserted: 0`, baseline `2026-12-03 11:42:32`, both
+  streams off, *“The activation hook is now live”*.
+- QA26-22 re-checked first: maria's card still said **Not queued yet** (peter and sarah paid, david
+  pending).
+- David activated with `DEMO-PKGA-2A7K`: activation `#8`, `approved`, `code`, reviewed
+  `2026-12-03 11:43:11`; *“Welcome aboard! Your membership is active with Package A.”*
+- Queue (`QA26-23-queue.txt`):
+
+  ```text
+  maria   1   2026-12-03 11:43:11   activation
   ```
 
-- Cause: the Part 3 demo reset leaves the queue **unseeded** (`team_harvest_ledger_since` is empty;
-  `bin/wallet_reconcile.php` prints `[unseeded] the queue is not seeded`). `HarvestQueue::qualifyOne()`
-  returns `null` until `seeded()` is true — the hook is inert until the seed has run (Rule 2). The
-  guide forbids running the real launch, so the precondition cannot be produced by the documented
-  steps.
-- Per the guide's troubleshooting, the check is recorded **Blocked**; no queue row was inserted by
-  hand, and nothing was suspended.
+  One row, `source = activation`, written by the activation itself — nothing inserted by hand. The
+  queue card shows `#1 @maria … activation` (`QA26-23-queue.png`); the members table shows maria with
+  **HARVEST #1** (`QA26-23-member-list.png`).
 
-### QA26-23 — what was verified anyway
+Screen checks on maria's page (`/admin/members/24` in this run):
 
-- Maria's identity bar says **Members are suspended, never deleted: a Harvest position is permanent,
+- The identity bar says **Members are suspended, never deleted: a Harvest position is permanent,
   and the database refuses to delete an account while it holds one (DOC-01).**
-- Her account action is **Suspend member**.
-- No Delete button, link or menu item exists on her page or in the members list (DOM scan of
-  `a`, `button` and `role="menuitem"` controls returned none).
+- The account action is **Suspend member** (she is active).
+- No Delete button, link or menu item exists on her page or in the member list (DOM scan of `a`,
+  `button` and `role="menuitem"` controls returned none).
+- She was **not** suspended.
 
 ## Housekeeping
 
@@ -85,13 +108,29 @@ pre-fix capture kept as the finding. `GeneralHarvestLaunch` 12/12, `SettingsPage
   `defined('DB_NAME') || define('DB_NAME', 'ecowealth_sneat_qa26');` line for this run, and then
   restored from the backup. The backup file was removed; `DB_NAME` resolves to `ecowealth_sneat`
   again and `grep qa26 system/app/config.local.php` prints nothing.
-- `ecowealth_sneat_qa26` is left in place for review, with david activated by the QA26-23 step.
-- No application, test or data file was changed by this run.
+- `ecowealth_sneat_qa26` is left in place for review. The screenshots above were taken with david
+  active and maria queued; a final demo reset afterwards re-verified the new fixture (four approved
+  activations, board unarmed, queue unseeded), so the schema now shows the starting state again.
+- The only application changes in this session are the QA26-21 fix (`074595e`) and the demo
+  activation fixture/verifier change committed with this file.
+
+## Checks run for the fixture change
+
+```text
+InstallTest               17 / 17
+GeneralHarvestGate         8 / 8
+GeneralHarvestTrigger      7 / 7
+GeneralHarvestSeed         6 / 6
+GeneralHarvestLaunch      12 / 12
+HarvestQueue              32 / 32
+GeneralHarvestRelease      4 / 4
+DbResetTest               29 / 29
+```
 
 ## Summary
 
 ```text
-Schema: ecowealth_sneat_qa26        Build: 3d78796 + the QA26-21 fix
-Screen checks:  QA26-21 Pass   QA26-22 Pass   QA26-23 Blocked
-Totals (of the 3 screen checks): 2 passed · 0 failed · 1 blocked
+Schema: ecowealth_sneat_qa26        Build: 3d78796 + the QA26-21 and demo-activation fixes
+Screen checks:  QA26-21 Pass   QA26-22 Pass   QA26-23 Pass
+Totals (of the 3 screen checks): 3 passed · 0 failed · 0 blocked
 ```

@@ -1,0 +1,29 @@
+Part 3.3 - seed the shared queue (required for QA26-23), ecowealth_sneat_qa26
+Recorded: Thu Dec  3 11:42:32 MPST 2026
+
+== command ==
+ECO_DB_NAME=ecowealth_sneat_qa26 php bin/harvest_queue_seed.php
+
+EcoWealth Team Harvest queue seed
+  database:  ecowealth_sneat_qa26 (127.0.0.1)
+  gate:      3 direct member account(s)
+  order:     qualified_at — the later first purchase
+  members:   0 member(s) hold the gate
+  queued:    0 position(s) already assigned · 0 candidate(s) skipped
+  inserted:  0 position(s)
+  baseline:  2026-12-03 11:42:32 (team_harvest_ledger_since)
+  excludes:  0 level(s) already complete at the baseline · ₱0.00 over 0 member(s) — recorded as baseline rows by 20D, never credited (D-07)
+
+The activation hook is now live (team_harvest_ledger_since is set).
+The stream is still switched off: turn on Team Harvest in /admin/settings → Commissions.
+SEED_EXIT:0
+
+== queue count (expect 0 before david activates) ==
+0
+== team_harvest_ledger_since (expect a timestamp) ==
+2026-12-03 11:42:32
+== general_harvest board still unarmed ==
+NULL	NULL	0
+== streams (expect both off) ==
+general_harvest_enabled	0
+team_harvest_enabled	0

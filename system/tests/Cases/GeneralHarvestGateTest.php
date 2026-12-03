@@ -304,7 +304,7 @@ return [
         assert_same($sorted, $ids, 'sorted by member id');
 
         assert_same(0, (int) $json['counts']['queued'], 'the baseline queue is empty');
-        assert_same(0, (int) $json['counts']['would_queue'], 'the demo tree has no approved activation');
+        assert_same(0, (int) $json['counts']['would_queue'], 'the demo tree stays below the gate (maria has two paid directs)');
 
         $summary = $run(DB_NAME, ['--summary']);
         assert_same(0, $summary['exit']);

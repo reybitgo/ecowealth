@@ -481,6 +481,26 @@ final class DemoDataService
             'The seed funds juan 2000/1500, maria 1000/800 and peter 500/400 so the wallet reconciliation is clean.'
         );
 
+        /* ---- The four paid members' activations --------------------- */
+        $activationRows = in_array('activations', $tables, true)
+            ? (int) $this->scalar(
+                $pdo,
+                "SELECT COUNT(*) FROM activations a
+                   JOIN users u ON u.id = a.user_id AND u.package_id = a.package_id
+                  WHERE u.username IN ('juan', 'maria', 'peter', 'sarah')
+                    AND a.status = 'approved'"
+            )
+            : 0;
+
+        $checks[] = self::check(
+            'activations',
+            'Demo activations',
+            $activationRows === 4,
+            $activationRows . ' of 4 approved activations (juan, maria, peter, sarah)',
+            'Each paid demo member carries the approved activation a real code redemption writes, so the '
+                . 'Harvest gate counts them as buyers. david stays unactivated.'
+        );
+
         /* ---- The three ledger rows ----------------------------------- */
         $ledgerRows = in_array('ewallet_ledger', $tables, true)
             ? (int) $this->scalar(
