@@ -11,12 +11,12 @@ BinaryFoundationTest
   (no cases)
 
 TeamHarvestCopyTest
-  [31mFAIL[0m  P27B-T13 no Team surface says a registration opens the gate
+  FAIL  P27B-T13 no Team surface says a registration opens the gate
           app/views/member/earnings.php still says "purchases play no part"
-  [31mFAIL[0m  P27B-T13 the constants keep the exclusions, both halves of the footnote and the ladder rule
+  FAIL  P27B-T13 the constants keep the exclusions, both halves of the footnote and the ladder rule
           did not expect to find "does not depend on any purchase"
-  [32mPASS[0m  P27B-T13 the labels, the range and the value are unchanged
-  [31mFAIL[0m  P27B-T13 the FAQ and the screens name the paid package and the approval
+  PASS  P27B-T13 the labels, the range and the value are unchanged
+  FAIL  P27B-T13 the FAQ and the screens name the paid package and the approval
           P27B-T16: the FAQ says a direct member pays — expected to find "pay for a package"
 
 ----------------------------------------------------------------
