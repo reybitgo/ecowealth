@@ -38,6 +38,7 @@ $enabled   = (bool) ($team_harvest['enabled'] ?? false);
 $queued    = (bool) ($team_harvest['queued'] ?? false);
 $position  = $team_harvest['position'] ?? null;
 $directs   = (int) ($team_harvest['directs'] ?? 0);
+$paidDirects = (int) ($team_harvest['paid_directs'] ?? 0);
 $gate      = (int) ($team_harvest['gate'] ?? TeamHarvestLevel::qualifyDirects());
 $teammates = (int) ($team_harvest['teammates'] ?? 0);
 $paid      = (float) ($team_harvest['paid_amount'] ?? 0);
@@ -53,7 +54,7 @@ if (!$enabled && !$queued && $paidLevels === 0 && $baseLevels === 0) {
 
 $nextLevel = $next === null ? 0 : (int) $next['level'];
 $percent   = $next === null ? 0.0 : max(0.0, min(100.0, (float) $next['percent']));
-$gatePct   = $gate > 0 ? (int) max(0, min(100, intdiv($directs * 100, $gate))) : 100;
+$gatePct   = $gate > 0 ? (int) max(0, min(100, intdiv($paidDirects * 100, $gate))) : 100;
 
 $ordinal = static function (int $number): string {
     $words = [
@@ -92,7 +93,7 @@ $gateWord = $ordinal($gate);
 
 <?php if (!$queued): ?>
                       <p class="small text-body-secondary mb-3">
-                        <strong>You are not qualified yet: <?= $directs ?> of <?= $gate ?> direct members.</strong>
+                        <strong>You are not qualified yet: <?= $paidDirects ?> of <?= $gate ?> direct active buyers.</strong>
                         You qualify when you and <?= $gate ?> of your direct members have a paid package.
                         When your <?= e($gateWord) ?> direct member's package is approved, you enter the queue and your matrix
                         starts filling with members who qualify after you.

@@ -889,8 +889,9 @@ instant they qualified, their teammate count, the levels paid and the money, the
 go-live (badged **Before go-live** and with no wallet link), the next level with its slots and the amount
 it will pay, the ten-level list with each level's state, and every award row the ledger holds for them.
 
-For a member who has not qualified it says **Not qualified: n of 3 direct members** and shows no matrix
-and no award table — the gate is the answer, not an empty board.
+For a member who has not qualified it says **Not qualified: n of 3 direct active buyers** — `n` counts
+the directs with a paid package — and shows no matrix and no award table — the gate is the answer, not an
+empty board.
 
 The panel reads `TeamHarvestService::statusFor()`, the same read the member's own earnings tab uses
 (20F), so the back office and the member can never be promised different numbers.
@@ -1120,7 +1121,7 @@ frontier and the open liability `boardTotal(N) − boardTotal(settled_n)`, label
 
 For a node holder: position, node, qualified-at, settled state, the ten-cell grid (paid / before
 go-live / in progress / not paying at this depth), the next level with its `N`, and the awards table.
-For a member who has not qualified: the gate ("2 of 3 direct members") and no board panel. Baseline
+For a member who has not qualified: the gate ("2 of 3 direct active buyers") and no board panel. Baseline
 holders see their baseline levels labelled *Before go-live* with amounts but no wallet link.
 
 ### Reports — `/admin/reports`

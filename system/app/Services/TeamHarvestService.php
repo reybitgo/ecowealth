@@ -514,12 +514,18 @@ final class TeamHarvestService
             $roster = $this->queue->teamRoster($userId, $rosterLimit, max(0, $rosterOffset));
         }
 
+        /* Row 10a (27B): the gate counts direct **active buyers**, not direct
+         * member accounts. Only an unqualified card shows the count, so the
+         * extra read is paid for exactly where it is displayed. */
+        $paidDirects = $row === null ? count($this->queue->activeDirects($userId)) : null;
+
         return [
             'queued'                    => $row !== null,
             'position'                  => $row === null ? null : (int) $row['position'],
             'qualified_at'              => $row === null ? null : (string) $row['qualified_at'],
             'directs_at_qualification'  => $row === null ? null : (int) $row['directs_at_qualification'],
             'directs'                   => $this->queue->directs($userId),
+            'paid_directs'              => $paidDirects,
             'teammates'                 => $n,
             'baseline_n'                => $baselineN,
             'seeded'                    => $seeded,

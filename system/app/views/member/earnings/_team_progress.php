@@ -35,6 +35,7 @@ $position  = $team_harvest['position'] ?? null;
 $qualified = $team_harvest['qualified_at'] ?? null;
 $gate      = (int) ($team_harvest['gate'] ?? TeamHarvestLevel::qualifyDirects());
 $directs   = (int) ($team_harvest['directs'] ?? 0);
+$paidDirects = (int) ($team_harvest['paid_directs'] ?? 0);
 $teammates = (int) ($team_harvest['teammates'] ?? 0);
 $enabled   = (bool) ($team_harvest['enabled'] ?? false);
 $seeded    = (bool) ($team_harvest['seeded'] ?? false);
@@ -53,7 +54,7 @@ $ordinal = static function (int $number): string {
 };
 
 $gateWord  = $ordinal($opened > 0 ? $opened : $gate);
-$gatePct   = $gate > 0 ? (int) max(0, min(100, intdiv($directs * 100, $gate))) : 100;
+$gatePct   = $gate > 0 ? (int) max(0, min(100, intdiv($paidDirects * 100, $gate))) : 100;
 $nextLevel = $next === null ? 0 : (int) $next['level'];
 $percent   = $next === null ? 0.0 : (float) $next['percent'];
 ?>
@@ -88,13 +89,13 @@ $percent   = $next === null ? 0.0 : (float) $next['percent'];
 
 <?php if (!$queued): ?>
                   <p class="mb-2">
-                    <strong>You are not qualified yet: <?= $directs ?> of <?= $gate ?> direct members.</strong>
+                    <strong>You are not qualified yet: <?= $paidDirects ?> of <?= $gate ?> direct active buyers.</strong>
                     You qualify when you and <?= $gate ?> of your direct members have a paid package.
                     When your <?= e($gateWord) ?> direct member's package is approved, you enter the queue and your matrix starts filling with members who qualify after you.
                   </p>
                   <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-1">
                     <span class="small text-body-secondary">Direct members</span>
-                    <strong class="small"><?= $directs ?> / <?= $gate ?></strong>
+                    <strong class="small"><?= $paidDirects ?> / <?= $gate ?></strong>
                   </div>
                   <div
                     class="progress commission-progress"

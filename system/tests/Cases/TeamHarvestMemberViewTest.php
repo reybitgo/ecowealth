@@ -566,6 +566,7 @@ return [
 
         assert_same(false, $data['team_harvest']['queued']);
         assert_same(2, $data['team_harvest']['directs']);
+        assert_same(2, $data['team_harvest']['paid_directs'], 'the gate count reads direct active buyers');
         assert_same(3, $data['team_harvest']['gate']);
         assert_same(0, $data['pager']->total);
         assert_same([], $data['roster']);
@@ -573,7 +574,7 @@ return [
         $flatHtml = $flat($html);
 
         assert_contains('Not qualified yet', $html);
-        assert_contains('You are not qualified yet: 2 of 3 direct members.', $flatHtml);
+        assert_contains('You are not qualified yet: 2 of 3 direct active buyers.', $flatHtml);
         assert_contains('When your third direct member\'s package is approved', $flatHtml);
 
         /* No matrix, no award table — and no region for either. */

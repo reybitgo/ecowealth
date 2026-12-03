@@ -833,7 +833,7 @@ return [
         $html  = $panel['panel'];
 
         assert_contains('Not qualified', $html);
-        assert_contains('Not qualified: 2 of 3 direct members.', $html);
+        assert_contains('Not qualified: 2 of 3 direct active buyers.', $html);
         assert_contains('Direct members', $html);
         assert_contains('of 3', $html);
 

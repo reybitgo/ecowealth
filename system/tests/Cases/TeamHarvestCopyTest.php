@@ -152,6 +152,27 @@ return [
             'P27B-T5: the queued sentence names the approval'
         );
 
+        /* Row 10a: the gate count reads direct **active buyers**, never the
+         * member accounts `HarvestQueue::directs()` returns. */
+        foreach ([
+            'app/views/member/earnings/_team_progress.php',
+            'app/views/member/dashboard/_team_harvest.php',
+        ] as $path) {
+            assert_contains('direct active buyers.</strong>', $read($path), $path . ': the gate count names active buyers');
+            assert_not_contains(' direct members.</strong>', $read($path), $path . ': the old count is gone');
+        }
+
+        assert_contains(
+            'direct active buyers.</strong>',
+            $read('app/views/admin/members/_team_harvest.php'),
+            'row 10a: the admin panel counts active buyers'
+        );
+        assert_not_contains(
+            ' direct members.</strong>',
+            $read('app/views/admin/members/_team_harvest.php'),
+            'row 10a: the admin panel\'s old count is gone'
+        );
+
         $adminMember = $read('app/views/admin/members/_team_harvest.php');
         assert_contains("direct member's package is approved", $adminMember, 'P27B-T7: the admin card names the approval');
         assert_contains('package was approved', $adminMember, 'row 10b: the qualified-at instant is the approval');

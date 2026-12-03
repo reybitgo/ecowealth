@@ -74,6 +74,7 @@ $statusTones = [
     $teammates   = (int) ($team_harvest['teammates'] ?? 0);
     $baselineN   = (int) ($team_harvest['baseline_n'] ?? 0);
     $directs     = (int) ($team_harvest['directs'] ?? 0);
+    $paidDirects = (int) ($team_harvest['paid_directs'] ?? 0);
     $gate        = (int) ($team_harvest['gate'] ?? TeamHarvestLevel::qualifyDirects());
     $enabled     = (bool) ($team_harvest['enabled'] ?? false);
     $seeded      = (bool) ($team_harvest['seeded'] ?? false);
@@ -105,8 +106,8 @@ $statusTones = [
                         <span class="small text-body-secondary">No queue position, no matrix.</span>
                       </div>
                       <p class="mb-2">
-                        <strong>Not qualified: <?= $directs ?> of <?= $gate ?> direct members.</strong>
-<?php if ($directs < $gate): ?>
+                        <strong>Not qualified: <?= $paidDirects ?> of <?= $gate ?> direct active buyers.</strong>
+<?php if ($paidDirects < $gate): ?>
                         They enter the queue when their <?= e($ordinal($gate)) ?> direct member's package is approved; from that
                         instant their matrix fills with members who qualify after them.
 <?php endif; ?>
