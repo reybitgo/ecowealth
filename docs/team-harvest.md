@@ -382,9 +382,11 @@ the wallet credit always agree. A `baseline` award has no ledger row and never w
   but no level beyond 10 pays.
 
 **Team has no arm and no ladder freeze.** Unlike General, the Team ladder can be edited while the
-stream is on. A change affects levels **not yet awarded**; an awarded level keeps its recorded
-amount. A level already complete at the baseline stays baseline even if its amount is raised. If a
-freeze is required, it has to be added; it is not part of the current Team design.
+stream is on, and **D-27-2 = A (signed 2026-12-03) keeps it that way**: no `ladder_hash`, no arm, no
+refusal. A change affects levels **not yet awarded**; an awarded level keeps its recorded amount. A
+level already complete at the baseline stays baseline even if its amount is raised. The matrix footnote
+(27B) tells the member this in their own words. If a freeze is required, it is a new phase with its own
+gap table and rollback; it is not part of the current Team design.
 
 ### 4.6 What the member receives
 
@@ -759,6 +761,11 @@ such row, and the General Harvest arm refuses the queue rather than freezing it.
 `registration` row by hand.
 
 ### 10.1 The open member-copy defect
+
+**Status (27A, 2026-12-03):** open — costed by the step-0 sweep
+(`qa/evidence/phase-27/sweep-20261203.txt`) and assigned to 27B under **D-27-1 = A**: the sentences
+change, the labels and the value `3` do not. The table below is the surface list; the sweep adds the three
+count sentences (`X of Y`) and the admin card's qualified-at sentence.
 
 The engine is as-built; the member-facing copy still describes the registration gate. These are copy
 defects, not engine behaviour, and they are what the Team stream still needs its own copy pass for:

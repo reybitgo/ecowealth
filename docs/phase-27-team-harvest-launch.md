@@ -1,8 +1,7 @@
 # EcoWealth — Phase 27 implementation plan: the Team Harvest copy, the QA pack and the release
 
-**Status:** plan — **not started**. No decision is signed until 27A; nothing in 27B changes a string
-before 27A signs. The sequence is proposed before 27A — it fixes order, and holds under either option; the
-report is written **after** 27E.
+**Status:** plan — **27A signed 2026-12-03** (D-27-1 = A, D-27-2 = A; §13). 27B has not started: no
+string, test or view has changed yet. The sequence is proposed; the report is written **after** 27E.
 **Date:** 2026-12-03.
 **Audience:** the product owner (27A), the developer (27B–27C), QA (27D) and whoever signs the
 release (27E).
@@ -219,6 +218,14 @@ The gate is paid. The member card must say so, and the FAQ must answer the two q
 its two words are not a promise. A is the smallest change that removes every false sentence, and it keeps
 the suite's four label tests and the P19E smoke check green by construction.
 
+**Widened by the step-0 sweep (signed as part of D-27-1).** A's sentence list also carries the three count
+sentences (§1.2 row 10a) and the admin card's qualified-at sentence (row 10b). *X of Y* reads
+`HarvestQueue::directs()` — direct member accounts — while the gate counts active buyers; a member with
+three registered directs and no package reads `3 of 3` and is still not queued, so the count's population
+is part of the sentence. A therefore costs **three** changed assertions, not one
+(`TeamHarvestMemberViewTest:576, 924`; `TeamHarvestAdminViewTest:836`). The go-live display (row 10c) is a
+label; A leaves it.
+
 **Decide:** name, date, signature, and the list of strings the option covers. Record it in §13.
 
 ### 2.2 D-27-2 — does the Team ladder get a freeze?
@@ -240,7 +247,10 @@ phase after 27E, not a paragraph in this one.
 
 **Decide:** name, date, signature. Record it in §13.
 
-### 2.3 The acknowledgements (27A, not decided)
+### 2.3 The acknowledgements (27A — recorded 2026-12-03)
+
+All four are acknowledged by the product owner on 2026-12-03. They are consequences of D-27-1 and
+D-27-2, not separate choices; 27B–27E may rely on them.
 
 - **The gate is shared.** The copy pass changes what the member and the admin read, not when they pay. Team
   and General still share one queue and one gate; 26A acknowledged the shared gate, and this phase only
@@ -601,16 +611,19 @@ the only revert.
 
 ## 13. Decisions and their record
 
-**Signed:** _not yet_ — 27A.
+**Signed:** **2026-12-03** by the product owner (`reybitgo`). Both decisions are taken and the four
+acknowledgements are recorded on the same date; 27B may now change the strings. The evidence for D-27-1 is
+the step-0 sweep, attached at [`qa/evidence/phase-27/sweep-20261203.txt`](qa/evidence/phase-27/sweep-20261203.txt):
+15 Team surfaces, 5 Team label strings, and the two General `_general_*` surfaces recorded as out of scope.
 
 | Decision | Option | Owner | Date | Evidence |
 |---|---|---|---|---|
-| **D-27-1** — what the member reads at the gate: the sentences (A), the labels too (B), or `PURCHASES_COPY` only (C) | — | — | — | — |
-| **D-27-2** — does the Team ladder get a freeze (B), or stay editable with the footnote (A)? | — | — | — | — |
-| Acknowledged: the gate is shared with General | — | — | — | — |
-| Acknowledged: the copy does not make an old-rule queue valid | — | — | — | — |
-| Acknowledged: a released phase is not rewritten | — | — | — | — |
-| Acknowledged: the General member cards are out of scope | — | — | — | — |
+| **D-27-1** — what the member reads at the gate: the sentences (A), the labels too (B), or `PURCHASES_COPY` only (C) | **A — the sentences.** `PURCHASES_COPY`, the two FAQ answers, the two progress cards' sentences, the admin member card, the admin queue card's two sentences, the admin report, the three count sentences and the admin qualified-at sentence. The labels `Direct members` and `Direct members needed to qualify`, the value `3` and the range `1–10` are unchanged | product owner (`reybitgo`) | 2026-12-03 | step-0 sweep `docs/qa/evidence/phase-27/sweep-20261203.txt`; §1.2 rows 1–13 and 10a–10c; §2.1's widened-cost note |
+| **D-27-2** — does the Team ladder get a freeze (B), or stay editable with the footnote (A)? | **A — no freeze.** The ladder stays editable; a change affects levels not yet awarded and a recorded award keeps its amount. The matrix footnote in 27B says so. A freeze is a new phase, not a paragraph in this one | product owner (`reybitgo`) | 2026-12-03 | §2.2; `team-harvest.md` §4.5 |
+| Acknowledged: the gate is shared with General | **acknowledged** — phase 27 changes what is read, not when anyone pays; Team and General keep one gate and one queue | product owner (`reybitgo`) | 2026-12-03 | §2.3; `general-harvest.md` |
+| Acknowledged: the copy does not make an old-rule queue valid | **acknowledged** — an old-rule queue is 26E's cutover (`harvest_queue_seed.php --legacy`), not a sentence; 27B writes no copy that says otherwise | product owner (`reybitgo`) | 2026-12-03 | §2.3; §0.5 |
+| Acknowledged: a released phase is not rewritten | **acknowledged** — the phase-20 and phase-24 QA packs stay as records; the phase log records the supersession | product owner (`reybitgo`) | 2026-12-03 | §2.3; §4 |
+| Acknowledged: the General member cards are out of scope | **acknowledged** — `_general_header.php:62` and `_general_progress.php:42` belong to the General copy pass and are recorded as open there | product owner (`reybitgo`) | 2026-12-03 | §2.3; the sweep's list 4 |
 
 ---
 

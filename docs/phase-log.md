@@ -9499,3 +9499,49 @@ out of scope and recorded, not fixed.
 ### Next
 
 27A — the two decisions, with the sweep attached.
+
+## Phase 27A — the two decisions (docs only)
+
+**Date:** 2026-12-03 · **Branch:** `p27-sweep` · **Tag:** `p27a-decisions` · **Status:** complete —
+documentation only; no code, test, view, schema, money or position changed.
+
+### Decided
+
+| Decision | Option | Owner | Date |
+|---|---|---|---|
+| **D-27-1** — what the member reads at the gate | **A — the sentences**, not the labels: `PURCHASES_COPY`, the two FAQ answers, the progress and dashboard cards, the admin member card, the admin queue card's two sentences, the admin report, the three count sentences and the admin qualified-at sentence; the labels `Direct members` and `Direct members needed to qualify`, the value `3` and the range `1–10` unchanged | product owner (`reybitgo`) | 2026-12-03 |
+| **D-27-2** — the Team ladder | **A — no freeze**: the ladder stays editable; a change affects levels not yet awarded and an awarded level keeps its amount, stated on the matrix footnote | product owner (`reybitgo`) | 2026-12-03 |
+
+The step-0 sweep is the evidence for D-27-1, and it widened A's cost: the three count sentences read
+`HarvestQueue::directs()` (registered member accounts), not the active buyers the gate counts, so
+`TeamHarvestMemberViewTest:576` and `TeamHarvestAdminViewTest:836` move with the copy. With
+`TeamHarvestMemberViewTest:924` that is three changed assertions, not one. The go-live card's
+`Gate at the seed — N direct member(s)` is a label; A leaves it.
+
+### Acknowledged
+
+The four consequences recorded in the plan's §2.3 are acknowledged on the same date: the gate is shared
+with General; the copy does not make an old-rule queue valid (that is 26E's cutover); a released phase's
+QA pack is not rewritten; and the General `_general_*` cards are out of scope for 27B.
+
+### Changed
+
+| File | Change |
+|---|---|
+| `docs/phase-27-team-harvest-launch.md` | the status line; §2.1's widened-cost note; §2.3 recorded; §13 signed |
+| `docs/team-harvest.md` | §4.5 carries D-27-2; §10.1's status line names 27A |
+| this log | this row |
+
+### Verification
+
+- The sweep is attached as evidence: `docs/qa/evidence/phase-27/sweep-20261203.txt` — the label count on
+  line 1, the four lists, the counts, and the `_general_*` surfaces named out of scope. It is `51c830a`, on
+  the same branch and not merged into the release line.
+- `git diff --stat` — documentation only: no `system/` file, no test, no schema, no `APP_PHASE`.
+- No test group was run: 27A changes no code. The suite's first run for this phase is 27B's gate, against
+  the copy it changes.
+
+### Next
+
+27B — the copy pass. Its first commit is the guard, run **red** on the 26H tree and recorded; then the
+constant, its test and the guard in one commit; then the screens and the README.
