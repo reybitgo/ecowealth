@@ -614,9 +614,9 @@ Give the lead this file, the evidence folder, any failures and the exact command
 countersigns the row and updates the phase log and the implementation report.
 
 > **Note for the lead.** `GeneralHarvestReleaseTest` asserts that
-> `docs/qa/evidence/phase-26/README.md` still contains `not executed` and that the Phase 26 sign-off
-> row exists. If you rewrite the evidence index to say the manual checks were executed, update that
-> test in the same change, or the release gate will fail.
+> `docs/qa/evidence/phase-26/README.md` names the manual run (`run-20261203-qa26` and QA26-24) and
+> that the Phase 26 sign-off row is signed. If you change either record, update that test in the same
+> change, or the release gate will fail.
 
 ---
 

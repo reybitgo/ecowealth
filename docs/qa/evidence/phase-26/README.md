@@ -36,10 +36,32 @@ The development copy (`ecowealth_sneat`) is never written by these checks.
 | `16-regression-groups.txt` | the targeted groups, one command each | the table of every group this change touches |
 | `16a-admin-view.txt`…`16d-settings-live.txt` | `GeneralHarvestAdminView`, `GeneralHarvestConfiguration`, the badge groups, `AdminSettingsLive` | the individual transcripts |
 
+## The manual run (`run-20261203-qa26/`)
+
+A second person ran the guide's manual pass on a scratch schema (`ecowealth_sneat_qa26`) on
+2026-12-03: the seven automated groups, the three screen checks and the runbook check.
+
+| File | What it is |
+|---|---|
+| `00-environment.txt` | PHP and MySQL versions, the commit under test and the clean tree |
+| `01-qa26-install.txt` | the 42 tables / 92 settings and the unarmed board |
+| `02-demo-reset.txt`, `02a-demo-reset-for-qa23.txt` | the reset before the screen checks, and again for QA26-23 |
+| `03-launch-dry-run.txt` | the launch dry run (read-only) |
+| `04-wallet-reconcile.txt` | no money moved |
+| `04a-queue-seed.txt` | the seed QA26-23 needs |
+| `05`–`11` | the seven automated groups, one transcript each |
+| `12-build-check.txt` | `build_install_sql --check` (exit 0) |
+| `13-runbook-read.md` | the cold read of the launch section |
+| `14-results.md` | the results table, the totals and the run's notes |
+| `QA26-21a/b`, `QA26-22`, `QA26-23-*` | the screen-check screenshots |
+| `phase5-*.json` | the screen-check observations |
+
 ## Honest limits
 
-- `07`–`13` are the **automated** checks. `QA26-21…23` are browser checks and are **not executed**
-  in this pass; a second person must run them on a scratch copy. The QA pack marks them **manual**.
+- `07`–`13` are the **automated** checks. The three screen checks (QA26-21…23) and the runbook
+  check (QA26-24) were executed by a second person on the scratch schema `ecowealth_sneat_qa26`;
+  their evidence is in `run-20261203-qa26/` and the results are in `14-results.md`. The QA pack
+  still marks the screen checks **manual**.
 - `12` records the suite as it ran. Any failure is named in the file and in `docs/phase-log.md`; a
   pre-existing failure is not counted as a Phase 26 regression.
 - No transcript in this folder comes from `ecowealth_sneat` or a live shop, and no check arms or

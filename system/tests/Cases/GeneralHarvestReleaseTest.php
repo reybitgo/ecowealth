@@ -113,10 +113,11 @@ return [
 
         $index = (string) file_get_contents($root . '/docs/qa/evidence/phase-26/README.md');
         assert_contains('run-20261203', $index, 'the evidence index names the run folder');
-        assert_contains('not executed', $index, 'the index records the manual limits');
+        assert_contains('run-20261203-qa26', $index, 'the index records the manual run');
+        assert_contains('QA26-24', $index, 'the index records the runbook check');
 
         $signoff = (string) file_get_contents($root . '/docs/qa/sign-off-sheet.md');
-        assert_contains('| Phase 26 |', $signoff, 'the sign-off sheet carries the Phase 26 row');
+        assert_contains('| Phase 26 | ☑ Yes ☐ No |', $signoff, 'the Phase 26 row is signed');
     },
 
     'P26H-T14 the copy names the paid gate, the launch and suspend-never-delete' => function (): void {
