@@ -1,5 +1,5 @@
 Phase 27 · 27D — QA27-13, 14, 16: the queue contract and the deletion guard
-Tree: 70d2a85 (branch p27-sweep)
+Tree: 11ec079 (branch p27-sweep)
 Date: 2026-12-03
 Schema: ecowealth_sneat_test (the suite rebuilds it per run; groups are run one at a time)
 

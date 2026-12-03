@@ -108,7 +108,9 @@ Expected
 | Evidence | `03-admin-cards.txt` |
 
 Expected: the queue sentence says **their Nth direct member's package is approved**; the qualified-at
-sentence names the approval; the tile label still reads **Direct members**.
+sentence names the approval; the tile label still reads **Direct members**. The tile counts **accounts**
+and names how many have paid (`2 · 1 paid`), while the sentence counts **paid buyers** against the gate
+(`1 of 3`) — one card, two questions, two numbers that are allowed to differ.
 
 ### QA27-07 — The admin queue card, empty and populated
 

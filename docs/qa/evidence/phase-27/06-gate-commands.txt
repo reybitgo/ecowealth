@@ -1,5 +1,5 @@
 Phase 27 · 27D — QA27-17, 18: the three gate commands
-Tree: 70d2a85 (branch p27-sweep)
+Tree: 11ec079 (branch p27-sweep)
 Date: 2026-12-03
 
 ----- php bin/build_install_sql.php --check -----

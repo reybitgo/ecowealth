@@ -9564,10 +9564,10 @@ screens and guard; no engine, schema, migration, queue write, money or position 
   tree (`1952fa8`, branch `p27b-guard-red`); the transcript is
   `docs/qa/evidence/phase-27/copy-guard-red-20261203.txt`, and the three failures name the three defects.
 - `php tests/run.php TeamHarvestMemberView` — **19 / 19**; `TeamHarvestAdminView` — **23 / 23**;
-  `SettingsPage` — **10 / 10**. `TeamHarvestConfiguration` — **23 / 25**: the two failures are
-  **pre-existing and unrelated** — `P20B-T1` asserts a settings-card phrase that 26H (`42ec994`)
-  replaced, and `P20B-T20` asserts `APP_PHASE = 23` with the comment "23G owns the release badge". The
-  copy pass changes neither file; they are recorded here, not edited, and are the phase's only red lines.
+  `SettingsPage` — **10 / 10**. `TeamHarvestConfiguration` was **23 / 25** at these commits: the two
+  failures were **pre-existing stale cases** — `P20B-T1` asserted lowercase *nothing* where the card
+  starts the sentence with *Nothing*, and `P20B-T20` asserted `APP_PHASE = 23`. Both were repaired in
+  27D (`11ec079`), and the group is **25 / 25**.
 - `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0;
   `php bin/team_harvest_catchup.php --doctor` — exit 0 (the two expected warnings on a development
   copy: the queue is unseeded and the switch is off).
@@ -9636,7 +9636,8 @@ own status line records the tags.
 ## Phase 27D — the QA pack and the evidence (2026-12-03)
 
 **Date:** 2026-12-03 · **Branch:** `p27-sweep` · **Tag:** `p27d-qa` · **Status:** complete — the pack,
-the evidence index, the transcripts and the sign-off row. No code, schema, money or position changed.
+the evidence index, the transcripts and the sign-off row, plus the one count fix the pack found
+(27D-F1). No schema, money or position changed.
 
 ### Delivered
 
@@ -9647,6 +9648,8 @@ the evidence index, the transcripts and the sign-off row. No code, schema, money
 | `docs/qa/evidence/phase-27/01-copy-guard.txt` … `08-trigger.txt` | new — the automated transcripts, produced one group at a time on `70d2a85` |
 | `docs/qa/evidence/phase-27/manual-read-20261203.txt` | new — QA27-M1, the eight-screen browser read, recorded **as manual and not run** |
 | `docs/qa/sign-off-sheet.md` | the Phase 27 section (the automated gate, the check table, the summary) and the **unsigned** final-decision row, citing D-27-1 and D-27-2 |
+| `system/app/views/admin/members/_team_harvest.php`, `TeamHarvestAdminViewTest`, `TeamHarvestMemberViewTest`, `TeamHarvestConfigurationTest` | 27D-F1: the admin tile's two counts; the fixtures now include a registered-but-unpaid direct; the two stale phase-20 cases repaired (`11ec079`) |
+| `docs/admin-guide.md`, `docs/team-harvest.md` | the panel's tile and the count record follow the fix |
 | this log | this row and the 27B follow-up note |
 
 ### Verification
@@ -9654,9 +9657,9 @@ the evidence index, the transcripts and the sign-off row. No code, schema, money
 - `php tests/run.php TeamHarvestCopy` — **4 / 4**; `TeamHarvestMemberView` — **19 / 19**;
   `TeamHarvestAdminView` — **23 / 23**; `SettingsPage` — **10 / 10**; `HarvestQueue` — **32 / 32**;
   `HarvestQueueGuard` — **2 / 2**; `GeneralHarvestTrigger` — **7 / 7**.
-- `TeamHarvestConfiguration` — **23 / 25**, and `04-settings-labels.txt` names the two failures:
-  `P20B-T1` (a settings phrase 26H replaced) and `P20B-T20` (`APP_PHASE = 23`). Both are pre-existing
-  and neither file was edited; they are recorded, not passed.
+- `TeamHarvestConfiguration` — **25 / 25** after the 27D repairs: `P20B-T1` matches the shipped
+  capital *Nothing*, and `P20B-T20` no longer pins a phase badge that belongs to `HardeningTest` and
+  the release guards.
 - `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0 with all
   nine sections clean; `php bin/team_harvest_catchup.php --doctor` — exit 0, the doctor green (the two
   expected warnings on a development copy).
@@ -9670,6 +9673,12 @@ the evidence index, the transcripts and the sign-off row. No code, schema, money
 
 ### Deviations and open items
 
+- **27D-F1 — one count per question.** The admin member card showed the gate sentence (paid buyers)
+  beside a tile counting **member accounts** with the same `of 3`, so one card read `2 of 3` twice
+  about two different populations. The tile now reads `2 · 1 paid` — accounts, then how many have
+  paid — and the sentence keeps the gate's own denominator. The fixtures now create one
+  registered-but-unpaid direct, so `TeamHarvestMemberViewTest` and `TeamHarvestAdminViewTest` prove the
+  numbers differ (1 paid of 2 accounts) instead of passing on a fixture where they coincide.
 - **The pack's release section is pending.** QA27-21…23 (`APP_PHASE`, the tag, the sign-off tick) are
   27E's; the pack marks them pending rather than green, because `APP_PHASE` is still 26.
 - **The manual read is a 27D deliverable, not a 27D pass.** A second person who did not write 27B must

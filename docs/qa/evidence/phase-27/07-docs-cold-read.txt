@@ -1,5 +1,5 @@
 Phase 27 · 27D — QA27-12 and 27C's cold read · 2026-12-03
-Tree: 70d2a85 (branch p27-sweep)
+Tree: 11ec079 (branch p27-sweep)
 
 1. Cold read of docs/team-harvest.md §3.1, §3.2, §6.1 and §10.1
    Rule: no gate sentence may say register or registered. Allowed: §10.1's record of what the
@@ -11,7 +11,7 @@ Tree: 70d2a85 (branch p27-sweep)
 779:| `earnings.php` FAQ | "N members register with you as their sponsor. That is all." | N direct members **pay for a package**; an account that has not paid does not count |
 781:| `_team_progress.php` (not queued) | "You are not qualified yet: X of Y direct members." · "When your Nth direct member registers, you enter the queue" | X of Y direct **active buyers**; the Nth direct's **package approval** is the event |
 782:| `_team_progress.php` (queued) | "you qualified … when you registered your Nth direct member" | when that direct's **package was approved** |
-783:| `admin/members/_team_harvest.php` | "they enter the queue when their Nth direct member registers" | when their Nth direct's **package is approved**; the qualified-at sentence names the approval |
+783:| `admin/members/_team_harvest.php` | "they enter the queue when their Nth direct member registers" | when their Nth direct's **package is approved**; the qualified-at sentence names the approval, and the tile separates the direct-member count from the paid count (`2 · 1 paid`) |
 789:`TeamHarvestCopyTest` fails if a Team surface says *direct member registers*, *when you registered*,
 790:*direct member accounts*, *purchases play no part* or *members register with you* again.
 

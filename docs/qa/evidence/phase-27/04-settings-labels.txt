@@ -1,5 +1,5 @@
 Phase 27 · 27D — QA27-09…11: the label, the hint and the depth rule
-Tree: 70d2a85 (branch p27-sweep)
+Tree: 11ec079 (branch p27-sweep)
 Date: 2026-12-03
 Schema: ecowealth_sneat_test (the suite rebuilds it per run; groups are run one at a time)
 
@@ -11,8 +11,7 @@ BinaryFoundationTest
   (no cases)
 
 TeamHarvestConfigurationTest
-  FAIL  P20B-T1 the card on a fresh database shows the reference ladder, the knobs and the unseeded strip
-          expected to find "nothing can pay until the queue exists"
+  PASS  P20B-T1 the card on a fresh database shows the reference ladder, the knobs and the unseeded strip
   PASS  P20B-T23 the card states the two rules an operator must not have to guess
   PASS  P20B-T16 an enabled stream with an empty baseline still reads not seeded and still saves
   PASS  P20B-T18 the card stacks its ten inputs and scrolls the table inside the card
@@ -29,8 +28,7 @@ TeamHarvestConfigurationTest
   PASS  P20B-T14 a refused save changes neither store and its values and errors survive the redirect
   PASS  P20B-T17 a ladder edit with an award in place changes the price but never the award
   PASS  P20B-T11 the generated ladder equals Appendix A line for line
-  FAIL  P20B-T20 the phase adds no schema: 42 tables, 89 seed settings, ten ladder rows
-          23G owns the release badge — expected 23, got 26
+  PASS  P20B-T20 the phase adds no schema: 42 tables, 89 seed settings, ten ladder rows
   PASS  P20B-T12 amount(11) is 0.00 and threshold(0) is refused
   PASS  P20B-T13 amounts() and map() read ten keys in one query and zero-fill a missing row
   PASS  P20B-T15 three registrations after configuring write no queue row, no award and no money
@@ -40,12 +38,9 @@ TeamHarvestConfigurationTest
   PASS  P20B-T25 the reference toolbar carries its state, actions and stored values
 
 ----------------------------------------------------------------
-Cases: 25   Passed: 23   Failed: 2
-
-Failed cases:
-  - P20B-T1 the card on a fresh database shows the reference ladder, the knobs and the unseeded strip
-  - P20B-T20 the phase adds no schema: 42 tables, 89 seed settings, ten ladder rows
-exit: 1
+Cases: 25   Passed: 25   Failed: 0
+All good.
+exit: 0
 
 ----- php tests/run.php SettingsPage -----
 EcoWealth test suite
@@ -71,4 +66,4 @@ Cases: 10   Passed: 10   Failed: 0
 All good.
 exit: 0
 
-Overall exit: 1
+Overall exit: 0
