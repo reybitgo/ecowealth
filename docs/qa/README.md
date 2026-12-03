@@ -57,6 +57,13 @@ result, capture evidence and sign the phase off.
 > [phase-24-run-report.md](phase-24-run-report.md), and the driver, logs, CSVs and final state are in
 > `evidence/phase-24/run/`.
 
+> **Phase 27 is the Team Harvest copy pass** (`docs/phase-27-team-harvest-launch.md`), delivered in
+> gated phases **27A → 27E**: 27A the two decisions, 27B the copy and its guard, 27C the docs, 27D this
+> pack and 27E the release. **23 checks** — A 8 · B 4 · C 6 · D 2 · E 3. The copy checks need no
+> database; the regression checks run on `ecowealth_sneat_test`; a check marked **manual** is not a pass
+> until a second person has looked at the screen. Its evidence lives in `evidence/phase-27/`, indexed by
+> that folder's `README.md`.
+
 > **Your job as tester: verify, record, report.** Do not change code, do not edit the database
 > except where a step explicitly tells you to, and never test on anything other than the local
 > development copy described below.
@@ -91,6 +98,7 @@ result, capture evidence and sign the phase off.
 | [phase-22-product-binary.md](phase-22-product-binary.md) | 22 — Product binary bonus, sections A–I, **release candidate** | 83 (A 8 · B 9 · C 10 · D 12 · E 9 · F 10 · G 12 · H 7 · I 6) | 90–120 min per section (~12 h in all) |
 | [phase-23-package-binary.md](phase-23-package-binary.md) | 23 — Package binary bonus, sections A–G, **signed** | 46 (A 6 · B 6 · C 8 · D 7 · E 6 · F 5 · G 4) | 90–120 min per section |
 | [phase-24-package-commissions.md](phase-24-package-commissions.md) | 24 — registration, codes, manual approval; direct, indirect, binary package, team harvest and general harvest commissions | 29 (QA24-01 … QA24-29) | 2.5–3.5 h |
+| [phase-27-team-harvest.md](phase-27-team-harvest.md) | 27 — Team Harvest copy pass, sections A–E, **pending 27E** | 23 (A 8 · B 4 · C 6 · D 2 · E 3) | 45–60 min |
 | [sign-off-sheet.md](sign-off-sheet.md) | all twenty-four | — | 10 min to complete |
 
 Keep `evidence/` for screenshots (create `evidence/phase-1` … `phase-15` inside it). Phases 4–12 also
@@ -690,8 +698,9 @@ docs/qa/
 ├── phase-24-run-report.md             ← how that execution went (timeline, messages, findings, limits)
 ├── phase-26-general-harvest.md        ← Phase 26 launch and guard checks QA26-01…24 (sections A–E)
 ├── phase-26-manual-qa-beginner.md    ← the same 24 checks written for a first-time, independent tester
+├── phase-27-team-harvest.md          ← Phase 27 Team Harvest copy-pass checks QA27-01…23 (sections A–E)
 ├── ../qa-unilevel-product.md          ← Phase 17 product walkthrough, v2 for the Phase 18 escrow (21 checks)
 ├── sign-off-sheet.md                  ← fill this in and hand it back
-├── evidence/                          ← your screenshots and transcripts (phase-1/ … phase-15/ + phase-17/ + phase-19/ + phase-20/ + phase-21/ + phase-23/ + phase-24/ + phase-26/ + unilevel-escrow/)
+├── evidence/                          ← your screenshots and transcripts (phase-1/ … phase-15/ + phase-17/ + phase-19/ + phase-20/ + phase-21/ + phase-23/ + phase-24/ + phase-26/ + phase-27/ + unilevel-escrow/)
 ```
 

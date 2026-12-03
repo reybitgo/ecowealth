@@ -1516,7 +1516,7 @@ change is guarded by an `information_schema` probe, and both inserts are `ON DUP
 | Key | Default | What it decides |
 |---|---|---|
 | `team_harvest_enabled` | `0` | The one switch. Off writes no award; positions are still recorded. |
-| `team_harvest_qualify_directs` | `3` | Direct **member** accounts needed to enter the queue, 1–10. |
+| `team_harvest_qualify_directs` | `3` | Direct **active buyers** — members who have paid for a package — needed to enter the queue, 1–10; staff never count. |
 | `team_harvest_max_levels` | `10` | The deepest level that may pay, 1–10; amounts above it are kept. |
 | `team_harvest_ledger_since` | `''` | **Not** an operator field. The seed job's timestamp; empty means the queue is unseeded (D-04), and the settings card names that state. |
 

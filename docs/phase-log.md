@@ -9545,3 +9545,83 @@ QA pack is not rewritten; and the General `_general_*` cards are out of scope fo
 
 27B — the copy pass. Its first commit is the guard, run **red** on the 26H tree and recorded; then the
 constant, its test and the guard in one commit; then the screens and the README.
+
+## Phase 27B — the copy pass (2026-12-03)
+
+**Date:** 2026-12-03 · **Branch:** `p27-sweep` · **Tag:** `p27b-copy` · **Status:** complete — copy,
+screens and guard; no engine, schema, migration, queue write, money or position changed.
+
+### Delivered
+
+| Commit | Files | Change |
+|---|---|---|
+| `2f41687` | `TeamHarvestService.php`, `member/earnings.php`, `TeamHarvestCopyTest.php`, `evidence/phase-27/copy-guard-red-20261203.txt` | `PURCHASES_COPY` names the package as the entry gate and a purchase as filling no slot; the two FAQ answers say N direct members **pay for a package** and that buying opens the gate; the guard (P27B-T13) and its **red run** on the 26H tree |
+| `9e38669` | `_team_progress.php`, `_team_matrix.php`, `dashboard/_team_harvest.php`, `admin/members/_team_harvest.php`, `admin/members/_harvest.php`, `admin/reports/_team_harvest.php`, `system/README.md`, three test files | the five screens say **package approved** / **activation approved**, the queue card and the report say direct **active buyers**, the three `X of Y` count sentences read the paid population, the matrix footnote carries D-27-2, and `system/README.md` documents the paid gate; the three assertions that pin the copy move with it |
+
+### Verification
+
+- `php tests/run.php TeamHarvestCopy` — **4 / 4** green. The same four cases were **1 / 4** on the 26H
+  tree (`1952fa8`, branch `p27b-guard-red`); the transcript is
+  `docs/qa/evidence/phase-27/copy-guard-red-20261203.txt`, and the three failures name the three defects.
+- `php tests/run.php TeamHarvestMemberView` — **19 / 19**; `TeamHarvestAdminView` — **23 / 23**;
+  `SettingsPage` — **10 / 10**. `TeamHarvestConfiguration` — **23 / 25**: the two failures are
+  **pre-existing and unrelated** — `P20B-T1` asserts a settings-card phrase that 26H (`42ec994`)
+  replaced, and `P20B-T20` asserts `APP_PHASE = 23` with the comment "23G owns the release badge". The
+  copy pass changes neither file; they are recorded here, not edited, and are the phase's only red lines.
+- `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0;
+  `php bin/team_harvest_catchup.php --doctor` — exit 0 (the two expected warnings on a development
+  copy: the queue is unseeded and the switch is off).
+- `EXCLUSIONS_COPY` byte-identical to 26H, pinned by the guard; the label `Direct members needed to
+  qualify`, the value `3` and the range `1–10` unchanged, and `SettingsPage`, `TeamHarvestAdminView` and
+  `TeamHarvestConfiguration`'s label cases green without an edit.
+- `powershell -File tests/smoke.ps1` was **not run** in this pass: it needs the Laragon app server, which
+  was not started. The P19E label the smoke check reads is unchanged and pinned by `SettingsPage` and the
+  guard; the smoke run is owed at 27E's gate.
+
+### Deviations and open items
+
+- **Three changed assertions, not one.** The step-0 sweep widened D-27-1 to the count sentences
+  (`TeamHarvestMemberViewTest:576`, `TeamHarvestAdminViewTest:836`) as well as `:924`.
+- **The guard's phrase set is five, not four.** The sweep found that `purchases play no part` is
+  capitalised in the FAQ and `members register with you` is in none of the original four; both are in
+  `TeamHarvestCopyTest`.
+- **No migration, no `APP_PHASE` move.** `APP_PHASE` stays 26; the badge is 27E's.
+
+### Next
+
+27C and 27D — the docs and the QA pack, in either order (27D first is the sequence's recommendation).
+
+## Phase 27C — the docs (2026-12-03)
+
+**Date:** 2026-12-03 · **Branch:** `p27-sweep` · **Tag:** `p27c-docs` · **Status:** complete —
+documentation only. The spec's status line still reads **as-built**; "released" is 27E's, and the plan's
+own status line records the tags.
+
+### Changed
+
+| File | Change |
+|---|---|
+| `docs/team-harvest.md` | §2's copy paragraph records the closed fix; §10's Member-copy row is the 27B record; §10.1 is renamed **The member-copy defect, and its fix**, closes the defect and holds the before/after table; the status line points at the record |
+| `docs/runbook.md` | new *What a member reads at the gate (Phase 27)*: the four screens to read after deploying, the sentence that a screen saying *register* is a 27B defect, and that the copy does not make an old-rule queue valid (26E's cutover) |
+| `docs/deploy.md` | the `team_harvest_qualify_directs` row names direct **active buyers** — members who have paid for a package |
+| `docs/admin-guide.md` | §17's opening sentence and the settings row name the paid gate; the empty-queue action says 3 direct **active buyers** |
+| `docs/qa/README.md` | the Phase 27 blurb and contents row (23 checks, A–E) and the file map |
+| `docs/phase-27-team-harvest-launch.md` | the status line: 27B, 27C and 27D landed, 27E next |
+| this log | the 27B and 27C rows |
+
+### Verification
+
+- **Cold read** of `docs/team-harvest.md` §3.1, §3.2, §6.1 and §10.1 against the build: every gate
+  sentence names a paid package or an active buyer and no gate sentence says *register*. The only
+  remaining occurrences of *register* are the record of what the surfaces **used to say** (§10.1's
+  "Said (26H)" column) and the negatives ("a registered account does not count", "a registration writes
+  no queue row").
+- Every command the runbook's Team Harvest sections name exists: `bin/harvest_queue_seed.php`,
+  `bin/team_harvest_catchup.php`, `bin/wallet_reconcile.php`; `GeneralHarvestRelease`'s runbook
+  cold-read cases are green (26H).
+- The phase log's rows match the tags: `p27a-decisions`, `p27b-copy`, `p27c-docs`.
+- No test group was re-run for this commit: 27C changes no code. The suite's figures are 27B's.
+
+### Next
+
+27D — the QA pack, the evidence index and the sign-off row.

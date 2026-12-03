@@ -730,9 +730,10 @@ support agent and the member read one definition.
 ## 17. Team Harvest bonus: the 3×10 matrix and its configuration (Phase 20B)
 
 The Team Harvest bonus is a **flat amount per completed level** of a member's private **3×10
-matrix**. It has no month, no purchase input and no rank: a member enters the queue the moment they
-hold the configured number of direct member accounts, and every qualified member who joins their
-team **after** them fills the matrix.
+matrix**. It has no month and no rank, and after the gate no purchase fills a slot: a member enters
+the queue as an **active buyer** with the configured number of direct **active buyers** — members who
+have paid for a package — and every qualified member who joins their team **after** them fills the
+matrix.
 
 **Phase 20B shipped the configuration; 20C–20F built the queue, the money and the visibility.** This
 section is the card. §18 is the admin visibility (the ledger, the queue card, the member panel, the
@@ -766,7 +767,7 @@ form with one save button:
 | Control | Default | Meaning |
 |---|---:|---|
 | **Enable the Team Harvest bonus** | **off** | Off writes no award. Positions are still recorded (20C), so nothing is lost while it is off. |
-| **Direct members needed to qualify** | 3 | Whole number 1–10. A member enters the queue at this many direct **member** accounts; staff accounts never count. |
+| **Direct members needed to qualify** | 3 | Whole number 1–10. A member enters the queue as an active buyer with this many direct **active buyers** — members who have paid for a package; staff and unpaid accounts never count. |
 | **Levels that pay** | 10 | Whole number 1–10. Levels above it still complete on the board and are marked *not paid*; their amounts are kept. |
 | **Level 1 … 10 amounts** | the reference ladder | Money per level, 0.00–10,000,000.00 each with two decimals. Blank and 0 are the same value. |
 
@@ -873,7 +874,7 @@ state, the next thing to do:
 | Card state | What it means | What to do |
 |---|---|---|
 | **Not seeded** | no position exists yet, so no level can complete | run `bin/harvest_queue_seed.php` before enabling the bonus |
-| **Nobody holds the gate yet** | the queue is seeded and empty | wait for the first member to reach the gate (3 direct members by default) |
+| **Nobody holds the gate yet** | the queue is seeded and empty | wait for the first member to reach the gate (3 direct active buyers by default) |
 | **Positions** | the queue is live | the card lists the first ten positions with each member's teammates and paid levels, plus the counters: *queued*, *next position*, *deepest team* and *Open liability* |
 
 The `?harvest=` filter fits the same form as the other filters: **In the Harvest queue** (`harvest=yes`)

@@ -207,6 +207,28 @@ are never touched by a repair.
 way the repair cannot express, stop and record it: the alternative (re-seeding a live queue) rewrites
 history.
 
+### What a member reads at the gate (Phase 27)
+
+Phase 27 is a copy pass: the engine did not change, and no position and no peso moved. What a member
+and an administrator read now says what the gate does — a member enters as an **active buyer** with the
+configured number of direct **active buyers**, and the event that starts the clock is that direct's
+**package approval**, not their registration.
+
+Read it once after deploying:
+
+- **/earnings → Team Harvest**: the FAQ's *How do I qualify?* answer and the progress card name a paid
+  package and the approval; the matrix footer names the package as the gate and says a purchase fills
+  no slot after it.
+- **/dashboard**: the Team Harvest tile says the same thing in the same words.
+- **/admin/members** and **/admin/members/{id}**: the queue card and the member card name active buyers
+  and the approval instant.
+- **/admin/settings → Commissions**: the label `Direct members needed to qualify`, its value and the
+  hint are unchanged; the hint still explains the paid gate.
+
+A screen that still says *register* is a **27B** defect: fix the copy, do not edit a position. And the
+copy does not make an **old-rule queue** valid — a queue built by the registration rule is 26E's
+cutover (`php bin\harvest_queue_seed.php --legacy`, reset, reseed), not a sentence.
+
 ### Team Harvest award and reconcile drill (Phase 20D)
 
 The stream pays **at the qualification event**: a registration that completes a level writes the award

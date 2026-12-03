@@ -7,7 +7,7 @@ seed and **one** activation event; this document covers the Team side.
 seeds and arms a fresh board, and the first General Harvest enable launches an unarmed one (D-26-2 =
 C). §5.2 is the repair and CLI path. The trigger is activation approval (26C), a registration writes
 nothing (26D), and a queued member is suspended, never deleted (26G). §10 is the finished state;
-its §10.1 lists the member-copy defects that remain open.
+§10.1 is the record of the 27B copy fix (closed 2026-12-03).
 **Audience:** owner/operator, admin, QA.
 **Related:** `docs/general-harvest.md` (the shared gate and the General board),
 `docs/phase-26-general-harvest-launch.md` (the go-live plan that shipped the shared trigger, gate and
@@ -163,16 +163,17 @@ does not erase the purchase, the position or the awards already credited. A paid
 toward their sponsor's three even if later suspended. A suspended member cannot buy a **new**
 package, but what was already paid stays.
 
-**After the gate, Team ignores purchases.** The `PURCHASES_COPY` on the member card is literal about
-the matrix: it does not depend on any purchase — yours or your teammates'. The package is the entry
-ticket; repeat purchases fill nothing.
+**After the gate, Team ignores purchases.** `PURCHASES_COPY` says both halves: the package is the
+entry gate, and once you qualify no purchase — yours or your teammates' — fills a slot. The package
+is the entry ticket; repeat purchases fill nothing.
 
-**Copy defect (open):** `PURCHASES_COPY` reads "This bonus does not depend on any purchase — yours
-or your teammates'." It is true of the matrix after qualification, but not of the gate — the member's
-package and the directs' packages are purchases, and the package is required to enter at all. The
-sentence is still shipped: it is a member-copy fix, not an engine change, and it is listed in §10.1.
-The card should say what is actually true — once you qualify, repeat purchases do not fill your
-matrix.
+**Copy defect (closed, 27B 2026-12-03):** the card used to read "This bonus does not depend on any
+purchase — yours or your teammates'." It was true of the matrix after qualification but not of the
+gate — the member's package and the directs' packages are purchases, and the package is required to
+enter at all. 27B corrected the constant, the two earnings FAQ answers, the two progress cards, the
+dashboard card, the admin member card, the admin queue card, the admin report and the three `X of Y`
+count sentences, and added `TeamHarvestCopyTest` so the registration rule cannot return. The record
+is §10.1.
 
 ---
 
@@ -750,7 +751,7 @@ is made and **how** a position is protected; this table is the finished state, n
 | Deletion | `harvest_queue.fk_hq_user` is `ON DELETE RESTRICT` (26G, migration `030`); a queued member is suspended, never deleted |
 | Admin settings copy | the gate hint reads "…at least this many of their direct members have paid for a package — a registered account does not count" |
 | Existing queue | an old-rule queue is reported by `--legacy` / `legacy_gate` and must be reset and reseeded; it is not patchable |
-| Member copy | **open defect**: `PURCHASES_COPY`, the earnings FAQ, the progress card's gate sentences and the admin report still describe the registration rule (§10.1) |
+| Member copy | corrected in **27B** (2026-12-03): every gate sentence names the paid package and the approval, the three count sentences read direct **active buyers**, and `TeamHarvestCopyTest` guards the registration phrases; §10.1 is the record |
 | Counter / matrix / awards / catch-up / doctor / reconcile | built in Phase 20; unchanged by 26B–26H |
 
 The trigger, the gate and the seed shipped in Phases 26C–26E (2026-12-02), the launch in 26F, the
@@ -760,27 +761,33 @@ by the old rule must be reset and reseeded — `php bin/harvest_queue_seed.php -
 such row, and the General Harvest arm refuses the queue rather than freezing it. Do not rewrite a
 `registration` row by hand.
 
-### 10.1 The open member-copy defect
+### 10.1 The member-copy defect, and its fix
 
-**Status (27A, 2026-12-03):** open — costed by the step-0 sweep
-(`qa/evidence/phase-27/sweep-20261203.txt`) and assigned to 27B under **D-27-1 = A**: the sentences
-change, the labels and the value `3` do not. The table below is the surface list; the sweep adds the three
-count sentences (`X of Y`) and the admin card's qualified-at sentence.
+**Status (27B, 2026-12-03):** **closed.** D-27-1 = A (the sentences, not the labels) corrected every
+gate sentence on the fifteen Team surfaces the step-0 sweep found; `TeamHarvestCopyTest` is the guard,
+and it was run red on the 26H tree before the copy changed
+(`qa/evidence/phase-27/copy-guard-red-20261203.txt`). The labels `Direct members` and `Direct members
+needed to qualify`, the value `3` and the range `1–10` are unchanged; the settings hint keeps the rule
+in full.
 
-The engine is as-built; the member-facing copy still describes the registration gate. These are copy
-defects, not engine behaviour, and they are what the Team stream still needs its own copy pass for:
+The engine was as-built from 26B; the member-facing copy described the registration gate until 27B.
+The record of the fix:
 
-| Where | Says | Should say |
+| Where | Said (26H) | Says now (27B) |
 |---|---|---|
-| `TeamHarvestService::PURCHASES_COPY` | "This bonus does not depend on any purchase — yours or your teammates'." | true of the matrix after qualification; the package is the entry gate |
-| `earnings.php` FAQ | "N members register with you as their sponsor. That is all." | N direct members **pay for a package**; registering does not count |
-| `earnings.php` FAQ | "Does buying anything help? — No. Purchases play no part in this bonus." | buying is what opens the gate; repeat purchases do not fill the matrix |
+| `TeamHarvestService::PURCHASES_COPY` | "This bonus does not depend on any purchase — yours or your teammates'." | the package is the entry gate; once you qualify, no purchase fills a slot |
+| `earnings.php` FAQ | "N members register with you as their sponsor. That is all." | N direct members **pay for a package**; an account that has not paid does not count |
+| `earnings.php` FAQ | "Does buying anything help? — No. Purchases play no part in this bonus." | buying a package opens the gate; repeat purchases do not fill a level |
 | `_team_progress.php` (not queued) | "You are not qualified yet: X of Y direct members." · "When your Nth direct member registers, you enter the queue" | X of Y direct **active buyers**; the Nth direct's **package approval** is the event |
-| `_team_progress.php` (queued) | "you qualified … when you registered your Nth direct member" | when that direct's activation was approved |
-| `admin/reports/_team_harvest.php` | "the first member to reach N direct members takes position #1" | N **direct active buyers** |
+| `_team_progress.php` (queued) | "you qualified … when you registered your Nth direct member" | when that direct's **package was approved** |
+| `admin/members/_team_harvest.php` | "they enter the queue when their Nth direct member registers" | when their Nth direct's **package is approved**; the qualified-at sentence names the approval |
+| `admin/members/_harvest.php` | "a member enters the queue when they hold N direct member accounts" | as an **active buyer** with N direct **active buyers**; positions never renumber |
+| `admin/reports/_team_harvest.php` | "N direct members takes position #1" | N direct **active buyers** |
+| `system/README.md`, `docs/deploy.md`, `docs/admin-guide.md` | "direct member accounts needed to enter the queue" | direct **active buyers** — members who have paid for a package |
 
-Everything else in this document is the shipped behaviour. Until the copy is fixed, the member card
-contradicts §3.1 while the engine applies §3.1.
+Everything else in this document is the shipped behaviour. The copy now matches §3.1, and
+`TeamHarvestCopyTest` fails if a Team surface says *direct member registers*, *when you registered*,
+*direct member accounts*, *purchases play no part* or *members register with you* again.
 
 ---
 
