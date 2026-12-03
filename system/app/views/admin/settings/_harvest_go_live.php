@@ -79,7 +79,7 @@ $statusBadge = static function (bool $done, string $on, string $off): string {
       </p>
       <p class="text-body-secondary small mb-0 mt-1">
         On a <strong>fresh install</strong> the installer has already seeded and armed the board at
-        <code>N&sub0; = 0</code> with the stream off, so this card is then the repair path. After a
+        <code>N₀ = 0</code> with the stream off, so this card is then the repair path. After a
         <strong>reset</strong> (or on an upgraded board) it is the required manual cut.
       </p>
     </div>

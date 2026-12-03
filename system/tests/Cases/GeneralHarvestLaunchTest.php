@@ -466,7 +466,7 @@ return [
         $html = View::capture('admin/settings/_general_harvest', $data);
 
         assert_contains('data-general-harvest-launch', $html);
-        assert_contains('N&sub0;', $html);
+        assert_contains('N₀', $html);
         assert_contains(number_format((int) $context['preview']['n']), $html);
         assert_not_contains('data-general-harvest-launch-blocked', $html);
 

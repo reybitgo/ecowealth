@@ -1,0 +1,28 @@
+{
+  "stripTitle": "Not armed — no baseline has been recorded.",
+  "stripText": "Not armed — no baseline has been recorded. Enable the stream (the switch below) to launch the board: the first save records the go-live baseline (N₀), writes the baseline rows and switches the stream on in one transaction, with the numbers shown before the press; nothing can pay until the board has a baseline. The Harvest go-live card below is the manual cut and repair path; the one-time bin/general_harvest_arm.php job is kept for repairs on an unarmed board. The queue is at 0 qualified members.",
+  "switchHelp": "Enable the General Harvest bonus Off means no award is written and no money moves. The queue is still recorded, so nothing is lost while it is off — and nothing can pay until the board has been armed. Turning this on records the go-live baseline (N₀ = 0), excludes ₱0.00 of already-complete levels (0 baseline rows) and starts paying from the next completed block. The queue is clean. Nothing is written until you save.",
+  "launchPreviewPresent": true,
+  "launchPreviewText": "Turning this on records the go-live baseline (N₀ = 0), excludes ₱0.00 of already-complete levels (0 baseline rows) and starts paying from the next completed block. The queue is clean. Nothing is written until you save.",
+  "goLiveText": "Harvest go-live Seed the shared queue and arm the General Harvest board without a terminal. The order is fixed: configure → launch → switch the streams on. On a fresh install the installer has already seeded and armed the board at N₀ = 0 with the stream off, so this card is then the repair path. After a reset (or on an upgraded board) it is the required manual cut. Superadmin Both actions freeze a baseline. Anything already complete at that instant is recorded and never paid, and a second seed or arm cannot undo it. That is why each press shows a dry run and asks for the word below. The stream switches are never changed here. 1 · Team Harvest queue Not seeded Baseline marker not written Gate at the seed 3 direct member(s) Positions recorded 0 Team Harvest stream off Dry run — what this press would write 0 member(s) hold the gate. 0 position(s) already assigned; this run would add 0. Baseline: 0 level(s), ₱0.00 over 0 member(s) — recorded, never paid. Type SEED to confirm Seed the queue 2 · General Harvest board Not armed Baseline N₀ — Armed at — Settled to 0 position(s) Queue 0 position(s) General Harvest stream off Arm the board A fresh install runs the launch itself and only links here. After a reset, or on an upgraded board, this card is the manual cut; the first enable of the General Harvest stream must never happen before the board is armed. The CLI remains the repair path: bin/harvest_queue_seed.php --rebuild reports and repairs a counter drift, and --force appends missing members to a non-empty queue. Neither option is offered here, on purpose.",
+  "checks": {
+    "previewHasN0": true,
+    "previewExcludesZero": true,
+    "previewZeroRows": true,
+    "previewQueueClean": true,
+    "stripHasRealN0": true,
+    "goLiveHasRealN0": true
+  },
+  "switchChecked": false,
+  "switchDisabled": false,
+  "shot21a": {
+    "file": "QA26-21a-admin-card.png",
+    "w": 744,
+    "h": 2890
+  },
+  "shot21b": {
+    "file": "QA26-21b-go-live-card.png",
+    "w": 744,
+    "h": 834
+  }
+}

@@ -15,7 +15,7 @@ The app was reading `ecowealth_sneat_qa26`, not the development copy.
 
 | Check | Result | Evidence | Note |
 |---|---|---|---|
-| QA26-21 | **Fail** | `QA26-21a-admin-card.png`, `QA26-21b-go-live-card.png` | the strip, go-live copy and gate hint match; the switch help has **no launch preview**, and `N₀` renders literally as `N&sub0;` |
+| QA26-21 | **Pass** | `QA26-21a-admin-card.png`, `QA26-21b-go-live-card.png`, `phase5-qa21-recheck.json` | the first pass found two defects (below); both were fixed and the check re-run on the same qa26 board |
 | QA26-22 | **Pass** | `QA26-22-member-below-gate.png` | badge, both sentences, helper; no position, peso amount or date |
 | QA26-23 | **Blocked** | `QA26-23-suspend-never-delete.png`, `QA26-23-member-list.png` | david activated, but no queue row was written; the scratch schema is unseeded, so the activation hook is inert (Rule 2). Page copy and the Suspend action were still verified |
 
@@ -29,18 +29,23 @@ The app was reading `ecowealth_sneat_qa26`, not the development copy.
 - The **Harvest go-live** card says a **fresh install** is the repair path and **after a reset** it is
   the required manual cut.
 
-### QA26-21 — what failed
+### QA26-21 — the first pass found two defects, now fixed
 
-1. **The switch help has no launch preview.** The live card shows only
-   *“Enable the General Harvest bonus / Off means no award is written and no money moves…”* — not
-   *“Turning this on records the go-live baseline (N₀ = 0), excludes ₱0.00 … the queue is clean.”*
-   `admin/settings/index.php` renders `_general_harvest` through `View::capture()` without passing
-   `general_harvest_launch`; `View::capture()` extracts only its own `$data`, so
-   `$general_harvest_launch` is empty, `$launchPending` is false, and the
-   `[data-general-harvest-launch]` paragraph never renders. `GeneralHarvestLaunchTest` exercises the
-   partial directly (with the data passed in), so it does not catch the missing wiring.
-2. **`N₀` is displayed literally as `N&sub0;`.** `&sub0;` is not an HTML entity. The strip shows
-   “(N&sub0;)” and the go-live card shows “N&sub0; = 0”. The expected copy is `N₀`.
+1. **The switch help had no launch preview.** `admin/settings/index.php` rendered
+   `_general_harvest` through `View::capture()` without passing `general_harvest_launch`;
+   `View::capture()` extracts only its own `$data`, so `$launchPending` was false and the
+   `[data-general-harvest-launch]` paragraph never rendered. Fixed by reading the context the
+   controller already supplies (`settingsContext()`) and passing it into the partial.
+2. **`N₀` was displayed literally as `N&sub0;`.** `&sub0;` is not an HTML entity. Replaced with the
+   character `N₀` in `_general_harvest.php` (strip and preview) and `_harvest_go_live.php`; the view
+   assertion in `GeneralHarvestLaunchTest` now expects `N₀`.
+
+Re-checked on `ecowealth_sneat_qa26` as `superadmin`: the switch help now reads *“Turning this on
+records the go-live baseline (N₀ = 0), excludes ₱0.00 of already-complete levels (0 baseline rows)
+and starts paying from the next completed block. The queue is clean. Nothing is written until you
+save.”* `phase5-qa21-recheck.json` is the post-fix capture; `phase5-observations.json` is the
+pre-fix capture kept as the finding. `GeneralHarvestLaunch` 12/12, `SettingsPage` 10/10 and
+`GeneralHarvestRelease` 4/4 pass.
 
 ### QA26-23 — why it is blocked
 
@@ -86,7 +91,7 @@ The app was reading `ecowealth_sneat_qa26`, not the development copy.
 ## Summary
 
 ```text
-Schema: ecowealth_sneat_qa26        Commit: 3d78796
-Screen checks:  QA26-21 Fail   QA26-22 Pass   QA26-23 Blocked
-Totals (of the 3 screen checks): 1 passed · 1 failed · 1 blocked
+Schema: ecowealth_sneat_qa26        Build: 3d78796 + the QA26-21 fix
+Screen checks:  QA26-21 Pass   QA26-22 Pass   QA26-23 Blocked
+Totals (of the 3 screen checks): 2 passed · 0 failed · 1 blocked
 ```

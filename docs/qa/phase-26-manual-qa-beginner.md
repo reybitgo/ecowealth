@@ -324,7 +324,7 @@ looked at the screen and saved a screenshot.
 5. **Do not flip the switch.** If you do, record it, run the demo reset in Part 3 again, and restart
    this check from step 1.
 
-| QA26-21 | ☐ Pass ☑ Fail ☐ Blocked |
+| QA26-21 | ☑ Pass ☐ Fail ☐ Blocked |
 |---|---|
 
 ### QA26-22 — the member card for a paid member below the gate

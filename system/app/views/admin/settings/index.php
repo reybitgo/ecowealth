@@ -43,6 +43,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $general_harvest_ladder
  * @var array<string, mixed> $general_harvest_positions
  * @var array<string, mixed> $general_harvest_board
+ * @var array<string, mixed> $general_harvest_launch
  * @var array<int, string> $general_harvest_preset
  * @var list<array{key:string,label:string,rule:string,suffix:string,min:mixed,max:mixed,step:string,hint:string}> $binary_fields
  * @var array<string, array{label:string,hint:string}> $binary_toggles
@@ -86,6 +87,7 @@ $ghAmounts        = $general_harvest_amounts ?? [];
 $ghLadder         = $general_harvest_ladder ?? [];
 $ghPositions      = $general_harvest_positions ?? [];
 $ghBoard          = $general_harvest_board ?? [];
+$ghLaunch         = $general_harvest_launch ?? [];
 $ghPreset         = $general_harvest_preset ?? [];
 $binaryFields     = $binary_fields ?? [];
 $binaryToggles    = $binary_toggles ?? [];
@@ -410,6 +412,7 @@ $action = url('admin/settings');
     'general_harvest_ladder'    => $ghLadder,
     'general_harvest_positions' => $ghPositions,
     'general_harvest_board'     => $ghBoard,
+    'general_harvest_launch'    => $ghLaunch,
     'general_harvest_preset'    => $ghPreset,
 ]) ?>
                     <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">

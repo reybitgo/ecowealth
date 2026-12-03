@@ -173,7 +173,7 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
         'warning',
         'bx-error-circle',
         'Not armed — no baseline has been recorded.',
-        '<strong>Enable the stream</strong> (the switch below) to launch the board: the first save records the go-live baseline (<code>N&sub0;</code>), writes the baseline rows and switches the stream on in one transaction, with the numbers shown before the press; nothing can pay until the board has a baseline. The <a href="#harvest-go-live">Harvest go-live</a> card below is the manual cut and repair path; the one-time <code>bin/general_harvest_arm.php</code> job is kept for repairs on an unarmed board.',
+        '<strong>Enable the stream</strong> (the switch below) to launch the board: the first save records the go-live baseline (<code>N₀</code>), writes the baseline rows and switches the stream on in one transaction, with the numbers shown before the press; nothing can pay until the board has a baseline. The <a href="#harvest-go-live">Harvest go-live</a> card below is the manual cut and repair path; the one-time <code>bin/general_harvest_arm.php</code> job is kept for repairs on an unarmed board.',
     ],
 };
 ?>
@@ -249,7 +249,7 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
 <?php else: ?>
       <p class="small text-body-secondary mb-0 ms-5 ps-2" data-general-harvest-launch>
         Turning this on records the go-live baseline
-        (<strong>N&sub0; = <?= number_format((int) ($launchPreview['n'] ?? 0)) ?></strong>),
+        (<strong>N₀ = <?= number_format((int) ($launchPreview['n'] ?? 0)) ?></strong>),
         excludes <strong><?= e(money((float) ($launchPreview['excluded'] ?? 0))) ?></strong> of
         already-complete levels (<?= number_format((int) ($launchPreview['rows'] ?? 0)) ?> baseline
         row<?= (int) ($launchPreview['rows'] ?? 0) === 1 ? '' : 's' ?>) and starts paying from the next
