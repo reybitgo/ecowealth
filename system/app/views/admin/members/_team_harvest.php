@@ -107,7 +107,7 @@ $statusTones = [
                       <p class="mb-2">
                         <strong>Not qualified: <?= $directs ?> of <?= $gate ?> direct members.</strong>
 <?php if ($directs < $gate): ?>
-                        They enter the queue when their <?= e($ordinal($gate)) ?> direct member registers; from that
+                        They enter the queue when their <?= e($ordinal($gate)) ?> direct member's package is approved; from that
                         instant their matrix fills with members who qualify after them.
 <?php endif; ?>
                       </p>
@@ -132,7 +132,7 @@ $statusTones = [
                           <span class="small text-body-secondary">
                             Qualified <?= $qualifiedAt === null ? '—' : e(format_datetime((string) $qualifiedAt)) ?>
 <?php if ((int) ($team_harvest['directs_at_qualification'] ?? 0) > 0): ?>
-                            · on their <?= e($ordinal((int) $team_harvest['directs_at_qualification'])) ?> direct member
+                            · when their <?= e($ordinal((int) $team_harvest['directs_at_qualification'])) ?> direct member's package was approved
 <?php endif; ?>
                           </span>
                         </div>

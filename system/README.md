@@ -1451,9 +1451,9 @@ php bin/wallet_reconcile.php              # six sections, exit 0 when clean
 ## Team Harvest bonus (Phases 20A–20F)
 
 A **flat amount per completed level** of a member's private **3×10 matrix**, paid into the withdrawable
-e-wallet when the level's block fills. It has no month, no purchase input and no rank: a member enters
-the **Harvest queue** at the configured number of direct member accounts, and every qualified member
-who joins their team **after** them fills one slot.
+e-wallet when the level's block fills. It has no month and no rank, and no purchase fills a slot: a
+member enters the **Harvest queue** as an active buyer at the configured number of direct active buyers,
+and every qualified member who joins their team **after** them fills one slot.
 
 | Level | Slots (3^L) | Completes at n ≥ (3^(L+1)−3)/2 | Reference amount | Cumulative |
 |---:|---:|---:|---:|---:|
@@ -1478,7 +1478,7 @@ level completes after the baseline.
 | Setting | Default | Meaning |
 |---|---|---|
 | `team_harvest_enabled` | `0` | The one switch. Off writes no award; the queue still grows. |
-| `team_harvest_qualify_directs` | `3` | Direct **member** accounts needed to enter the queue (1–10); staff never count. |
+| `team_harvest_qualify_directs` | `3` | Direct **active buyers** — members who have paid for a package — needed to enter the queue (1–10); staff never count. |
 | `team_harvest_max_levels` | `10` | The deepest level that may pay (1–10); amounts above it are kept and marked *not paid*. |
 | `team_harvest_ledger_since` | `''` | The seed job's timestamp (D-04). Empty = unseeded; never an operator input. |
 

@@ -287,7 +287,7 @@ return [
         assert_contains('Your Team Harvest bonus', $html);
         assert_contains('Harvest position #' . $row['position'], $html);
         assert_contains(
-            'You qualified for position #' . $row['position'] . ' when you registered your third direct member.',
+            'You qualified for position #' . $row['position'] . ' when your third direct member\'s package was approved.',
             $flat($html)
         );
         assert_contains('Qualified ' . format_date((string) $row['qualified_at']), $html);
@@ -574,7 +574,7 @@ return [
 
         assert_contains('Not qualified yet', $html);
         assert_contains('You are not qualified yet: 2 of 3 direct members.', $flatHtml);
-        assert_contains('When your third direct member registers', $flatHtml);
+        assert_contains('When your third direct member\'s package is approved', $flatHtml);
 
         /* No matrix, no award table — and no region for either. */
         assert_not_contains('Your Team matrix', $html);

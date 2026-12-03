@@ -31,12 +31,17 @@ $appRoot = dirname(__DIR__, 2);
 
 /* Every Team surface the phase corrects, and the README line that
  * documents the setting. The General *_general_* cards are a separate
- * copy pass (D-27-1; plan §2.3) and are not in this list. The five
- * screens and the README join this list in the commit that corrects
- * them, so this guard is green on the tree it lands on. */
+ * copy pass (D-27-1; plan §2.3) and are not in this list. */
 $surfaces = [
     'app/Services/TeamHarvestService.php',
     'app/views/member/earnings.php',
+    'app/views/member/earnings/_team_progress.php',
+    'app/views/member/earnings/_team_matrix.php',
+    'app/views/member/dashboard/_team_harvest.php',
+    'app/views/admin/members/_team_harvest.php',
+    'app/views/admin/members/_harvest.php',
+    'app/views/admin/reports/_team_harvest.php',
+    'README.md',
 ];
 
 $phrases = [
@@ -117,16 +122,54 @@ return [
         );
     },
 
-    'P27B-T13 the FAQ names the paid package and what buying does' => function () use ($appRoot): void {
-        $faq = (string) preg_replace(
-            '/\s+/',
-            ' ',
-            (string) file_get_contents($appRoot . '/app/views/member/earnings.php')
-        );
+    'P27B-T13 the FAQ and the screens name the paid package and the approval' => function () use ($appRoot): void {
+        $read = static function (string $path) use ($appRoot): string {
+            return (string) preg_replace(
+                '/\s+/',
+                ' ',
+                (string) file_get_contents($appRoot . '/' . $path)
+            );
+        };
 
+        $faq = $read('app/views/member/earnings.php');
         assert_contains('pay for a package', $faq, 'P27B-T16: the FAQ says a direct member pays');
         assert_contains('an account that has not paid does not count', $faq);
         assert_contains('Buying a package is what opens your gate', $faq, 'P27B-T3: buying opens the gate');
         assert_contains('Repeat purchases do not fill a level', $faq);
+
+        foreach ([
+            'app/views/member/earnings/_team_progress.php',
+            'app/views/member/dashboard/_team_harvest.php',
+        ] as $path) {
+            $card = $read($path);
+            assert_contains("direct member's package is approved", $card, $path . ': the entry sentence names the approval');
+            assert_contains('paid package', $card, $path . ': the rule names the paid package');
+        }
+
+        assert_contains(
+            "direct member's package was approved",
+            $read('app/views/member/earnings/_team_progress.php'),
+            'P27B-T5: the queued sentence names the approval'
+        );
+
+        $adminMember = $read('app/views/admin/members/_team_harvest.php');
+        assert_contains("direct member's package is approved", $adminMember, 'P27B-T7: the admin card names the approval');
+        assert_contains('package was approved', $adminMember, 'row 10b: the qualified-at instant is the approval');
+
+        $queue = $read('app/views/admin/members/_harvest.php');
+        assert_contains('as an active buyer with', $queue, 'P27B-T8: the queue card names the buyer');
+        assert_contains('direct active buyers takes position #1', $queue, 'P27B-T9: the empty queue names paid directs');
+
+        assert_contains(
+            'direct active buyers takes position #1',
+            $read('app/views/admin/reports/_team_harvest.php'),
+            'P27B-T10: the report and the card agree'
+        );
+
+        assert_contains(
+            'Direct **active buyers**',
+            (string) file_get_contents($appRoot . '/README.md'),
+            'P27B-T11: the README names the paid gate'
+        );
     },
 ];

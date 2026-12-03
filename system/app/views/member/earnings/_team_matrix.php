@@ -196,6 +196,7 @@ $slotLabel = static fn (int $slot): string => 'Slot ' . ($slot + 1);
                 <div class="card-footer small text-body-secondary">
                   <p class="mb-1"><?= e(TeamHarvestService::ALL_OR_NOTHING_COPY) ?></p>
                   <p class="mb-1"><?= e(TeamHarvestService::PURCHASES_COPY) ?></p>
+                  <p class="mb-1"><?= e(TeamHarvestService::LADDER_COPY) ?></p>
 <?php if ($baseLevels > 0): ?>
                   <p class="mb-0">
                     <?= e(sprintf(

@@ -135,7 +135,7 @@ $membersUrl = url('admin/members?harvest=yes');
 <?php if ($queue['seeded'] && (int) $queue['queued'] === 0): ?>
                   <p class="small text-body-secondary mb-2">
                     Nobody holds the gate yet. The first member to reach
-                    <?= TeamHarvestLevel::qualifyDirects() ?> direct members takes position #1.
+                    <?= TeamHarvestLevel::qualifyDirects() ?> direct active buyers takes position #1.
                   </p>
 <?php elseif ($queue['rows'] !== []): ?>
                   <div class="table-responsive">

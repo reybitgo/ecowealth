@@ -49,7 +49,7 @@ $baseline = $harvest['baseline'] ?? null;
                   <div>
                     <h5 class="mb-1">Team Harvest queue</h5>
                     <p class="text-body-secondary small mb-0">
-                      A member enters the queue when they hold <?= $gate ?> direct member accounts.
+                      A member enters the queue as an active buyer with <?= $gate ?> direct active buyers.
                       Positions are fixed for ever; a member's team fills with qualified members who join after them.
                     </p>
                   </div>
@@ -77,7 +77,7 @@ $baseline = $harvest['baseline'] ?? null;
                 <div class="card-body">
                   <div class="alert alert-info mb-0" role="status">
                     <strong>Nobody holds the gate yet.</strong>
-                    The first member to reach <?= $gate ?> direct members takes position #1.
+                    The first member to reach <?= $gate ?> direct active buyers takes position #1.
                   </div>
                 </div>
 <?php else: ?>

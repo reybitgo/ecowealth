@@ -93,7 +93,8 @@ $gateWord = $ordinal($gate);
 <?php if (!$queued): ?>
                       <p class="small text-body-secondary mb-3">
                         <strong>You are not qualified yet: <?= $directs ?> of <?= $gate ?> direct members.</strong>
-                        When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix
+                        You qualify when you and <?= $gate ?> of your direct members have a paid package.
+                        When your <?= e($gateWord) ?> direct member's package is approved, you enter the queue and your matrix
                         starts filling with members who qualify after you.
                       </p>
                       <div

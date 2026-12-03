@@ -89,7 +89,8 @@ $percent   = $next === null ? 0.0 : (float) $next['percent'];
 <?php if (!$queued): ?>
                   <p class="mb-2">
                     <strong>You are not qualified yet: <?= $directs ?> of <?= $gate ?> direct members.</strong>
-                    When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix starts filling with members who qualify after you.
+                    You qualify when you and <?= $gate ?> of your direct members have a paid package.
+                    When your <?= e($gateWord) ?> direct member's package is approved, you enter the queue and your matrix starts filling with members who qualify after you.
                   </p>
                   <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-1">
                     <span class="small text-body-secondary">Direct members</span>
@@ -107,7 +108,7 @@ $percent   = $next === null ? 0.0 : (float) $next['percent'];
                   </div>
 <?php else: ?>
                   <p class="mb-3">
-                    <strong>You qualified for position #<?= (int) $position ?> when you registered your <?= e($gateWord) ?> direct member.</strong>
+                    <strong>You qualified for position #<?= (int) $position ?> when your <?= e($gateWord) ?> direct member's package was approved.</strong>
                     <span class="text-body-secondary small d-block">
                       Qualified <?= e(format_date((string) $qualified)) ?> · your matrix counts every member below you who qualified after you.
                     </span>
