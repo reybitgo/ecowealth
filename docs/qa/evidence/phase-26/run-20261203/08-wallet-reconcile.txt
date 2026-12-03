@@ -1,0 +1,73 @@
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat_migration_test (127.0.0.1)
+  accounts checked:  2
+  accounts with ledger: 0
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   0 (0.00)
+  skipped awards:    0
+  ledger total:      0.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  0
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 0.00
+  counter drift:     0 row(s) · 0 below the baseline
+  warning:           [unseeded] the queue is not seeded; nothing can be evaluated until bin/harvest_queue_seed.php runs
+  warning:           [stream_off] the Team Harvest bonus is switched off (team_harvest_enabled = 0)
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 0.00
+  warning:           [unarmed] the board is unarmed; nothing can pay until bin/general_harvest_arm.php runs
+  warning:           [disabled] the stream is switched off (general_harvest_enabled = 0); the queue still records positions
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   0 (0.00)
+  pending awards:    2 (150.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  binary ledger:     0.00
+  reversals:         0.00
+  1 problem(s):
+  - [order_total] the order headline total differs from its awarded (pending + credited) awards (expected 150.00, actual 0.00)
+
+No automatic repair was attempted. Inspect these records before touching money.
+EXIT:1

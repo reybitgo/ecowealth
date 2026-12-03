@@ -521,7 +521,7 @@ final class AdminSettingsController
             'label'  => 'Direct members needed to qualify',
             'rule'   => 'required|integer|gte:1|lte:10',
             'suffix' => 'members',
-            'hint'   => 'A member enters the queue the moment this many direct member accounts have registered. Staff accounts never count. Changing it never moves an existing position; after a lowering, run bin/harvest_queue_seed.php --rebuild to append the members who now hold it.',
+            'hint'   => 'A member enters the queue only when they and at least this many of their direct members have paid for a package — a registered account does not count. Staff accounts never count. Changing it never moves an existing position; after a lowering, run bin/harvest_queue_seed.php --rebuild to append the members who now hold it.',
             'min'    => 1,
             'max'    => 10,
             'step'   => '1',

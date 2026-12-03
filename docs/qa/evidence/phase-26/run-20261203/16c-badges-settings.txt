@@ -1,0 +1,96 @@
+===== Hardening =====
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+BinaryReleaseTest
+  [32mPASS[0m  P22I-T1 APP_PHASE is 26 in config, the constant and HardeningTest
+
+HardeningTest
+  [32mPASS[0m  P15 the transfer throttle allows the limit then refuses
+  [32mPASS[0m  P15 the money forms are wired to the throttle
+  [32mPASS[0m  P15 the uploads directory cannot execute code
+  [32mPASS[0m  P15 the shared security headers are sent from the bootstrap
+  [32mPASS[0m  P15 production hides PHP errors and the 500 detail
+  [32mPASS[0m  P15 the repository ignores secrets and runtime artefacts
+  [32mPASS[0m  P15 the front controller pins the base URL, the router and the CSRF check
+  [32mPASS[0m  P15 the build reports phase 26
+
+PackageBinaryReleaseTest
+  [32mPASS[0m  P23G-T1 APP_PHASE is 26 in config, the suite header and HardeningTest
+
+----------------------------------------------------------------
+Cases: 10   Passed: 10   Failed: 0
+All good.
+EXIT:0
+===== BinaryRelease =====
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+BinaryReleaseTest
+  [32mPASS[0m  P22I-T1 APP_PHASE is 26 in config, the constant and HardeningTest
+  [32mPASS[0m  P22I-T2 measured release counts: 42 tables, 86 settings, migration 026, one placement route
+  [32mPASS[0m  P22I-T3 users stay binary-column free; the §15.6 vocabulary manifest (INV-14) is reconciled in docs
+  [32mPASS[0m  P22I-T5 release job default stream is all; --stream=unilevel is pre-22 behaviour
+  [32mPASS[0m  P22I-T4 copy guard: member binary tab names no upline, sponsor or team chain
+  [32mPASS[0m  P22I-T6 QA pack integrity: sections A–I present, every QA22X-nn unique, evidence index matches files
+  [32mPASS[0m  P22I-T7 docs cold read: every settings key named in docs exists; every route named exists
+  [32mPASS[0m  P22I-T8 fresh-scratch install/migration/reset: migration 026 applies cleanly on an empty schema
+  [32mPASS[0m  P22I-T9 acceptance run: Appendix B 12 steps pass on the scratch database
+  [32mPASS[0m  P22I-T10 full suite and smoke: green at recorded counts; exit 0 — environment-blocked
+
+PackageBinaryReleaseTest
+  [32mPASS[0m  P23G-T1 APP_PHASE is 26 in config, the suite header and HardeningTest
+  [32mPASS[0m  P23G-T2 measured release counts: 42 tables, 89 seed settings, migration 027, source columns, one Harvest route
+  [32mPASS[0m  P23G-T3 docs cold read: every settings key named in docs exists; every phase-≤23 route exists
+  [32mPASS[0m  P23G-T6 QA pack integrity: sections A–G present, every QA23X-nn unique, evidence index matches files
+
+----------------------------------------------------------------
+Cases: 14   Passed: 14   Failed: 0
+All good.
+EXIT:0
+===== PackageBinaryRelease =====
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+PackageBinaryReleaseTest
+  [32mPASS[0m  P23G-T1 APP_PHASE is 26 in config, the suite header and HardeningTest
+  [32mPASS[0m  P23G-T2 measured release counts: 42 tables, 89 seed settings, migration 027, source columns, one Harvest route
+  [32mPASS[0m  P23G-T3 docs cold read: every settings key named in docs exists; every phase-≤23 route exists
+  [32mPASS[0m  P23G-T6 QA pack integrity: sections A–G present, every QA23X-nn unique, evidence index matches files
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+EXIT:0
+===== SettingsPage =====
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+SettingsPageTest
+  [32mPASS[0m  P7-T4 each settings card has its own form and Save settings button
+  [32mPASS[0m  UX-06 the settings cards never show build-phase numbers
+  [32mPASS[0m  P7-T4 a card only contains its own fields
+  [32mPASS[0m  P7-T4 errors and typed values stay inside their own card
+  [32mPASS[0m  P7-T4 the legacy all-in-one form is gone
+  [32mPASS[0m  the settings page has a section menu for every card
+  [32mPASS[0m  the settings cards keep a gap when they follow one another
+  [32mPASS[0m  the shop card renders Enable Cancel of Order off by default and on when enabled
+  [32mPASS[0m  P7-T4 the field catalog is partitioned by section
+  [32mPASS[0m  P7-T4 each section validates and saves only its own keys
+
+----------------------------------------------------------------
+Cases: 10   Passed: 10   Failed: 0
+All good.
+EXIT:0

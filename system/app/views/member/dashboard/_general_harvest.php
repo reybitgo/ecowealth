@@ -32,7 +32,38 @@ if (!is_array($general_harvest)) {
 
 $queued = (bool) ($general_harvest['queued'] ?? false);
 
+/* Phase 26H: the not-yet-queued state explains the gate instead of hiding
+ * the tile. Copy only — the position, its absence and every number are
+ * `statusFor()`'s, and no query is added here. */
 if (!$queued) {
+    $gate = (int) ($general_harvest['gate'] ?? TeamHarvestLevel::qualifyDirects());
+    $gate = $gate > 0 ? $gate : 3;
+    ?>
+              <div class="row g-6 mb-6" data-live-region="dashboard-general-harvest">
+                <div class="col-12">
+                  <div class="card h-100">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div class="d-flex align-items-center gap-2">
+                        <h5 class="card-title mb-0">General Harvest bonus</h5>
+                        <span class="badge bg-label-secondary">Not queued yet</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="alert alert-info py-2 px-3 small mb-3" role="status">
+                        <strong>You are paid for blocks only while you and <?= $gate ?> direct members have a package.</strong>
+                        A registered account does not count: each direct member must have <strong>paid for a package</strong>.
+                      </div>
+                      <p class="small text-body-secondary mb-0">
+                        The board is shared and pays by position, in the order members qualify. Your position
+                        appears the moment you and <?= $gate ?> direct members hold a paid package; nothing
+                        is owed before it does.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+    <?php
+
     return;
 }
 

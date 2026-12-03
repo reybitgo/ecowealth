@@ -124,7 +124,7 @@ $waiting = (int) ($teamStatus['pending_levels'] ?? 0);
         'warning',
         'bx-error-circle',
         'Not seeded — no position has been assigned.',
-        'Run <code>bin/harvest_queue_seed.php</code> before enabling; nothing can pay until the queue exists. Or use the <a href="#harvest-go-live">Harvest go-live</a> card below.',
+        'The shared queue is seeded by the <strong>General Harvest launch</strong> — the installer on a fresh board, or the first enable of the General Harvest stream. Nothing can pay until the queue exists. The <a href="#harvest-go-live">Harvest go-live</a> card below is the manual repair path.',
     ],
 };
 ?>

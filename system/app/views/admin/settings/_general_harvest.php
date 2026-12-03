@@ -173,7 +173,7 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
         'warning',
         'bx-error-circle',
         'Not armed — no baseline has been recorded.',
-        'Run <code>bin/general_harvest_arm.php</code> before enabling; nothing can pay until the board has a baseline. Or use the <a href="#harvest-go-live">Harvest go-live</a> card below.',
+        '<strong>Enable the stream</strong> (the switch below) to launch the board: the first save records the go-live baseline (<code>N&sub0;</code>), writes the baseline rows and switches the stream on in one transaction, with the numbers shown before the press; nothing can pay until the board has a baseline. The <a href="#harvest-go-live">Harvest go-live</a> card below is the manual cut and repair path; the one-time <code>bin/general_harvest_arm.php</code> job is kept for repairs on an unarmed board.',
     ],
 };
 ?>

@@ -1,0 +1,31 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestAdminViewTest
+  [32mPASS[0m  P21E-T1 the four existing commission tabs are byte-identical
+  [32mPASS[0m  P21E-T2 the General Harvest ledger tab renders on an empty board
+  [32mPASS[0m  P21E-T3 stats on fixture h = 3: 50,000 paid, 18 awards, 13 recipients
+  [32mPASS[0m  P21E-T4 baseline rows are in Before go-live, not in Credited
+  [32mPASS[0m  P21E-T5 filters: level, status, from/to, q each work and intersect
+  [32mPASS[0m  P21E-T6 the level distribution card shows all ten levels
+  [32mPASS[0m  P21E-T7 the members directory shows the GH column and the board card
+  [32mPASS[0m  P21E-T8 the board=paid and board=none filters split the directory
+  [32mPASS[0m  P21E-T9 the member detail shows the General Harvest panel
+  [32mPASS[0m  P21E-T10 an unqualified member shows no board panel
+  [32mPASS[0m  P21E-T11 a baseline holder shows Before go-live levels
+  [32mPASS[0m  P21E-T18 a staff account opening /admin/members?board=paid is refused by the guard
+  [32mPASS[0m  P21E-T19 the members directory stays within the query budget
+  [32mPASS[0m  P21E-T12 CSV export: header row plus one row per filtered award
+  [32mPASS[0m  P21E-T17 a member opening /admin/commissions?ledger=general_harvest gets 403
+  [32mPASS[0m  P21E-T21 an unarmed board shows the not-armed empty state
+  [32mPASS[0m  P21E-T22 armed with zero awards shows the frontier and next completion
+  [32mPASS[0m  P21E-T23 settled_n < N shows the backlog and names the catch-up
+  [32mPASS[0m  P21E-T24 export with no rows returns a header-only file
+
+----------------------------------------------------------------
+Cases: 19   Passed: 19   Failed: 0
+All good.
+EXIT:0

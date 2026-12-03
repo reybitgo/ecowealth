@@ -1,0 +1,16 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestReleaseTest
+  [32mPASS[0m  P26H-T14 APP_PHASE is 26, migrations 029/030 exist and the bundle carries both
+  [32mPASS[0m  P26H-T14 the runbook cold-read: every named command and setting exists
+  [32mPASS[0m  P26H-T14 the QA pack, the evidence index and the sign-off row
+  [32mPASS[0m  P26H-T14 the copy names the paid gate, the launch and suspend-never-delete
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+EXIT:0

@@ -1,0 +1,19 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestTriggerTest
+  [32mPASS[0m  P26C-T14 a free registration queues nobody, even over the gate
+  [32mPASS[0m  P26C-T19 a code signup, an e-wallet request and a manual approval queue at approval
+  [32mPASS[0m  P26C-T15/T17 the member buys and is queued at the later purchase
+  [32mPASS[0m  P26C-T16/T18 both qualifiers append ancestor-first, contiguously
+  [32mPASS[0m  P26C-T20 a suspended member cannot newly activate, but still counts
+  [32mPASS[0m  P26C-T10 a second approval (an upgrade) queues no one and moves no position
+  [32mPASS[0m  P26C-T24/T25 the live row says activation and no Harvest money moves
+
+----------------------------------------------------------------
+Cases: 7   Passed: 7   Failed: 0
+All good.
+EXIT:0

@@ -11,20 +11,20 @@ declare(strict_types=1);
  * ============================================================== */
 
 return [
-    'P23G-T1 APP_PHASE is 23 in config, the suite header and HardeningTest' => function (): void {
+    'P23G-T1 APP_PHASE is 26 in config, the suite header and HardeningTest' => function (): void {
         $root   = dirname(__DIR__, 2) . '/app';
         $config = (string) file_get_contents($root . '/config.php');
 
-        assert_contains("define('APP_PHASE', 23)", $config, 'config.php must mark phase 23');
-        assert_same(23, APP_PHASE, 'APP_PHASE constant must be 23');
+        assert_contains("define('APP_PHASE', 26)", $config, 'config.php must mark phase 26');
+        assert_same(26, APP_PHASE, 'APP_PHASE constant must be 26');
 
         $runner = (string) file_get_contents(dirname(__DIR__, 2) . '/tests/run.php');
         assert_contains("' · phase '", $runner, 'the suite header must print the phase');
 
         $hardening = (string) file_get_contents(dirname(__DIR__, 2) . '/tests/Cases/HardeningTest.php');
-        assert_contains("assert_same(23, APP_PHASE)", $hardening, 'HardeningTest must assert phase 23');
-        assert_not_contains("assert_same(22, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 22');
-        assert_not_contains("assert_same(21, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 21');
+        assert_contains("assert_same(26, APP_PHASE)", $hardening, 'HardeningTest must assert phase 26');
+        assert_not_contains("assert_same(25, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 25');
+        assert_not_contains("assert_same(24, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 24');
     },
 
     'P23G-T2 measured release counts: 42 tables, 89 seed settings, migration 027, source columns, one Harvest route' => function (): void {

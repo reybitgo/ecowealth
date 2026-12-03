@@ -688,8 +688,9 @@ docs/qa/
 ├── phase-23-package-binary.md           ← manual checks for Phase 23 (sections A–F, in progress)
 ├── phase-24-package-commissions.md    ← manual checks for Phase 24 (29 checks, v3; executed 2026-11-23)
 ├── phase-24-run-report.md             ← how that execution went (timeline, messages, findings, limits)
+├── phase-26-general-harvest.md        ← Phase 26 launch and guard checks QA26-01…24 (sections A–E)
 ├── ../qa-unilevel-product.md          ← Phase 17 product walkthrough, v2 for the Phase 18 escrow (21 checks)
 ├── sign-off-sheet.md                  ← fill this in and hand it back
-├── evidence/                          ← your screenshots (phase-1/ … phase-15/ + phase-17/ + phase-19/ + phase-20/ + phase-21/ + phase-23/ + phase-24/ + unilevel-escrow/)
+├── evidence/                          ← your screenshots and transcripts (phase-1/ … phase-15/ + phase-17/ + phase-19/ + phase-20/ + phase-21/ + phase-23/ + phase-24/ + phase-26/ + unilevel-escrow/)
 ```
 

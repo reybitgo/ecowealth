@@ -31,11 +31,12 @@ defined('APP_ENV') || define('APP_ENV', (string) (getenv('APP_ENV') ?: 'producti
 defined('APP_DEBUG') || define('APP_DEBUG', APP_ENV !== 'production');
 
 /* Phase currently under construction — controls which menu items render.
- * Phase 22 (the Product Binary Bonus workstream, dmp/plan-ecowealth-product-binary-sliced.md)
- * is released: see docs/phase-log.md for the release entry. Phase 23 (the Package Binary Bonus,
- * dmp/plan-ecowealth-package-binary-sliced.md) is released at 23G. The constant only labels the
- * build; no route, menu item or permission reads it for Phase 22, and Phase 23 ships no UI. */
-defined('APP_PHASE') || define('APP_PHASE', 23);
+ * Phase 26 (the General Harvest launch, docs/phase-26-general-harvest-launch.md)
+ * is released at 26H: the paid gate and activation trigger, the one-transaction
+ * launch, and the undeletable queue position (26G, DOC-01). The constant only
+ * labels the build; no route, menu item or permission reads it for Phase 26, and
+ * the phase ships no new page. */
+defined('APP_PHASE') || define('APP_PHASE', 26);
 
 /* ---------- Database (MySQL) ---------- */
 defined('DB_HOST') || define('DB_HOST', '127.0.0.1');

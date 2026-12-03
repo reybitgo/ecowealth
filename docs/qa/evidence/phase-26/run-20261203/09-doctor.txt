@@ -1,0 +1,16 @@
+EcoWealth General Harvest — doctor
+  [ OK ]  clock        0 s apart (tolerance 60 s)
+  [ OK ]  tables       harvest_queue, general_harvest_levels, general_harvest_board and general_harvest_awards exist
+  [ OK ]  settings     both present · switch 0 · depth 10
+  [ OK ]  queue        0 position(s) · gapless yes · next #1
+  [FAIL]  armed        not armed — run bin/general_harvest_arm.php
+  [ OK ]  backlog      0 position(s) · worth ₱0.00
+  [ OK ]  open         ₱0.00 across 0 level(s)
+  [ OK ]  awards       0 credited · 0 baseline (before go-live, never paid)
+  [ OK ]  legacy_gate  every position matches its member's activation instant
+  [ OK ]  reconcile    credits = wallet = closed form
+  warning: The board is not armed: nothing can pay until bin/general_harvest_arm.php runs.
+  warning: The stream is switched off (general_harvest_enabled = 0); the queue still records positions.
+
+The doctor is NOT green — fix the failures above.
+EXIT:1

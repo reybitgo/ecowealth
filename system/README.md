@@ -4,9 +4,11 @@ Membership, shop and e-wallet for **EcoWealth**, built as plain PHP 8 + MySQL wi
 framework and no Composer. This folder is the backend application; the public marketing
 front door is the repo-root `index.html` (decision D23 in `dmp/plan-ecowealth-cart-system.md`).
 
-**Current status: Phase 21 — the General Harvest bonus, released at 21G
-(`dmp/plan-ecowealth-general-harvest.md`). 21A (foundation), 21B (configuration and the board arithmetic), 21C (the baseline), 21D (the money
-engine), 21E (admin visibility) and 21F (member visibility) have landed; `APP_PHASE` is 21 from the 21G gate.**
+**Current status: Phase 26 — the general Harvest launch, released at 26H
+(`docs/phase-26-general-harvest-launch.md`). 26A signed the two go-live decisions, 26B added the paid
+predicate and the audit CLI, 26C–26E moved the trigger to activation approval and rebuilt the seed over
+the same predicate, 26F added the one-transaction launch, 26G made a queued position undeletable and
+26H is this release record. `APP_PHASE` is 26 from the 26H gate.**
 Phase 15 delivered the hardening, dashboards, reports and launch work; Phase 16 (the IR-1 … IR-8
 install/reset workstream, `dmp/plan-ecowealth-install-reset.md`) added the production install bundle,
 the CLI and browser installers and the guarded development reset, changing no application route or
@@ -488,7 +490,7 @@ The full checklist, with the verification queries and the backup step, is in
 |---|---|---|
 | `APP_ENV` | `production` (local: `development`) | `development` shows debug detail; later-phase nav items stay hidden until their phase ships |
 | `APP_DEBUG` | derived from `APP_ENV` | Debug detail on error pages |
-| `APP_PHASE` | `21` | Build phase, drives later-phase nav visibility |
+| `APP_PHASE` | `26` | Build phase, drives later-phase nav visibility |
 | `APP_BASE_URL` | auto-detected | Set by `public/index.php` before bootstrapping |
 | `APP_URL` | empty | Canonical origin for copyable links, e.g. `http://localhost` or `https://www.ecowealth.com`; empty → derived from the request. The install prefix comes from `APP_BASE_URL` |
 | `DB_NAME` | `ecowealth_sneat` (`ecowealth_sneat_test` when `APP_ENV=test`) | Override with the `ECO_DB_NAME` environment variable |
@@ -1957,8 +1959,11 @@ Exit codes: `0` success (or a clean dry run), `1` refused, `2` database unreacha
 missing. `--json` prints exactly `armed`, `n`, `rows`, `excluded`, `per_level` and `dry_run`. There is
 A superadmin can also arm from the **Harvest go-live** card on `/admin/settings` → Commissions: it runs
 the same service, shows the dry run, asks for a typed `ARM` and refuses a stale fingerprint. There is
-no arm field inside the General Harvest settings card itself. The order — and every refusal — is in
-`docs/runbook.md` → *General Harvest go-live order, part 1*.
+no separate arm field inside the General Harvest settings card: since 26F, **the enable switch is the
+launch** on an unarmed board (seed → arm → enable, one transaction, superadmin) and a plain
+pause/resume on an armed one. The launch pays nothing. The order — and every refusal — is in
+`docs/runbook.md` → *the launch*. A queued member is **suspended, never deleted**: migration 030 makes
+`harvest_queue.fk_hq_user` `ON DELETE RESTRICT` (26G, DOC-01).
 
 ```bash
 php tests/run.php GeneralHarvestConfiguration  # 35 configuration + arithmetic cases (21B)
@@ -2178,7 +2183,7 @@ powershell -NoProfile -File tests/smoke.ps1    # 268 HTTP checks against the run
 - Uploads are written to a scratch folder (`UPLOAD_ROOT`) and cron logs/locks to another
   (`STORAGE_PATH`) under the system temp directory.
 - The migration test builds `ecowealth_sneat_migration_test` from
-  `tests/fixtures/legacy_phase0_schema.sql`, applies migrations 001–025 in order and
+  `tests/fixtures/legacy_phase0_schema.sql`, applies migrations 001–030 in order and
   compares the result with `schema.sql`.
 
 The smoke script needs the app running and MySQL access for temporary changes (a throw-away

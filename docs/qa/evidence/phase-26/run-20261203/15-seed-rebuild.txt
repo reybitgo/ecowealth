@@ -1,0 +1,10 @@
+EcoWealth Team Harvest queue rebuild (report only — nothing is written; add --apply to repair)
+  database:  ecowealth_sneat_migration_test (127.0.0.1)
+  gate:      3
+  queued:    0 position(s)
+  drift:     0 counter(s) disagree with a from-scratch recount
+  missing:   0 member(s) hold the gate but have no position
+  legacy:    0 position(s) were written by the old registration gate
+
+Every counter equals a full recount and every position matches the activation gate: the queue is clean.
+EXIT:0

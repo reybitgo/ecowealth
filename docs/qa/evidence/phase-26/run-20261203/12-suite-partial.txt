@@ -1,0 +1,3314 @@
+# PARTIAL full-suite run, 2026-12-03 — STOPPED at 454 passes / 2 failures.
+# The reset-heavy groups make a complete run take hours; the affected groups were
+# run directly and are summarized in 16-regression-groups.txt. The two failures:
+#   - P23D-T6: known pre-existing.
+#   - AdminSettingsLive settings feed: caused by the 26H copy edit; fixed,
+#     and the group re-ran 4/4 in 16d-settings-live.txt.
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+AdminActivationLiveTest
+  [32mPASS[0m  a manual request bumps the queue and the member page
+  [32mPASS[0m  an approval bumps the queue, the directory and the member page
+  [32mPASS[0m  a rejection bumps the queue and the member page
+  [32mPASS[0m  the queue feed renders header, counters, tabs, rows and pagination
+  [32mPASS[0m  the queue feed renders its filtered empty state
+  [32mPASS[0m  the activation page declares its live surface and regions
+
+AdminCodeLiveTest
+  [32mPASS[0m  generating a batch bumps the code list
+  [32mPASS[0m  redeeming a code bumps the code list
+  [32mPASS[0m  an expiring code bumps the code list
+  [32mPASS[0m  the code feed renders the counters, rows and pagination
+  [32mPASS[0m  the code page declares its live surface and regions
+
+AdminCommissionLiveTest
+  [32mPASS[0m  a credited award bumps the commission ledger
+  [32mPASS[0m  a skipped award bumps the ledger without moving money
+  [32mPASS[0m  the ledger feed renders header, counters, rows and pagination
+  [32mPASS[0m  the ledger feed renders the filtered empty state
+  [32mPASS[0m  the commission page declares its live surface and regions
+  [32mPASS[0m  P17D-T1 the package tab keeps its ledger, filters and export (regression)
+  [32mPASS[0m  P17D-T2 the repeat tab renders stats, filters, rows and the empty state
+  [32mPASS[0m  P17D-T3 the stat tiles read the ledger exactly (credited, month, awards, recipients, skipped, unrecovered)
+  [32mPASS[0m  P17D-T4 the period card lists closed months newest first
+  [32mPASS[0m  P17D-T5 the repeat filters narrow, combine and fall back silently
+  [32mPASS[0m  P17D-T6 a skipped row shows the due amount and reason but never counts as money
+  [32mPASS[0m  P17D-T7 a voided award shows what was recovered and the shortfall stays visible
+  [32mPASS[0m  P17D-T8 the CSV shape carries the screen columns and every filtered row
+  [32mPASS[0m  P17D-T14 an award bumps the surface and the repeat tab refreshes, the package tab unaffected
+  [32mPASS[0m  P18-T40 the ledger shows a pending award with no wallet link and a Pending release tile
+  [32mPASS[0m  P18-T41 a cancelled award is not a shortfall and reads Cancelled before release
+  [32mPASS[0m  P19D-T16 the Royalty tab rides admin.commissions and its ETag changes when a period closes
+  [32mPASS[0m  P22E-T1 the existing commission tabs are unchanged by the Binary tab
+  [32mPASS[0m  P22E-T2 the Binary ledger tab renders on an empty ledger
+  [32mPASS[0m  P22E-T3 stats tiles credit, pending, self and pair from the fixture
+  [32mPASS[0m  P22E-T4 each filter narrows the ledger and a bad value falls back
+  [32mPASS[0m  P22E-T5 a pair row reads pair_count, rate, matched points and amount
+  [32mPASS[0m  P22E-T6 a voided row shows recovered amount and unrecovered shortfall
+  [32mPASS[0m  P22E-T7 CSV export matches the screen and writes binary.export audit
+  [32mPASS[0m  P22E-T16 a new binary award bumps the admin.commissions live surface
+  [32mPASS[0m  P22E-T17 a member opening /admin/commissions?ledger=binary gets 403
+  [32mPASS[0m  P23D-T1 the Source column shows Repeat purchase on order-source rows
+  [32mPASS[0m  P23D-T2 the two binary tabs separate package and product rows
+  [32mPASS[0m  P23D-T3 stats tiles split credited and pairs by source
+  [32mPASS[0m  P23D-T4 CSV export includes Source column and activation number
+  [32mPASS[0m  P23D-T8 a member opening /admin/commissions?ledger=binary gets 403
+  [32mPASS[0m  P23D-T10 the empty state names the package switch and activation requirement
+  [32mPASS[0m  P23D-T5 the activation card shows package binary outcome
+  [31mFAIL[0m  P23D-T6 the member panel splits product vs package
+          product points label renders — expected to find "Product points"
+  [32mPASS[0m  P23D-T7 the reports desk shows package binary cards
+<!doctype html>
+<!-- beautify ignore:start -->
+<html
+  lang="en"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact customizer-hide"
+  dir="ltr"
+  data-skin="default"
+  data-bs-theme="light"
+  data-assets-path="/ecowealth/system/assets/"
+  data-template="vertical-menu-template"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Reports | EcoWealth</title>
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="/ecowealth/system/assets/img/favicon/favicon.png"
+    />
+    <link
+      rel="alternate icon"
+      type="image/x-icon"
+      href="/ecowealth/system/assets/img/favicon/favicon.ico"
+    />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/fonts.css?v=1795768781">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/fonts/iconify-icons.css">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/boxicons/boxicons.min.css">
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/demo.css?v=1793517894" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/app.css?v=1795934576" />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/reports.css?v=1795743742" />
+    <!-- Page CSS -->
+    <!-- Helpers -->
+    <script src="/ecowealth/system/assets/vendor/js/helpers.js"></script>
+    <!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
+    <script src="/ecowealth/system/assets/vendor/js/template-customizer.js"></script>
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    <script src="/ecowealth/system/assets/js/config.js"></script>
+  </head>
+  <body>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        <!-- Menu -->
+        <aside id="layout-menu" class="layout-menu menu-vertical menu">
+          <div class="app-brand demo">
+            <a
+              href="/ecowealth/system/admin"
+              class="app-brand-link"
+              aria-label="EcoWealth back office"
+            >
+                            <span class="app-brand-logo demo">
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-logo.png"
+    alt="EcoWealth"
+    class="app-brand-img"
+    style="height: 40px; width: auto;"
+  >
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-mark.png"
+    alt=""
+    aria-hidden="true"
+    class="app-brand-img-collapsed"
+    style="height: 2rem; width: auto;"
+  >
+</span>
+            </a>
+            <a
+              href="javascript:void(0);"
+              class="layout-menu-toggle menu-link text-large ms-auto"
+            >
+              <i class="bx bx-chevron-left bx-sm align-middle"></i>
+            </a>
+          </div>
+          <div class="menu-inner-shadow"></div>
+          <ul class="menu-inner py-1">
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Overview</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin" class="menu-link">
+                <i class="menu-icon icon-base bx bx-home-smile"></i>
+                <div>Dashboard</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/shop" class="menu-link" target="_blank" rel="noopener">
+                <i class="menu-icon icon-base bx bx-store"></i>
+                <div>Shop (admin view)</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/cart" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cart"></i>
+                <div>Cart</div>
+                <span class="badge rounded-pill bg-label-primary ms-auto" data-nav-badge="cart" data-cart-badge hidden>0</span>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Catalogue</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/products" class="menu-link">
+                <i class="menu-icon icon-base bx bx-package"></i>
+                <div>Products</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/packages" class="menu-link">
+                <i class="menu-icon icon-base bx bx-box"></i>
+                <div>Packages</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Commerce</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/orders" class="menu-link">
+                <i class="menu-icon icon-base bx bx-receipt"></i>
+                <div>Orders</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/members" class="menu-link">
+                <i class="menu-icon icon-base bx bx-group"></i>
+                <div>Members</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/activations" class="menu-link">
+                <i class="menu-icon icon-base bx bx-check-shield"></i>
+                <div>Activations</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/codes" class="menu-link">
+                <i class="menu-icon icon-base bx bx-key"></i>
+                <div>Codes</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Finance</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/commissions" class="menu-link">
+                <i class="menu-icon icon-base bx bx-line-chart"></i>
+                <div>Commissions</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/wallets" class="menu-link">
+                <i class="menu-icon icon-base bx bx-wallet"></i>
+                <div>E-wallet monitor</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-money-withdraw"></i>
+                <div>Payouts</div>
+              </a>
+            </li>
+            <li class="menu-item active">
+              <a href="/ecowealth/system/admin/reports" class="menu-link" aria-current="page">
+                <i class="menu-icon icon-base bx bx-bar-chart-alt-2"></i>
+                <div>Reports</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">System</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/settings" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cog"></i>
+                <div>Settings</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/audit" class="menu-link">
+                <i class="menu-icon icon-base bx bx-list-check"></i>
+                <div>Audit log</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">My account</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-circle"></i>
+                <div>My profile</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile/password" class="menu-link">
+                <i class="menu-icon icon-base bx bx-lock-alt"></i>
+                <div>Change password</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card"></i>
+                <div>My e-wallet</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet/transfer" class="menu-link">
+                <i class="menu-icon icon-base bx bx-paper-plane"></i>
+                <div>Send funds</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card-front"></i>
+                <div>My payouts</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/membership" class="menu-link">
+                <i class="menu-icon icon-base bx bx-medal"></i>
+                <div>My membership</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/register" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-plus"></i>
+                <div>Register</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/genealogy" class="menu-link">
+                <i class="menu-icon icon-base bx bx-git-branch"></i>
+                <div>My genealogy</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <form method="POST" action="/ecowealth/system/logout" class="w-100">
+                <input type="hidden" name="_csrf" value="95a8b214d39422aa7a675cce8649f4764cda4d87c39edf4af8ad0b67985946ab">                <button type="submit" class="menu-link w-100 border-0 bg-transparent text-start">
+                  <i class="menu-icon icon-base bx bx-power-off"></i>
+                  <div>Sign out</div>
+                </button>
+              </form>
+            </li>
+          </ul>
+        </aside>
+        <!-- / Menu -->
+
+        <!-- Layout container -->
+        <div class="layout-page">
+          <!-- Navbar -->
+          <nav
+            class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
+            id="layout-navbar"
+          >
+            <div
+              class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none"
+            >
+              <a
+                class="nav-item nav-link px-0 me-xl-6"
+                href="javascript:void(0)"
+              >
+                <i class="icon-base bx bx-menu icon-md"></i>
+              </a>
+            </div>
+            <div
+              class="navbar-nav-right d-flex align-items-center justify-content-end"
+              id="navbar-collapse"
+            >
+              <!-- Quick search -->
+              <div class="navbar-nav align-items-center d-none d-md-flex me-xl-4">
+                <div class="nav-item d-flex align-items-center">
+                  <i class="icon-base bx bx-search icon-md"></i>
+                  <input
+                    type="search"
+                    id="navbarQuickSearch"
+                    class="form-control border-0 bg-transparent shadow-none ps-2"
+                    placeholder="Search products, members, orders, codes…"
+                    aria-label="Search products, members, orders and registration codes"
+                    value=""
+                    data-search-url="/ecowealth/system/search"
+                  />
+                </div>
+              </div>
+              <!-- / Quick search -->
+
+              <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+                <!-- Cart (opens the drawer; the link still works without JS) -->
+                <li class="nav-item me-4 me-xl-3">
+                  <a
+                    class="nav-link btn btn-icon btn-text-secondary rounded-pill position-relative cart-navbar-toggle"
+                    href="/ecowealth/system/cart"
+                    data-cart-open
+                    aria-label="Open cart"
+                  >
+                    <i class="icon-base bx bx-cart icon-md"></i>
+                    <span class="badge rounded-pill bg-primary cart-navbar-badge" data-cart-badge hidden>0</span>
+                  </a>
+                </li>
+                <!-- / Cart -->
+
+                <!-- Notifications: only when there is something to show. A bell
+                     that can only open an empty panel promises a notification
+                     centre the application does not have (UX-25). -->
+                <!-- / Notifications -->
+
+                <!-- User -->
+                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                  <a
+                    class="nav-link dropdown-toggle hide-arrow p-0"
+                    href="javascript:void(0)"
+                    data-bs-toggle="dropdown"
+                  >
+                    <div class="avatar avatar-online">
+                      <span
+                        class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                      >PT</span>
+                    </div>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile" data-user-menu-identity aria-label="Open your profile">
+                        <div class="d-flex">
+                          <div class="flex-shrink-0 me-3">
+                            <div class="avatar avatar-online">
+                              <span
+                                class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                              >PT</span>
+                            </div>
+                          </div>
+                          <div class="flex-grow-1">
+                            <h6 class="mb-0">p23d_t9_admin</h6>
+                            <small class="text-body-secondary">p23d_t9_admin@test.local</small>
+                          </div>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/admin">
+                        <i class="icon-base bx bx-home-smile icon-md me-3"></i
+                        ><span>Dashboard</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile/password">
+                        <i class="icon-base bx bx-lock-alt icon-md me-3"></i
+                        ><span>Change password</span>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <form method="POST" action="/ecowealth/system/logout">
+                        <input type="hidden" name="_csrf" value="95a8b214d39422aa7a675cce8649f4764cda4d87c39edf4af8ad0b67985946ab">                        <button type="submit" class="dropdown-item border-0 bg-transparent w-100">
+                          <i class="icon-base bx bx-power-off icon-md me-3"></i
+                          ><span>Sign out</span>
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </li>
+                <!--/ User -->
+              </ul>
+            </div>
+          </nav>
+          <!-- / Navbar -->
+
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+
+            <div
+              class="container-xxl flex-grow-1 container-p-y reports-page"
+              data-live-surface="admin.reports"
+              data-live-enabled="1"
+              data-live-revision="0"
+              data-live-etag="&quot;admin.reports:0:4491702e3f15&quot;"
+              data-live-interval="30000"
+            >
+<div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-6">
+  <div>
+    <h4 class="mb-1">Reports</h4>
+    <p class="text-body-secondary mb-0">Sales, commissions, wallets, withdrawals and registration codes for <strong>Nov 4, 2026 – Dec 3, 2026</strong>. <span class="small text-body-secondary" data-live-status aria-live="polite"></span></p>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2"><div class="dropdown"><button class="btn btn-label-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="icon-base bx bx-download me-1"></i> Export CSV</button><ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=sales"><i class="icon-base bx bx-file me-2"></i>Sales by day</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=commissions"><i class="icon-base bx bx-file me-2"></i>Commissions by level</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=unilevel"><i class="icon-base bx bx-file me-2"></i>Repeat-purchase bonus</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=royalty"><i class="icon-base bx bx-file me-2"></i>Royalty</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=team_harvest"><i class="icon-base bx bx-file me-2"></i>Team Harvest bonus</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=general_harvest"><i class="icon-base bx bx-file me-2"></i>General Harvest bonus</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=binary"><i class="icon-base bx bx-file me-2"></i>Product binary bonus</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=package_binary"><i class="icon-base bx bx-file me-2"></i>Package binary bonus</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=wallet"><i class="icon-base bx bx-file me-2"></i>Wallet statement</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=payouts"><i class="icon-base bx bx-file me-2"></i>Payout register</a></li><li><a class="dropdown-item" href="/ecowealth/system/admin/reports/export?from=2026-11-04&amp;to=2026-12-03&amp;type=codes"><i class="icon-base bx bx-file me-2"></i>Registration codes</a></li></ul></div><a href="/ecowealth/system/admin/wallets" class="btn btn-label-primary"><i class="icon-base bx bx-wallet me-1"></i> E-wallet monitor</a></div></div>
+
+              <div class="card mb-6">
+                <div class="card-body">
+                  <form method="GET" action="/ecowealth/system/admin/reports" class="d-flex flex-wrap align-items-end gap-3 reports-range">
+                    <div class="reports-range-field">
+                      <label class="form-label" for="reports-from">From</label>
+                      <input type="date" name="from" id="reports-from" class="form-control" value="2026-11-04" max="2026-12-03" />
+                    </div>
+                    <div class="reports-range-field">
+                      <label class="form-label" for="reports-to">To</label>
+                      <input type="date" name="to" id="reports-to" class="form-control" value="2026-12-03" max="2026-12-03" />
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <button type="submit" class="btn btn-primary">
+                        <i class="icon-base bx bx-filter-alt me-1"></i> Apply
+                      </button>
+                      <a href="/ecowealth/system/admin/reports" class="btn btn-label-secondary">Last 30 days</a>
+                    </div>
+                    <span class="text-body-secondary small ms-auto">
+                      30 days                      · windows are capped at 366 days
+                    </span>
+                  </form>
+                </div>
+              </div>
+
+              <nav
+                class="section-nav"
+                aria-label="Report sections"
+                data-report-sections
+              >
+                <span class="section-nav-label">On this page</span>
+                <ul class="nav section-nav-list reports-tab-list gap-1 flex-nowrap" role="list">
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-overview"
+                      data-report-section="report-overview"
+                      title="Key figures"
+                    >
+                      <i class="icon-base bx bx-grid-alt me-1"></i>Overview                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-health"
+                      data-report-section="report-health"
+                      title="Finance health and orders"
+                    >
+                      <i class="icon-base bx bx-check-shield me-1"></i>Health                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-sales"
+                      data-report-section="report-sales"
+                      title="Sales and top products"
+                    >
+                      <i class="icon-base bx bx-line-chart me-1"></i>Sales                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-commissions"
+                      data-report-section="report-commissions"
+                      title="Commissions and payouts"
+                    >
+                      <i class="icon-base bx bx-network-chart me-1"></i>Commissions                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-unilevel"
+                      data-report-section="report-unilevel"
+                      title="Repeat-purchase bonus"
+                    >
+                      <i class="icon-base bx bx-repeat me-1"></i>Repeat purchase                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-royalty"
+                      data-report-section="report-royalty"
+                      title="Royalty bonus"
+                    >
+                      <i class="icon-base bx bx-crown me-1"></i>Royalty                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-team-harvest"
+                      data-report-section="report-team-harvest"
+                      title="Team Harvest bonus"
+                    >
+                      <i class="icon-base bx bx-group me-1"></i>Team Harvest                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-general-harvest"
+                      data-report-section="report-general-harvest"
+                      title="General Harvest bonus"
+                    >
+                      <i class="icon-base bx bx-sitemap me-1"></i>General Harvest                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-binary"
+                      data-report-section="report-binary"
+                      title="Product and package binary bonus"
+                    >
+                      <i class="icon-base bx bx-git-branch me-1"></i>Binary                    </a>
+                  </li>
+                  <li class="nav-item" role="listitem">
+                    <a
+                      class="nav-link text-nowrap"
+                      href="#report-codes"
+                      data-report-section="report-codes"
+                      title="Registration-code revenue"
+                    >
+                      <i class="icon-base bx bx-key me-1"></i>Codes                    </a>
+                  </li>
+                </ul>
+              </nav>
+
+              <div class="row g-6 mb-6 report-section" id="report-overview" data-live-region="report-kpis">
+                <div class="col-6 col-md-4 col-xl-2">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-success">
+          <i class="icon-base bx bx-cart-alt"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Sales in window</span>
+    </div>
+    <h4 class="stat-value mb-2">₱0.00</h4>
+    <p class="text-body-secondary small mb-0">0 paid orders · avg ₱0.00</p>
+  </div>
+</div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-primary">
+          <i class="icon-base bx bx-calendar-check"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Sales today</span>
+    </div>
+    <h4 class="stat-value mb-2">₱0.00</h4>
+    <p class="text-body-secondary small mb-0">0 paid today · ₱0.00 in 30 days</p>
+  </div>
+</div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-info">
+          <i class="icon-base bx bx-line-chart"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Commissions in window</span>
+    </div>
+    <h4 class="stat-value mb-2">₱0.00</h4>
+    <p class="text-body-secondary small mb-0">0 awards · 0 skipped · ₱0.00 all time</p>
+  </div>
+</div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-secondary">
+          <i class="icon-base bx bx-link-alt"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Product binary</span>
+    </div>
+    <h4 class="stat-value mb-2">₱0.00</h4>
+    <p class="text-body-secondary small mb-0">0 awards · 0 recipients · 0 pts placed</p>
+  </div>
+</div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-warning">
+          <i class="icon-base bx bx-wallet"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Wallet float</span>
+    </div>
+    <h4 class="stat-value mb-2">₱3,500.00</h4>
+    <p class="text-body-secondary small mb-0">₱2,700.00 withdrawable · 8 accounts</p>
+  </div>
+</div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-danger">
+          <i class="icon-base bx bx-money-withdraw"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Held for payout</span>
+    </div>
+    <h4 class="stat-value mb-2">₱0.00</h4>
+    <p class="text-body-secondary small mb-0">0 open requests</p>
+  </div>
+</div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-secondary">
+          <i class="icon-base bx bx-key"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Codes redeemed</span>
+    </div>
+    <h4 class="stat-value mb-2">₱0.00</h4>
+    <p class="text-body-secondary small mb-0">0 of 3 issued · ₱15,994.00 face value</p>
+  </div>
+</div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-health">
+                <div class="col-12 col-xl-7">
+              <div class="card h-100 report-health-card" data-live-region="report-health">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Finance health</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Every wallet, award, transfer, withdrawal, order and stock position reconciles against its source
+                      (<code>bin/wallet_reconcile.php</code> covers the four money services).
+                    </p>
+                  </div>
+                  <span class="badge rounded-pill bg-label-success">
+                    <i class="icon-base bx-check-circle me-1"></i>
+                    All clear                  </span>
+                </div>
+                <div class="card-body">
+                  <ul class="list-unstyled report-health-list mb-0">
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Wallet balances</span>
+                            <a href="/ecowealth/system/admin/wallets" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">8 accounts reconcile against the ledger on both buckets</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Commission ledger</span>
+                            <a href="/ecowealth/system/admin/commissions" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">0 credited award(s) (0.00) match the ledger; 0 skipped</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Award integrity</span>
+                            <a href="/ecowealth/system/admin/commissions" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">Every award points at its activation and ledger row; every approved activation is processed</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Royalty stream</span>
+                            <a href="/ecowealth/system/admin/commissions?ledger=royalty" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">0 closed month(s) · 0.00 paid all time · 0 evaluated month(s) awaiting payment</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Member transfers</span>
+                            <a href="/ecowealth/system/admin/wallets?tab=transfers" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">0 transfer(s) carry their sender, recipient and fee legs</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Withdrawal holds</span>
+                            <a href="/ecowealth/system/admin/payouts" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">0 request(s) checked; 0.00 currently held by open requests</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Order totals</span>
+                            <a href="/ecowealth/system/admin/orders" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">0 order(s) reconcile with their line items</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Stock availability</span>
+                            <a href="/ecowealth/system/admin/products" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">7 product(s) hold no more stock than they have</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Product binary readiness</span>
+                            <a href="/ecowealth/system/admin/reports" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">pass: stream on; flagged products earn points and every member has a node.</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Product binary points</span>
+                            <a href="/ecowealth/system/admin/reports" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">pass: every cached node balance equals the append-only ledger.</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Product binary escrow</span>
+                            <a href="/ecowealth/system/admin/commissions?ledger=product_binary" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">pass: no pending binary awards — nothing owed to wallets yet.</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Product binary release job</span>
+                            <a href="/ecowealth/system/admin/reports" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">pass: the last release run ran `stream=binary` and credited 0 award(s).</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Package binary readiness</span>
+                            <a href="/ecowealth/system/admin/packages" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">warn: Package binary is off — no package activation pays.</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Package binary escrow</span>
+                            <a href="/ecowealth/system/admin/commissions?ledger=binary" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">pass: no pending package awards — package money is credited immediately.</p>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="report-health-row">
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="icon-base bx bx-check-circle text-success mt-1"></i>
+                        <div class="flex-grow-1">
+                          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="fw-medium">Package binary totals</span>
+                            <a href="/ecowealth/system/admin/reports" class="small">Open</a>
+                          </div>
+                          <p class="text-body-secondary small mb-0">pass: every stamped package activation&#039;s binary_total matches its live pair awards.</p>
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  15 checks ·
+                  last run 2026-12-03 09:19:32 ·
+                  <a href="/ecowealth/system/admin/audit">Open the audit log</a>
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-5">
+              <div class="card h-100 report-orders-card" data-live-region="report-orders">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Orders by status</h5>
+                    <p class="text-body-secondary small mb-0">0 orders need action</p>
+                  </div>
+                  <a href="/ecowealth/system/admin/orders" class="btn btn-sm btn-label-primary">Order desk</a>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Orders</th>
+                        <th scope="col" class="text-end">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="badge bg-label-warning">Pending</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-info">Payment review</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-danger">Payment failed</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-primary">Paid</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-info">Packing</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-info">Ready to ship</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-primary">Shipped</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-success">Delivered</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-success">Completed</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td><span class="badge bg-label-secondary">Cancelled</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="fw-semibold">
+                        <td>Total</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">—</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-sales">
+                <div class="col-12 col-xl-8">
+              <div class="card h-100 report-sales-card" data-live-region="report-sales">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Sales by day</h5>
+                    <p class="text-body-secondary small mb-0">
+                      ₱0.00 across 0 paid orders                      · Nov 4, 2026 – Dec 3, 2026                    </p>
+                  </div>
+                  <span class="badge rounded-pill bg-label-success">Paid orders only</span>
+                </div>
+                <div class="card-body">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-bar-chart-alt-2"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No paid sales in this window yet</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">The chart fills in once a paid order lands in the window.</p>
+</div>
+
+                  <div class="row g-4 mt-4">
+                    <div class="col-12 col-md-7">
+                      <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0 report-table">
+                          <thead>
+                            <tr>
+                              <th scope="col">Payment method</th>
+                              <th scope="col" class="text-end">Orders</th>
+                              <th scope="col" class="text-end">Sales</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td colspan="3" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-credit-card"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No paid orders in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Paid orders split by payment method once a checkout completes.</p>
+</div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                      <div class="report-highlight">
+                        <p class="text-body-secondary small mb-1">Average order</p>
+                        <h5 class="mb-3">₱0.00</h5>
+                        <p class="text-body-secondary small mb-1">Best day · Nov 4</p>
+                        <h6 class="mb-0">₱0.00</h6>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-4">
+              <div class="card h-100 report-top-card" data-live-region="report-top-products">
+                <div class="card-header">
+                  <h5 class="mb-1">Top products</h5>
+                  <p class="text-body-secondary small mb-0">Units sold · Nov 4, 2026 – Dec 3, 2026</p>
+                </div>
+                <div class="card-body">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-package"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No product has sold in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Paid order lines appear here once a sale completes.</p>
+</div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Derived from paid order lines — the same rows the invoice and the reservation ledger use.
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-commissions">
+                <div class="col-12 col-xl-7">
+              <div class="card h-100 report-commissions-card" data-live-region="report-commissions">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Commissions by level</h5>
+                    <p class="text-body-secondary small mb-0">
+                      ₱0.00 across 0 awards                      · 0 recipients                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/commissions" class="btn btn-sm btn-label-primary">Ledger</a>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Level</th>
+                        <th scope="col">Legs</th>
+                        <th scope="col" class="text-end">Awards</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end">Skipped</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="5" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-line-chart"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No awards in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Commission awards appear once an activation or order pays a level.</p>
+</div>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="fw-semibold">
+                        <td colspan="2">Window</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">0</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  All time ₱0.00 · this month ₱0.00 ·
+                  level 1 is the direct referral; levels 2–10 are unilevel.
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-5">
+              <div class="card h-100 report-payouts-card" data-live-region="report-payouts">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Payout register</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Held now: <strong>₱0.00</strong>
+                      across 0 requests                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/payouts" class="btn btn-sm btn-label-primary">Queue</a>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Requests</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end">Fees</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="4" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-wallet"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No withdrawal requests in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Requests appear here as soon as a member asks for a payout.</p>
+</div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="card-body border-top">
+                  <p class="text-body-secondary small mb-2">By method</p>
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-credit-card"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">Nothing requested in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Requests split by method once a payout is asked for.</p>
+</div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Completed all time ₱0.00                  · service fees ₱0.00                  · the held amount is refunded exactly once on rejection.
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-unilevel">
+                <div class="col-12 col-xl-4">
+              <div class="card h-100 report-unilevel-card" data-live-region="report-unilevel">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Repeat-purchase bonus</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Repeat-purchase money earned by the buyer's sponsor chain — Nov 4, 2026 – Dec 3, 2026                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/commissions?ledger=repeat" class="btn btn-sm btn-label-primary">Ledger</a>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex align-items-baseline gap-2 mb-3">
+                    <h3 class="mb-0">₱0.00</h3>
+                    <span class="text-body-secondary small">credited in this window</span>
+                  </div>
+
+                  <div class="alert alert-warning d-flex align-items-start justify-content-between gap-2 mb-3" role="status">
+                    <div>
+                      <strong>Pending liability</strong>
+                      <div class="small">
+                        Pending release — 0 awards                        earned but not in a wallet yet. The credited figure above is released money only.
+                      </div>
+                    </div>
+                    <span class="fw-semibold text-nowrap">₱0.00</span>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Awards</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Recipients</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Skipped</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Voided</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-12">
+                      <div class="text-body-secondary small">Cancelled before release</div>
+                      <div class="fw-semibold">0 <span class="small fw-normal text-body-secondary">— never paid; no shortfall</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  All time ₱0.00 · this month ₱0.00 ·
+                  pending release is earned money outside the wallet; a skipped row is an audit note, never money.
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-8">
+              <div class="card h-100 report-unilevel-levels-card" data-live-region="report-unilevel-levels">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Repeat-purchase by level</h5>
+                    <p class="text-body-secondary small mb-0">
+                      One ladder, ten levels. A skipped level keeps its number — no compression.
+                    </p>
+                  </div>
+                  <span class="badge bg-label-primary">0 levels active</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Level</th>
+                        <th scope="col" class="text-end">Awards</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end">Pending</th>
+                        <th scope="col" class="text-end">Skipped</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="5" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-layer"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No repeat-purchase award in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Awards appear when a Team chain order pays one of the ten levels.</p>
+</div>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="fw-semibold">
+                        <td>Window</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">
+                          ₱0.00                        </td>
+                        <td class="text-end">0</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6">
+                <div class="col-12 col-xl-7">
+              <div class="card h-100 report-unilevel-products-card" data-live-region="report-unilevel-products">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Repeat-purchase by product</h5>
+                    <p class="text-body-secondary small mb-0">
+                      The ladder is per product — the first place to check a margin.
+                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/products?unilevel=on" class="btn btn-sm btn-label-secondary">Configured products</a>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col" class="text-end">Awards</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end">Pending</th>
+                        <th scope="col" class="text-end">Skipped</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="5" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-purchase-tag"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No repeat-purchase bonus in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">A product appears once a Team chain order pays a level.</p>
+</div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  A product switched on with an empty ladder pays nothing — the product form shows its total.
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-5">
+              <div class="card h-100 report-unilevel-periods-card" data-live-region="report-unilevel-periods">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Closed months</h5>
+                    <p class="text-body-secondary small mb-0">
+                      The Active snapshot that decided who could be paid the following month.
+                    </p>
+                  </div>
+                  <span class="badge bg-label-secondary">0 closed</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Month</th>
+                        <th scope="col" class="text-end">Members</th>
+                        <th scope="col" class="text-end">Qualified</th>
+                        <th scope="col" class="text-end">Award total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="4" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-calendar"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No month has been closed yet</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Until a month is closed, a member with no snapshot is treated as Active — the live fallback keeps payouts correct.</p>
+</div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  A closed month is immutable; a cancellation never rewrites its snapshot.
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-royalty">
+                <div class="col-12 col-xl-4">
+              <div class="card h-100 report-royalty-card" data-live-region="report-royalty">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Royalty bonus</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Monthly override on group sales — Nov 4, 2026 – Dec 3, 2026, read by award period
+                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/commissions?ledger=royalty" class="btn btn-sm btn-label-primary">Ledger</a>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex align-items-baseline gap-2 mb-1">
+                    <h3 class="mb-0">₱0.00</h3>
+                    <span class="text-body-secondary small">paid in this window</span>
+                  </div>
+                  <div class="small text-body-secondary mb-3">
+                    Royalty paid ÷ paid sales =
+                    <strong>0.0%</strong>
+                    (₱0.00 of sales in the window)
+                  </div>
+
+
+                  <div class="row g-3">
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Recipients</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Paid awards</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Skipped</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6">
+                      <div class="text-body-secondary small">Average award</div>
+                      <div class="fw-semibold">₱0.00</div>
+                    </div>
+                    <div class="col-12">
+                      <div class="text-body-secondary small">Closed months in the window</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Paid ₱0.00 this month ·
+                  a skipped row is an audit note, never money ·
+                  Royalty is paid after the month closes, never per order.
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-8">
+              <div class="card h-100 report-royalty-ranks-card" data-live-region="report-royalty-ranks">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Royalty by rank</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Only Supervisor, Manager and Director are paid. A rank with zero rows is shown, not hidden.
+                    </p>
+                  </div>
+                  <span class="badge bg-label-primary">3 paying ranks</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Rank</th>
+                        <th scope="col" class="text-end">Recipients</th>
+                        <th scope="col" class="text-end">Paid</th>
+                        <th scope="col" class="text-end">Pending</th>
+                        <th scope="col" class="text-end">Skipped</th>
+                        <th scope="col" class="text-end">Average</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="text-nowrap fw-medium">Director</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">
+                          ₱0.00                        </td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap fw-medium">Manager</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">
+                          ₱0.00                        </td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap fw-medium">Supervisor</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">
+                          ₱0.00                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="fw-semibold">
+                        <td>Window</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6">
+                <div class="col-12 col-xl-7">
+              <div class="card h-100 report-royalty-periods-card" data-live-region="report-royalty-periods">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Royalty months</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Every month the close job evaluated. A closed month is never rewritten.
+                    </p>
+                  </div>
+                  <span class="badge bg-label-secondary">0 closed</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Month</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Awards</th>
+                        <th scope="col" class="text-end">Paid</th>
+                        <th scope="col" class="text-end">Skipped</th>
+                        <th scope="col" class="text-end">Award total</th>
+                        <th scope="col" class="text-end">Paid total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="7" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-calendar"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No Royalty month has closed yet</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">The first period closes after the first full month following installation.</p>
+</div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Royalty paid ÷ paid sales is reported above. A cancellation after the close never rewrites a month.
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-team-harvest">
+                <div class="col-12">
+              <div class="card mb-6 report-team-harvest-card" data-live-region="report-team-harvest">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Team Harvest bonus</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Level money decided in Nov 4, 2026 – Dec 3, 2026 — no purchases, no rank, no month.
+                    </p>
+                  </div>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="/ecowealth/system/admin/commissions?ledger=team_harvest" class="btn btn-sm btn-label-primary">
+                      Ledger
+                    </a>
+                    <a href="/ecowealth/system/admin/members?harvest=yes" class="btn btn-sm btn-label-secondary">Queue</a>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+                    <h3 class="mb-0">₱0.00</h3>
+                    <span class="text-body-secondary small">
+                      credited in this window across 0                      awards                      and 0 recipients                    </span>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Awards</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Recipients</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Before go-live</div>
+                      <div class="fw-semibold">
+                        ₱0.00                        <div class="small fw-normal text-body-secondary">
+                          0 recorded, never paid
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">This month</div>
+                      <div class="fw-semibold">₱0.00</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">All time</div>
+                      <div class="fw-semibold">₱0.00</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Open liability</div>
+                      <div class="fw-semibold">
+                        ₱0.00                        <div class="small fw-normal text-body-secondary">
+                          0 levels                          · not yet paid
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h6 class="mb-0">The queue</h6>
+                    <span class="small text-body-secondary">
+                      Not seeded — run <code>bin/harvest_queue_seed.php</code>; nothing can pay until the queue exists.
+                    </span>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <h6 class="mb-2">The ladder in this window</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-2 report-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Level</th>
+                          <th scope="col" class="text-end">Teammates needed</th>
+                          <th scope="col" class="text-end">Amount</th>
+                          <th scope="col" class="text-end">Paid awards</th>
+                          <th scope="col" class="text-end">Paid total</th>
+                          <th scope="col" class="text-end">Before go-live</th>
+                          <th scope="col">Pays</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 1</td>
+                          <td class="text-end text-nowrap">3</td>
+                          <td class="text-end text-nowrap">₱1,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 2</td>
+                          <td class="text-end text-nowrap">12</td>
+                          <td class="text-end text-nowrap">₱2,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 3</td>
+                          <td class="text-end text-nowrap">39</td>
+                          <td class="text-end text-nowrap">₱4,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 4</td>
+                          <td class="text-end text-nowrap">120</td>
+                          <td class="text-end text-nowrap">₱6,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 5</td>
+                          <td class="text-end text-nowrap">363</td>
+                          <td class="text-end text-nowrap">₱12,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 6</td>
+                          <td class="text-end text-nowrap">1,092</td>
+                          <td class="text-end text-nowrap">₱50,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 7</td>
+                          <td class="text-end text-nowrap">3,279</td>
+                          <td class="text-end text-nowrap">₱120,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 8</td>
+                          <td class="text-end text-nowrap">9,840</td>
+                          <td class="text-end text-nowrap">₱200,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 9</td>
+                          <td class="text-end text-nowrap">29,523</td>
+                          <td class="text-end text-nowrap">₱1,200,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 10</td>
+                          <td class="text-end text-nowrap">88,572</td>
+                          <td class="text-end text-nowrap">₱3,500,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Every credited figure counts paid levels only; a level recorded before go-live has its own column
+                  and is never paid. The open liability is derived on read, never stored.
+                  Export this block with <code>Export CSV → Team Harvest bonus</code>.
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-general-harvest">
+                <div class="col-12">
+              <div class="card mb-6 report-general-harvest-card" data-live-region="report-general-harvest">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">General Harvest bonus</h5>
+                    <p class="text-body-secondary small mb-0">
+                      One shared board pays across team lines — level money decided in
+                      Nov 4, 2026 – Dec 3, 2026 — no purchases, no rank, no month.
+                    </p>
+                  </div>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="/ecowealth/system/admin/commissions?ledger=general_harvest" class="btn btn-sm btn-label-primary">Ledger</a>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+                    <h3 class="mb-0">₱0.00</h3>
+                    <span class="text-body-secondary small">
+                      credited in this window across 0                      awards                      and 0 recipients                    </span>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Awards</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Recipients</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Before go-live</div>
+                      <div class="fw-semibold">
+                        ₱0.00                        <div class="small fw-normal text-body-secondary">
+                          0 recorded, never paid
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">This month</div>
+                      <div class="fw-semibold">₱0.00</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">All time</div>
+                      <div class="fw-semibold">₱0.00</div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                      <div class="text-body-secondary small">Open liability</div>
+                      <div class="fw-semibold">
+                        ₱0.00                        <div class="small fw-normal text-body-secondary">
+                          0 levels                          · not yet paid
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h6 class="mb-0">The board</h6>
+                    <span class="small text-body-secondary">
+                      Not armed — run <code>bin/general_harvest_arm.php</code>; nothing can pay until the board has a baseline.
+                    </span>
+                  </div>
+
+                  <h6 class="mb-2">The frontier — what is about to pay</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-3 report-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Level</th>
+                          <th scope="col" class="text-end">Blocks paid</th>
+                          <th scope="col" class="text-end">Blocks full</th>
+                          <th scope="col" class="text-end">Waiting</th>
+                          <th scope="col" class="text-end">Next completes at</th>
+                          <th scope="col" class="text-end">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 1</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱2,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 2</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱4,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 3</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱8,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 4</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱12,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 5</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱25,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 6</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱100,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 7</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱250,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 8</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱480,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 9</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱2,500,000.00</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 10</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">—</td>
+                          <td class="text-end text-nowrap">₱5,000,000.00</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <h6 class="mb-2">The ladder in this window</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-3 report-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Level</th>
+                          <th scope="col" class="text-end">Members needed</th>
+                          <th scope="col" class="text-end">Block size</th>
+                          <th scope="col" class="text-end">Amount</th>
+                          <th scope="col" class="text-end">Paid awards</th>
+                          <th scope="col" class="text-end">Paid total</th>
+                          <th scope="col" class="text-end">Before go-live</th>
+                          <th scope="col">Pays</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 1</td>
+                          <td class="text-end text-nowrap">4</td>
+                          <td class="text-end text-nowrap">3</td>
+                          <td class="text-end text-nowrap">₱2,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 2</td>
+                          <td class="text-end text-nowrap">13</td>
+                          <td class="text-end text-nowrap">9</td>
+                          <td class="text-end text-nowrap">₱4,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 3</td>
+                          <td class="text-end text-nowrap">40</td>
+                          <td class="text-end text-nowrap">27</td>
+                          <td class="text-end text-nowrap">₱8,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 4</td>
+                          <td class="text-end text-nowrap">121</td>
+                          <td class="text-end text-nowrap">81</td>
+                          <td class="text-end text-nowrap">₱12,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 5</td>
+                          <td class="text-end text-nowrap">364</td>
+                          <td class="text-end text-nowrap">243</td>
+                          <td class="text-end text-nowrap">₱25,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 6</td>
+                          <td class="text-end text-nowrap">1,093</td>
+                          <td class="text-end text-nowrap">729</td>
+                          <td class="text-end text-nowrap">₱100,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 7</td>
+                          <td class="text-end text-nowrap">3,280</td>
+                          <td class="text-end text-nowrap">2,187</td>
+                          <td class="text-end text-nowrap">₱250,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 8</td>
+                          <td class="text-end text-nowrap">9,841</td>
+                          <td class="text-end text-nowrap">6,561</td>
+                          <td class="text-end text-nowrap">₱480,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 9</td>
+                          <td class="text-end text-nowrap">29,524</td>
+                          <td class="text-end text-nowrap">19,683</td>
+                          <td class="text-end text-nowrap">₱2,500,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Level 10</td>
+                          <td class="text-end text-nowrap">88,573</td>
+                          <td class="text-end text-nowrap">59,049</td>
+                          <td class="text-end text-nowrap">₱5,000,000.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">0</td>
+                          <td class="text-nowrap">
+                            <span class="badge bg-label-success">Yes</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+
+                  <h6 class="mb-2">Where the money goes — position bands</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 report-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Band</th>
+                          <th scope="col" class="text-end">Nodes</th>
+                          <th scope="col" class="text-end">Paid</th>
+                          <th scope="col" class="text-end">Credited</th>
+                          <th scope="col" class="text-end">Before go-live</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #1–#3</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #4–#12</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #13–#39</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #40–#120</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #121–#363</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #364–#1,092</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #1,093–#3,279</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #3,280–#9,840</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #9,841–#29,523</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Positions #29,524–#88,572</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Position #88,573 and beyond</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end">0</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="card-footer small text-body-secondary">
+                    Every credited figure counts paid levels only; a level recorded before go-live has its own column
+                    and is never paid. The open liability is derived on read, never stored.
+                    Export this block with <code>Export CSV → General Harvest bonus</code>.
+                  </div>
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6 report-section" id="report-binary">
+                <div class="col-12 col-xl-4">
+              <div class="card h-100 report-binary-card" data-live-region="report-binary">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Product binary bonus</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Self bonus and left/right pair matching on paid repeat purchases — Nov 4, 2026 – Dec 3, 2026                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/commissions?ledger=product_binary" class="btn btn-sm btn-label-primary">Ledger</a>
+                </div>
+                <div class="card-body">
+                  <div class="d-flex align-items-baseline gap-2 mb-3">
+                    <h3 class="mb-0">₱0.00</h3>
+                    <span class="text-body-secondary small">credited in this window</span>
+                  </div>
+
+                  <div class="alert alert-warning d-flex align-items-start justify-content-between gap-2 mb-3" role="status">
+                    <div>
+                      <strong>Pending liability</strong>
+                      <div class="small">
+                        Pending release — 0 awards                        earned but not in a wallet yet. The credited figure above is released money only.
+                      </div>
+                    </div>
+                    <span class="fw-semibold text-nowrap">₱0.00</span>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                      <div class="text-body-secondary small">Awards</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="text-body-secondary small">Recipients</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="text-body-secondary small">Points placed</div>
+                      <div class="fw-semibold">0 pts</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="text-body-secondary small">Self vs pair</div>
+                      <div class="fw-semibold">
+                        ₱0.00 · ₱0.00                      </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="text-body-secondary small">Left / right</div>
+                      <div class="fw-semibold text-nowrap">
+                        0 / 0 pts
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="text-body-secondary small">Cancelled before release</div>
+                      <div class="fw-semibold">0 <span class="small fw-normal text-body-secondary">— never paid; no shortfall</span></div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="text-body-secondary small">Voided (reversed)</div>
+                      <div class="fw-semibold">0</div>
+                    </div>
+                    <div class="col-12">
+                      <div class="text-body-secondary small">Unrecovered shortfall</div>
+                      <div class="fw-semibold">₱0.00</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  All time ₱0.00 · this month ₱0.00 ·
+                  self bonus ₱0.00 · pair bonus ₱0.00 ·
+                  Export this block with <code>Export CSV → Product binary bonus</code>.
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-4">
+              <div class="card h-100 report-binary-pairs-card" data-live-region="report-binary-pairs">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Self bonus vs pair bonus</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Awards by kind in Nov 4, 2026 – Dec 3, 2026 — one self award per order, one pair
+                      award per node when left and right volume match.
+                    </p>
+                  </div>
+                </div>
+                <div class="card-body">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-award"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No binary awards in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Self and pair awards appear once left and right volume match.</p>
+</div>
+
+                  <hr class="my-3" />
+                  <h6 class="mb-2">By day</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 report-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Day</th>
+                          <th scope="col" class="text-end">Awards</th>
+                          <th scope="col" class="text-end">Amount</th>
+                          <th scope="col" class="text-end">Pending</th>
+                          <th scope="col" class="text-end">Points L / R</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 4, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 5, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 6, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 7, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 8, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 9, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 10, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 11, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 12, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 13, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 14, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 15, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 16, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 17, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 18, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 19, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 20, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 21, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 22, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 23, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 24, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 25, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 26, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 27, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 28, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 29, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Nov 30, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Dec 1, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Dec 2, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text-nowrap fw-medium">Dec 3, 2026</td>
+                          <td class="text-end">0</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">₱0.00</td>
+                          <td class="text-end text-nowrap">
+                            0 / 0                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  One row per award kind and per day with at least one award; days without awards show zero.
+                  Export this block with <code>Export CSV → Product binary bonus</code>.
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-4">
+              <div class="card h-100 report-binary-products-card" data-live-region="report-binary-products">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Points placed by product</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Binary points placed (own + team volume) per product in Nov 4, 2026 – Dec 3, 2026.
+                    </p>
+                  </div>
+                </div>
+                <div class="card-body">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-package"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No product has placed binary points in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Points appear once an order or activation places binary volume.</p>
+</div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Points are own + team volume from `binary_volume` (the ledger, not the cached node
+                  balances). Awards count the binary awards on orders that placed that product's points.
+                  Export this block with <code>Export CSV → Product binary bonus</code>.
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6">
+                <div class="col-12">
+              <div class="card h-100 report-binary-readiness-card" data-live-region="report-binary-readiness">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Product binary readiness</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Read-only counts — what is still unconfigured before the stream can pay.
+                    </p>
+                  </div>
+                  <span class="badge rounded-pill bg-label-success">
+                    Stream on                  </span>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-6 col-md-4">
+                      <div class="text-body-secondary small">Products flagged, no points</div>
+                      <div class="fw-semibold">0</div>
+                      <div class="small text-body-secondary">
+                        <code>binary_enabled = 1 AND pv = 0</code>
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                      <div class="text-body-secondary small">Products switched off</div>
+                      <div class="fw-semibold">7</div>
+                      <div class="small text-body-secondary">
+                        <code>binary_enabled = 0</code>
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                      <div class="text-body-secondary small">Members unplaced</div>
+                      <div class="fw-semibold">0</div>
+                      <div class="small text-body-secondary">
+                        of 5 members
+                      </div>
+                    </div>
+                  </div>
+                  <div class="alert alert-info small mt-3 mb-0" role="status">
+                    <strong>Stream:</strong> on.
+                                          Awards flow once a product is flagged with a P.V. and an order is paid and placed.
+                                      </div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Counts come straight from SQL. Links open the filtered product list; nothing here is a button
+                  that changes a setting (plan Rule 10).
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6">
+                <div class="col-12 col-xl-6">
+              <div class="card h-100 report-binary-packages-card" data-live-region="report-binary-packages">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Package binary — by package</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Package activations and the points they placed, per package — Nov 4, 2026 – Dec 3, 2026                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/commissions?ledger=binary" class="btn btn-sm btn-label-primary">Ledger</a>
+                </div>
+                <div class="card-body">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-package"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No package activations in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Turn the stream on, flag a package and approve an activation.</p>
+</div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Export this block with <code>Export CSV → Package binary bonus</code>.
+                </div>
+              </div>
+                </div>
+                <div class="col-12 col-xl-6">
+              <div class="card h-100 report-binary-activations-card" data-live-region="report-binary-activations">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Package binary — by activation</h5>
+                    <p class="text-body-secondary small mb-0">
+                      Each processed activation: points placed, pairs paid and money credited — Nov 4, 2026 – Dec 3, 2026                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/commissions?ledger=binary" class="btn btn-sm btn-label-primary">Ledger</a>
+                </div>
+                <div class="card-body">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-package"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No processed package activations in this window</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Each approved activation appears here once it places points.</p>
+</div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Export this block with <code>Export CSV → Package binary bonus</code>.
+                </div>
+              </div>
+                </div>
+              </div>
+
+              <div class="card report-codes-card report-section" id="report-codes" data-live-region="report-codes">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Registration-code revenue</h5>
+                    <p class="text-body-secondary small mb-0">
+                      3 codes issued ·
+                      0 redeemed · ₱0.00 realised
+                    </p>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <a href="/ecowealth/system/admin/codes" class="btn btn-sm btn-label-primary">Codes</a>
+                    <a href="/ecowealth/system/admin/codes/export" class="btn btn-sm btn-label-secondary">
+                      <i class="icon-base bx bx-download me-1"></i> CSV
+                    </a>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0 report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Package</th>
+                        <th scope="col" class="text-end">Price</th>
+                        <th scope="col" class="text-end">Issued</th>
+                        <th scope="col" class="text-end">Redeemed</th>
+                        <th scope="col" class="text-end">Unused</th>
+                        <th scope="col" class="text-end">Expired</th>
+                        <th scope="col" class="text-end">Issued value</th>
+                        <th scope="col" class="text-end">Realised</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="fw-medium">Package A</td>
+                        <td class="text-end">₱4,498.00</td>
+                        <td class="text-end">2</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">1</td>
+                        <td class="text-end">1</td>
+                        <td class="text-end">₱8,996.00</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-medium">Package B</td>
+                        <td class="text-end">₱6,998.00</td>
+                        <td class="text-end">1</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">1</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">₱6,998.00</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="fw-semibold">
+                        <td colspan="2">Total</td>
+                        <td class="text-end">3</td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">2</td>
+                        <td class="text-end">1</td>
+                        <td class="text-end">₱15,994.00</td>
+                        <td class="text-end">₱0.00</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Codes are package-bound and single-use; realised value counts <code>used</code> codes only.
+                </div>
+              </div>
+            </div>
+
+            <script>
+              window.ECOWEALTH_REPORTS = {"sales":{"labels":["Nov 4","Nov 5","Nov 6","Nov 7","Nov 8","Nov 9","Nov 10","Nov 11","Nov 12","Nov 13","Nov 14","Nov 15","Nov 16","Nov 17","Nov 18","Nov 19","Nov 20","Nov 21","Nov 22","Nov 23","Nov 24","Nov 25","Nov 26","Nov 27","Nov 28","Nov 29","Nov 30","Dec 1","Dec 2","Dec 3"],"values":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"orders":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}};
+            </script>
+            <!-- Footer -->
+            <footer class="content-footer footer bg-footer-theme">
+              <div class="container-xxl">
+                <div
+                  class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column"
+                >
+                  <div class="mb-2 mb-md-0">
+                    &#169;
+                    2026 EcoWealth — Membership, shop and e-wallet.
+                    <span class="text-body-secondary">All rights reserved.</span>
+                  </div>
+                </div>
+              </div>
+            </footer>
+            <!-- / Footer -->
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+      <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+      <div class="drag-target"></div>
+    </div>
+    <!-- / Layout wrapper -->
+            <div
+              class="offcanvas offcanvas-end cart-drawer"
+              tabindex="-1"
+              id="cartOffcanvas"
+              aria-labelledby="cartOffcanvasLabel"
+            >
+              <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title d-flex align-items-center gap-2" id="cartOffcanvasLabel">
+                  <i class="icon-base bx bx-cart icon-md"></i>
+                  Cart
+                  <span class="badge rounded-pill bg-label-primary" data-cart-count>0</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+              </div>
+              <div class="offcanvas-body p-0 d-flex flex-column" id="cartOffcanvasBody">
+              <div class="cart-drawer-empty d-flex flex-column align-items-center justify-content-center flex-grow-1 text-center p-6">
+                <span class="avatar avatar-lg">
+                  <span class="avatar-initial rounded-circle bg-label-primary">
+                    <i class="icon-base bx bx-cart icon-lg"></i>
+                  </span>
+                </span>
+                <p class="mt-4 mb-1 fw-semibold">Your cart is empty</p>
+                <p class="text-body-secondary small mb-4">Fresh picks are one tap away.</p>
+                <a href="/ecowealth/system/shop" class="btn btn-sm btn-primary">
+                  <i class="icon-base bx bx-store me-1"></i> Browse the shop
+                </a>
+              </div>
+              </div>
+            </div>
+    <div
+      id="cartConfig"
+      hidden
+      data-count-url="/ecowealth/system/cart/count"
+      data-add-url="/ecowealth/system/cart/add"
+      data-update-url="/ecowealth/system/cart/update"
+      data-remove-url="/ecowealth/system/cart/remove"
+      data-cart-url="/ecowealth/system/cart"
+      data-csrf="95a8b214d39422aa7a675cce8649f4764cda4d87c39edf4af8ad0b67985946ab"
+    ></div>
+    <div
+      id="liveConfig"
+      hidden
+      data-publish="[]"
+      data-channel="ecowealth:live:ecowealth/system"
+    ></div>
+    <!-- Toast host + cart behaviour -->
+    <div
+      id="toastContainer"
+      class="toast-container position-fixed end-0 p-3"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/theme.js  -->
+    <script src="/ecowealth/system/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/popper/popper.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/bootstrap.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/hammer/hammer.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/i18n/i18n.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <script src="/ecowealth/system/assets/vendor/libs/apex-charts/apexcharts.js?v=1793517894"></script>
+    <script src="/ecowealth/system/assets/js/admin-reports.js?v=1795743199"></script>
+    <!-- App JS -->
+    <script src="/ecowealth/system/assets/js/app.js?v=1796000155"></script>
+    <script src="/ecowealth/system/assets/js/app-cart.js?v=1795235599"></script>
+    <script src="/ecowealth/system/assets/js/app-live.js?v=1795235599"></script>
+    <!-- Main JS -->
+    <script src="/ecowealth/system/assets/js/main.js"></script>
+  </body>
+</html>
+<!-- beautify ignore:end -->
+  [32mPASS[0m  P23D-T9 binary audit and wallet reconcile exit 0 after reports
+  [32mPASS[0m  P24-T1 the General Harvest feed keeps the frontier the page renders
+
+AdminConfirmTest
+  [32mPASS[0m  the confirmation handler supports a required reason prompt
+  [32mPASS[0m  a live admin mutation waits for the confirmation answer
+  [32mPASS[0m  every admin decision page loads the themed confirmation handler
+  [32mPASS[0m  every admin decision form carries its confirmation copy
+
+AdminDashboardLiveTest
+  [32mPASS[0m  dashboard writes bump admin.dashboard
+  [32mPASS[0m  member status changes bump admin.dashboard
+  [32mPASS[0m  the dashboard feed renders eight regions and chart data
+
+AdminMemberLiveTest
+  [32mPASS[0m  member surfaces use the list + detail keys and bump together
+  [32mPASS[0m  wallet movements and status changes bump the member surfaces
+  [32mPASS[0m  registration bumps the directory, the new member and the sponsor chain
+  [32mPASS[0m  the directory feed renders stats, filters, rows and pagination
+  [32mPASS[0m  the directory feed renders its filtered empty state
+  [32mPASS[0m  the member detail feed renders every card and keeps escaping
+  [32mPASS[0m  the member pages declare their live surfaces and regions
+  [32mPASS[0m  P18-T45 the member page shows the pending repeat-purchase outside the wallet balance
+  [32mPASS[0m  P22E-T12 a member with a node shows balances, pairs, blocked pairs and reasons
+  [32mPASS[0m  P22E-T13 a member with no node shows the not-placed state and the console link
+  [32mPASS[0m  P22E-T18 placement=floating lists the floating members and links to the console
+  [32mPASS[0m  UX-22 a placement-only filter shows the filtered empty state
+
+AdminOrderLiveTest
+  [32mPASS[0m  order surfaces use the list + detail keys and bump together
+  [32mPASS[0m  placing an order bumps the desk and changes its ETag
+  [32mPASS[0m  every payment and fulfilment step bumps both surfaces
+  [32mPASS[0m  review decisions and cancellations bump their surfaces
+  [32mPASS[0m  the expiry and auto-complete sweeps bump the surfaces
+  [32mPASS[0m  the order desk feed renders header, stats, rows and pagination
+  [32mPASS[0m  the order desk feed shows the filtered empty state
+  [32mPASS[0m  the detail feed renders every card and keeps escaping
+  [32mPASS[0m  the detail feed opens the review pane and the fulfilment steps
+  [32mPASS[0m  the live client keeps form regions and reports the held keys
+  [32mPASS[0m  the order pages declare their live surfaces and regions
+  [32mPASS[0m  P17D-T9 a paid, processed order lists its repeat-purchase awards and the order total
+  [32mPASS[0m  P17D-T10 an unpaid order explains that nothing is paid yet
+  [32mPASS[0m  P17D-T11 an order paid before the feature says so and never pays retroactively
+  [32mPASS[0m  P18-T42 a paid order shows its pending release, the due date and no wallet link
+  [32mPASS[0m  P18-T43 a cancelled-before-release order keeps its rows and says No bonus released
+  [32mPASS[0m  P22E-T8 a paid, processed order shows position, points, self, pairs and order totals
+  [32mPASS[0m  P22E-T9 an unpaid order explains that nothing is placed yet
+  [32mPASS[0m  P22E-T10 an order paid before the feature says so and never pays retroactively
+  [32mPASS[0m  P22E-T11 an order paid with the stream off shows no points were placed
+
+AdminPackageLiveTest
+  [32mPASS[0m  package writes bump the admin list, member catalogue and config
+  [32mPASS[0m  the admin package feed renders stats, rows and pagination
+  [32mPASS[0m  the member package catalogue feed renders the cards and the empty state
+  [32mPASS[0m  the package pages declare their live surfaces and regions
+
+AdminSettingsLiveTest
+  [32mPASS[0m  settings saves bump the settings page and the shared config revision
+  [31mFAIL[0m  the settings feed renders the notice and fourteen held card bodies
+          expected to find "bin/general_harvest_arm.php"
+  [32mPASS[0m  the payout card follows a settings change and warns while the USDT rate is unset
+  [32mPASS[0m  the settings page declares its live surface and regions
+
+AdminWalletLiveTest
+  [32mPASS[0m  wallet surfaces use the list + detail keys and bump together
+  [32mPASS[0m  every wallet movement bumps the monitor and its detail page
+  [32mPASS[0m  member status changes bump the wallet monitor and detail page
+  [32mPASS[0m  the monitor feed renders the common regions and the members tab
+  [32mPASS[0m  the monitor feed renders the top-ups tab
+  [32mPASS[0m  the monitor feed renders the ledger tab with a held statement
+  [32mPASS[0m  the wallet detail feed renders every card and keeps escaping
+  [32mPASS[0m  the wallet pages declare their live surfaces and regions
+  [32mPASS[0m  P18-T44 the monitor tile and the member wallet page show the repeat-purchase pending release
+
+AuditLogTest
+  [32mPASS[0m  P15 an audit entry records actor, action, subject, meta and ip
+  [32mPASS[0m  P15 meta decoding never throws on broken JSON
+  [32mPASS[0m  P15 the audit list filters by action, subject, text and date
+  [32mPASS[0m  P15 the audit vocabulary and counters feed the filters
+  [32mPASS[0m  P19C the three Royalty period actions are audited
+  [32mPASS[0m  P20D the three Team Harvest actions are audited
+  [32mPASS[0m  P15 the audit trail has no update or delete path
+  [32mPASS[0m  P15 the audit desk renders entries, filters and pagination
+  [32mPASS[0m  P15 the audit desk shows an empty state
+  [32mPASS[0m  P15 only an admin route can reach the audit desk
+
+BinaryAuditTest
+  [32mPASS[0m  P22H-T8 binary_audit --check on a clean fixture exits 0
+  [32mPASS[0m  P22H-T9 --check with a corrupted left_points exits 1 and names the node
+  [32mPASS[0m  P22H-T10 --fix repairs the cache; re-check exits 0; awards/volume/wallet untouched
+  [32mPASS[0m  P22H-T11 --check with a missing pair-consumption row exits 1 and names the award
+  [32mPASS[0m  P22H-T12 --check with an order stamped and no volume exits 1 and names the order
+  [32mPASS[0m  P22H-T13 --check with a broken path/depth exits 1 and names the node
+  [32mPASS[0m  P22H-T16 --json on both commands: stable keys, exit codes match Rule 5
+  [32mPASS[0m  P22H-T18 --check changes no data: row counts and balances identical before and after
+  [32mPASS[0m  P22H-T14 health pack: pass on a clean fixture, warn on zero-PV / unplaced, fail on drift
+
+BinaryFoundationTest
+  (no cases)
+
+BinaryNodeTest
+  [32mPASS[0m  P22C-T1 ensureRoot() creates the company root once
+  [32mPASS[0m  P22C-T11 descendants() of a returns the subtree in path order
+  [32mPASS[0m  P22C-T11 descendants() of a leaf is empty
+  [32mPASS[0m  P22C-T11 descendants() of an unknown user is empty
+  [32mPASS[0m  P22C-T12 ancestors() of buyerA are c, b, a, boss, root
+  [32mPASS[0m  P22C-T12 ancestors() of the root is empty
+  [32mPASS[0m  P22C-T12 ancestors() of an unplaced user is empty
+  [32mPASS[0m  P22C-T13 freeSlots() of an empty root is left and right
+  [32mPASS[0m  P22C-T13 freeSlots() reports one free slot after a child
+  [32mPASS[0m  P22C-T14 sideOf() returns the slot of a direct child
+  [32mPASS[0m  P22C-T14 sideOf() returns the first path letter at any depth
+  [32mPASS[0m  P22C-T14 sideOf() of an unattached user is null
+  [32mPASS[0m  P22C-T15 pathFor() on a 50-deep chain is correct
+  [32mPASS[0m  P22C-T17 stats() reports nodes, roots, floating and max depth
+  [32mPASS[0m  P22C-T17 stats() on an empty tree is zeroed
+  [32mPASS[0m  P22C-T18 deleting a node cascades to its subtree
+
+BinaryPlacementServiceTest
+  [32mPASS[0m  P22C-T2 placeNew() places under an eligible upline on a free slot
+  [32mPASS[0m  P22C-T2 placeNew() derives depth/path from the upline
+  [32mPASS[0m  P22C-T3 placeNew() refuses a taken slot
+  [32mPASS[0m  P22C-T4 placeNew() accepts the other side of the same upline
+  [32mPASS[0m  P22C-T5 placeNew() refuses an upline with no node
+  [32mPASS[0m  P22C-T6 placeNew() refuses a suspended upline
+  [32mPASS[0m  P22C-T7 placeNew() refuses an inactive upline
+  [32mPASS[0m  P22C-T8 placeNew() refuses a staff upline
+  [32mPASS[0m  P22C-T9 placeNew() refuses placing a member under themselves
+  [32mPASS[0m  P22C-T10 placeNew() refuses an ancestor under a descendant
+  [32mPASS[0m  P22C-T32 move() moves an empty node to a free slot and recomputes paths
+  [32mPASS[0m  P22C-T33 move() refuses when the subtree has volume
+  [32mPASS[0m  P22C-T34 move() refuses when the subtree has an award
+  [32mPASS[0m  P22C-T35 move() refuses moving a node into its own subtree
+  [32mPASS[0m  P22C-T36 move() refuses moving onto a taken slot
+  [32mPASS[0m  P22C-T16 placement refuses beyond MAX_DEPTH (100)
+  [32mPASS[0m  P22C-T39 backfill() check-only reports without writing
+  [32mPASS[0m  P22C-T40 backfill() apply places members under root slots and is idempotent
+  [32mPASS[0m  P22C-T41 backfill() apply twice yields identical tree
+  [32mPASS[0m  P22C-T42 backfill() places under root when the sponsor is staff
+  [32mPASS[0m  P22C-T43 backfill() never loops on a corrupted sponsor cycle
+  [32mPASS[0m  P22C-T44 backfill() --json shape
+  [32mPASS[0m  P22C-T45 demoPlacement() builds the fixed demo tree
+  [32mPASS[0m  P22C-T46 demoPlacement() skips members that already have a node
+
+BinaryProductTest
+  [32mPASS[0m  P22B-T1 binary_enabled = 1 with pv = 250 saves and re-reads on
+  [32mPASS[0m  P22B-T2 binary on with pv = 0 is refused on binary_enabled
+  [32mPASS[0m  P22B-T3 binary off with pv = 0 is accepted
+  [32mPASS[0m  P22B-T4 pv = 99.6 reads as 100 points per unit
+  [32mPASS[0m  P22B-T5 pv above 1,000,000 is refused on pv
+  [32mPASS[0m  P22B-T12 badge reads Binary 250 pts when on with pv
+  [32mPASS[0m  P22B-T13 admin list filters by binary on and off
+  [32mPASS[0m  P22B-T14 binaryStatusMap returns one row per id, missing reads off
+  [32mPASS[0m  P22B-T17 audit written only when switch or pv changed
+  [32mPASS[0m  P22B-T26 delete with binary switch on and no binary rows is allowed
+  [32mPASS[0m  P22B-T15 product form renders the binary card, no per-product rates
+  [32mPASS[0m  P22B-T16 product form after a validation error keeps the typed values
+
+BinaryReleaseTest
+  [32mPASS[0m  P22I-T1 APP_PHASE is 26 in config, the constant and HardeningTest
+  [32mPASS[0m  P22I-T2 measured release counts: 42 tables, 86 settings, migration 026, one placement route
+  [32mPASS[0m  P22I-T3 users stay binary-column free; the §15.6 vocabulary manifest (INV-14) is reconciled in docs
+  [32mPASS[0m  P22I-T5 release job default stream is all; --stream=unilevel is pre-22 behaviour
+  [32mPASS[0m  P22I-T4 copy guard: member binary tab names no upline, sponsor or team chain
+  [32mPASS[0m  P22I-T6 QA pack integrity: sections A–I present, every QA22X-nn unique, evidence index matches files
+  [32mPASS[0m  P22I-T7 docs cold read: every settings key named in docs exists; every route named exists
+  [32mPASS[0m  P22I-T8 fresh-scratch install/migration/reset: migration 026 applies cleanly on an empty schema
+  [32mPASS[0m  P22I-T9 acceptance run: Appendix B 12 steps pass on the scratch database
+  [32mPASS[0m  P22I-T10 full suite and smoke: green at recorded counts; exit 0 — environment-blocked
+
+BinaryReportTest
+  [32mPASS[0m  P22E-T3 binary summary tiles match the fixture
+  [32mPASS[0m  P22E-T14 the reports page renders the five binary blocks
+  [32mPASS[0m  P22E-T14 the dashboard binary tile reads the last 30 days
+  [32mPASS[0m  P22E-T15 export type=binary names the stream and carries the rows
+  [32mPASS[0m  P22E-T16 an award bumps admin.commissions
+  [32mPASS[0m  P22E-T19 readiness counts match SQL
+
+BinaryServiceTest
+  [32mPASS[0m  P22D-T6 mixed cart: P1+P2+P3 contribute only P1 points
+  [32mPASS[0m  P22D-T7 3 × P1 → 750 points, self ₱37.50, no pair
+  [32mPASS[0m  P22D-T8 pv = 250.4 → unit_points = 250 (half away from zero)
+  [32mPASS[0m  P22D-T9 pv = 249.6 → unit_points = 250
+  [32mPASS[0m  P22D-T40 duplicate (order_id, user_id, kind) insert → PDOException 23000
+  [32mPASS[0m  P22D-T44 quoteCart() computes points/self, writes nothing
+  [32mPASS[0m  P22D-T45 quotePosition() left vs right differ, self identical
+  [32mPASS[0m  P22D-T46 totalsFor() returns credited, pending, self, pair
+  [32mPASS[0m  P22D-T47 reconcile after awards and releases → ok = true
+  [32mPASS[0m  P22D-T48 reconcile with a deleted binary_volume row → ok = false
+  [32mPASS[0m  P22D-T49 audit() reports corrupted left_points; auditFix() repairs
+  [32mPASS[0m  P22D-T50 audit() never changes an award or a wallet row
+  [32mPASS[0m  P22D-T51 delete a product that has awards → refused
+  [32mPASS[0m  P22D-T52 a legacy line (points_total = 0) contributes no points
+  [32mPASS[0m  P22D-T72 quoteCart() with ten lines uses ≤ 6 statements
+  [32mPASS[0m  P22D-T69 binary on one order does not touch unilevel tables; unilevel does not touch binary
+  [32mPASS[0m  P22D-T70 wallet_reconcile.php reports the Product binary section and fails on a missing ledger row
+  [32mPASS[0m  P22D-T71 order hook stays bounded on a multi-line order (no per-level query)
+  [32mPASS[0m  P22D-T1 buyerA 4 × P1 left → self ₱50, volume at buyer + 5 ancestors, 0 pairs
+  [32mPASS[0m  P22D-T2 buyerB 4 × P1 right → self ₱50, c pairs L/R 1000 → ₱100 pair
+  [32mPASS[0m  P22D-T3 below pair threshold: 999 pts each side → 0 pairs
+  [32mPASS[0m  P22D-T4 exact pair threshold: 1000 pts each side → 1 pair
+  [32mPASS[0m  P22D-T5 above pair threshold: 2000 left + 1000 right → 1 pair, 1000 carry
+  [32mPASS[0m  P22D-T10 buyerA right with 1000 left already → own-node pair + self
+  [32mPASS[0m  P22D-T11 buyer under root directly, root has volume → root never paid
+  [32mPASS[0m  P22D-T12 buyer has no node → stamped zeros, no exception
+  [32mPASS[0m  P22D-T21 pair_pct = 0 → points consumed, no award row
+  [32mPASS[0m  P22D-T22 self_pct = 0 → no self award, pairs still pay
+  [32mPASS[0m  P22D-T23 pair_points = 333, 1000 each side → 3 pairs, 1 point carry
+  [32mPASS[0m  P22D-T24 pair rate 7.5%, 1000 points → ₱75.00 per pair, ₱225.00 for 3
+  [32mPASS[0m  P22D-T25 self rate 3.333%, 1000 points → ₱33.33
+  [32mPASS[0m  P22D-T26 pair rate 10.125%, 1000 points → ₱101.25 per pair
+  [32mPASS[0m  P22D-T15 carry: c left 2500 right 1200 → 1 pair, remainder carries
+  [32mPASS[0m  P22D-T16 left 999 right 1000 → 0 pairs, carry preserved
+  [32mPASS[0m  P22D-T17 daily cap = 2, due 5 pairs at buyer node → 2 paid, 3 carried
+  [32mPASS[0m  P22D-T18 cap = 0 → unlimited pairs paid
+  [32mPASS[0m  P22D-T19 cap reached at buyer node → 0 pairs on retry
+  [32mPASS[0m  P22D-T20 next day (Asia/Manila) → cap resets
+  [32mPASS[0m  P22D-T27 c inactive → no pair at c, no points consumed
+  [32mPASS[0m  P22D-T28 c suspended → same as inactive
+  [32mPASS[0m  P22D-T29 c not Active, requires_active = 1 → no pair, no consumption
+  [32mPASS[0m  P22D-T30 c becomes eligible → carried points pair
+  [32mPASS[0m  P22D-T31 requires_active = 0, c not Active → pair pays immediately
+  [32mPASS[0m  P22D-T32 global switch off → no self, no volume, no pair
+  [32mPASS[0m  P22D-T33 product switch off → line contributes no points
+  [32mPASS[0m  P22D-T34 product switch on, global on, P.V. 0 → 0 points for that line
+  [32mPASS[0m  P22D-T35 both switches on → awards as T1
+  [32mPASS[0m  P22D-T36 global switch off after placement → manual order pays nothing, re-verify is replayed
+  [32mPASS[0m  P22D-T37 buyer inactive → self paid, own-node pair not paid, uplines roll up
+  [32mPASS[0m  P22D-T38 buyer is company account → no volume, no self
+  [32mPASS[0m  P22D-T39 onOrderPaid called twice → second returns replayed
+  [32mPASS[0m  P22D-T41 pending / payment_review order → no awards, not stamped
+  [32mPASS[0m  P22D-T42 e-wallet and manual verification of same order → one set of rows
+  [32mPASS[0m  P22D-T43 two orders sharing an upline chain → both commit, balances add
+  [32mPASS[0m  P22D-T53 after payment, before delivery → pending, no wallet movement
+  [32mPASS[0m  P22D-T54 releaseForOrder before delivery → not delivered
+  [32mPASS[0m  P22D-T55 delivered, hold 7 days not elapsed → not due
+  [32mPASS[0m  P22D-T56 delivered + 7 days → credited ₱150 at c (self + pair)
+  [32mPASS[0m  P22D-T57 binary_release_enabled = 0 → release is a no-op
+  [32mPASS[0m  P22D-T58 binary_hold_days = 0 → due at delivery
+  [32mPASS[0m  P22D-T60 release twice → second returns nothing pending
+  [32mPASS[0m  P22D-T61 admin cancels a paid, undelivered order via cancelByAdmin
+  [32mPASS[0m  P22D-T62 cancel a delivered, released order → voided, debit binary_reversal
+  [32mPASS[0m  P22D-T63 cancel with a partly spent balance → partial clawback, shortfall, no negative
+  [32mPASS[0m  P22D-T64 binary_reversal_enabled = 0 → credited stays, no debit, volume still reversed
+  [32mPASS[0m  P22D-T65 member cancels an unpaid order → nothing to cancel
+  [32mPASS[0m  P22D-T66 reversed purchase that paired at an ancestor → ancestor reversed, points returned
+  [32mPASS[0m  P22D-T67 reverse twice → second call is a no-op
+  [32mPASS[0m  P22D-T68 reversal never re-pairs → returned points stay unmatched
+
+BinarySettingsTest
+  [32mPASS[0m  P22B-T18 the commissions card carries the nine binary keys, master first, no baseline
+  [32mPASS[0m  P22B-T7 a pair size of 0 is refused on that field
+  [32mPASS[0m  P22B-T8 self % above 100 or with four decimals is refused
+  [32mPASS[0m  P22B-T9 the daily pair cap of 0 means unlimited and is accepted
+  [32mPASS[0m  P22B-T10 hold days above 365 is refused
+  [32mPASS[0m  P22B-T6 saving the preset writes every value and one settings.update row
+  [32mPASS[0m  P22B-T11 with the master off the page says so and nothing pays
+  [32mPASS[0m  P22B-T20 the readiness preset copy names the pair value
+  [32mPASS[0m  P22B-T24 with the stream on the card warns that orders pay
+  [32mPASS[0m  P22B-T19 readiness panel shows the four counts and links to the filtered list
+  [32mPASS[0m  P22B-T22 paying an order with the switch on writes no binary row
+  [32mPASS[0m  P22B-T21 member earnings page renders no binary copy
+
+BinaryTraceabilityTest
+Planned IDs: 282
+Implemented IDs: 283
+Allowlisted (retired with reason): 39
+Missing (no test, no retirement reason): 0
+  [32mPASS[0m  P22I-TT traceability: every plan-named P22 ID has a test case or an allowlisted retirement
+
+BinaryTreeServiceTest
+  [32mPASS[0m  P22G-T2 subtree returns the demo tree at depth 3
+  [32mPASS[0m  P22G-T4 member JSON feed for their own root
+  [32mPASS[0m  P22G-T5 member cannot view admin's subtree (403)
+  [32mPASS[0m  P22G-T5 admin can view any member's subtree
+  [32mPASS[0m  P22G-T6 depth is clamped to 5
+  [32mPASS[0m  P22G-T7 hasMore set on nodes at depth cap
+  [32mPASS[0m  P22G-T34 first payload is bounded on a large tree
+  [32mPASS[0m  P22G-T8 If-None-Match returns 304
+  [32mPASS[0m  P22G-T9 subtree node card includes points and slots
+  [32mPASS[0m  P22G-T10 search outside subtree returns nothing
+  [32mPASS[0m  P22G-T20 search is scoped to the viewer's subtree
+  [32mPASS[0m  P22G-T33 member requesting another member's subtree is refused
+  [32mPASS[0m  canRegister returns true for a free legal slot
+  [32mPASS[0m  canRegister returns false for a taken slot
+  [32mPASS[0m  canRegister returns false for a suspended upline
+  [32mPASS[0m  etagScope includes viewer, team and binary revisions
+  [32mPASS[0m  P22G-T1 binary page renders header, seed JSON, list, controls and legend
+  [32mPASS[0m  P22G-T3 no-JS list renders one li per node with username, side, points
+  [32mPASS[0m  P22G-T28 d3 unavailable: the list stays usable, server content unchanged
+  [32mPASS[0m  P22G-T29 JS off: list, register link and controls all work
+
+Warning: Undefined array key "referral_code" in C:\laragon\www\ecowealth\system\tests\Cases\BinaryTreeServiceTest.php on line 561
+
+Warning: Undefined array key "referral_code" in C:\laragon\www\ecowealth\system\tests\Cases\BinaryTreeServiceTest.php on line 562
+  [32mPASS[0m  P22G-T31 sponsor view regression: /genealogy without ?view is unchanged
+  [32mPASS[0m  UX-07 sponsor genealogy shows the view switcher and links to the binary tree
+  [32mPASS[0m  UX-07 binary genealogy shows the view switcher and links back to the sponsor tree
+  [32mPASS[0m  UX-28 both genealogy views share one page header and control chrome
+  [32mPASS[0m  P22G-T32 routes: no new route in this phase, guard is member
+  [32mPASS[0m  P22G-T11 node card carries username, status, side, depth, points, pairs, joined and You
+  [32mPASS[0m  P22G-T12 name is null for a member viewer
+  [32mPASS[0m  P22G-T12 name is the full name for an admin viewer
+  [32mPASS[0m  P22G-T21 admin root selector lists company tree and members with nodes
+  [32mPASS[0m  P22G-T22 admin node menu links to the member page and the placement panel
+  [32mPASS[0m  the seed JSON inside the script block parses
+  [32mPASS[0m  every icon on the binary page is defined by the vendored font
+  [32mPASS[0m  P22G-T13 free slots carry + with modal trigger, side and upline data
+  [32mPASS[0m  P22G-T14 canRegister false for staff upline and full slot
+  [32mPASS[0m  P22G-T15 registration modal renders locked placement and form fields
+  [32mPASS[0m  P22G-T16 post the modal for a free slot creates and places the member
+  [32mPASS[0m  P22G-T17 slot taken → register() refuses, no user, no node
+  [32mPASS[0m  P22C-T19 typed upline/side creates one user and one node
+  [32mPASS[0m  P22C-T22 taken slot refuses registration, creates no user or node
+  [32mPASS[0m  P22G-T18 post the modal with a taken username fails
+  [32mPASS[0m  P22G-T19 the invite link carries ref, upline and side
+  [32mPASS[0m  P22C-T24 a full default upline sweeps breadth-first, left to right
+  [32mPASS[0m  P22C-T25 a sponsor-typed full upline still auto-places into the sweep
+  [32mPASS[0m  P22C-T27 a signed-in registrar auto-places under their full node
+  [32mPASS[0m  P22C-T26 an explicitly chosen full upline is refused, no spillover
+  [32mPASS[0m  P22G-T23 a new award bumps the binary live surface
+  [32mPASS[0m  P22G-T24 a placement change bumps the binary live surface
+  [32mPASS[0m  P22G-T25 the explorer JS uses ResizeObserver for responsive re-layout
+  [32mPASS[0m  P22G-T26 the explorer JS handles keyboard navigation
+  [32mPASS[0m  P22G-T27 the rendered SVG tree carries ARIA tree semantics
+  [32mPASS[0m  P22G-T30 reduced motion disables transitions
+  [32mPASS[0m  P22G-T35 vendored d3 is present with licence and parses
+
+CancelSettingTest
+  [32mPASS[0m  the cancellation switch ships off and gates both rules
+  [32mPASS[0m  the shop section owns the switch, its rule and its exact label
+  [32mPASS[0m  a member cancellation is refused while the switch is off and works after it is on
+  [32mPASS[0m  an admin cancellation is refused while the switch is off and the escrow stays pending
+  [32mPASS[0m  with the switch on an admin cancellation still cancels the pending escrow awards
+  [32mPASS[0m  automatic expiry still closes an unpaid order while cancellation is off
+  [32mPASS[0m  the member order page replaces the cancel form with an explanation while the switch is off
+  [32mPASS[0m  the admin order card explains the switch instead of offering the form
+
+CartLiveTest
+  [32mPASS[0m  cart surfaces are per member and bump on every cart write
+  [32mPASS[0m  clearing a cart bumps the surface and an empty add is refused
+  [32mPASS[0m  the cart feed renders one content region with the lines
+  [32mPASS[0m  the cart feed renders the empty state and the closed-shop notice
+  [32mPASS[0m  the cart feed keeps the stock warning and the blocked checkout
+  [32mPASS[0m  the cart page declares its live surface, regions and banner
+
+CartTest
+  [32mPASS[0m  P4-T1 adding a product creates the cart and its first line
+  [32mPASS[0m  P4-T1 a page view never creates a cart row
+  [32mPASS[0m  P4-T2 adding the same product again increments the single line
+  [32mPASS[0m  P4-T3 adding beyond available stock is refused with the exact numbers
+  [32mPASS[0m  P4-T3 quantity must be at least 1 and at most the line cap
+  [32mPASS[0m  P4-T10 inactive and unknown products cannot be added
+  [32mPASS[0m  P4-T3 reserved stock reduces what the cart will accept
+  [32mPASS[0m  P4-T4 updating the quantity persists and qty 0 removes the line
+  [32mPASS[0m  P4-T4 updating beyond available is refused and keeps the old quantity
+  [32mPASS[0m  P4-T4 an inactive product cannot have its quantity raised
+  [32mPASS[0m  P4-T4 the no-JS stepper adjusts the quantity by ±1
+  [32mPASS[0m  P4-T4 the no-JS stepper cannot oversell, raise an inactive line or cross carts
+  [32mPASS[0m  P4-T5 updating another member’s item is refused (IDOR)
+  [32mPASS[0m  P4-T6 removing another member’s item is refused (IDOR)
+  [32mPASS[0m  P4-T7 a catalogue price change reaches the cart totals
+  [32mPASS[0m  P4-T8 two members’ carts are fully isolated
+  [32mPASS[0m  P4-T9 concurrent adds to the last unit cannot oversell
+  [32mPASS[0m  P4-T1 getOrCreate returns one active cart; convert starts a new one
+  [32mPASS[0m  P4-T4 clear empties the active cart but keeps it
+  [32mPASS[0m  P4-T13 validateStock explains every blocking line
+  [32mPASS[0m  P4-T13 a clean cart reports no stock problems
+
+CartViewTest
+  [32mPASS[0m  P4-T1 the cart page renders lines, totals and no-JS forms
+  [32mPASS[0m  P4-T4 a typed quantity saves on change, without a separate Update button
+  [32mPASS[0m  P4-T1 an empty cart shows the browse state and no table
+  [32mPASS[0m  P4-T1 the empty-state icon is centred and not pointer-cursored
+  [32mPASS[0m  P4-T13 an over-stock line blocks checkout and explains why
+  [32mPASS[0m  P4-T10 an inactive product line is flagged as unavailable
+  [32mPASS[0m  P4-T9 product names in the cart are escaped
+  [32mPASS[0m  P4-T1 a closed shop still shows the saved cart with a notice
+  [32mPASS[0m  P4-T13 the off-canvas drawer renders lines, count and totals
+  [32mPASS[0m  P4-T1 the empty drawer invites the member to the shop
+  [32mPASS[0m  P4-T13 the navbar, sidebar and drawer carry the live badge
+  [32mPASS[0m  P4-T1 the catalogue card offers a no-JS add-to-cart form
+  [32mPASS[0m  P4-T13 the admin sidebar also carries the cart menu with the live badge
+  [32mPASS[0m  P4-T13 the member sidebar still shows the cart without admin items
+  [32mPASS[0m  P4-T13 an empty cart keeps the sidebar badge hidden for the script to reveal
+  [32mPASS[0m  P4-T13 the cart drawer and navbar badge are styled by the global shell sheet
+  [32mPASS[0m  P4-T5 the cart page never leaks another member’s line
+
+CommissionIndirectTest
+  [32mPASS[0m  P11-T1 a ten-deep chain pays levels 1–10 exactly per the package matrix
+  [32mPASS[0m  P11-T2 a chain eleven deep stops at level 10
+  [32mPASS[0m  P11-T3 an ineligible upline consumes its level and deeper levels continue
+  [32mPASS[0m  P11-T4 package B pays a higher level matrix than package A
+  [32mPASS[0m  P11-T5 a package with indirect disabled pays only the direct award
+  [32mPASS[0m  P11-T5 the global indirect switch turns the ladder off
+  [32mPASS[0m  P11-T5 commission_indirect_max_levels caps the walk
+  [32mPASS[0m  P11-T6 replaying the hook pays no level twice
+  [32mPASS[0m  P11-T7 a zero-amount level writes no row and keeps deeper levels
+  [32mPASS[0m  P11-T8 wallet credits equal the credited commission rows
+  [32mPASS[0m  P11-T9 the earnings page shows a per-level breakdown
+  [32mPASS[0m  P11-T10 the admin ledger filters indirect awards by type and level
+  [32mPASS[0m  P11-T11 a ten-hop sponsor walk stays within twenty queries
+  [32mPASS[0m  P11-T12 worked Example B pays the full ladder
+
+CommissionTest
+  [32mPASS[0m  P10-T1 an active sponsor earns the package direct bonus exactly once
+  [32mPASS[0m  P10-T1 registration with a code pays the sponsor immediately
+  [32mPASS[0m  P10-T1 package B pays its premium direct bonus
+  [32mPASS[0m  P10-T2 a pending sponsor is skipped without moving money
+  [32mPASS[0m  P10-T2 an inactive or package-less sponsor is skipped with a reason
+  [32mPASS[0m  P10-T2 a member with no sponsor earns nothing and no row is written
+  [32mPASS[0m  P10-T3 a package with a zero direct bonus awards nothing and does not error
+  [32mPASS[0m  P10-T4 replaying the hook pays nothing twice
+  [32mPASS[0m  P10-T4 the unique key refuses a second award for the same event
+  [32mPASS[0m  P10-T5 two recruits credit two separate awards
+  [32mPASS[0m  P10-T6 wallet and commission reconciliation stay clean
+  [32mPASS[0m  P10-T6 reconciliation catches an award without its wallet movement
+  [32mPASS[0m  P10-T7 member totals, filters and pagination follow the awards
+  [32mPASS[0m  P10-T8 the admin ledger filters by member, type, level, status and date
+  [32mPASS[0m  P10-T9 a member query never returns another member commissions
+  [32mPASS[0m  P10-T10 an award links to its activation, source member and wallet entry
+  [32mPASS[0m  P10-T10 the hook is still invoked exactly once per activation
+
+CommissionViewTest
+  [32mPASS[0m  P10-T7 the earnings page shows the summary, the award and the wallet link
+  [32mPASS[0m  P10-T7 an empty earnings page explains where awards come from
+  [32mPASS[0m  P10-T7 a skipped award shows its reason and never claims money
+  [32mPASS[0m  P10-T7 the earnings filters keep their values and offer Clear
+  [32mPASS[0m  P10-T7 a hostile username is escaped in the table and the drawer
+  [32mPASS[0m  P10-T8 the admin ledger shows the stats, both sides of the award and the links
+  [32mPASS[0m  P10-T8 the admin ledger filters by type, level and status
+  [32mPASS[0m  P10-T8 an empty ledger explains where awards come from
+  [32mPASS[0m  P10-T7 the dashboard links to the earnings page
+
+CronTest
+  [32mPASS[0m  the web cron is trusted on loopback and needs the key elsewhere
+  [32mPASS[0m  the cron lock allows one run at a time
+  [32mPASS[0m  the cron log writes one monthly line per run
+  [32mPASS[0m  the expiry sweep obeys the admin kill switch
+  [32mPASS[0m  the settings mode recomputes a pending order from the payment window
+  [32mPASS[0m  the settings mode measures a rejected order from its rejection
+  [32mPASS[0m  the settings mode keeps a fresh order alive
+  [32mPASS[0m  the sweep reports candidates, mode and expiry state
+  [32mPASS[0m  P17F-T1 the dry run lists the months it would close and writes nothing
+  [32mPASS[0m  P17F-T2 a real run closes last month and the counts agree with the aggregate
+  [32mPASS[0m  P17F-T3 a second run is idempotent: closed=0 and no new row
+  [32mPASS[0m  P17F-T4 two missed months catch up in one run, oldest first
+  [32mPASS[0m  P17F-T5 a future period is refused and nothing is written
+  [32mPASS[0m  P17F-T6 --period on a closed month is an exit-0 no-op
+  [32mPASS[0m  P17F-T7 a held lock skips with [SKIP ] and exit 0
+  [32mPASS[0m  P17F-T8 the log is one line per run with the counters
+  [32mPASS[0m  P17F-T9 --json carries the numbers of the log line
+  [32mPASS[0m  P17F-T10 --doctor reports both clocks, the threshold and the pending months
+
+DbResetTest
+  [32mPASS[0m  preview counts the QA database and writes nothing
+  [32mPASS[0m  dry run plans the reset and writes nothing
+  [32mPASS[0m  default reset leaves a verified staff-only database
+  [32mPASS[0m  staff reset keeps identity and returns the state to install defaults
+  [32mPASS[0m  P17A-T8 a business reset empties the repeat-purchase money and keeps the ladder
+  [32mPASS[0m  a kept audit log grows by exactly one reset row
+  [32mPASS[0m  a cleared audit log starts with the reset row
+  [32mPASS[0m  catalogue reset reproduces the seed state by natural key
+  [32mPASS[0m  generated codes are unique unused package-bound and priced
+  [32mPASS[0m  invalid options are refused before any delete
+  [32mPASS[0m  a second reset deletes nothing and still verifies
+  [32mPASS[0m  a failure inside the transaction rolls every row back
+  [32mPASS[0m  upload cleanup deletes proof files and keeps the keepers
+  [32mPASS[0m  live revisions increment existing surfaces and add the standard ones
+  [32mPASS[0m  AUTO_INCREMENT is reset on empty tables but never on users
+  [32mPASS[0m  verification runs the seven reconciliations on the injected PDO
+  [32mPASS[0m  a wrong confirmation is refused and nothing changes
+  [32mPASS[0m  no staff account is refused before deleting anything
+  [32mPASS[0m  a missing table is refused before deleting anything
+  [32mPASS[0m  production requires an explicit allow-production
+  [32mPASS[0m  the report carries the documented keys and the generated codes

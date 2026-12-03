@@ -74,8 +74,13 @@ $statusBadge = static function (bool $done, string $on, string $off): string {
     <div>
       <h5 class="mb-1">Harvest go-live</h5>
       <p class="text-body-secondary small mb-0">
-        Seed the Team Harvest queue and arm the General Harvest board without a terminal.
-        The order is fixed: <strong>configure → seed → arm → switch the streams on</strong>.
+        Seed the shared queue and arm the General Harvest board without a terminal.
+        The order is fixed: <strong>configure → launch → switch the streams on</strong>.
+      </p>
+      <p class="text-body-secondary small mb-0 mt-1">
+        On a <strong>fresh install</strong> the installer has already seeded and armed the board at
+        <code>N&sub0; = 0</code> with the stream off, so this card is then the repair path. After a
+        <strong>reset</strong> (or on an upgraded board) it is the required manual cut.
       </p>
     </div>
     <span class="badge bg-label-primary">Superadmin</span>
@@ -249,10 +254,12 @@ $statusBadge = static function (bool $done, string $on, string $off): string {
     </div>
 
     <p class="text-body-secondary small mb-0 mt-4">
-      The CLI remains the repair path: <code>bin/harvest_queue_seed.php --rebuild</code> reports and
-      repairs a counter drift, and <code>--force</code> appends missing members to a non-empty queue.
-      Neither option is offered here, on purpose. Install and reset only link to this card; they never
-      seed or arm by themselves.
+      A fresh install runs the launch itself and only links here. After a reset, or on an upgraded
+      board, this card is the manual cut; the first enable of the General Harvest stream must never
+      happen before the board is armed. The CLI remains the repair path:
+      <code>bin/harvest_queue_seed.php --rebuild</code> reports and repairs a counter drift, and
+      <code>--force</code> appends missing members to a non-empty queue. Neither option is offered
+      here, on purpose.
     </p>
   </div>
 </section>

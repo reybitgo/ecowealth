@@ -1,0 +1,8 @@
+EcoWealth General Harvest launch (dry run — nothing is written)
+  database:   ecowealth_sneat_migration_test (127.0.0.1)
+  seed:       already seeded
+  baseline:   N0 = 0 position(s) · 0 baseline row(s)
+  excluded:   ₱0.00 of already-complete levels — never paid
+  switch:     off
+  money:      no credited award, no wallet movement, no ledger row
+EXIT:0

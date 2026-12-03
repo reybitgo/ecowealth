@@ -1,0 +1,16 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+AdminSettingsLiveTest
+  [32mPASS[0m  settings saves bump the settings page and the shared config revision
+  [32mPASS[0m  the settings feed renders the notice and fourteen held card bodies
+  [32mPASS[0m  the payout card follows a settings change and warns while the USDT rate is unset
+  [32mPASS[0m  the settings page declares its live surface and regions
+
+BinaryFoundationTest
+  (no cases)
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+EXIT:0

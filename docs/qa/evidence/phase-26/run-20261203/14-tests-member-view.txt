@@ -1,0 +1,33 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestMemberViewTest
+  [32mPASS[0m  P21F-T1 node holder sees position, N, ten blocks and award rows
+  [32mPASS[0m  P21F-T6 not qualified member reads the gate, not a board
+  [32mPASS[0m  P21F-T7 baseline member shows Before go-live and credited-only Earned
+  [32mPASS[0m  P21F-T8 member CSV has Appendix C.6 columns and caller rows only
+  [32mPASS[0m  P21F-T9 the other four tabs are unchanged
+  [32mPASS[0m  P21F-T16 ?user_id= cannot widen the member statement
+  [32mPASS[0m  P21F-T2 node 0 block card at N = 40
+  [32mPASS[0m  P21F-T3 node 12 block card at N = 40
+  [32mPASS[0m  P21F-T4 Rule 4 sentence when no level can complete
+  [32mPASS[0m  P21F-T5 block range display for node 0
+  [32mPASS[0m  P21F-T12 no forbidden words in member views
+  [32mPASS[0m  P21F-T13 network sentence verbatim exactly once
+  [32mPASS[0m  P21F-T14 purchases/rank/Active footnote
+  [32mPASS[0m  P21F-T19 roster renders with position and relation
+  [32mPASS[0m  P21F-T20 amounts match the ladder
+  [32mPASS[0m  P21F-T22 stranger username hidden in roster
+  [32mPASS[0m  P21F-T23 direct and in-team usernames shown
+  [32mPASS[0m  P21F-T17 an award bumps the awarded member’s earnings surface and the open tab refreshes
+  [32mPASS[0m  P21F-T18 the block, roster and award tables scroll inside their cards
+  [32mPASS[0m  P21F-T19 (budget) a 40-member board reads ten levels and one roster page within the budget
+  [32mPASS[0m  P21F-T21 with the stream off the card shows position and progress and says it is not paying
+
+----------------------------------------------------------------
+Cases: 21   Passed: 21   Failed: 0
+All good.
+EXIT:0

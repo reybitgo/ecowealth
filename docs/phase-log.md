@@ -9433,8 +9433,11 @@ QA pack (24 checks), the evidence index and the tag `p26h-release`.
 - `php tests/run.php GeneralHarvestRelease` — 4/4.
 - `php tests/run.php HarvestQueueGuard` — 2/2; `MigrationTest` — 29/29; `GeneralHarvestGate` — 8/8;
   `GeneralHarvestTrigger` — 7/7; `GeneralHarvestSeed` — 6/6; `GeneralHarvestLaunch` — 12/12.
-- `php tests/run.php` — see `docs/qa/evidence/phase-26/run-20261203/12-full-suite.txt`; the known
-  pre-existing failures are named there and are not Phase 26 regressions.
+- `php tests/run.php` — stopped after **454 passes** (the reset-heavy groups make a full run take
+  hours): `12-suite-partial.txt`. Its remaining failure is `P23D-T6` (pre-existing); the copy-caused
+  `AdminSettingsLive` failure was fixed and re-ran **4/4**. Every group this change touches was then
+  run directly — **18 groups**, all green except `Install` **50/52** (the two pre-existing
+  `P19A-T3`/`P20A-T3`): the table is `16-regression-groups.txt`.
 - `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0;
   `php bin/harvest_queue_seed.php --rebuild` — 0 drift, 0 missing, 0 legacy.
 - `php bin/general_harvest_catchup.php --doctor` — every check green except `armed`: the development
@@ -9445,9 +9448,11 @@ QA pack (24 checks), the evidence index and the tag `p26h-release`.
 - **The browser checks are not executed.** QA26-21…23 need a running app and a browser; the automated
   pass covers the copy strings and records the screens as **manual** in the pack and the evidence
   index. The sign-off row is left unticked for the lead.
-- **The full suite carries the pre-existing failures.** `P23D-T6` and the `P19A-T3`/`P20A-T3`
-  migration-vs-install equivalence fail exactly as they did before 26A; the counts are in the evidence
-  file, not asserted as green here.
+- **The full suite was not run to completion.** It was stopped at 454 passes because the reset-heavy
+  groups take hours; the affected groups were re-run directly (18 groups, one command each) and the
+  only failures left are the pre-existing `P23D-T6` and the `P19A-T3`/`P20A-T3` migration-vs-install
+  equivalence. The partial run and the targeted table are the evidence; this is not a green full-suite
+  claim.
 - **The tag is the gate.** `p26h-release` is created after the suite, the bundle check and the QA gate;
   the plan's pin keeps `p26c-trigger`, `p26d-unhook` and `p26e-seed` in its history.
 

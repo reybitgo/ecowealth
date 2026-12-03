@@ -1,0 +1,14 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+HarvestQueueGuardTest
+  [32mPASS[0m  P26G-T6 a queued member cannot be deleted; the position survives and suspension reconciles
+  [32mPASS[0m  P26G-T3 a reset with queued members clears the queue and the board before the members
+
+----------------------------------------------------------------
+Cases: 2   Passed: 2   Failed: 0
+All good.
+EXIT:0

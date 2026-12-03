@@ -1,0 +1,31 @@
+# Phase 26H targeted regression run — 2026-12-03
+
+The full suite (`12-suite-partial.txt`) was stopped after 454 passes because the
+reset-heavy groups make it take hours. Every group This change touches was run
+directly and separately. Each command re-creates `ecowealth_sneat_test`; they
+were not run in parallel.
+
+| Group | Result | Evidence |
+|---|---|---|
+| GeneralHarvestGate | 8 / 8 | `01-tests-harvest-gate.txt` |
+| GeneralHarvestTrigger | 7 / 7 | `02-tests-trigger.txt` |
+| GeneralHarvestSeed | 6 / 6 | `03-tests-seed.txt` |
+| GeneralHarvestLaunch | 12 / 12 | `04-tests-launch.txt` |
+| HarvestQueueGuard | 2 / 2 | `05-tests-guard.txt` |
+| HarvestQueue | 32 / 32 | `06-tests-queue.txt` |
+| GeneralHarvestRelease | 4 / 4 | `13-copy.txt` |
+| GeneralHarvestMemberView | 21 / 21 | `14-tests-member-view.txt` |
+| GeneralHarvestAdminView | 19 / 19 | `16a-admin-view.txt` |
+| GeneralHarvestConfiguration | 41 / 41 | `16b-configuration.txt` |
+| Hardening | 10 / 10 | `16c-badges-settings.txt` |
+| BinaryRelease | 14 / 14 | `16c-badges-settings.txt` |
+| PackageBinaryRelease | 4 / 4 | `16c-badges-settings.txt` |
+| SettingsPage | 10 / 10 | `16c-badges-settings.txt` |
+| AdminSettingsLive | 4 / 4 | `16d-settings-live.txt` |
+| Install | 50 / 52 | `10-install-audit.txt` — only `P19A-T3` / `P20A-T3`, pre-existing |
+| MigrationTest | 29 / 29 | `/tmp/MigrationTest.log` (run before the log was moved) |
+
+`P23D-T6` (the member panel split) is the one known pre-existing failure in the
+partial suite. The other partial-suite failure, `AdminSettingsLive`'s settings
+feed, was caused by the 26H copy change; the copy was corrected and the group
+re-ran 4 / 4 in `16d-settings-live.txt`.
