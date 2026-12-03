@@ -2,9 +2,10 @@
 
 **Date:** 2026-12-03 · **Schema:** `ecowealth_sneat_qa26` · **Build:** `3d78796` + the QA26-21 fix
 (`074595e`) + the demo-activation fixture fix described below
-**Scope:** Part 4 (point the browser at the scratch schema) and Part 5 (the three screen checks) of
+**Scope:** Part 4 (point the browser at the scratch schema), Part 5 (the three screen checks) and
+Part 6 (the seven automated groups) of
 [`docs/qa/phase-26-manual-qa-beginner.md`](../../../phase-26-manual-qa-beginner.md).
-Parts 6–7 (the seven automated groups and the runbook check) were **not run** in this session.
+Part 7 (the runbook check) was **not run** in this session.
 
 ## Part 4 — the browser read qa26
 
@@ -19,6 +20,26 @@ The app was reading `ecowealth_sneat_qa26`, not the development copy.
 | QA26-21 | **Pass** | `QA26-21a-admin-card.png`, `QA26-21b-go-live-card.png`, `phase5-qa21-recheck.json` | the first pass found two defects (below); both were fixed and the check re-run on the same qa26 board |
 | QA26-22 | **Pass** | `QA26-22-member-below-gate.png` | badge, both sentences, helper; no position, peso amount or date |
 | QA26-23 | **Pass** | `QA26-23-queue.png`, `QA26-23-queue.txt`, `QA26-23-member-list.png`, `QA26-23-suspend-never-delete.png` | the first pass was Blocked by an unseeded queue and an incomplete demo fixture; both were fixed and the full reset → seed → activate → check sequence re-run |
+
+## Part 6 — the seven automated groups
+
+Run on 2026-12-03 with `APP_ENV` unset, `ECO_DB_NAME` empty and the qa26 override already removed
+from `system/app/config.local.php`, one group at a time. Each transcript is the command's own output
+with the exit code appended.
+
+| # | Command | Result | Evidence |
+|---|---|---|---|
+| 1 | `php tests/run.php GeneralHarvestGate` | 8 / 0 | `05-tests-gate.txt` |
+| 2 | `php tests/run.php GeneralHarvestTrigger` | 7 / 0 | `06-tests-trigger.txt` |
+| 3 | `php tests/run.php GeneralHarvestSeed` | 6 / 0 | `07-tests-seed.txt` |
+| 4 | `php tests/run.php GeneralHarvestLaunch` | 12 / 0 | `08-tests-launch.txt` |
+| 5 | `php tests/run.php HarvestQueueGuard` | 2 / 0 | `09-tests-guard.txt` |
+| 6 | `php tests/run.php HarvestQueue` | 32 / 0 | `10-tests-queue.txt` |
+| 7 | `php tests/run.php GeneralHarvestRelease` | 4 / 0 | `11-tests-release.txt` |
+
+Every group ended `All good.` with exit `0`; the harness recreated its own `ecowealth_sneat_test`
+schema and did not touch `ecowealth_sneat_qa26`. The `HarvestQueue` filter also selects the two
+`HarvestQueueGuardTest` cases, which is why that transcript opens with them and reports 32.
 
 ### QA26-21 — what matched
 
@@ -133,4 +154,5 @@ DbResetTest               29 / 29
 Schema: ecowealth_sneat_qa26        Build: 3d78796 + the QA26-21 and demo-activation fixes
 Screen checks:  QA26-21 Pass   QA26-22 Pass   QA26-23 Pass
 Totals (of the 3 screen checks): 3 passed · 0 failed · 0 blocked
+Automated groups: Gate 8/8 · Trigger 7/7 · Seed 6/6 · Launch 12/12 · Guard 2/2 · Queue 32/32 · Release 4/4 (71/71, 0 failed)
 ```

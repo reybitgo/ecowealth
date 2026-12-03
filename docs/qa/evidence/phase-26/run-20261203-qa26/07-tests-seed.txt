@@ -1,0 +1,18 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestSeedTest
+  [32mPASS[0m  P26E-T10 the seed queues only the active-buyer qualifiers, at their instants
+  [32mPASS[0m  P26E-T11 a tie keeps the ancestor-first order the live path produces
+  [32mPASS[0m  P26E-T12 a seed, --force and a rebuild never rewrite a live fact
+  [32mPASS[0m  P26E-T13 a legacy row is named by --legacy, the rebuild and the arm
+  [32mPASS[0m  P26E-T14 after a reset and a new seed the arm accepts the new N0
+  [32mPASS[0m  P26E-T15 a drifted counter is repaired without moving a position
+
+----------------------------------------------------------------
+Cases: 6   Passed: 6   Failed: 0
+All good.
+EXIT:0

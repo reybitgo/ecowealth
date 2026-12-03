@@ -1,0 +1,20 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestGateTest
+  [32mPASS[0m  P26B-T10 a free account, a pending one and every paid route
+  [32mPASS[0m  P26B-T11 a suspended buyer keeps the proof and still counts
+  [32mPASS[0m  P26B-T12 staff and the company account count for nothing
+  [32mPASS[0m  P26B-T13 three active directs qualify; a fourth changes nothing
+  [32mPASS[0m  P26B-T14 the instant is the later purchase, in both orders
+  [32mPASS[0m  P26B-T15 an upgrade changes no count, no instant and no row
+  [32mPASS[0m  P26B-T16 the audit CLI is stable, sorted, complete and safe
+  [32mPASS[0m  P26B-T17 the gate phase adds no route and no view (26C owns migration 029)
+
+----------------------------------------------------------------
+Cases: 8   Passed: 8   Failed: 0
+All good.
+EXIT:0

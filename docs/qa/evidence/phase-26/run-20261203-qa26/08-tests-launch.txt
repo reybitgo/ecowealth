@@ -1,0 +1,24 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+GeneralHarvestLaunchTest
+  [32mPASS[0m  P26F-T1/T5 the launch seeds an unseeded board at N0 = 0 and never writes money
+  [32mPASS[0m  P26F-T8 the dry run equals the arm numbers and the baseline rows are what it printed
+  [32mPASS[0m  P26F-T4 a legacy queue refuses the launch and names the reset
+  [32mPASS[0m  P26F-T5 a zero level refuses the launch before a baseline is written
+  [32mPASS[0m  P26F-T6 a non-empty unseeded queue refuses the launch and names the CLI
+  [32mPASS[0m  P26F-A-T3 an admin cannot launch; a superadmin can, and the audit names the actor and via
+  [32mPASS[0m  P26F-A-T1/T2/T10 a refused card rolls its depth and switch back; a save while armed never re-arms
+  [32mPASS[0m  P26F-T13 a second launch returns already armed and writes nothing
+  [32mPASS[0m  P26F-A-T4 the card preview equals the launch dry run and the view renders it
+  [32mPASS[0m  P26F-T2/T3 a launch rolled back by the caller leaves enabled = 0, unarmed and no baseline or audit
+  [32mPASS[0m  P26F-T14 the catch-up after the launch pays exactly the open liability from N0
+  [32mPASS[0m  P26F-T11/T12 a fresh install lands armed at N0 = 0 and off; a re-run writes nothing
+
+----------------------------------------------------------------
+Cases: 12   Passed: 12   Failed: 0
+All good.
+EXIT:0
