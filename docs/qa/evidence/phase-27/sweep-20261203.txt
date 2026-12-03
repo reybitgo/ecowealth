@@ -1,0 +1,211 @@
+Phase 27 · Step 0 — the sweep · 2026-12-03 · label count: 9 hits for "Direct members" (5 Team Harvest, 2 General — out of scope, 2 Royalty)
+
+Tree: `10d3a68`, branch `p27-sweep` (from `feature/package-binary`). Commands run from `system/`.
+Read-only: this sweep changed no code, no constant, no view, no test, no schema, no money and no position.
+The branch exists so 27A can attach the evidence; it merges nothing and is not folded into R2.
+
+## 1. The counts
+
+| What | Count |
+|---|---|
+| List 1 — Team surfaces that mention the gate | 34 lines, 15 files |
+| … Team Harvest copy, in scope | 12 lines (the 13th is a code comment) |
+| … General Harvest — out of scope | 6 lines |
+| … Royalty — another stream | 3 lines |
+| … engine (Models) — logic and docblocks | 12 lines |
+| List 2 — the four guard phrases, literal | 6 lines, 5 files |
+| … the same command, case-insensitive | 7 lines, 6 files (+1: the capitalised FAQ answer) |
+| List 3 — the labels | 9 lines, 6 files; 5 Team, 2 General, 2 Royalty |
+| List 4 — the General registration copy | 2 lines, 2 files, both General |
+| The widened `register` pass over the seven Team files and the service | 5 lines |
+| Team copy surfaces in total | 15 (12 from list 1 + `PURCHASES_COPY` + the two FAQ answers) |
+
+## 2. List 1 — every Team surface that mentions the gate
+
+The command the sequence gives, run verbatim:
+
+$ grep -rn "direct member\|direct active buyer\|qualify_directs" app/views app/Services app/Models
+app/views/admin/members/_harvest.php:52:                      A member enters the queue when they hold <?= $gate ?> direct member accounts.
+app/views/admin/members/_harvest.php:80:                    The first member to reach <?= $gate ?> direct members takes position #1.
+app/views/admin/members/_team_harvest.php:108:                        <strong>Not qualified: <?= $directs ?> of <?= $gate ?> direct members.</strong>
+app/views/admin/members/_team_harvest.php:110:                        They enter the queue when their <?= e($ordinal($gate)) ?> direct member registers; from that
+app/views/admin/members/_team_harvest.php:135:                            · on their <?= e($ordinal((int) $team_harvest['directs_at_qualification'])) ?> direct member
+app/views/admin/reports/_team_harvest.php:138:                    <?= TeamHarvestLevel::qualifyDirects() ?> direct members takes position #1.
+app/views/admin/settings/_commissions_royalty.php:35:                        evaluation and never stored: a Leader is 10 direct members, and each rank above it needs the
+app/views/admin/settings/_general_harvest.php:186:    block is full. A slot is filled by whoever qualified next — a direct member, an indirect one or a
+app/views/admin/settings/_harvest_go_live.php:122:          <dd class="col-6 mb-1"><?= number_format($gate) ?> direct member(s)</dd>
+app/views/member/dashboard/_general_harvest.php:53:                        <strong>You are paid for blocks only while you and <?= $gate ?> direct members have a package.</strong>
+app/views/member/dashboard/_general_harvest.php:54:                        A registered account does not count: each direct member must have <strong>paid for a package</strong>.
+app/views/member/dashboard/_general_harvest.php:58:                        appears the moment you and <?= $gate ?> direct members hold a paid package; nothing
+app/views/member/dashboard/_royalty.php:60:    RoyaltyRank::LEADER     => 'Reach ' . $need . ' direct member' . ($need === 1 ? '' : 's') . ' to become a Leader.',
+app/views/member/dashboard/_team_harvest.php:95:                        <strong>You are not qualified yet: <?= $directs ?> of <?= $gate ?> direct members.</strong>
+app/views/member/dashboard/_team_harvest.php:96:                        When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix
+app/views/member/earnings/_general_progress.php:41:                    <strong>You are not qualified yet: 0 of 3 direct members.</strong>
+app/views/member/earnings/_general_progress.php:42:                    When your third direct member registers, you enter the queue and your blocks start
+app/views/member/earnings/_royalty_rank.php:67:    RoyaltyRank::LEADER     => ['label' => 'Direct members',          'cta' => 'Reach ' . $need . ' direct member' . ($need === 1 ? '' : 's') . ' to become a Leader.'],
+app/views/member/earnings/_team_progress.php:44:/* The gate sentence names the direct member that opened the queue, in
+app/views/member/earnings/_team_progress.php:91:                    <strong>You are not qualified yet: <?= $directs ?> of <?= $gate ?> direct members.</strong>
+app/views/member/earnings/_team_progress.php:92:                    When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix starts filling with members who qualify after you.
+app/views/member/earnings/_team_progress.php:110:                    <strong>You qualified for position #<?= (int) $position ?> when you registered your <?= e($gateWord) ?> direct member.</strong>
+app/Models/HarvestQueue.php:181:     * The member's **direct member accounts** — never staff, never the
+app/Models/HarvestQueue.php:287:     * The member's **direct active buyers**, earliest purchase first
+app/Models/HarvestQueue.php:329:     * The gate: how many direct active buyers a member needs (1 … 10).
+app/Models/HarvestQueue.php:339:        $raw = trim((string) $this->settingValue('team_harvest_qualify_directs', ''));
+app/Models/HarvestQueue.php:781:     * `gateCount()` direct active buyers, and `qualified_at` is the later
+app/Models/HarvestQueue.php:991:                'message' => 'team_harvest_qualify_directs is missing or outside 1–10; nothing was written.',
+app/Models/HarvestQueue.php:1521:    /** The member's direct member accounts, oldest first. */
+app/Models/HarvestQueue.php:1742:        $raw = $this->settingValue('team_harvest_qualify_directs', null);
+app/Models/RoyaltyRank.php:15: *      Leader      rank 1   >= leader_directs direct members
+app/Models/RoyaltyRank.php:203:            self::LEADER     => static fn (int $n): string => sprintf('%s direct member%s', self::number($n), $n === 1 ? '' : 's'),
+app/Models/TeamHarvestLevel.php:349:    /** The direct members a member needs to enter the queue (1 … 10). */
+app/Models/TeamHarvestLevel.php:353:            setting_int('team_harvest_qualify_directs', self::GATE_DEFAULT),
+exit: 0
+
+**Classified.**
+
+- **Team Harvest copy — 12 lines**, the surfaces 27B changes: the admin queue card's paragraph and its
+  empty-queue sentence, the admin member card's count, entry and qualified-at sentences, the admin report's
+  sentence, the go-live card's gate display, the dashboard card's count and entry sentences, and the earnings
+  card's count, entry and qualified sentences.
+- **Team Harvest code comment — 1 line** (`member/earnings/_team_progress.php:44`); not a surface.
+- **General Harvest — 6 lines, out of scope** (§2.3 of the plan): `admin/settings/_general_harvest.php:186`,
+  `member/dashboard/_general_harvest.php:53, 54, 58`, `member/earnings/_general_progress.php:41, 42`.
+- **Royalty — 3 lines, another stream**, correct as written: `admin/settings/_commissions_royalty.php:35`,
+  `member/dashboard/_royalty.php:60`, `member/earnings/_royalty_rank.php:67`.
+- **Engine — 12 lines in `Models/`**: `HarvestQueue.php:181, 287, 329, 339, 781, 991, 1521, 1742`,
+  `RoyaltyRank.php:15, 203`, `TeamHarvestLevel.php:349, 353`. Docblocks and the setting read, not copy.
+- **Missed by list 1's pattern but in scope — 3 surfaces**: `TeamHarvestService.php:106` (`PURCHASES_COPY`)
+  and the two FAQ answers (`member/earnings.php:504`, `:513`). They say *purchase* / *register*, not
+  *direct member*, so the first pattern cannot see them. The 15-surface list below includes them.
+
+### The 15 Team surfaces, as the member or the admin reads them
+
+| # | Surface | Says today |
+|---|---|---|
+| 1 | `app/Services/TeamHarvestService.php:106` | "This bonus does not depend on any purchase — yours or your teammates'." |
+| 2 | `app/views/member/earnings.php:504` | "N members register with you as their sponsor. That is all." |
+| 3 | `app/views/member/earnings.php:513` | "No. Purchases play no part in this bonus." |
+| 4 | `app/views/member/earnings/_team_progress.php:91` | "You are not qualified yet: X of Y direct members." |
+| 5 | `app/views/member/earnings/_team_progress.php:92` | "When your Nth direct member registers, you enter the queue…" |
+| 6 | `app/views/member/earnings/_team_progress.php:110` | "You qualified for position #N when you registered your Nth direct member." |
+| 7 | `app/views/member/dashboard/_team_harvest.php:95` | "You are not qualified yet: X of Y direct members." |
+| 8 | `app/views/member/dashboard/_team_harvest.php:96` | "When your Nth direct member registers, you enter the queue…" |
+| 9 | `app/views/admin/members/_team_harvest.php:108` | "Not qualified: X of Y direct members." |
+| 10 | `app/views/admin/members/_team_harvest.php:110` | "They enter the queue when their Nth direct member registers; from that…" |
+| 11 | `app/views/admin/members/_team_harvest.php:135` | "… on their Nth direct member" (the qualified-at sentence) |
+| 12 | `app/views/admin/members/_harvest.php:52` | "A member enters the queue when they hold N direct member accounts. Positions are fixed for ever…" |
+| 13 | `app/views/admin/members/_harvest.php:80` | "The first member to reach N direct members takes position #1." |
+| 14 | `app/views/admin/reports/_team_harvest.php:138` | "N direct members takes position #1." |
+| 15 | `app/views/admin/settings/_harvest_go_live.php:122` | "Gate at the seed — N direct member(s)" |
+
+**Already correct, read and not to be touched:** `EXCLUSIONS_COPY` (`TeamHarvestService.php:98`) and the
+settings hint (`AdminSettingsController.php:524`, rewritten in 26H). Neither appears in any list.
+
+## 3. List 2 — the four phrases the guard will match
+
+$ grep -rn "direct member registers\|when you registered your\|direct member accounts\|purchases play no part" \
+       app/views app/Services
+app/views/admin/members/_harvest.php:52:                      A member enters the queue when they hold <?= $gate ?> direct member accounts.
+app/views/admin/members/_team_harvest.php:110:                        They enter the queue when their <?= e($ordinal($gate)) ?> direct member registers; from that
+app/views/member/dashboard/_team_harvest.php:96:                        When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix
+app/views/member/earnings/_general_progress.php:42:                    When your third direct member registers, you enter the queue and your blocks start
+app/views/member/earnings/_team_progress.php:92:                    When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix starts filling with members who qualify after you.
+app/views/member/earnings/_team_progress.php:110:                    <strong>You qualified for position #<?= (int) $position ?> when you registered your <?= e($gateWord) ?> direct member.</strong>
+exit: 0
+
+Six hits in five files, and **none of them is `purchases play no part`**: the FAQ says it with a capital
+`P` (`member/earnings.php:513`), which the literal command cannot see.
+
+The same command, case-insensitive:
+
+app/views/admin/members/_harvest.php:52:                      A member enters the queue when they hold <?= $gate ?> direct member accounts.
+app/views/admin/members/_team_harvest.php:110:                        They enter the queue when their <?= e($ordinal($gate)) ?> direct member registers; from that
+app/views/member/dashboard/_team_harvest.php:96:                        When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix
+app/views/member/earnings/_general_progress.php:42:                    When your third direct member registers, you enter the queue and your blocks start
+app/views/member/earnings/_team_progress.php:92:                    When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix starts filling with members who qualify after you.
+app/views/member/earnings/_team_progress.php:110:                    <strong>You qualified for position #<?= (int) $position ?> when you registered your <?= e($gateWord) ?> direct member.</strong>
+app/views/member/earnings.php:513:                        No. Purchases play no part in this bonus.
+exit: 0
+
+The widened `register` pass — the four phrases do not match the FAQ's first answer either:
+
+app/views/member/earnings.php:504:                        <?= (int) ($team_harvest['gate'] ?? TeamHarvestLevel::qualifyDirects()) ?> members register
+app/views/member/earnings/_team_progress.php:92:                    When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix starts filling with members who qualify after you.
+app/views/member/earnings/_team_progress.php:110:                    <strong>You qualified for position #<?= (int) $position ?> when you registered your <?= e($gateWord) ?> direct member.</strong>
+app/views/member/dashboard/_team_harvest.php:96:                        When your <?= e($gateWord) ?> direct member registers, you enter the queue and your matrix
+app/views/admin/members/_team_harvest.php:110:                        They enter the queue when their <?= e($ordinal($gate)) ?> direct member registers; from that
+exit: 0
+
+`members register with you` (`member/earnings.php:504`) is matched by none of the four phrases. The guard
+must add it, or T16's two FAQ answers can survive a green guard.
+
+## 4. List 3 — the labels, counted separately
+
+$ grep -rn "Direct members" app/views app/Controllers
+app/views/admin/members/_team_harvest.php:117:                            <div class="status-tile-label">Direct members</div>
+app/views/member/dashboard/_team_harvest.php:105:                        aria-label="Direct members toward the Team Harvest gate"
+app/views/member/earnings/_general_progress.php:46:                    <span class="small text-body-secondary">Direct members</span>
+app/views/member/earnings/_general_progress.php:49:                  <div class="progress commission-progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Direct members toward qualification">
+app/views/member/earnings/_royalty_rank.php:67:    RoyaltyRank::LEADER     => ['label' => 'Direct members',          'cta' => 'Reach ' . $need . ' direct member' . ($need === 1 ? '' : 's') . ' to become a Leader.'],
+app/views/member/earnings/_royalty_rank.php:150:                          <span class="text-body-secondary">Direct members</span>
+app/views/member/earnings/_team_progress.php:95:                    <span class="small text-body-secondary">Direct members</span>
+app/views/member/earnings/_team_progress.php:104:                    aria-label="Direct members toward the Team Harvest gate"
+app/Controllers/AdminSettingsController.php:521:            'label'  => 'Direct members needed to qualify',
+exit: 0
+
+Nine hits in six files. Five are Team Harvest: the settings field label
+(`AdminSettingsController.php:521`), the progress label and its aria-label (`_team_progress.php:95, 104`),
+the admin tile (`admin/members/_team_harvest.php:117`) and the dashboard aria-label
+(`member/dashboard/_team_harvest.php:105`). Two are General Harvest (`_general_progress.php:46, 49`) and two
+are Royalty (`_royalty_rank.php:67, 150`) — both out of scope.
+
+D-27-1 = B would touch **five** Team strings, not the three visible labels the plan names: the two
+aria-labels are strings too, and they are read by a screen reader as the gate.
+
+## 5. List 4 — the General surfaces, out of scope
+
+$ grep -rn "members register with you\|direct member registers" app/views/member/earnings/_general_*
+app/views/member/earnings/_general_header.php:62:                    Three members register with you as their sponsor — that is all. You take the next
+app/views/member/earnings/_general_progress.php:42:                    When your third direct member registers, you enter the queue and your blocks start
+exit: 0
+
+Two hits, both General Harvest and both **out of scope** (§2.3 of the plan): `_general_header.php:62`
+("Three members register with you as their sponsor — that is all.") and `_general_progress.php:42` ("When
+your third direct member registers…"). They belong to the General copy pass; this phase records them as open
+for that stream, not as a Team defect, and does not edit them.
+
+## 6. What the sweep found
+
+1. **The label count.** Nine `Direct members` hits: five Team, two General, two Royalty. D-27-1's option B
+   costs five Team strings (three visible labels, two aria-labels) plus its four tests and the smoke check.
+   Option A leaves all five in place.
+2. **The phrase set is narrower than the sentences it must pin.** Six literal hits; `purchases play no part`
+   has **zero** because the FAQ capitalises `Purchases`; `members register with you` is in no phrase at all.
+   The guard (T13) has to match both, or the two FAQ answers T16 exists to pin can pass it.
+3. **Two of the plan's line numbers are stale.** The buying answer is at `member/earnings.php:513`, not
+   `:510` (that line is the *Who counts as my teammate?* answer); the admin queue card's paragraph is at
+   `admin/members/_harvest.php:52`, not `:39`. Corrected in §1.2 (rows 3 and 8) and §3.2 (T3, T8).
+4. **The count sentences read the wrong population.** `You are not qualified yet: X of Y direct members` is
+   on three surfaces (`_team_progress.php:91`, `dashboard/_team_harvest.php:95`,
+   `admin/members/_team_harvest.php:108`). `X` is `HarvestQueue::directs()` — direct **member accounts**
+   (`HarvestQueue.php:187`: `sponsor_id = ? AND role = 'member'`), never the active buyers the gate counts
+   (`activeDirects()`, `:287`; `gateCount()`, `:329`). A member with three registered directs and no package
+   reads **3 of 3** and is still not queued. Two assertions pin the sentence as it stands
+   (`TeamHarvestMemberViewTest:576`, `TeamHarvestAdminViewTest:836`), and neither is in the plan's §1.3
+   table. Row 10a in §1.2; for 27A to cost, because it is a **data read**, not only a sentence.
+5. **Two more surfaces were not in the table.** The admin member card's qualified-at sentence
+   (`admin/members/_team_harvest.php:135`, row 10b) and the go-live card's gate display
+   (`admin/settings/_harvest_go_live.php:122`, row 10c — label-scope, so A leaves it).
+6. **The plan's §1.3 "one test changes" is true only while row 10a is uncosted.** If 27A corrects the count,
+   `:576` and `AdminView:836` move too, and 27B costs three changed assertions, not one.
+
+## 7. The plan's §1.2 table, corrected
+
+- row 3: `member/earnings.php:510` → `:513`
+- row 8: `admin/members/_harvest.php:39` → `:52`
+- rows 10a, 10b, 10c added: the three count sentences, the qualified-at sentence, the go-live display
+- §1.3 gains the two count assertions (`TeamHarvestMemberViewTest:576`, `TeamHarvestAdminViewTest:836`)
+- §3.2's T3 and T8 line references follow the same two corrections
+
+The task list is not rewritten here: 27A decides the strings, and 27B's tasks follow that decision. This file
+records the gap, not the fix.

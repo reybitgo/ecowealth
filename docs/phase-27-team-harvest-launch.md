@@ -135,19 +135,22 @@ Every row is a sentence a member or an administrator can read today that the shi
 |---|---|---|---|
 | 1 | `system/app/Services/TeamHarvestService.php:106` (`PURCHASES_COPY`) | "This bonus does not depend on any purchase — yours or your teammates'." | the package is the **entry gate**; repeat purchases fill no slot (§2) |
 | 2 | `system/app/views/member/earnings.php:504` (FAQ "How do I qualify?") | "N members register with you as their sponsor. That is all." | N direct members **pay for a package**; registering counts for nothing (§3.1) |
-| 3 | `system/app/views/member/earnings.php:510` (FAQ "Does buying anything help?") | "No. Purchases play no part in this bonus." | buying is what opens the gate; repeat buying fills no level (§2, §3.1) |
+| 3 | `system/app/views/member/earnings.php:513` (FAQ "Does buying anything help?") | "No. Purchases play no part in this bonus." | buying is what opens the gate; repeat buying fills no level (§2, §3.1) |
 | 4 | `system/app/views/member/earnings/_team_progress.php:92` | "When your Nth direct member registers, you enter the queue…" | when that direct's **package is approved** (§3.2) |
 | 5 | `system/app/views/member/earnings/_team_progress.php:110` | "You qualified for position #N when you registered your Nth direct member." | when that direct's **activation was approved** (§3.2) |
 | 6 | `system/app/views/member/dashboard/_team_harvest.php:96` | "When your Nth direct member registers, you enter the queue…" | when that direct's **package is approved** (§3.2) |
 | 7 | `system/app/views/admin/members/_team_harvest.php:110` | "They enter the queue when their Nth direct member registers; from that instant…" | when that direct's **package is approved** (§3.2) |
-| 8 | `system/app/views/admin/members/_harvest.php:39` | "A member enters the queue when they hold N direct member accounts. Positions are fixed for ever…" | an active buyer + N direct **active buyers**; positions never renumber (§3.1, §3.3) |
+| 8 | `system/app/views/admin/members/_harvest.php:52` | "A member enters the queue when they hold N direct member accounts. Positions are fixed for ever…" | an active buyer + N direct **active buyers**; positions never renumber (§3.1, §3.3) |
 | 9 | `system/app/views/admin/members/_harvest.php:80` | "The first member to reach N direct members takes position #1." | N direct **active buyers** (§3.1) |
 | 10 | `system/app/views/admin/reports/_team_harvest.php:138` | "N direct members takes position #1." | N direct **active buyers** (§3.1) |
+| 10a | `member/earnings/_team_progress.php:91`, `member/dashboard/_team_harvest.php:95`, `admin/members/_team_harvest.php:108` | "You are not qualified yet: X of Y direct members." | the count is `HarvestQueue::directs()` — direct **member accounts**, not active buyers; a member with three registered directs and no package reads 3 of 3 and is still not queued (§3.1) |
+| 10b | `system/app/views/admin/members/_team_harvest.php:135` | "… on their Nth direct member" | the instant is the later **package approval**, not the moment the Nth account existed (§3.2) |
+| 10c | `system/app/views/admin/settings/_harvest_go_live.php:122` | "Gate at the seed — N direct member(s)" | the gate's unit is a **direct active buyer**; a label, so D-27-1's A leaves it and B renames it (§3.1) |
 | 11 | `system/README.md:1481` (settings table) | "Direct **member** accounts needed to enter the queue (1–10)" | direct **active buyers** — members who have paid for a package |
 | 12 | `docs/deploy.md:1519` (settings table) | "Direct **member** accounts needed to enter the queue, 1–10." | same correction |
 | 13 | `docs/admin-guide.md:769` | "a member enters the queue at this many direct **member** accounts" | "at this many direct **active buyers**" |
 
-Rows 1–10 are product copy; 11–13 are the operator documentation of the same setting. The **value** `3`
+Rows 1–10 and 10a–10c are product copy; 11–13 are the operator documentation of the same setting. The **value** `3`
 and the **range** `1–10` are correct in every row and do not change: `team_harvest_qualify_directs` still
 answers *how many*, and phase 27 corrects only *of what*.
 
@@ -157,19 +160,30 @@ field, `AdminSettingsController.php:521`) are noun phrases, not rules. The **hin
 carries the rule in full, so correcting the sentences is enough and D-27-1 option A is the minimum-change
 answer. The labels are option B and are costed in §2.1.
 
+**The Step-0 sweep corrected this table (2026-12-03).** The four `grep` lists are
+[`docs/qa/evidence/phase-27/sweep-20261203.txt`](qa/evidence/phase-27/sweep-20261203.txt). Its rows account for
+15 user-facing Team surfaces — the ten above, row 10a's three count sentences, and rows 10b and 10c — and it
+corrected two line numbers (row 3 `:510`→`:513`, row 8 `:39`→`:52`). It also found the guard's phrase set too
+narrow: `No. **Purchases** play no part` is capitalised (`earnings.php:513`) and `members register with you`
+(`:504`) is in none of the four phrases, so 27B's guard must match both. Row 10a is a **data read**, not only
+a sentence; 27A must cost it before 27B is planned.
+
 ### 1.3 The tests that pin the copy
 
 | Test | Line | Pins | Moves in 27B? |
 |---|---|---|---|
 | `system/tests/Cases/TeamHarvestMemberViewTest.php` | 924 | `e(PURCHASES_COPY)` on the matrix card | **yes** — the string changes |
+| `system/tests/Cases/TeamHarvestMemberViewTest.php` | 576 | "You are not qualified yet: 2 of 3 direct members." (row 10a) | **yes**, if 27A corrects the count |
+| `system/tests/Cases/TeamHarvestAdminViewTest.php` | 836 | the same sentence on the admin card (row 10a) | **yes**, if 27A corrects the count |
 | `system/tests/Cases/TeamHarvestMemberViewTest.php` | 888, 896, 906 | `EXCLUSIONS_COPY`, said once | **no** — it is already correct |
 | `system/tests/Cases/TeamHarvestAdminViewTest.php` | 837 | the admin card contains "Direct members" | no if D-27-1 = A; yes if B |
 | `system/tests/Cases/TeamHarvestConfigurationTest.php` | 219 | the settings page contains "Direct members needed to qualify" | no if A; yes if B |
 | `system/tests/Cases/SettingsPageTest.php` | 712, 734 | the label and its rule string | no if A; yes if B |
 | `system/tests/smoke.ps1` | 3859 | the P19E tab body matches "Direct members" | no if A; yes if B |
 
-The one test that **must** change under either option is `TeamHarvestMemberViewTest:924`, because
-`PURCHASES_COPY` is the first sentence the phase corrects.
+Under either option `PURCHASES_COPY` changes, so `TeamHarvestMemberViewTest:924` must change. If 27A also
+corrects the count (row 10a), `:576` and `TeamHarvestAdminViewTest:836` move with it, and 27B costs three
+changed assertions rather than one.
 
 ### 1.4 What is already right, and must not change
 
@@ -285,12 +299,12 @@ Every corrected sentence obeys these four rules, so the phase reviews as one voi
 |---|---|---|---|
 | **P27B-T1** | `TeamHarvestService.php:106` | `PURCHASES_COPY` states both halves: the package is the gate, and it fills no slot after the gate | the constant names *package* and *slot*; `TeamHarvestMemberViewTest:924` updated in the same commit |
 | **P27B-T2** | `member/earnings.php:504` | the *How do I qualify?* answer: N direct members **pay for a package**, and that is what opens the gate | the answer names a paid package and says a registration does not count |
-| **P27B-T3** | `member/earnings.php:510` | the *Does buying anything help?* answer: buying **is** the gate, and repeat purchases fill no level | the answer says what buying does and what it does not do |
+| **P27B-T3** | `member/earnings.php:513` | the *Does buying anything help?* answer: buying **is** the gate, and repeat purchases fill no level | the answer says what buying does and what it does not do |
 | **P27B-T4** | `member/earnings/_team_progress.php:92` | the not-queued sentence: *when your Nth direct member's **package is approved**, you enter the queue* | a member who reads it knows what to ask their directs for |
 | **P27B-T5** | `member/earnings/_team_progress.php:110` | the queued sentence: *you qualified … when that direct's **activation was approved*** | the date on the card and the sentence agree about the event |
 | **P27B-T6** | `member/dashboard/_team_harvest.php:96` | the same sentence as T4 on the dashboard card | the two cards use the same words for the same event |
 | **P27B-T7** | `admin/members/_team_harvest.php:110` | the admin card: *they enter the queue when their Nth direct's **package is approved*** | an administrator reading it can answer a member's question without the runbook |
-| **P27B-T8** | `admin/members/_harvest.php:39` | the admin queue card: *a member enters the queue as an **active buyer** with N direct **active buyers***; *positions never renumber* | the paragraph matches §3.1 and §3.3 |
+| **P27B-T8** | `admin/members/_harvest.php:52` | the admin queue card: *a member enters the queue as an **active buyer** with N direct **active buyers***; *positions never renumber* | the paragraph matches §3.1 and §3.3 |
 | **P27B-T9** | `admin/members/_harvest.php:80` | *the first member to reach N direct **active buyers** takes position #1* | the empty-queue sentence names a paid direct |
 | **P27B-T10** | `admin/reports/_team_harvest.php:138` | the same correction as T9 | the report and the card agree |
 | **P27B-T11** | `system/README.md:1481`, `docs/deploy.md:1519`, `docs/admin-guide.md:769` | the setting's description: *direct **active buyers** — members who have paid for a package*; the value `3` and the range `1–10` unchanged | the three lines agree, and the label `Direct members needed to qualify` is unchanged |

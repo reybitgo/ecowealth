@@ -9463,3 +9463,39 @@ QA pack (24 checks), the evidence index, the manual run in `run-20261203-qa26/` 
 ### Next
 
 Phase 27 — see `docs/phase-27-*` (not part of this release).
+
+## Phase 27 — Step 0: the sweep (branch, no merge)
+
+**Recorded:** 2026-12-03, on `p27-sweep` from `10d3a68`. The evidence is
+`docs/qa/evidence/phase-27/sweep-20261203.txt`: the four lists, the counts, the label count and the
+`_general_*` surfaces named as out of scope. Nothing merges; R0 is a branch.
+
+### What the sweep found
+
+- **The labels.** `Direct members` has 9 hits — 5 Team Harvest (the settings field label, the progress label
+  and its aria-label, the admin tile, the dashboard aria-label), 2 General (out of scope) and 2 Royalty
+  (another stream). D-27-1's option B would touch five Team strings, not three.
+- **The phrase set is narrower than the sentences.** The four guard phrases have 6 literal hits and none is
+  `purchases play no part`: `member/earnings.php:513` capitalises `Purchases`. `members register with you`
+  (`:504`) is in none of the four. 27B's guard must add both, or it cannot fail on the two FAQ answers T16
+  pins.
+- **Two line numbers in the plan were stale.** The buying answer is at `earnings.php:513`, not `:510`; the
+  admin queue card's paragraph is at `admin/members/_harvest.php:52`, not `:39`. Corrected in the plan's §1.2
+  and §3.2.
+- **The count sentences read the wrong population.** `You are not qualified yet: X of Y direct members` is on
+  three surfaces, and `X` is `HarvestQueue::directs()` — direct **member accounts**, not the active buyers the
+  gate counts. A member with three registered directs and no package reads `3 of 3` and is still not queued.
+  Plan row 10a; two assertions pin it (`TeamHarvestMemberViewTest:576`, `TeamHarvestAdminViewTest:836`) and
+  are added to §1.3. This is a data read, so 27A must cost it.
+- **Two surfaces were not in the table.** The admin card's qualified-at sentence (`:135`) and the go-live
+  card's `Gate at the seed — N direct member(s)` (`_harvest_go_live.php:122`, label-scope). Rows 10b, 10c.
+
+### Not changed
+
+No code, constant, view, test, schema, money or position. `EXCLUSIONS_COPY` and the 26H settings hint were
+read and are already correct. The General surfaces (`_general_header.php:62`, `_general_progress.php:42`) are
+out of scope and recorded, not fixed.
+
+### Next
+
+27A — the two decisions, with the sweep attached.
