@@ -9398,7 +9398,7 @@ an existing database to the same rule; it is guarded, idempotent and safe to re-
 
 ## Phase 26H — the release
 
-**Date:** 2026-12-03 · **Branch:** `feature/package-binary` · **Gate tag:** `p26h-release` · **Status:** complete for the code and the automated gate; the three browser checks and the lead's countersignature are open.
+**Date:** 2026-12-03 · **Branch:** `feature/package-binary` · **Gate tag:** `p26h-release` · **Status:** complete — the code, the automated gate and the manual QA pass; countersigned by the lead on 2026-12-03.
 
 ### Delivered
 
@@ -9413,7 +9413,7 @@ an existing database to the same rule; it is guarded, idempotent and safe to re-
 | `system/app/views/admin/settings/_harvest_go_live.php` | the card distinguishes the fresh-install repair path from the post-reset required cut |
 | `system/app/views/member/dashboard/_general_harvest.php` | the not-queued card explains the gate (buyer and 3 paid directs) instead of hiding the tile |
 | `docs/general-harvest.md`, `docs/harvest-go-live-analysis.md`, `docs/runbook.md`, `docs/team-harvest.md`, `docs/admin-guide.md`, `docs/cron.md`, `docs/deploy.md`, `system/README.md` | as-built status, the launch, DOC-01, the four-state table, the counts and the release history |
-| `docs/qa/phase-26-general-harvest.md`, `docs/qa/evidence/phase-26/README.md`, `docs/qa/sign-off-sheet.md`, `docs/qa/README.md` | the 24-check QA pack, the evidence index, the Phase 26 sign-off row and the file map |
+| `docs/qa/phase-26-general-harvest.md`, `docs/qa/evidence/phase-26/README.md`, `docs/qa/sign-off-sheet.md`, `docs/qa/README.md` | the 24-check QA pack, the evidence index (including the manual run), the countersigned Phase 26 row and the file map |
 | `docs/phase-26-general-harvest-launch.md` | status as-built; §17 pins **26C and 26D in the same tag** |
 | this log | this row |
 
@@ -9426,11 +9426,15 @@ seed → arm → enable in one transaction, taken at install on a fresh board an
 an unarmed one; and a queued member is suspended, never deleted. The copy says **paid for a package**
 where it used to say *registered*, the member dashboard explains the gate before a position exists, and
 the go-live card names the launch instead of a manual arm. The release record is `APP_PHASE = 26`, the
-QA pack (24 checks), the evidence index and the tag `p26h-release`.
+QA pack (24 checks), the evidence index, the manual run in `run-20261203-qa26/` and the tag
+`p26h-release`.
 
 ### Verification
 
 - `php tests/run.php GeneralHarvestRelease` — 4/4.
+- The manual QA pass (`docs/qa/evidence/phase-26/run-20261203-qa26/`) — 24 / 24 on
+  `ecowealth_sneat_qa26`: the three screen checks (QA26-21…23), the runbook check (QA26-24), and
+  the seven automated groups re-run on the scratch schema. Results: `14-results.md`.
 - `php tests/run.php HarvestQueueGuard` — 2/2; `MigrationTest` — 29/29; `GeneralHarvestGate` — 8/8;
   `GeneralHarvestTrigger` — 7/7; `GeneralHarvestSeed` — 6/6; `GeneralHarvestLaunch` — 12/12.
 - `php tests/run.php` — stopped after **454 passes** (the reset-heavy groups make a full run take
@@ -9445,9 +9449,9 @@ QA pack (24 checks), the evidence index and the tag `p26h-release`.
 
 ### Deviations and open items
 
-- **The browser checks are not executed.** QA26-21…23 need a running app and a browser; the automated
-  pass covers the copy strings and records the screens as **manual** in the pack and the evidence
-  index. The sign-off row is left unticked for the lead.
+- **The browser checks were closed by the manual pass.** QA26-21…23 and the runbook read (QA26-24)
+  were executed in `run-20261203-qa26/` on `ecowealth_sneat_qa26`; the pack still marks the screen
+  checks **manual**, and the sign-off row was countersigned on 2026-12-03.
 - **The full suite was not run to completion.** It was stopped at 454 passes because the reset-heavy
   groups take hours; the affected groups were re-run directly (18 groups, one command each) and the
   only failures left are the pre-existing `P23D-T6` and the `P19A-T3`/`P20A-T3` migration-vs-install

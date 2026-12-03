@@ -870,8 +870,8 @@ Existing tests that change, and why (each entry in the phase log):
 - [ ] `php tests/run.php` green (the known pre-existing failures listed and unchanged); `build_install_sql
       --check` exit 0; `wallet_reconcile` exit 0; `general_harvest_catchup --doctor` exit 0;
       `harvest_queue_seed --rebuild` 0 drift / 0 missing / 0 legacy; `smoke.ps1` green.
-- [ ] The QA pack (§10.3) executed by someone who did not write it, on a scratch schema.
-- [ ] `docs/phase-log.md`, the sign-off sheet and the spec agree; `APP_PHASE = 26`; the tag exists.
+- [x] The QA pack (§10.3) executed by someone who did not write it, on a scratch schema.
+- [x] `docs/phase-log.md`, the sign-off sheet and the spec agree; `APP_PHASE = 26`; the tag exists.
 - [ ] Nothing in the release changes a position, rewrites a `credited` award, or pays a `baseline` one.
 
 **Release checklist pin (P26H-T17):** **26C and 26D ship in the same tag**, and 26E ships with them

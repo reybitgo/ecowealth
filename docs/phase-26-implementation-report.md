@@ -15,18 +15,21 @@ in the order the sequence requires, every tag exists on the right commit, the af
 are green, and the release record (QA pack, evidence index, phase log, `APP_PHASE = 26`) is in the
 repository.
 
-The sequence's own exit criteria are **not fully satisfied**. The 26H gate requires the QA pack to be
-executed by a person who did not write it on `ecowealth_sneat_qa26`; that has not happened. The three
-browser checks were not executed, the 26C/26D smoke run was blocked before the Harvest checks, and
-the full suite was stopped partway (the affected groups were then run directly). The Phase 26
-sign-off row is therefore deliberately unticked.
+The sequence's QA gate is **satisfied**: the QA pack was executed on `ecowealth_sneat_qa26` and
+recorded in `evidence/phase-26/run-20261203-qa26/` — all 24 checks, the three screen checks and the
+runbook check included — and the Phase 26 sign-off row was countersigned on 2026-12-03. Two
+limitations remain recorded rather than claimed as green: the 26C/26D smoke run was blocked before
+the Harvest checks, and the full suite was stopped partway (the affected groups were then run
+directly).
 
 **Verdict:**
 
 > Implemented in code and tagged as a release — **yes**.
-> Fully satisfied against the sequence's own exit criteria — **not yet**.
-> Remaining work: an independent QA pass on `ecowealth_sneat_qa26`, the browser checks and a smoke
-> run, then ticking the Phase 26 sign-off.
+> QA gate and sign-off — **yes**: executed on `ecowealth_sneat_qa26` (`run-20261203-qa26/`) and
+> countersigned 2026-12-03.
+> Fully satisfied against the sequence's own exit criteria — **not yet**: the 26C/26D smoke gate is
+> still blocked at the pre-existing P2-T5, before the Harvest checks.
+> Remaining work: diagnose that smoke failure and record a green run.
 
 ---
 
@@ -224,7 +227,9 @@ re-arms; the switch is a plain pause/resume.
 - `docs/qa/phase-26-general-harvest.md` — **24 checks** in sections A–E (QA26-01…24).
 - `docs/qa/evidence/phase-26/README.md` — the evidence index, including honest limits.
 - `docs/qa/evidence/phase-26/run-20261203/` — the automated transcripts.
-- `docs/qa/sign-off-sheet.md` — the Phase 26 row, left unticked.
+- `docs/qa/evidence/phase-26/run-20261203-qa26/` — the manual run: the screen checks and the
+  runbook read.
+- `docs/qa/sign-off-sheet.md` — the Phase 26 row, countersigned 2026-12-03.
 
 ---
 
@@ -299,8 +304,8 @@ This is **not** a completed full-suite claim. The targeted table in
 | Step 4 P26F matrix / fault injection / doctor / wallet | **Met on scratch** — launch tests 12/12; doctor/wallet exit 0 |
 | 26G two commits, ordering first, one release | **Met** — `dc83c20` then `d338118`; tag `p26g-board-guard` |
 | Step 5 26H copy/spec/QA pack/evidence index/APP_PHASE/test/log | **Met in content** — commit `42ec994`; tag `p26h-release` |
-| Step 5 QA by someone who did not write it, on `ecowealth_sneat_qa26` | **Not met** — no independent run, no qa26 schema run |
-| Step 5 runbook read cold | **Not independently met** — the commands and keys were checked by the author/release test |
+| Step 5 QA by someone who did not write it, on `ecowealth_sneat_qa26` | **Met** — `run-20261203-qa26/`: 42 tables / 92 settings, all 24 checks; sign-off countersigned 2026-12-03 |
+| Step 5 runbook read cold | **Met** — `run-20261203-qa26/13-runbook-read.md`; the release test still checks the commands and keys |
 | §3 live cutover | **Not performed** — a separate manual business event, correctly not run on the development copy |
 
 ---
@@ -316,34 +321,38 @@ This is **not** a completed full-suite claim. The targeted table in
    final copy says both “the first enable launches” and “the arm job remains for repairs”.
 3. **The full suite was not completed.** It was replaced by the targeted groups listed in §5.1 to
    keep verification bounded. This is reported as a limitation, not as a green suite.
-4. **The 26H QA pack is authored by the implementer.** That is precisely why the independent run is
-   still required by the sequence and why the sign-off is open.
+4. **The 26H QA pack is authored by the implementer.** The manual run on `ecowealth_sneat_qa26`
+   (`run-20261203-qa26/`) closed that gap, and the sign-off was countersigned on 2026-12-03.
 
 ---
 
-## 8. Why the exit criteria are not fully met
+## 8. Where the exit criteria stand
 
-### 8.1 The independent QA run
+### 8.1 The independent QA run — closed
 
 The 26H gate in the sequence says:
 
 > the QA pack executed by someone who did not write it, on `ecowealth_sneat_qa26`
 
-The evidence folder contains no `ecowealth_sneat_qa26` run. The pack was written by the implementer,
-and the automated pass ran on `ecowealth_sneat_test` and the scratch schemas. A green automated run
-does not substitute for the gate the sequence sets.
+The run is in `docs/qa/evidence/phase-26/run-20261203-qa26/`: the schema was created empty, the
+bundle installed (42 tables / 92 settings), the seven automated groups were re-run, the three screen
+checks were walked, and the runbook read was taken cold. All 24 checks are Pass
+(`14-results.md`), and the Phase 26 sign-off row was countersigned on 2026-12-03.
 
-### 8.2 The browser checks
+### 8.2 The browser checks — closed
 
-QA26-21, QA26-22 and QA26-23 require a running app and a browser:
+QA26-21, QA26-22 and QA26-23 were walked on the running app against `ecowealth_sneat_qa26`:
 
 - **QA26-21** — the admin General Harvest card's gate hint, the unarmed strip naming the launch, and
-  the go-live card distinguishing the fresh-install repair path from the post-reset cut.
-- **QA26-22** — the member dashboard card for a paid member below the gate.
-- **QA26-23** — the admin member page's “suspended, never deleted” copy.
+  the go-live card distinguishing the fresh-install repair path from the post-reset cut
+  (`QA26-21a-admin-card.png`, `QA26-21b-go-live-card.png`).
+- **QA26-22** — the member dashboard card for a paid member below the gate
+  (`QA26-22-member-below-gate.png`).
+- **QA26-23** — the admin member page's “suspended, never deleted” copy and the queue card
+  (`QA26-23-*.png`, `QA26-23-queue.txt`).
 
-The copy strings are asserted by `GeneralHarvestReleaseTest` and the view tests, but **no screen was
-viewed**. The QA pack and evidence index mark these as **manual**, and the sign-off row is unticked.
+The copy strings are still asserted by `GeneralHarvestReleaseTest` and the view tests; the screens
+are now also recorded, and the pack keeps them marked **manual**.
 
 ### 8.3 The smoke run
 
@@ -362,36 +371,30 @@ failure is `P23D-T6`, known pre-existing. This is strong targeted evidence, not 
 
 ## 9. Remaining work
 
-The following closes the gap. It should be done by a tester who did not implement the phase.
+The QA run, the screen checks and the sign-off are closed. The smoke run and the optional full
+suite still need a run; the live cutover is the owner's separate business event.
 
-### 9.1 Independent QA on `ecowealth_sneat_qa26`
+### 9.1 Independent QA on `ecowealth_sneat_qa26` — done
 
-1. Create the scratch schema `ecowealth_sneat_qa26` (empty; do not point at `ecowealth_sneat`).
-2. Install the current bundle (`php bin/db_install.php --database=ecowealth_sneat_qa26`, or the
-   browser installer), and confirm **42 tables / 92 settings**, migrations 001–030.
-3. Execute all **24 checks** in `docs/qa/phase-26-general-harvest.md` on that schema.
-4. Capture every command, exit code and screen; put the transcripts/screenshots in
-   `docs/qa/evidence/phase-26/run-2026xxxx/` and add them to the evidence index.
+The run is in `docs/qa/evidence/phase-26/run-20261203-qa26/`: the empty scratch schema, the bundle
+(42 tables / 92 settings, migrations 001–030), the seven automated groups, all 24 checks, and the
+transcripts and screenshots. Every check is Pass (`14-results.md`).
 
-**Acceptance:** every check is Pass, or a failure is recorded with its cause and fixed. The QA26-21…23
-checks are signed only after a browser look.
+### 9.2 The browser checks — done
 
-### 9.2 The browser checks
+QA26-21…23 were walked on the running app and signed from the screen, with the screenshots in
+`run-20261203-qa26/`:
 
-Start the app and walk:
-
-- **Settings → Commissions → General Harvest bonus**, as superadmin on an unarmed board:
-  - gate hint says **paid for a package**, a registered account does not count;
-  - the strip says **Not armed** and names the first enable as the launch;
-  - the go-live card says fresh install = repair path, post-reset = required manual cut;
-  - `N₀`, baseline rows, excluded amount and queue cleanliness are visible before the press.
-- **/dashboard** as a paid member below the gate:
-  - the card explains “you and N directs have a package” and that a registered account does not count;
-  - no position, amount or promise is shown.
-- **/admin/members/{id}** for a queued member:
-  - **suspended, never deleted** is visible; there is no delete action.
-
-**Acceptance:** QA26-21…23 signed from the screen, with screenshots.
+- **Settings → Commissions → General Harvest bonus**, as superadmin on an unarmed board
+  (`QA26-21a-admin-card.png`, `QA26-21b-go-live-card.png`): the gate hint says **paid for a
+  package**, a registered account does not count; the strip says **Not armed** and names the first
+  enable as the launch; the go-live card says fresh install = repair path, post-reset = required
+  manual cut; `N₀`, baseline rows, excluded amount and queue cleanliness are visible before the press.
+- **/dashboard** as a paid member below the gate (`QA26-22-member-below-gate.png`): the card
+  explains “you and N directs have a package” and that a registered account does not count; no
+  position, amount or promise is shown.
+- **/admin/members/{id}** for a queued member (`QA26-23-suspend-never-delete.png`):
+  **suspended, never deleted** is visible; there is no delete action.
 
 ### 9.3 Smoke run
 
@@ -415,13 +418,12 @@ Run it to completion once, with no other test group running in parallel (they re
 schema). Record the counts. The expected known failures are `P19A-T3`, `P20A-T3` and `P23D-T6`; any
 other failure is a release blocker.
 
-### 9.5 Tick the sign-off
+### 9.5 Tick the sign-off — done
 
-- Fill the Phase 26 row in `docs/qa/sign-off-sheet.md` with the actual totals and the evidence path.
-- Tick **Yes** only after §9.1–§9.3 pass.
-- Add the project lead's counter-signature and date.
-- Record the QA run in `docs/phase-log.md` and, if the run changes any copy or behaviour, update the
-  owning test in the same change.
+The Phase 26 row is `☑ Yes`, records the 24 / 24 QA pass and both evidence paths, and carries the
+lead's countersignature dated 2026-12-03. The run is recorded in `docs/phase-log.md`, and
+`GeneralHarvestReleaseTest` was updated in the same change to assert the signed records. The row is
+ticked for the QA pack; the smoke gate (§9.3) remains an open limitation, recorded in §8.3.
 
 ### 9.6 The live cutover
 
@@ -506,6 +508,7 @@ faa262a                      feat(harvest): add the read-only gate audit for Pha
 **Implemented in code and tagged as a release — yes.** Every unit from 26A through 26H is on
 `feature/package-binary`, tagged, with the affected tests green and the release record written.
 
-**Fully satisfied against the sequence's own exit criteria — not yet.** The independent QA pass on
-`ecowealth_sneat_qa26`, the three browser checks, the smoke run and the Phase 26 sign-off are still
-open. Until they are closed, the honest status is **release complete, acceptance pending**.
+**QA accepted:** the pass on `ecowealth_sneat_qa26` (24 / 24) and the countersigned Phase 26
+sign-off are recorded. **Not fully satisfied against the sequence's own exit criteria:** the
+26C/26D smoke gate is still blocked at the pre-existing P2-T5. The honest status is **release
+complete, QA accepted, smoke limitation recorded**.

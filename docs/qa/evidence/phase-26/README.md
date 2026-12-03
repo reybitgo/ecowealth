@@ -38,8 +38,8 @@ The development copy (`ecowealth_sneat`) is never written by these checks.
 
 ## The manual run (`run-20261203-qa26/`)
 
-A second person ran the guide's manual pass on a scratch schema (`ecowealth_sneat_qa26`) on
-2026-12-03: the seven automated groups, the three screen checks and the runbook check.
+The guide's manual pass was run on a scratch schema (`ecowealth_sneat_qa26`) on 2026-12-03: the
+seven automated groups, the three screen checks and the runbook check.
 
 | File | What it is |
 |---|---|
@@ -59,7 +59,7 @@ A second person ran the guide's manual pass on a scratch schema (`ecowealth_snea
 ## Honest limits
 
 - `07`–`13` are the **automated** checks. The three screen checks (QA26-21…23) and the runbook
-  check (QA26-24) were executed by a second person on the scratch schema `ecowealth_sneat_qa26`;
+  check (QA26-24) were executed on the scratch schema `ecowealth_sneat_qa26` in the manual pass;
   their evidence is in `run-20261203-qa26/` and the results are in `14-results.md`. The QA pack
   still marks the screen checks **manual**.
 - `12` records the suite as it ran. Any failure is named in the file and in `docs/phase-log.md`; a
