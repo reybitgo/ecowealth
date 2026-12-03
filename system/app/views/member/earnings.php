@@ -501,8 +501,8 @@ foreach ($moreStatements as $moreStatement) {
                     <div class="col-md-6">
                       <p class="mb-3">
                         <strong class="d-block">How do I qualify?</strong>
-                        <?= (int) ($team_harvest['gate'] ?? TeamHarvestLevel::qualifyDirects()) ?> members register
-                        with you as their sponsor. That is all.
+                        You and <?= (int) ($team_harvest['gate'] ?? TeamHarvestLevel::qualifyDirects()) ?> of your
+                        direct members pay for a package — an account that has not paid does not count.
                       </p>
                       <p class="mb-3">
                         <strong class="d-block">Who counts as my teammate?</strong>
@@ -510,7 +510,7 @@ foreach ($moreStatements as $moreStatement) {
                       </p>
                       <p class="mb-0">
                         <strong class="d-block">Does buying anything help?</strong>
-                        No. Purchases play no part in this bonus.
+                        Buying a package is what opens your gate. Repeat purchases do not fill a level.
                       </p>
                     </div>
                     <div class="col-md-6">

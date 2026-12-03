@@ -101,9 +101,20 @@ final class TeamHarvestService
     /**
      * The purchases footnote, said once on the matrix card and nowhere
      * else (20F Rule 6, Appendix C.3). It is the question every member
-     * asks first, so it is answered plainly and not repeated.
+     * asks first, so it is answered plainly and not repeated. 27B
+     * (D-27-1 = A) states both halves: the package is the entry gate, and
+     * once the member has qualified a purchase fills no slot.
      */
-    public const PURCHASES_COPY = 'This bonus does not depend on any purchase — yours or your teammates\'.';
+    public const PURCHASES_COPY = 'The package is the entry gate. Once you qualify, no purchase — '
+        . 'yours or your teammates\' — fills a slot.';
+
+    /**
+     * The editable-ladder footnote (D-27-2 = A, signed 27A): a change to
+     * the ten amounts affects levels not yet awarded, and an award keeps
+     * the amount it was paid at.
+     */
+    public const LADDER_COPY = 'The ten amounts can change while the bonus is running. '
+        . 'A change affects levels not yet awarded; an award keeps the amount it was paid at.';
 
     /**
      * The all-or-nothing sentence (20F Rule 5, §12.5 Rule 4): a progress

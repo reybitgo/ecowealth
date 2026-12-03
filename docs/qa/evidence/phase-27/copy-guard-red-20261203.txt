@@ -1,0 +1,29 @@
+Phase 27 · 27B — the copy guard, run RED on the 26H tree · 2026-12-03
+
+Tree: `1952fa8
+` (branch `p27b-guard-red`), before any 27B copy change.
+Command: `php tests/run.php TeamHarvestCopy` (run from `system/`).
+Exit: 1 — the guard fails on the tree it exists to fix.
+
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 26
+
+BinaryFoundationTest
+  (no cases)
+
+TeamHarvestCopyTest
+  [31mFAIL[0m  P27B-T13 no Team surface says a registration opens the gate
+          app/views/member/earnings.php still says "purchases play no part"
+  [31mFAIL[0m  P27B-T13 the constants keep the exclusions, both halves of the footnote and the ladder rule
+          did not expect to find "does not depend on any purchase"
+  [32mPASS[0m  P27B-T13 the labels, the range and the value are unchanged
+  [31mFAIL[0m  P27B-T13 the FAQ and the screens name the paid package and the approval
+          P27B-T16: the FAQ says a direct member pays — expected to find "pay for a package"
+
+----------------------------------------------------------------
+Cases: 4   Passed: 1   Failed: 3
+
+Failed cases:
+  - P27B-T13 no Team surface says a registration opens the gate
+  - P27B-T13 the constants keep the exclusions, both halves of the footnote and the ladder rule
+  - P27B-T13 the FAQ and the screens name the paid package and the approval
