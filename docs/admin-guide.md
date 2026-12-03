@@ -890,8 +890,10 @@ go-live (badged **Before go-live** and with no wallet link), the next level with
 it will pay, the ten-level list with each level's state, and every award row the ledger holds for them.
 
 For a member who has not qualified it says **Not qualified: n of 3 direct active buyers** — `n` counts
-the directs with a paid package — and shows no matrix and no award table — the gate is the answer, not an
-empty board.
+the directs with a paid package — and shows no matrix and no award table: the gate is the answer, not an
+empty board. The tile beside it counts something different on purpose: **Direct members** shows how many
+directs the member holds and how many of those have paid (`2 · 1 paid`), so the two numbers are never read
+as two answers to the same question.
 
 The panel reads `TeamHarvestService::statusFor()`, the same read the member's own earnings tab uses
 (20F), so the back office and the member can never be promised different numbers.

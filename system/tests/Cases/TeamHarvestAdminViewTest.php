@@ -827,15 +827,20 @@ return [
 
         $sponsor = $account('p20e_t10_sponsor');
         $account('p20e_t10_d1', $sponsor);
-        $account('p20e_t10_d2', $sponsor);
+
+        /* One direct registered but never paid: it counts as a direct member
+         * and not toward the gate. The card must say both numbers, each with
+         * its own population, and never the same denominator twice. */
+        $account('p20e_t10_d2', $sponsor, 'member', '', 'active', 1, false);
 
         $panel = $memberPanel($sponsor);
         $html  = $panel['panel'];
 
         assert_contains('Not qualified', $html);
-        assert_contains('Not qualified: 2 of 3 direct active buyers.', $html);
+        assert_contains('Not qualified: 1 of 3 direct active buyers.', $html);
         assert_contains('Direct members', $html);
-        assert_contains('of 3', $html);
+        assert_contains('2 <span class="small fw-normal">· 1 paid</span>', $html, 'the tile counts accounts and names the paid ones');
+        assert_not_contains('2 <span class="small fw-normal">of 3</span>', $html, 'the tile does not repeat the gate denominator');
 
         /* No matrix and no awards table for a member with no position. */
         assert_not_contains('Teammates at award', $html);

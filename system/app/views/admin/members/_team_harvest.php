@@ -16,7 +16,9 @@ declare(strict_types=1);
  * nothing was credited (D-07).
  *
  * A member who has not qualified gets the gate, not an empty matrix: the
- * panel says how many directs they hold and how many are needed, and it
+ * panel says how many directs they hold, how many of those have paid and
+ * how many the gate needs — each number with its own population, so the
+ * tile and the sentence can never look like two answers to one question — and it
  * renders no award table.
  *
  * @var array<string, mixed>       $member
@@ -116,7 +118,7 @@ $statusTones = [
                         <div class="col-6 col-xl-3">
                           <div class="status-tile">
                             <div class="status-tile-label">Direct members</div>
-                            <div class="status-tile-value"><?= $directs ?> <span class="small fw-normal">of <?= $gate ?></span></div>
+                            <div class="status-tile-value"><?= $directs ?> <span class="small fw-normal">· <?= $paidDirects ?> paid</span></div>
                           </div>
                         </div>
                         <div class="col-6 col-xl-3">

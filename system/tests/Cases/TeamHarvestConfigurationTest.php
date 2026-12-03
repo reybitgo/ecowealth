@@ -263,7 +263,7 @@ return [
         assert_contains('data-team-harvest-state="unseeded"', $html);
         assert_contains('Not seeded', $html);
         assert_contains('bin/harvest_queue_seed.php', $html, 'the next action is the seed job');
-        assert_contains('nothing can pay until the queue exists', $html);
+        assert_contains('Nothing can pay until the queue exists', $html);
 
         /* The full-ladder total and the per-member maximum in one sentence. */
         assert_contains('₱5,095,000.00', $html);
@@ -771,15 +771,14 @@ return [
     },
 
     'P20B-T20 the phase adds no schema: 42 tables, 89 seed settings, ten ladder rows' => function (): void {
-        /* 20B is configuration only: the schema is exactly 20A's, and the
-         * release phase (23G) is the one that moves APP_PHASE — this guard
-         * follows the constant so it still proves the schema, not the badge.
-         * Phase 21A, 22A and 23A later added settings, so the guard
-         * follows the schema it lives in (42 / 89 / 10). */
+        /* 20B is configuration only: the schema is exactly 20A's. The phase
+         * badge is not this case's: HardeningTest and the four release guards
+         * own it, and a literal here went stale at 24, 26 and 27 (27D).
+         * Phase 21A, 22A and 23A later added settings, so the guard follows
+         * the schema it lives in (42 / 89 / 10). */
         assert_same(42, count(test_table_list(test_pdo(['db' => DB_NAME]))));
         assert_same(89, (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn());
         assert_same(10, (int) db()->query('SELECT COUNT(*) FROM team_harvest_levels')->fetchColumn());
-        assert_same(23, APP_PHASE, '23G owns the release badge');
 
         /* install.sql is untouched by this phase and still matches its
          * sources; the bundle's own count is 42 / 89 / 10. */
