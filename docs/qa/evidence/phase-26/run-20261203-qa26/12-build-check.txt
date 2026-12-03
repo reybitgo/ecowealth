@@ -1,0 +1,6 @@
+# QA26-24 step 1 — the committed bundle is current
+# 2026-12-03 12:29
+# 8.3.16
+# commit 4aa828f
+$ php bin/build_install_sql.php --check
+EXIT:0

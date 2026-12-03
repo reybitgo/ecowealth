@@ -1,11 +1,10 @@
 # Phase 26 — Part 5 screen-check results
 
 **Date:** 2026-12-03 · **Schema:** `ecowealth_sneat_qa26` · **Build:** `3d78796` + the QA26-21 fix
-(`074595e`) + the demo-activation fixture fix described below
-**Scope:** Part 4 (point the browser at the scratch schema), Part 5 (the three screen checks) and
-Part 6 (the seven automated groups) of
+(`074595e`) + the demo-activation fixture fix described below (Part 7 ran at `4aa828f`)
+**Scope:** Part 4 (point the browser at the scratch schema), Part 5 (the three screen checks),
+Part 6 (the seven automated groups) and Part 7 (the runbook check, QA26-24) of
 [`docs/qa/phase-26-manual-qa-beginner.md`](../../../phase-26-manual-qa-beginner.md).
-Part 7 (the runbook check) was **not run** in this session.
 
 ## Part 4 — the browser read qa26
 
@@ -20,6 +19,7 @@ The app was reading `ecowealth_sneat_qa26`, not the development copy.
 | QA26-21 | **Pass** | `QA26-21a-admin-card.png`, `QA26-21b-go-live-card.png`, `phase5-qa21-recheck.json` | the first pass found two defects (below); both were fixed and the check re-run on the same qa26 board |
 | QA26-22 | **Pass** | `QA26-22-member-below-gate.png` | badge, both sentences, helper; no position, peso amount or date |
 | QA26-23 | **Pass** | `QA26-23-queue.png`, `QA26-23-queue.txt`, `QA26-23-member-list.png`, `QA26-23-suspend-never-delete.png` | the first pass was Blocked by an unseeded queue and an incomplete demo fixture; both were fixed and the full reset → seed → activate → check sequence re-run |
+| QA26-24 | **Pass** | `12-build-check.txt`, `13-runbook-read.md` | `build_install_sql --check` exit 0; the five named scripts exist; every command, path, table, column and refusal reason in the launch section is present; the cold read found no free-registration claim |
 
 ## Part 6 — the seven automated groups
 
@@ -123,6 +123,23 @@ Screen checks on maria's page (`/admin/members/24` in this run):
   `button` and `role="menuitem"` controls returned none).
 - She was **not** suspended.
 
+## Part 7 — the runbook check (QA26-24)
+
+Run on 2026-12-03 against the same build (`4aa828f`), after the seven groups.
+
+1. `php bin/build_install_sql.php --check` printed nothing and exited `0` — the committed bundle
+   matches its sources (`12-build-check.txt`).
+2. All five scripts the guide names exist: `general_harvest_launch.php`,
+   `general_harvest_catchup.php`, `harvest_queue_seed.php`, `wallet_reconcile.php`,
+   `general_harvest_arm.php`.
+3. `docs/runbook.md` → **The launch (Phase 26F) — the go-live order** was read once cold. Every
+   command and flag it names exists, and so do the settings anchor, the go-live card, the two
+   tables and every column in its proof and rollback SQL, and all eight refusal reasons. No page or
+   job says a free registration queues someone — line 142 says the opposite, and the surrounding
+   mentions of registration describe the old `--legacy` rule as a defect to report.
+
+Nothing in the section failed to match the build. The notes are in `13-runbook-read.md`.
+
 ## Housekeeping
 
 - `system/app/config.local.php` was backed up, given the temporary
@@ -151,8 +168,9 @@ DbResetTest               29 / 29
 ## Summary
 
 ```text
-Schema: ecowealth_sneat_qa26        Build: 3d78796 + the QA26-21 and demo-activation fixes
+Schema: ecowealth_sneat_qa26        Build: 4aa828f (incl. the QA26-21 and demo-activation fixes)
 Screen checks:  QA26-21 Pass   QA26-22 Pass   QA26-23 Pass
-Totals (of the 3 screen checks): 3 passed · 0 failed · 0 blocked
+Runbook check:  QA26-24 Pass
+Totals (of the 4 manual checks): 4 passed · 0 failed · 0 blocked
 Automated groups: Gate 8/8 · Trigger 7/7 · Seed 6/6 · Launch 12/12 · Guard 2/2 · Queue 32/32 · Release 4/4 (71/71, 0 failed)
 ```
