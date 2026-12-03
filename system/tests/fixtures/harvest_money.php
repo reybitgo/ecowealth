@@ -139,6 +139,9 @@ return [
      * transaction, so the next case sees the demo tree again.
      */
     'clean' => static function () use ($reference): void {
+        /* DOC-01 (26G): the queue's FK is ON DELETE RESTRICT, so the queue
+         * rows go before the members. Every case starts from an empty tree. */
+        db()->exec('DELETE FROM harvest_queue');
         db()->exec("DELETE FROM users WHERE role = 'member'");
 
         foreach ([

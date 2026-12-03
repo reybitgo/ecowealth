@@ -332,7 +332,12 @@ final class DatabaseResetService
              * award is a structural event. The queue and the awards both
              * reference `users`, so they are emptied here, before the
              * members group. `team_harvest_levels` is catalogue and keeps
-             * its ten rows (20A Rule 8). */
+             * its ten rows (20A Rule 8).
+             *
+             * DOC-01 (26G): `harvest_queue.fk_hq_user` is ON DELETE RESTRICT,
+             * so the members delete below is REFUSED unless this group has
+             * emptied the queue first. The order is the guard; never move
+             * this group after `members`. */
             'key'   => 'harvest',
             'label' => 'Team Harvest queue positions and level awards',
             'sql'   => [
