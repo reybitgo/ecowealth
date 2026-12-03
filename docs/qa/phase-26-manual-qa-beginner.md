@@ -527,7 +527,7 @@ If `Failed` is not `0`, or the exit code is not `0`:
 
 4. Save your notes as `13-runbook-read.md`.
 
-| QA26-24 | ☐ Pass ☐ Fail ☐ Blocked |
+| QA26-24 | ☑ Pass ☐ Fail ☐ Blocked |
 |---|---|
 
 ---
