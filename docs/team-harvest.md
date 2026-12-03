@@ -6,11 +6,14 @@ seed and **one** activation event; this document covers the Team side.
 **Status:** **as-built record** (26H, 2026-12-03). The launch in §5.1 is what ships: the installer
 seeds and arms a fresh board, and the first General Harvest enable launches an unarmed one (D-26-2 =
 C). §5.2 is the repair and CLI path. The trigger is activation approval (26C), a registration writes
-nothing (26D), and a queued member is suspended, never deleted (26G).
+nothing (26D), and a queued member is suspended, never deleted (26G). §10 is the finished state;
+its §10.1 lists the member-copy defects that remain open.
 **Audience:** owner/operator, admin, QA.
 **Related:** `docs/general-harvest.md` (the shared gate and the General board),
-`docs/harvest-go-live-analysis.md` (decisions and gap analysis), `docs/qa/phase-20-team-harvest.md`
-(the QA contract), `docs/qa/phase-24-document-issues.md` (DOC-01, DOC-14).
+`docs/phase-26-general-harvest-launch.md` (the go-live plan that shipped the shared trigger, gate and
+seed), `docs/harvest-go-live-analysis.md` (decisions and gap analysis),
+`docs/qa/phase-20-team-harvest.md` (the QA contract), `docs/qa/phase-24-document-issues.md` (DOC-01,
+DOC-14).
 
 ---
 
@@ -164,9 +167,12 @@ package, but what was already paid stays.
 the matrix: it does not depend on any purchase — yours or your teammates'. The package is the entry
 ticket; repeat purchases fill nothing.
 
-**Copy caveat:** that sentence is true of the matrix after qualification, but not of the gate — the
-member's package and the three directs' packages are purchases. Reword the card to something like
-"once you qualify, repeat purchases do not fill your matrix" so it does not contradict §2.
+**Copy defect (open):** `PURCHASES_COPY` reads "This bonus does not depend on any purchase — yours
+or your teammates'." It is true of the matrix after qualification, but not of the gate — the member's
+package and the directs' packages are purchases, and the package is required to enter at all. The
+sentence is still shipped: it is a member-copy fix, not an engine change, and it is listed in §10.1.
+The card should say what is actually true — once you qualify, repeat purchases do not fill your
+matrix.
 
 ---
 
@@ -184,9 +190,11 @@ The three directs are **immediate directs**, not the whole downline. They do not
 qualified themselves; they only have to be active buyers. The member's own purchase does not count as
 one of the three. Staff and admin accounts never count and are never queued.
 
-Team has **no separate gate**. The current `team_harvest_qualify_directs` setting is the legacy
-direct-count gate; the target is the shared paid gate above. Do not run one gate for Team and another
-for General.
+Team has **no separate gate**. `team_harvest_qualify_directs` (1–10, default 3) is the **count** in
+that shared gate — how many direct active buyers a member needs — read once by
+`HarvestQueue::gateCount()`. It is not a second rule: the live trigger, the seed and the rebuild all
+call `qualifies()` and `qualificationInstant()`. Do not run one gate for Team and another for
+General.
 
 ### 3.2 When the gate is checked
 
@@ -414,14 +422,17 @@ and evaluate exactly those ancestors.** Everything else is a read.
 ### 5.1 The launch (as built)
 
 1. **Install or upgrade.** Migration 024 creates `harvest_queue`, `team_harvest_levels`,
-   `team_harvest_awards` and the four settings. The stream ships off.
+   `team_harvest_awards` and the four settings. Migrations 029–030 add the `activation` source and the
+   `ON DELETE RESTRICT` member FK. The stream ships off.
 2. **Configure the ladder and depth** (the reference ladder is preloaded). The ten amounts may not
    total more than ₱25,000,000; an enabled stream cannot hold an all-zero ladder.
 3. **Launch the shared queue.** A fresh install runs the launch itself: the installer seeds and arms
    the General board at `N₀ = 0`, stream off. On an existing database the first General Harvest enable
    launches (seed → arm → enable in one transaction); the manual seed is the repair path.
-4. **Enable the Team stream** when ready. Team has no arm; the seed is the cut. Enable it after the
-   shared queue is seeded and the General board is armed, so both cuts align.
+4. **Enable the Team stream** when ready. Team has no arm; the seed is the cut. On a fresh install
+   the queue is already seeded; on an existing database it is seeded by the first General enable or
+   by the manual seed above. Enable Team after the queue is seeded, so every member's `baseline_n`
+   is the seed's and not a later date.
 5. **Run the catch-up** to record the baseline rows and pay the post-baseline backlog.
 6. **Verify:** the catch-up doctor and the wallet reconcile.
 
@@ -463,7 +474,8 @@ the new paid gate, a reset and a fresh seed are required; do not try to patch th
 ### 5.3 Preconditions
 
 - the queue is **seeded** (`team_harvest_ledger_since` non-empty);
-- the gate is the shared paid gate (current code: `team_harvest_qualify_directs`, default 3);
+- the gate is the shared paid gate (`team_harvest_qualify_directs`, default 3, read through
+  `HarvestQueue::gateCount()`);
 - the ladder is valid (ten rows, non-negative, total within the ceiling);
 - the queue is clean (no missing qualified members, no baseline violations);
 - the stream is off while seeding; enable it only after the seed is verified.
@@ -496,7 +508,8 @@ The Team Harvest card shows:
   - `Before go-live` — a baseline award exists; never paid;
   - `Complete — payment pending` — the block is full above the baseline but no award has been
     written (the stream is off, or the catch-up has not run);
-  - `Complete — beyond the configured depth`;
+  - `Complete — not paying at this depth` (the admin view says "Complete — beyond the configured
+    depth" for the same state);
   - `Complete — no amount configured`;
   - `In progress`;
 - the next level, how many teammates remain, and the amount it will pay;
@@ -557,7 +570,9 @@ a gap blocks `board_vs_closed_form`. Treat any gap as a defect for both streams.
 
 **Never delete a qualified member; suspend them.** Deleting a queue row removes a position, breaks
 the ancestor counters and the baseline guarantees, and can break General's board. Suspension removes
-access, not the purchase, the position or the awards.
+access, not the purchase, the position or the awards. Since 26G the database enforces it:
+`harvest_queue.fk_hq_user` is `ON DELETE RESTRICT` (migration `030`), so a queued member's `DELETE`
+is refused (MySQL 1451), and the reset clears `harvest_queue` before `users`.
 
 ### 7.4 Depth and ladder edits
 
@@ -712,31 +727,53 @@ not paid ones. The two counts are deliberately different.
 
 ---
 
-## 10. Current code vs the target design
+## 10. The as-built record
 
-The counter, the matrix, the awards, the wallet credit, the catch-up, the doctor and the reconcile are
-already built. The go-live changes are about **when** a member enters and **how** the cut is made.
+The counter, the matrix, the awards, the wallet credit, the catch-up, the doctor and the reconcile
+were built in Phase 20. The go-live work (26B–26H) changed **when** a member enters, **how** the cut
+is made and **how** a position is protected; this table is the finished state, not a target.
 
-| Area | Current code | Target (this document) |
+| Area | As built (26B–26H) |
+|---|---|
+| Trigger | a successful **first activation approval** (`ActivationService::complete()` → `TeamHarvestService::onActivated()`); a registration and an upgrade are not events (26C/26D) |
+| Gate | active buyer + `team_harvest_qualify_directs` (1–10, default 3) direct active buyers; staff and free or pending accounts never count (`HarvestQueue::qualifies()`, 26B/26C) |
+| `qualified_at` | the later of the member's first approved purchase and the gate-th direct active buyer's first approved purchase (`qualificationInstant()`, 26B/26C) |
+| Who qualifies | the buyer and/or the buyer's sponsor, **ancestor first** on a tie (26C) |
+| Ordering | qualification order, append-only; positions never renumber |
+| Queue | one row per member (`uq_queue_user`); shared with General |
+| Seed / launch | 26F: the installer seeds and arms a fresh General board at `N₀ = 0` with both streams off; an unarmed board is launched by its first General enable (seed → arm → enable, one transaction). Team has no arm: its cut is the per-row `baseline_n` written at seed. The manual seed is the repair path |
+| Baseline rows | written lazily by the award engine on the first evaluation; run the catch-up after enabling |
+| Board / `settled_n` | none for Team; the open liability is derived |
+| Ladder | editable while enabled; no freeze. A change affects levels not yet awarded; recorded awards keep their amount |
+| Deletion | `harvest_queue.fk_hq_user` is `ON DELETE RESTRICT` (26G, migration `030`); a queued member is suspended, never deleted |
+| Admin settings copy | the gate hint reads "…at least this many of their direct members have paid for a package — a registered account does not count" |
+| Existing queue | an old-rule queue is reported by `--legacy` / `legacy_gate` and must be reset and reseeded; it is not patchable |
+| Member copy | **open defect**: `PURCHASES_COPY`, the earnings FAQ, the progress card's gate sentences and the admin report still describe the registration rule (§10.1) |
+| Counter / matrix / awards / catch-up / doctor / reconcile | built in Phase 20; unchanged by 26B–26H |
+
+The trigger, the gate and the seed shipped in Phases 26C–26E (2026-12-02), the launch in 26F, the
+deletion guard in 26G and the release in 26H. There is no remaining registration-based queue path: a
+registration writes no queue row and settles nothing. An installation that still holds a queue built
+by the old rule must be reset and reseeded — `php bin/harvest_queue_seed.php --legacy` names every
+such row, and the General Harvest arm refuses the queue rather than freezing it. Do not rewrite a
+`registration` row by hand.
+
+### 10.1 The open member-copy defect
+
+The engine is as-built; the member-facing copy still describes the registration gate. These are copy
+defects, not engine behaviour, and they are what the Team stream still needs its own copy pass for:
+
+| Where | Says | Should say |
 |---|---|---|
-| Trigger | **shipped in 26C**: successful activation approval (`ActivationService::complete`); the registration hook is removed in 26D | successful activation approval (`ActivationService::complete`) |
-| Gate | **shipped in 26B/26C**: active buyer + 3 direct active buyers (`HarvestQueue::qualifies`) | the shared gate: active buyer + 3 direct active buyers |
-| `qualified_at` | **shipped in 26B/26C**: the later first approved purchase (`qualificationInstant`) | the last required activation timestamp |
-| Who qualifies | **shipped in 26C**: the buyer and/or the sponsor, ancestor first (`TeamHarvestService::onActivated`) | the buyer and/or the sponsor, ancestor first |
-| Queue | one row per member, append-only | unchanged; shared with General |
-| Seed | manual `harvest_queue_seed.php`; per-row `baseline_n` | automated at install/upgrade, stream off; manual override retained |
-| Arm / freeze | none for Team | none; the seed is the cut. General's arm remains separate |
-| Baseline rows | written lazily by the award engine on evaluation | unchanged; run the catch-up after enabling |
-| Board / `settled_n` | none; derived open liability | unchanged |
-| Ladder | editable while enabled; no freeze | unchanged unless a freeze is explicitly added |
-| Settings copy | "direct member accounts have registered" | "direct active buyers" |
-| Existing queue | built under the old gate | reset and reseed; not patchable |
-| Counter / awards / catch-up / reconcile | built | unchanged |
+| `TeamHarvestService::PURCHASES_COPY` | "This bonus does not depend on any purchase — yours or your teammates'." | true of the matrix after qualification; the package is the entry gate |
+| `earnings.php` FAQ | "N members register with you as their sponsor. That is all." | N direct members **pay for a package**; registering does not count |
+| `earnings.php` FAQ | "Does buying anything help? — No. Purchases play no part in this bonus." | buying is what opens the gate; repeat purchases do not fill the matrix |
+| `_team_progress.php` (not queued) | "You are not qualified yet: X of Y direct members." · "When your Nth direct member registers, you enter the queue" | X of Y direct **active buyers**; the Nth direct's **package approval** is the event |
+| `_team_progress.php` (queued) | "you qualified … when you registered your Nth direct member" | when that direct's activation was approved |
+| `admin/reports/_team_harvest.php` | "the first member to reach N direct members takes position #1" | N **direct active buyers** |
 
-The trigger, the gate and the seed shipped in Phases 26C–26E on 2026-12-02. An installation that
-still holds a queue built by the old registration rule must be reset and reseeded — `php
-bin/harvest_queue_seed.php --legacy` names every such row, and the General Harvest arm refuses the
-queue rather than freezing it. Do not rewrite a `registration` row by hand.
+Everything else in this document is the shipped behaviour. Until the copy is fixed, the member card
+contradicts §3.1 while the engine applies §3.1.
 
 ---
 
