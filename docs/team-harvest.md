@@ -3,9 +3,10 @@
 **Scope:** Team Harvest only. General Harvest is separate and is described in
 `docs/general-harvest.md`. Both streams share **one** qualified-member queue (`harvest_queue`), **one**
 seed and **one** activation event; this document covers the Team side.
-**Status:** this is the design and operating reference for the agreed business rules. The automated
-launch in §5.1 is the recommended target, not yet committed; §5.2 is what exists today. §10 lists
-what the current code already does and what still has to change.
+**Status:** **as-built record** (26H, 2026-12-03). The launch in §5.1 is what ships: the installer
+seeds and arms a fresh board, and the first General Harvest enable launches an unarmed one (D-26-2 =
+C). §5.2 is the repair and CLI path. The trigger is activation approval (26C), a registration writes
+nothing (26D), and a queued member is suspended, never deleted (26G).
 **Audience:** owner/operator, admin, QA.
 **Related:** `docs/general-harvest.md` (the shared gate and the General board),
 `docs/harvest-go-live-analysis.md` (decisions and gap analysis), `docs/qa/phase-20-team-harvest.md`
@@ -225,9 +226,9 @@ Ordering is **qualification order, append-only**:
 `position = harvest_queue.id` (1-based). Team compares positions; it does not need a separate
 `seq = id − 1`.
 
-The current code uses the gate-th direct's `created_at`; the target uses activation timestamps. Until
-the Hook moves to activation, a member who paid late but registered early can be ordered as if they
-qualified earlier.
+The live path and the seed both use the **activation** timestamps (26C/26E): the later of the member's
+first approved purchase and the gate-th direct active buyer's first approved purchase. A member who
+paid late but registered early is ordered by the payment, not the registration.
 
 ### 3.4 The teammate counter
 
@@ -410,21 +411,21 @@ and evaluate exactly those ancestors.** Everything else is a read.
 
 ## 5. Setup: from zero to live
 
-### 5.1 Target flow (automated launch)
+### 5.1 The launch (as built)
 
 1. **Install or upgrade.** Migration 024 creates `harvest_queue`, `team_harvest_levels`,
-   `team_harvest_awards` and the four settings; the queue is unseeded and the stream is off.
+   `team_harvest_awards` and the four settings. The stream ships off.
 2. **Configure the ladder and depth** (the reference ladder is preloaded). The ten amounts may not
    total more than ₱25,000,000; an enabled stream cannot hold an all-zero ladder.
-3. **Seed the shared queue.** On a fresh install this is automatic at install/upgrade: no rows, no
-   baseline, marker set. On an existing database it is the go-live event: every qualified member is
-   inserted, each new row gets `baseline_n = teammates`, and the marker records the instant.
-4. **Enable the Team stream** when ready. Team has no arm; the seed is the cut. If General is also
-   launching, arm it at the same time so both cuts align.
+3. **Launch the shared queue.** A fresh install runs the launch itself: the installer seeds and arms
+   the General board at `N₀ = 0`, stream off. On an existing database the first General Harvest enable
+   launches (seed → arm → enable in one transaction); the manual seed is the repair path.
+4. **Enable the Team stream** when ready. Team has no arm; the seed is the cut. Enable it after the
+   shared queue is seeded and the General board is armed, so both cuts align.
 5. **Run the catch-up** to record the baseline rows and pay the post-baseline backlog.
 6. **Verify:** the catch-up doctor and the wallet reconcile.
 
-### 5.2 Current manual path (until auto-launch ships)
+### 5.2 The manual path (repair and CLI)
 
 ```bash
 # 1. Seed the shared queue (writes baseline_n and the marker; refuses a non-empty queue

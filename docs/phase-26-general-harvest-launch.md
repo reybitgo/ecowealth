@@ -1,6 +1,6 @@
 # EcoWealth — Phase 26 implementation plan: the General Harvest gate, the activation trigger and the launch
 
-**Status:** plan — **26A signed 2026-12-02** (D-26-1 = A, D-26-2 = C; §18). **26B complete** (the predicate and the audit CLI, inert; tag `p26b-predicate`). **26C–26E complete** (the cutover release: activation trigger, registration unhook, seed/rebuild over the predicate and the legacy gate; tags `p26c-trigger`, `p26d-unhook`, `p26e-seed`). **26F complete** (the launch: install arms a fresh board at `N₀ = 0` off, the first enable arms an unarmed board seed → arm → switch in one transaction, and `bin/general_harvest_launch.php`; tag `p26f-launch`). 26G–26H are not started.
+**Status:** plan — **26A signed 2026-12-02** (D-26-1 = A, D-26-2 = C; §18). **26B complete** (the predicate and the audit CLI, inert; tag `p26b-predicate`). **26C–26E complete** (the cutover release: activation trigger, registration unhook, seed/rebuild over the predicate and the legacy gate; tags `p26c-trigger`, `p26d-unhook`, `p26e-seed`). **26F complete** (the launch: install arms a fresh board at `N₀ = 0` off, the first enable arms an unarmed board seed → arm → switch in one transaction, and `bin/general_harvest_launch.php`; tag `p26f-launch`). **26G complete** (DOC-01: migration `030` makes the queue's member FK `ON DELETE RESTRICT`; the reset and every cleanup delete the queue before the members, and a queued member is suspended, never deleted; tag `p26g-board-guard`). **26H complete** (the release: copy, as-built docs, QA pack, evidence, `APP_PHASE = 26`; tag `p26h-release`).
 The first release after 26A is R2 (26B, inert); the release order is
 [`phase-26-implementation-sequence.md`](phase-26-implementation-sequence.md).
 **Date:** 2026-12-02.
@@ -873,6 +873,11 @@ Existing tests that change, and why (each entry in the phase log):
 - [ ] The QA pack (§10.3) executed by someone who did not write it, on a scratch schema.
 - [ ] `docs/phase-log.md`, the sign-off sheet and the spec agree; `APP_PHASE = 26`; the tag exists.
 - [ ] Nothing in the release changes a position, rewrites a `credited` award, or pays a `baseline` one.
+
+**Release checklist pin (P26H-T17):** **26C and 26D ship in the same tag**, and 26E ships with them
+(sequence §1.4). A deploy that lands 26D without 26C leaves no path that ever writes a position; the
+26H release tag `p26h-release` therefore includes `p26c-trigger`, `p26d-unhook` and `p26e-seed` in its
+history, and the QA gate re-runs `GeneralHarvestTrigger` and `HarvestQueue` together before the tag.
 
 ---
 

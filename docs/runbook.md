@@ -325,6 +325,12 @@ so nothing is excluded and nothing is payable until someone enables it. A board 
 — an upgrade, a restore, a reset — is launched by its **first enable** (the superadmin switch, or the
 CLI below).
 
+**The three variants, and which one this build is.** Under **F-A** the first enable always performs
+the launch. Under **F-B** the installer performs it and the enable is a plain write. This build is
+**F-C** (D-26-2 = C), which does both: the installer arms a fresh board at `N₀ = 0` with the stream
+off, and the first enable arms only a board that is still unarmed (an upgrade, a restore, a reset).
+The refusals below are the same in all three, and the switch is always the last write.
+
 ```powershell
 cd C:\laragon\www\ecowealth\system
 
@@ -334,6 +340,10 @@ cd C:\laragon\www\ecowealth\system
 # 2. Configure the ladder. Settings -> Commissions -> General Harvest bonus:
 #    all TEN amounts and the payable depth, with the switch still off. The arm
 #    freezes the ten amounts (D-23), so price them now; a zero level is refused.
+
+# 2b. Read-only difference check: the members the paid gate would queue, and
+#     any row the old registration rule left behind. Exit 0 clean, 1 to review.
+php bin\harvest_gate_audit.php
 
 # 3. The decision surface. This writes nothing and prints N0, the row count,
 #    the excluded amount and the first positions, level by level. The superadmin

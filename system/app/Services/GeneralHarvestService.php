@@ -1204,7 +1204,9 @@ final class GeneralHarvestService
         /* baseline_n ≤ settled_n ≤ N */
         if ($baselineN !== null && ($settledN < $baselineN || $settledN > $queueN)) {
             $fail('board_bounds', sprintf(
-                'board bounds broken: baseline_n = %d, settled_n = %d, N = %d',
+                'board bounds broken: baseline_n = %d, settled_n = %d, N = %d — a queued position was removed outside the engine; '
+                    . 'fk_hq_user (ON DELETE RESTRICT, migration 030) must refuse a member delete while a position exists (DOC-01). '
+                    . 'Restore the queue from the backup; never renumber a position',
                 $baselineN,
                 $settledN,
                 $queueN

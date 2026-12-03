@@ -1,7 +1,8 @@
 # EcoWealth — Harvest go-live: why seeding and arming exist, and whether they can be automated
 
-**Status:** analysis and agreed product rule; no code, schema, migration or setting was changed.
-**Date:** 2026-12-01. **Revised:** 2026-12-01 (gate clarified — see §1a).
+**Status:** analysis and agreed product rule, **closed by 26B–26H (2026-12-03)**. The decisions in §1a
+are implemented; §1's findings are answered below and in `docs/general-harvest.md` §10.
+**Date:** 2026-12-01. **Revised:** 2026-12-03 (the closure note at the end of §1).
 **Audience:** the product owner, the developer and whoever signs off the Harvest go-live.
 **Related:** [`qa/phase-20-team-harvest.md`](qa/phase-20-team-harvest.md),
 [`qa/phase-21-general-harvest.md`](qa/phase-21-general-harvest.md),
@@ -32,6 +33,15 @@
 - Recommendation: automate seed + arm at fresh install (`N₀ = 0` only), keep reset pre-launch by
   default with an opt-in flag, add one orchestrated go-live command, and fix the member-deletion
   path so it can never leave the board inconsistent.
+
+**Closed (26H, 2026-12-03).** Every finding above is implemented. D-26-1 = A and D-26-2 = C were
+signed in 26A; 26B added the audit CLI whose numbers are the decision's evidence
+(`bin/harvest_gate_audit.php`); 26C–26E moved qualification to activation approval and made the seed,
+rebuild and arm read the same predicate; 26F added `GeneralHarvestLaunchService` and
+`bin/general_harvest_launch.php` (the installer arms a fresh board at `N₀ = 0`, the first enable arms
+an unarmed board, and the switch is the last write); 26G made the queue's FK `ON DELETE RESTRICT`, so
+a queued member can be suspended but never deleted. The gate is the paid-package one agreed in §1a;
+no page or job describes a registration hook.
 
 ---
 

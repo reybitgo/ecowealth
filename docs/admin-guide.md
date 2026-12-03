@@ -1036,7 +1036,7 @@ is not:
 
 | State | What it means | Next action it names |
 |---|---|---|
-| **Not armed** | no baseline has been recorded; nothing can pay | run `bin/general_harvest_arm.php` (21C) before enabling |
+| **Not armed** | no baseline has been recorded; nothing can pay | enable the stream to launch the board (26F), or run `bin/general_harvest_arm.php` as the repair path |
 | **Armed and switched off** | positions are being recorded; nothing is paying | turn the switch on when the ladder is ready |
 | **Armed, switch on — nothing waiting** | the board is settled to the queue | none |
 | **Armed, switch on — positions waiting** | the queue has grown past `settled_n`; the positions are worth the closed-form difference | run `bin/general_harvest_catchup.php` (21D) |
@@ -1054,13 +1054,16 @@ award exists until the board is armed and settled.
 
 ### What this phase does not do
 
-There is **no** button that arms the board and **no** button that settles it — both are deliberate,
-separate acts (21C and 21D, CLI). Arming is not reachable from any page. The card writes no award, no
-wallet movement, no queue row and no board state; it reads the queue and the ladder only.
+There is **no** separate "arm" button and **no** settlement button. The **enable switch is the
+launch** on an unarmed board (26F): its first save runs seed → arm → enable in one transaction, after
+showing `N₀`, the baseline rows and the excluded amount. On an armed board the same switch is a plain
+pause/resume and never re-arms. The **Harvest go-live** card is the manual cut and the repair path
+(and the required path after a reset); settlement is the on-demand catch-up. The card itself writes
+no award, no wallet movement, no queue row and no board state; it reads the queue and the ladder only.
 
-**Go-live order**: the sequence is deploy → configure (this card) → arm (21C) → enable → catch up →
-reconcile. Rollback is turning the switch off; the ladder rows and the two settings are inert and may
-stay.
+**Go-live order**: the sequence is deploy → configure (this card) → launch (first enable, or the
+installer on a fresh board; the go-live card/CLI for a repair) → catch up → reconcile. Rollback is
+turning the switch off; the ladder rows and the two settings are inert and may stay.
 
 ---
 
@@ -1077,7 +1080,7 @@ and never block a registration.
 `N` with the board's `settled_n` and the ledger's per-level prefix. For each level `L` it pays every
 complete node from the current frontier up to the highest complete node — writing `status = 'credited'`
 plus one withdrawable wallet credit (`ref_type = 'general_harvest'`, `ref_id` = the award id) in the
-same transaction. The inline registration hook settles exactly one position per append; the on-demand
+same transaction. The inline activation hook settles exactly one position per append; the on-demand
 `bin\general_harvest_catchup.php` settles a bounded backlog (default 500 positions per transaction).
 Awards are idempotent: a second settlement writes nothing.
 

@@ -9337,3 +9337,120 @@ The launch is one service and one order. `GeneralHarvestLaunchService` seeds an 
 ### Next
 
 26G (DOC-01: the queue FK and the reset order), then 26H (copy, screens, QA pack, phase log, release).
+
+---
+
+## Phase 26G — DOC-01: the queue is permanent, and the reset order
+
+**Date:** 2026-12-03 · **Branch:** `feature/package-binary` · **Gate tag:** `p26g-board-guard` · **Status:** complete.
+
+### Delivered
+
+| File | Change |
+|---|---|
+| `system/database/schema.sql` | `fk_hq_user` is `ON DELETE RESTRICT`: a queued member cannot be deleted while a Harvest position exists |
+| `system/database/migrations/030_harvest_queue_restrict.sql` | new, guarded by `information_schema`, idempotent; **two** prepared `ALTER`s because MySQL refuses a same-name `DROP FOREIGN KEY` + `ADD CONSTRAINT` in one statement (error 1826) |
+| `system/database/install.sql` | regenerated from the schema and the migrations (`build_install_sql.php`); `--check` exit 0 |
+| `system/app/Services/DatabaseResetService.php` | the reset's documented order: queue and board before `users` (DOC-01); the comment names the FK and 030 |
+| `system/app/Services/GeneralHarvestService.php` | the `board_bounds` refusal names `fk_hq_user` and migration 030 |
+| `system/app/views/admin/members/_heading.php` | the member page says members are **suspended, never deleted** because a position is permanent |
+| `system/tests/Cases/HarvestQueueGuardTest.php` | new: P26G-T6 (catalog `delete_rule = RESTRICT`, a real `DELETE` refused with 1451, the position and instant survive, suspension reconciles) and P26G-T3 (a reset on `tool_b` clears the queue and the board before the members) |
+| `system/tests/Cases/MigrationTest.php` | 030 is in the list and is last; the migration run applies it twice |
+| `system/tests/Cases/TeamHarvestFoundationTest.php` | P20A-T14 rewritten: deleting a queued member is refused by the FK; suspension is the path. The 024-only assertion keeps `CASCADE` |
+| `system/tests/fixtures/harvest_money.php`, `tests/tmp/p21b_evidence.php`, `tests/tmp/qa19e_evidence.php` | cleanup deletes the queue before its members |
+| `docs/general-harvest.md`, `docs/runbook.md`, `docs/admin-guide.md`, `docs/team-harvest.md` | the FK, the suspend rule and the reset order |
+| this log | this row |
+
+### The guard, in one paragraph
+
+A Harvest position is a fact about a member's order, not a row that may vanish with the account. The
+queue's `user_id` foreign key is therefore `ON DELETE RESTRICT`: `DELETE FROM users` on a queued member
+fails with MySQL 1451, and the queue row and its counters are untouched. The supported way to stop a
+member is **suspension**, which blocks sign-in and changes no position. The business reset already
+deleted the queue and the board before the member accounts; 26G documents that order and tests it, so
+DOC-01 (a delete that cascaded a position and left the queue short) cannot recur. Migration 030 brings
+an existing database to the same rule; it is guarded, idempotent and safe to re-run.
+
+### Verification
+
+- `php tests/run.php HarvestQueueGuard` — 2/2 (the catalog rule, the 1451 refusal and suspension; the
+  reset with a queued member).
+- `php tests/run.php MigrationTest` — 29/29. Migration 030 applies, re-runs as a no-op, and the migrated
+  schema equals a fresh install.
+- `php tests/run.php TeamHarvestFoundation` — 17/18; the only failure is the pre-existing `P20A-T3`
+  migration-vs-install equivalence, unchanged. `P20A-T14` now pins the refusal.
+- `php bin/build_install_sql.php --check` — exit 0; the bundle carries `fk_hq_user … ON DELETE RESTRICT`.
+
+### Deviations
+
+- **Two `ALTER`s, not one.** MySQL error 1826 rejects dropping and adding the same foreign-key name in
+  one `ALTER`; the migration drops and then adds in two prepared statements inside the same idempotent
+  guard. A second run finds the RESTRICT rule and does nothing.
+- **P20A-T14 changed meaning.** The old assertion (the delete cascades the queue row) describes the bug,
+  not the contract. It now asserts the refusal and that suspension works; the 024-only schema assertion
+  still sees `CASCADE`, because 024 itself is unchanged.
+
+### Next
+
+26H — the copy, the as-built docs, the QA pack and the release.
+
+---
+
+## Phase 26H — the release
+
+**Date:** 2026-12-03 · **Branch:** `feature/package-binary` · **Gate tag:** `p26h-release` · **Status:** complete for the code and the automated gate; the three browser checks and the lead's countersignature are open.
+
+### Delivered
+
+| File | Change |
+|---|---|
+| `system/app/config.php` | `APP_PHASE = 26` (the release badge; no route reads it) |
+| `system/tests/Cases/HardeningTest.php`, `BinaryReleaseTest.php`, `PackageBinaryReleaseTest.php`, `GeneralHarvestConfigurationTest.php` | the phase-badge assertions follow 26 |
+| `system/tests/Cases/GeneralHarvestReleaseTest.php` | new, 4 cases: the marker and migrations 029/030; the bundle's `activation` enum and RESTRICT; the runbook's commands and keys; the QA pack's 24 ids, the evidence index and the sign-off row; the rendered copy |
+| `system/app/Controllers/AdminSettingsController.php` | the gate hint: **paid for a package**, a registered account does not count; the depth hint names the rebuild |
+| `system/app/views/admin/settings/_general_harvest.php` | the not-armed state names the first enable as the launch, not a CLI arm |
+| `system/app/views/admin/settings/_team_harvest.php` | the not-seeded state names the shared launch |
+| `system/app/views/admin/settings/_harvest_go_live.php` | the card distinguishes the fresh-install repair path from the post-reset required cut |
+| `system/app/views/member/dashboard/_general_harvest.php` | the not-queued card explains the gate (buyer and 3 paid directs) instead of hiding the tile |
+| `docs/general-harvest.md`, `docs/harvest-go-live-analysis.md`, `docs/runbook.md`, `docs/team-harvest.md`, `docs/admin-guide.md`, `docs/cron.md`, `docs/deploy.md`, `system/README.md` | as-built status, the launch, DOC-01, the four-state table, the counts and the release history |
+| `docs/qa/phase-26-general-harvest.md`, `docs/qa/evidence/phase-26/README.md`, `docs/qa/sign-off-sheet.md`, `docs/qa/README.md` | the 24-check QA pack, the evidence index, the Phase 26 sign-off row and the file map |
+| `docs/phase-26-general-harvest-launch.md` | status as-built; §17 pins **26C and 26D in the same tag** |
+| this log | this row |
+
+### The release, in one paragraph
+
+The phase ships no new behaviour: it makes the build describe what 26B–26G already do. The gate is a
+paid buyer with three paid directs; the only qualification event is a first activation approval, which
+evaluates the sponsor and then the buyer and pins `qualified_at` to the later purchase; the launch is
+seed → arm → enable in one transaction, taken at install on a fresh board and at the first enable on
+an unarmed one; and a queued member is suspended, never deleted. The copy says **paid for a package**
+where it used to say *registered*, the member dashboard explains the gate before a position exists, and
+the go-live card names the launch instead of a manual arm. The release record is `APP_PHASE = 26`, the
+QA pack (24 checks), the evidence index and the tag `p26h-release`.
+
+### Verification
+
+- `php tests/run.php GeneralHarvestRelease` — 4/4.
+- `php tests/run.php HarvestQueueGuard` — 2/2; `MigrationTest` — 29/29; `GeneralHarvestGate` — 8/8;
+  `GeneralHarvestTrigger` — 7/7; `GeneralHarvestSeed` — 6/6; `GeneralHarvestLaunch` — 12/12.
+- `php tests/run.php` — see `docs/qa/evidence/phase-26/run-20261203/12-full-suite.txt`; the known
+  pre-existing failures are named there and are not Phase 26 regressions.
+- `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0;
+  `php bin/harvest_queue_seed.php --rebuild` — 0 drift, 0 missing, 0 legacy.
+- `php bin/general_harvest_catchup.php --doctor` — every check green except `armed`: the development
+  board is deliberately unarmed until an operator launches it. The phase arms scratch schemas only.
+
+### Deviations and open items
+
+- **The browser checks are not executed.** QA26-21…23 need a running app and a browser; the automated
+  pass covers the copy strings and records the screens as **manual** in the pack and the evidence
+  index. The sign-off row is left unticked for the lead.
+- **The full suite carries the pre-existing failures.** `P23D-T6` and the `P19A-T3`/`P20A-T3`
+  migration-vs-install equivalence fail exactly as they did before 26A; the counts are in the evidence
+  file, not asserted as green here.
+- **The tag is the gate.** `p26h-release` is created after the suite, the bundle check and the QA gate;
+  the plan's pin keeps `p26c-trigger`, `p26d-unhook` and `p26e-seed` in its history.
+
+### Next
+
+Phase 27 — see `docs/phase-27-*` (not part of this release).

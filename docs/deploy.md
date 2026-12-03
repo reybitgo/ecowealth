@@ -1,11 +1,11 @@
 # Deploying EcoWealth to shared hosting (Hostinger)
 
-> **Status: current.** This guide covers the **Phase 21 build released at 21G plus Phase 22B configuration**: 42 tables,
-> 89 settings, migrations `001`–`026`, ten Team Harvest and ten General Harvest ladder rows (plus the
-> unarmed General Harvest board row), six scheduled jobs and the live-update layer. The Phase 20F/20G,
-> Phase 21 and Phase 22B addenda at the end are the migration/upgrade notes for the Team Harvest bonus,
-> the General Harvest bonus and the Product binary configuration; the go-live order itself lives once, in
-> [`runbook.md`](runbook.md). Hostinger's hPanel labels can change; the steps stay the same.
+> **Status: current.** This guide covers the **Phase 26 build released at 26H**: 42 tables, 92 settings,
+> migrations `001`–`030`, ten Team Harvest and ten General Harvest ladder rows, the fresh-install
+> General Harvest board (armed at `N₀ = 0`, stream off), six scheduled jobs and the live-update layer.
+> The Phase 20F/20G, 21, 22B and 26 addenda at the end are the migration/upgrade notes for the Team
+> Harvest bonus, the General Harvest bonus, the Product binary configuration and the paid-gate launch;
+> the go-live order itself lives once, in [`runbook.md`](runbook.md). Hostinger's hPanel labels can change; the steps stay the same.
 >
 > Verified against the local build (PHP 8.3.16, MySQL 8.4.3). Hostinger's current
 > LiteSpeed/Apache + PHP 8.3 plans meet the same requirements.
@@ -170,9 +170,9 @@ Import **one file**, `database/install.sql`, through phpMyAdmin:
 
    | Tables | Settings | Staff | Members | Products | Packages | Levels | Contents | Codes |
    |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-   | 39 | 79 | 2 | 0 | 7 | 2 | 18 | 10 | 0 |
+   | 42 | 92 | 2 | 0 | 7 | 2 | 18 | 10 | 0 |
 
-The bundle creates the schema, the 79 settings, both staff accounts, the seven starter
+The bundle creates the schema, the 89 seeded settings plus the 3 install-metadata rows (92 total), both staff accounts, the seven starter
 products, the two packages, the ten Team Harvest ladder rows, the ten General Harvest ladder rows
 and the unarmed General Harvest board row in one pass. It contains no
 `CREATE DATABASE` or `USE`, so it installs into whichever schema you selected.
@@ -1030,7 +1030,7 @@ Replace `<app>` with the folder from [Step 3](#3-choose-where-the-app-will-live)
 | 2026-11-16 | Phase 21B (General Harvest configuration and arithmetic): the *General Harvest bonus* sub-block on `/admin/settings` → Commissions, the generated ladder and position tables, the four-state strip, the calculator, the two models (`GeneralHarvestLevel`, `GeneralHarvestBoard`) and the `general_harvest.ladder.update` audit row. No schema change, no route, no cron entry. |
 | 2026-11-16 | Phase 21C (General Harvest baseline): the CLI-only one-time arm (`bin/general_harvest_arm.php` + `.cmd`), `GeneralHarvestAward` (read + baseline write), `GeneralHarvestService` / `GeneralHarvestException`, the `general_harvest.arm` audit row, the board armed at `N₀` (`baseline_n = settled_n = N₀`) and one `baseline` row per block already full, at all ten levels. **No money moves**, no schema change, no route, no cron entry. |
 | 2026-11-18 | Phase 22B (Product binary configuration and readiness): the **Product binary** sub-block on `/admin/settings` → Commissions (nine keys, four toggles, master off), the product edit card (`binary_enabled`, the P.V.-to-points readout, the `Binary N pts` badge, the `?binary=on|off` filter), the read-only **Product binary readiness** panel, and the `binary`/`binary_reversal` wallet filter entries already present from 22A. Migration 026 (22A) already shipped the schema; 22B adds **no schema, no route, no money**. Counts **42 tables / 89 settings**. |
-| 2026-11-28 | Harvest go-live card: the superadmin-only `POST /admin/settings/harvest` route and the **Harvest go-live** card on `/admin/settings` → Commissions. It runs the Team Harvest seed and the General Harvest arm without a terminal, with a dry-run preview, a typed `SEED`/`ARM` and a stale-form fingerprint; a repeat press only reports the recorded state. The CLI remains the only `--rebuild`/`--force` path. `install.php` and `reset.php` link to the card but never run either job. No schema change. |
+| 2026-11-28 | Harvest go-live card: the superadmin-only `POST /admin/settings/harvest` route and the **Harvest go-live** card on `/admin/settings` → Commissions. It runs the Team Harvest seed and the General Harvest arm without a terminal, with a dry-run preview, a typed `SEED`/`ARM` and a stale-form fingerprint; a repeat press only reports the recorded state. The CLI remains the only `--rebuild`/`--force` path. `install.php` links to the card; the installer itself runs the launch since 26F. No schema change. |
 
 ---
 
@@ -1769,33 +1769,31 @@ can change them afterwards.
 Every moved ladder writes one `general_harvest.ladder.update` audit row (switch, depth and the ten
 amounts, before and after) plus the tenant-wide `settings.update` row for the keys that moved.
 
-### Arming the baseline (21C)
+### Launching the baseline (26F; the arm job is the repair path)
 
-The arm is the stream's **one irreversible decision**. It has two entry points: the CLI job and the
-superadmin-only **Harvest go-live** card on `/admin/settings` → Commissions (for shared hosting). Both
-compute the same plan and write the same rows and audit entry; the card shows the dry run, asks for
-`ARM` and refuses a form whose fingerprint no longer matches the queue. A repeat press only reports
-the recorded state. The CLI remains the full report and the only `--rebuild`/`--force` repair path.
-The arm records `N₀` (the queue length at that instant) and one `baseline` row for every block that
-was already full, at all ten levels, then arms the board (`baseline_n = settled_n = N₀`). **It pays
-nothing.** The order is **configure → arm (dry run) → arm → enable**, and the arm refuses while the
-stream is on:
+The launch is the stream's **one irreversible decision**. A fresh install runs it in
+`DatabaseInstaller` right after `install.sql`: the queue is seeded and the board armed at `N₀ = 0`,
+`ladder_hash` recorded and the stream left **off**, so nothing is excluded and nothing is payable
+until someone enables it. An upgraded, restored or reset board is still unarmed: its **first enable**
+runs seed (if needed) → arm → switch on in one transaction, or `bin/general_harvest_launch.php` does
+the same from a terminal. The superadmin **Harvest go-live** card runs the manual seed/arm (a repair
+or a post-reset cut), shows the dry run, asks for `ARM` and refuses a stale fingerprint. D-26-1 = A:
+only a superadmin may arm. **The launch pays nothing.**
 
 ```powershell
 cd C:\laragon\www\ecowealth\system
 
-php bin\general_harvest_arm.php --dry-run   # read N0, the rows and the excluded amount
-php bin\general_harvest_arm.php             # record the baseline, in one transaction
-php bin\wallet_reconcile.php                # exit 0 — the arm moves no money
+php bin\general_harvest_launch.php --dry-run   # N0, rows, excluded amount
+php bin\general_harvest_launch.php             # seed (if needed) -> arm -> switch on
+php bin\wallet_reconcile.php                   # exit 0 — the launch moves no money
 ```
 
 Read the dry run: it prints `N₀`, the number of `baseline` rows and the excluded amount
-(`boardTotal(N₀)`) — exactly what the network had already earned and will never be paid. A second arm is
-refused (`armed`; there is no `--force`), as are a stream that is switched on (`enabled`), an unseeded
-queue (`unseeded`), a level priced at zero (`invalid_ladder`) and a queue hole (`not_gapless`). Every
-refusal writes nothing. The resulting board row reads `(1, <N₀>, <instant>, NULL, <N₀>)`; the job is
-audited as `general_harvest.arm`. The full drill is in
-[`runbook.md`](runbook.md) → *General Harvest go-live order, part 1*.
+(`boardTotal(N₀)`) — exactly what the network had already earned and will never be paid. A repeat
+launch is refused (`armed`; there is no `--force`), as are a stream that is switched on (`enabled`),
+a non-empty unseeded queue (`seed_blocked`), an install over existing positions (`not_empty`), a level
+priced at zero (`invalid_ladder`), a queue hole (`not_gapless`) and an old-rule queue (`legacy_gate`).
+Every refusal writes nothing. The full drill is in [`runbook.md`](runbook.md) → *the launch*.
 
 ### Verification after the upgrade
 
@@ -1806,9 +1804,11 @@ audited as `general_harvest.arm`. The full drill is in
       baseline, rows and no mismatch (21D).
 - [ ] `php bin/general_harvest_catchup.php --doctor` exits 0 (21D).
 - [ ] `/admin/settings` → Commissions shows the **General Harvest bonus** card: the reference amounts,
-      the switch off, the depth 10, both generated tables and the strip **Not armed** naming
-      `bin/general_harvest_arm.php`.
-- [ ] `SELECT * FROM general_harvest_board;` → one row `(1, NULL, NULL, NULL, 0)` before the arm.
+      the switch off, the depth 10, both generated tables and the strip **Not armed** naming the launch
+      (the first enable) with the go-live card as the repair path.
+- [ ] A fresh install's `SELECT * FROM general_harvest_board;` → `(1, 0, <instant>, <actor>, 0)` with
+      `general_harvest_enabled = '0'`; an upgraded board stays `(1, NULL, NULL, NULL, 0)` until its
+      first enable.
 - [ ] `/admin/commissions?ledger=general_harvest` renders the ledger tab, stats, filters and rows
       (21E); `/admin/members` shows the `GH` column and the board card (21E).
 - [ ] `/earnings?ledger=general_harvest` renders the earnings tab and the ten-block card (21F);

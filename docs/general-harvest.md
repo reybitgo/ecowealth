@@ -2,14 +2,14 @@
 
 **Scope:** General Harvest only. Team Harvest shares the same queue of qualified members, but its
 pools, counters and awards are separate; the Team side is in `docs/team-harvest.md`.
-**Status:** this is the design and operating reference for the agreed business rules. The two go-live
-decisions are signed (26A, 2026-12-02): **D-26-1 = A** (only a superadmin arms) and **D-26-2 = C**
-(the installer arms a fresh board at `N₀ = 0`; an unarmed board is armed by its first enable, seed →
-arm → enable in one transaction). The trigger, the gate and the seed shipped in 26B–26E (2026-12-02):
-a successful activation approval is the only qualification event, the seed and rebuild use the same
-predicate, and an old-rule queue is refused by `legacy_gate`. §5.1 is the signed launch contract, §5.2
-is the manual path until 26F ships, and §10 lists what the current code does and what still has to
-change (26F and 26H).
+**Status:** **as-built record** (26H, 2026-12-03). The two go-live decisions are signed (26A,
+2026-12-02): **D-26-1 = A** (only a superadmin arms) and **D-26-2 = C** (the installer arms a fresh
+board at `N₀ = 0`; an unarmed board is armed by its first enable, seed → arm → enable in one
+transaction). The trigger, the gate, the launch and the guard shipped in 26B–26G (2026-12-02/03): a
+successful activation approval is the only qualification event, the seed and rebuild use the same
+predicate, an old-rule queue is refused by `legacy_gate`, and `harvest_queue`'s foreign key refuses a
+queued member's deletion (26G, DOC-01). §5.1–§5.2 are the launch and its repair path; §10 is the
+as-built table.
 **Audience:** owner/operator, admin, QA.
 **Related:** `docs/team-harvest.md` (the Team companion), `docs/harvest-go-live-analysis.md`
 (the decisions and the gap analysis), `docs/qa/phase-21-general-harvest.md` (the QA contract),
@@ -61,7 +61,8 @@ awards. A reset returns the board to that state.
 
 ### 1.2 What "launched" writes
 
-Launch is one event: **seed + arm**.
+Launch is one event: **seed + arm**. It runs at install on a fresh board (`N₀ = 0`, stream off) or at
+the first enable of a board that is still unarmed; the two are the same service and the same order.
 
 - **Seed** sets the queue marker (`team_harvest_ledger_since`). While the marker is empty,
   `qualifySponsor()` returns `null` and nobody can enter the queue.
@@ -471,12 +472,11 @@ The launch is deliberately a **money decision**: the installer's arm excludes no
 keeps the stream off, and an existing board's cut is taken by a superadmin's press (D-26-1 = A). No
 installation type is ever left `on + unarmed`.
 
-### 5.2 Current manual path (until 26F ships; then the repair and CLI path)
+### 5.2 The manual path (the repair and CLI route)
 
-**What exists today.** The operator seeds and arms by hand, then flips the switch. The switch is a
-plain write that does not read the board, so today the manual order is the only safe one: never
-enable an unarmed board. Once 26F ships, the enable itself performs the launch (D-26-2 = C), and this
-path remains for repair and for the CLI.
+**When to use it.** The launch in §5.1 is the normal path: the installer performs it on a fresh board,
+and the first enable performs it on an unarmed board (D-26-2 = C). This seed → arm → switch path
+remains for repair and diagnosis and for the CLI. It is the same order with the same refusals.
 
 ```bash
 # 1. Seed the queue (writes the marker; refuses if the queue is not empty).
@@ -550,7 +550,9 @@ the rows an old-rule seed would have written (`legacy_gate`, `counter_drift`, `o
 
 The General Harvest card on the member's dashboard/earnings page shows:
 
-- their **position** (`#1`, `#2`, …) and whether they are queued;
+- before the member is queued, a plain statement of the gate: *you are paid for blocks only while you
+  and three direct members have a package*, with a registered account explicitly not counting (26H);
+- their **position** (`#1`, `#2`, …) once they are queued;
 - the ten levels, each with its block range, how many positions are filled, and its status (paid /
   next / not yet);
 - the **next completion** — how many more qualified members are needed for the next level;
@@ -604,6 +606,12 @@ The board needs a **gapless** queue. A hole, a deletion, or a shrink is a defect
 which breaks the board and every threshold after it. The policy is: **never delete a qualified
 member; suspend them instead.** Suspension removes access, not the position or the purchase. This is
 the QA24 DOC-01 failure (`baseline_n = 0`, `settled_n = 8`, `N = 0` after a delete).
+
+**The database now enforces the policy (26G).** `harvest_queue.fk_hq_user` is `ON DELETE RESTRICT`
+(migration `030`): a `DELETE` of a member who holds a position is refused with MySQL error 1451, so
+the position and every threshold after it survive. The reset and every cleanup script clear
+`harvest_queue` before `users`; `bin/db_reset.php` and a reset with queued members still complete.
+The supported path is still **suspend**, and the admin member page says so.
 
 ### 7.4 Doctor and reconcile
 
@@ -712,29 +720,29 @@ These are the checks that define a healthy board:
 
 ---
 
-## 10. Current code vs the target design
+## 10. The as-built record
 
-The board engine, awards, wallet credit, catch-up, doctor and reconcile are already built. The
-go-live changes are about **when** a member enters and **how** the board is launched.
+The board engine, awards, wallet credit, catch-up, doctor and reconcile are built. The go-live work
+changed **when** a member enters, **how** the board is launched and **how** a position is protected;
+this table is the finished state, not a target.
 
-| Area | Current code | Target (this document) |
-|---|---|---|
-| Trigger | registration completion (`RegistrationService`, ~lines 231/239) | successful activation approval (`ActivationService::complete`) |
-| Gate | any direct `role='member'`, no package/status filter | active buyer + 3 direct active buyers |
-| `qualified_at` | the gate-th direct's `created_at` | the last required activation timestamp |
-| Ordering | queue insert order at registration | qualification order, append-only; ancestor-first ties |
-| Launch | manual seed + arm; board ships unarmed; the enable is a plain write | **D-26-2 = C:** the installer seeds and arms a fresh board at `N₀ = 0`, stream off; an unarmed board is armed by its first enable (seed → arm → enable, one transaction); manual seed + arm stays as the repair and CLI path |
-| Registration hook | present | removed or no-op; the activation hook is the only path |
-| Admin | staff excluded by role; already the default sponsor | same; an explicit "never a Harvest participant" guard is optional |
-| Settings copy | "direct member accounts have registered" | "direct active buyers" |
-| Board math / awards / wallet / catch-up / reconcile | built | unchanged |
-| Existing queue | built under the old gate | reset and rebuild; not patchable |
+| Area | As built (26B–26H) |
+|---|---|
+| Trigger | a successful **first activation approval** (`ActivationService::complete()` → `TeamHarvestService::onActivated()`); an upgrade is not an event |
+| Gate | active buyer + 3 direct active buyers (`team_harvest_qualify_directs`, 1–10); staff and free accounts never count |
+| `qualified_at` | the later of the member's first approved purchase and the third direct active buyer's first approved purchase |
+| Ordering | qualification order, append-only; ancestor first on a tie; positions never renumber |
+| Launch | **D-26-2 = C:** the installer seeds and arms a fresh board at `N₀ = 0` with the stream off; an unarmed board is armed by its first enable (seed → arm → enable, one transaction, superadmin); the manual seed/arm/CLI path is the repair route |
+| Registration hook | removed (26D): a registration writes no queue row and settles nothing |
+| Deletion | `harvest_queue.fk_hq_user` is `ON DELETE RESTRICT` (26G, migration 030); a queued member is suspended, never deleted |
+| Admin | staff excluded by role; already the default sponsor |
+| Settings copy | "direct active buyers ... have paid for a package" (26H) |
+| Board math / awards / wallet / catch-up / reconcile | unchanged by 26B–26H |
+| Existing queue | an old-rule queue is reported by `legacy_gate` and must be reset and reseeded; it is not patchable |
 
 The two go-live decisions are signed (26A, 2026-12-02): **D-26-1 = A** (only a superadmin arms) and
-**D-26-2 = C** (§5.1). The trigger, gate, instant and launch are still the current code until 26C–26F
-ship; until then the current code can queue members who never paid and can order them by registration,
-not qualification. Do not launch a production board on the current rule, and do not enable an unarmed
-board on it either.
+**D-26-2 = C** (§5.1). 26B–26F implemented them and 26G added the deletion guard; 26H is the release
+record. There is no remaining registration-based queue path in the code.
 
 ---
 

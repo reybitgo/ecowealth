@@ -1281,7 +1281,7 @@ CREATE TABLE IF NOT EXISTS harvest_queue (
   UNIQUE KEY uq_queue_user (user_id),
   KEY idx_queue_qualified (qualified_at),
   KEY idx_queue_teammates (teammates),
-  CONSTRAINT fk_hq_user     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_hq_user     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT,
   CONSTRAINT chk_hq_directs CHECK (directs_at_qualification >= 1),
   CONSTRAINT chk_hq_baseline CHECK (teammates >= baseline_n)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;

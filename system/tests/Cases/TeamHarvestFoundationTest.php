@@ -321,8 +321,10 @@ return [
             array_column($pdo->query('SHOW COLUMNS FROM team_harvest_levels')->fetchAll(), 'Field')
         );
 
-        /* Foreign keys: both money tables cascade with their member. The
-         * ladder has no user reference at all (it is catalogue). */
+        /* Foreign keys as migration 024 wrote them: the queue cascades.
+         * Phase 26G's migration 030 changes `fk_hq_user` to RESTRICT; that
+         * final state is asserted by HarvestQueueGuardTest (26G, DOC-01).
+         * The ladder has no user reference at all (it is catalogue). */
         $foreign = test_foreign_key_list($pdo);
 
         $byName = static function (string $table, string $name) use ($foreign): ?array {
@@ -335,7 +337,7 @@ return [
             return null;
         };
 
-        assert_same('CASCADE', $byName('harvest_queue', 'fk_hq_user')['delete_rule']);
+        assert_same('CASCADE', $byName('harvest_queue', 'fk_hq_user')['delete_rule'], '024 itself still cascades; 030 changes it');
         assert_same('users', $byName('harvest_queue', 'fk_hq_user')['referenced_table']);
         assert_same('CASCADE', $byName('team_harvest_awards', 'fk_tha_user')['delete_rule']);
         assert_same('users', $byName('team_harvest_awards', 'fk_tha_user')['referenced_table']);
@@ -1010,7 +1012,7 @@ return [
         assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM team_harvest_awards WHERE user_id = ' . $member)->fetchColumn());
     },
 
-    'P20A-T14 deleting a queued member cascades the queue, the awards and the ledger' => function () use ($makeMember, $insertQueue, $insertAward): void {
+    'P20A-T14 deleting a queued member is refused; the position survives and suspension keeps the books clean (26G, DOC-01)' => function () use ($makeMember, $insertQueue, $insertAward): void {
         $pdo    = db();
         $member = $makeMember($pdo, 'p20a_cascade_member');
 
@@ -1034,15 +1036,36 @@ return [
             (int) $pdo->query("SELECT COUNT(*) FROM ewallet_ledger WHERE user_id = {$member} AND ref_type = 'team_harvest'")->fetchColumn()
         );
 
-        $pdo->exec('DELETE FROM users WHERE id = ' . $member);
+        /* DOC-01: the queue's FK is ON DELETE RESTRICT. The database refuses
+         * to remove a member who still holds a position, so the board can
+         * never lose a member and no threshold after it can move. */
+        $refused = null;
 
-        assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM harvest_queue WHERE user_id = ' . $member)->fetchColumn(), 'the queue row cascaded');
-        assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM team_harvest_awards WHERE user_id = ' . $member)->fetchColumn(), 'the award cascaded');
+        try {
+            $pdo->exec('DELETE FROM users WHERE id = ' . $member);
+            fail('a queued member must not be deletable');
+        } catch (PDOException $e) {
+            $refused = $e;
+        }
+
+        assert_same('23000', (string) $refused->getCode(), 'the FK refuses the delete (SQLSTATE 23000)');
+        assert_same(1451, (int) ($refused->errorInfo[1] ?? 0), 'MySQL error 1451: fk_hq_user RESTRICT');
+        assert_same(1, (int) $pdo->query('SELECT COUNT(*) FROM harvest_queue WHERE user_id = ' . $member)->fetchColumn(), 'the position survives the refused delete');
+        assert_same(1, (int) $pdo->query('SELECT COUNT(*) FROM team_harvest_awards WHERE user_id = ' . $member)->fetchColumn(), 'the award survives');
         assert_same(
-            0,
+            1,
             (int) $pdo->query("SELECT COUNT(*) FROM ewallet_ledger WHERE user_id = {$member}")->fetchColumn(),
-            'the wallet ledger row cascaded (fk_ewallet_user)'
+            'the wallet ledger row survives'
         );
+
+        /* The supported path: suspend. The member is locked out, the position
+         * and the money remain, and the reconciler stays clean. */
+        $admin = test_user('p20a_guard_admin', 'admin');
+        $suspended = Member::setStatus($member, 'suspended', $admin, 'P20A-T14: DOC-01 guard');
+
+        assert_same('suspended', (string) $suspended['member_status']);
+        assert_same(1, (int) $pdo->query('SELECT COUNT(*) FROM harvest_queue WHERE user_id = ' . $member)->fetchColumn(), 'suspension moves no position');
+        assert_same(1, (int) $pdo->query('SELECT COUNT(*) FROM team_harvest_awards WHERE user_id = ' . $member)->fetchColumn(), 'suspension reverses no award');
 
         /* No orphan was left behind for the reconciler to find. */
         $reconcile = (new WalletService())->reconcile();

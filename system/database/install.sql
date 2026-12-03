@@ -108,7 +108,7 @@ SET time_zone = '+08:00';
 
 -- ===========================================================================
 --  SECTION 1/7 — SCHEMA
---  source: database/schema.sql sha256=18ca4c684503b1eae2c2307819238ac711edbdf33a4777517483f7468583db8c
+--  source: database/schema.sql sha256=df92930eb7c2ccf7c1da037eb22da8c7b601d1f0f1bfc12c58c219ce281e2724
 -- ===========================================================================
 
 -- =============================================================
@@ -1394,7 +1394,7 @@ CREATE TABLE IF NOT EXISTS harvest_queue (
   UNIQUE KEY uq_queue_user (user_id),
   KEY idx_queue_qualified (qualified_at),
   KEY idx_queue_teammates (teammates),
-  CONSTRAINT fk_hq_user     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_hq_user     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT,
   CONSTRAINT chk_hq_directs CHECK (directs_at_qualification >= 1),
   CONSTRAINT chk_hq_baseline CHECK (teammates >= baseline_n)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;

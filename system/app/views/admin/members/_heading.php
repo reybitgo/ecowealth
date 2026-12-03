@@ -29,6 +29,11 @@ declare(strict_types=1);
                     · <?= e((string) $member['email']) ?>
                     · joined <?= e(format_datetime((string) $member['created_at'])) ?>
                   </p>
+                  <p class="text-body-secondary small mb-0 mt-1">
+                    <i class="icon-base bx bx-shield-quarter me-1"></i>
+                    Members are <strong>suspended, never deleted</strong>: a Harvest position is permanent,
+                    and the database refuses to delete an account while it holds one (DOC-01).
+                  </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                   <a href="<?= e($statement_url) ?>" class="btn btn-label-primary">
