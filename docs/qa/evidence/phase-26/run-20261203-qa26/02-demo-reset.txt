@@ -1,0 +1,95 @@
+Part 3 - demo reset against ecowealth_sneat_qa26
+Recorded: Thu Dec  3 11:08:24 MPST 2026
+
+== command ==
+ECO_DB_NAME=ecowealth_sneat_qa26 php bin/db_reset.php --force --confirm=ecowealth_sneat_qa26 --demo
+
+EcoWealth database reset
+  target : ecowealth_sneat_qa26 at 127.0.0.1:3306 (8.4.3)
+  mode   : preview, then the typed confirmation
+  rows   : 0 members · 2 staff · 0 orders · 0 ledger · 0 codes
+  catalogue: 7 products / 2 packages (kept)
+  options: audit kept (0 rows) · codes 0 · uploads proofs deleted · demo yes
+  last reset: never
+  packages: #1 Package A (active) · #2 Package B (active)
+
+Reset
+   OK   lock                   Advisory lock acquired                             0 rows (1 ms)
+   OK   preflight              Preflight check                                    2 rows (6 ms)
+   OK   counts                 Snapshot the row counts                            0 rows (464 ms)
+   OK   impersonation          S-Login sessions                                   0 deleted (2 ms)
+   OK   unilevel               Repeat-purchase bonus awards and month snapshots     0 deleted (2 ms)
+   OK   royalty                Royalty bonus awards and month headers             0 deleted (3 ms)
+   OK   general_harvest        General Harvest award ledger                       0 deleted (1 ms)
+   OK   harvest                Team Harvest queue positions and level awards      0 deleted (2 ms)
+   OK   product_binary         Product binary points, awards and nodes            0 deleted (4 ms)
+   OK   orders                 Shop orders, payments, invoices and fulfilment     0 deleted (13 ms)
+   OK   carts                  Carts and cart lines                               0 deleted (2 ms)
+   OK   addresses              Address book                                       0 deleted (1 ms)
+   OK   wallet                 Wallet ledger, transfers and admin top-ups         0 deleted (7 ms)
+   OK   payouts                Payout requests                                    0 deleted (1 ms)
+   OK   commissions            Commissions and activations                        0 deleted (2 ms)
+   OK   codes                  Registration codes                                 0 deleted (1 ms)
+   OK   sessions               Remember-me sessions (all users)                   0 deleted (1 ms)
+   OK   general_harvest_board  Return the General Harvest board to unarmed        0 rows (1 ms)
+   OK   members                Member accounts                                    0 deleted (2 ms)
+   OK   staff                  Reset the staff accounts                           2 rows (5 ms)
+  SKIP  catalogue              Keep the existing catalogue                        0 rows (0 ms)
+  SKIP  audit_clear            Keep the audit log                                 0 rows (0 ms)
+   OK   live                   Bump live revisions                               18 rows (4 ms)
+   OK   settings               Write the reset metadata                           2 rows (3 ms)
+   OK   audit                  Append the reset audit row                         1 rows (172 ms)
+   OK   auto_increment         Reset AUTO_INCREMENT counters                     26 rows (1758 ms)
+   OK   uploads                Delete orphaned upload files                       0 rows (2 ms)
+   OK   demo                   Install the demo tree                             11 rows (119 ms)
+  SKIP  codes_generate         Generate registration codes                        0 rows (6 ms)
+   OK   verify                 Verify the reset                                  18 rows (704 ms)
+
+Verification
+   OK   Member accounts               5 member row(s) (expected 5)
+   OK   Business rows                 5 rows across 26 tables (all zero)
+   OK   Staff accounts                2 staff, balances zero, package/sponsor null, active
+   OK   Catalogue                     7 products, 2 packages, 18 levels, 10 contents (kept: unchanged from the snapshot)
+   OK   Registration codes            3 code row(s) (expected 3)
+   OK   Demo fixtures                 5 demo members: juan, maria, peter, sarah, david; david is pending with no package; juan 2000.00/1500.00, maria 1000.00/800.00, peter 500.00/400.00; 3 of 3 adjustment rows (ref_ids 9001–9003); 3 of 3 demo codes: DEMO-EXPD-4C9M, DEMO-PKGA-2A7K, DEMO-PKGB-3B8L
+   OK   Audit trail                   1 system.db_reset row(s) (expected 1)
+   OK   Wallet reconciliation         WalletService::reconcile clean
+   OK   Commission reconciliation     CommissionService::reconcile clean
+   OK   Transfer reconciliation       TransferService::reconcile clean
+   OK   Payout reconciliation         PayoutService::reconcile clean
+   OK   Repeat-purchase reconciliation  UnilevelService::reconcile clean
+   OK   Royalty reconciliation        RoyaltyService::reconcile clean
+   OK   Team Harvest reconciliation   TeamHarvestService::reconcile clean
+   OK   General Harvest reconciliation  GeneralHarvestService::reconcile clean
+   OK   Product binary points         BinaryService::reconcile clean
+   OK   Live revisions                18 of 18 standard surfaces (existing incremented, missing at 1)
+   OK   AUTO_INCREMENT counters       24 counter(s) at 1 (2 table(s) hold rows, so their counter continues)
+
+  deleted: 0 rows · members 0 → 5 · orders 0 → 0 · ledger 0 → 3 · codes 0 → 3
+  catalogue: 7 products / 2 packages · audit 1 rows · live 18 surfaces · counters reset 26
+
+Demo fixtures (development/QA only)
+  members: 5 · codes: 3 · ledger rows: 3
+  sign in: juan / Demo@1234
+
+Reset complete and verified.
+  sign in: admin
+  sign in: superadmin
+  next:    sign in as admin, confirm the empty member/order lists, then delete bin/db_reset.php on a production host.
+RESET_EXIT:0
+
+== Part 3 confirmation 1: demo members (expect juan,maria,peter,sarah active w/ package; david pending NULL) ==
+juan	active	1
+maria	active	1
+peter	active	1
+sarah	active	1
+david	pending	NULL
+EXIT:0
+
+== Part 3 confirmation 2: board (expect NULL NULL 0 NULL - unarmed) ==
+NULL	NULL	0	NULL
+EXIT:0
+
+== Part 3 confirmation 3: harvest_queue count (expect 0) ==
+0
+EXIT:0

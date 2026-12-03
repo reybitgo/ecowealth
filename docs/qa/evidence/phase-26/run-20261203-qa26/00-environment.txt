@@ -1,0 +1,22 @@
+== PHP ==
+PHP 8.3.16 (cli) (built: Jan 14 2025 20:10:08) (ZTS Visual C++ 2019 x64)
+Copyright (c) The PHP Group
+Zend Engine v4.3.16, Copyright (c) Zend Technologies
+
+== MySQL ==
+C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe  Ver 8.4.3 for Win64 on x86_64 (MySQL Community Server - GPL)
+
+== Commit under test ==
+eb463aa
+eb463aa80245df7d554e48f08b110d7025d078fe
+
+== Working tree ==
+ M ../docs/qa/README.md
+?? ../docs/qa/evidence/phase-26/run-20261203-qa26/
+?? ../docs/qa/phase-26-manual-qa-beginner.md
+
+== Machine ==
+MINGW64_NT-10.0-26300 3.6.10-5a1665c8.x86_64 x86_64
+
+== Recorded ==
+Thu Dec  3 11:07:51 MPST 2026

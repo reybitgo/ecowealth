@@ -1,0 +1,14 @@
+Part 3.1 - dry-run the launch (writes nothing), ecowealth_sneat_qa26
+Recorded: Thu Dec  3 11:08:43 MPST 2026
+
+== command ==
+ECO_DB_NAME=ecowealth_sneat_qa26 php bin/general_harvest_launch.php --dry-run
+
+EcoWealth General Harvest launch (dry run — nothing is written)
+  database:   ecowealth_sneat_qa26 (127.0.0.1)
+  seed:       already seeded
+  baseline:   N0 = 0 position(s) · 0 baseline row(s)
+  excluded:   ₱0.00 of already-complete levels — never paid
+  switch:     off
+  money:      no credited award, no wallet movement, no ledger row
+DRYRUN_EXIT:0

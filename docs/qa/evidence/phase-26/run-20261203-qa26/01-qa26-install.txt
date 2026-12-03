@@ -1,0 +1,18 @@
+Part 2.4 - confirm what the bundle contains (schema ecowealth_sneat_qa26)
+Recorded: Thu Dec  3 11:08:12 MPST 2026
+
+== tables in ecowealth_sneat_qa26 (expect 42) ==
+42
+EXIT:0
+
+== settings rows (expect 92) ==
+92
+EXIT:0
+
+== general_harvest_board (expect NULL NULL 0, or empty - both unarmed) ==
+NULL	NULL	0
+EXIT:0
+
+== general_harvest_enabled (expect 0) ==
+0
+EXIT:0
