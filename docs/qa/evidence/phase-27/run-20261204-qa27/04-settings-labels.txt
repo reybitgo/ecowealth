@@ -41,3 +41,31 @@ Cases: 25   Passed: 25   Failed: 0
 All good.
 EXIT:0
 END 2026-12-04T12:35:54
+
+================================================================
+S06  §2 #5  php tests/run.php SettingsPage
+================================================================
+START 2026-12-04T12:40:33
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+SettingsPageTest
+  [32mPASS[0m  P7-T4 each settings card has its own form and Save settings button
+  [32mPASS[0m  UX-06 the settings cards never show build-phase numbers
+  [32mPASS[0m  P7-T4 a card only contains its own fields
+  [32mPASS[0m  P7-T4 errors and typed values stay inside their own card
+  [32mPASS[0m  P7-T4 the legacy all-in-one form is gone
+  [32mPASS[0m  the settings page has a section menu for every card
+  [32mPASS[0m  the settings cards keep a gap when they follow one another
+  [32mPASS[0m  the shop card renders Enable Cancel of Order off by default and on when enabled
+  [32mPASS[0m  P7-T4 the field catalog is partitioned by section
+  [32mPASS[0m  P7-T4 each section validates and saves only its own keys
+
+----------------------------------------------------------------
+Cases: 10   Passed: 10   Failed: 0
+All good.
+EXIT:0
+END 2026-12-04T12:40:46
