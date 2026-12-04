@@ -9818,13 +9818,23 @@ a pre-existing script staleness, not a 27E defect, and not re-written here.
 
 ### The full suite — environment-blocked
 
-`php tests/run.php` was executed twice. The first run reached 1336 cases and reported `P22I-TT` (the
-rename above, fixed) and `P23D-T6` (`the member panel splits product vs package` — the known
-pre-existing failure from 22–23). A run taken while the smoke was live collided on `storage/locks` and
-also reported `P21C-T17`/`T20`; those are run-order collisions, not product failures. The clean
-re-run (after the fixes) is recorded here when it lands. The repository's own position is already
-that this gate is environment-blocked, never a PASS: `P22I-T10` (`full suite and smoke: green at
-recorded counts; exit 0 — environment-blocked`) and the 22I deviations in this log say so.
+`php tests/run.php` ran clean after the fixes: **1956 cases · 1950 passed · 6 failed**, exit 1.
+All six are pre-existing, none reads the 27 copy:
+- `P23D-T6` the member panel splits product vs package (known from 22–23),
+- `P19A-T3` and `P20A-T3` the migrated schema and a fresh install are equivalent (known from 19–20),
+- `P17A-T6` the demo seed writes no bonus row — 26G's approved-activation seed writes an
+  `activations` row (the test's allowlist is two tables; the seed adds the third),
+- `MemberDashboardLiveTest` ×2 (`the member dashboard feed renders the nine regions`, `P21F-T10`) —
+  **26H's release commit `42ec994` added the "Not queued yet" gate card to the General Harvest tile**,
+  so the tile now renders for a brand-new member and the two 21F checks that assert it is hidden
+  without a position fail. A 26H defect, fixed in the next 26 pass, never at 27.
+
+An earlier run taken while the smoke was live collided on `storage/locks` and also reported
+`P21C-T17`/`T20`; those were run-order collisions, not product failures, and they pass in the
+clean run. The repository's own position is unchanged: `P22I-T10` says this gate is
+**environment-blocked, never a PASS**, because "pre-existing environment flakiness blocks a single
+blocking command from completing green". 27E measured it, recorded every failure, and fixed the
+one that was 27's (`P22I-TT`).
 
 ### The as-built notes the releases left open
 

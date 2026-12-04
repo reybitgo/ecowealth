@@ -96,11 +96,14 @@ smoke.ps1 (same scratch schema): 253 passed, 15 failed, exit 1.
     pre-existing script staleness — the plan's "smoke.ps1 green" gate cannot be met from the
     repository as it stands, and the script was not re-written here.
 
-php tests/run.php: two executions.
-  - The first reached 1336 cases and reported `P22I-TT` (27E's renames broke the plan-named P22 ID
-    scan) and `P23D-T6` (known pre-existing). `P22I-TT` fixed: the three cases now carry both IDs;
-    `BinaryRelease` is 14/14 again.
-  - A run taken while the smoke was live collided on `storage/locks` and also reported
-    `P21C-T17`/`T20` — run-order collisions, not product failures.
-  - The clean re-run after the fixes is recorded with the follow-up's notes; the repository's own
-    position is unchanged: the full suite is environment-blocked (`P22I-T10`), never a PASS.
+php tests/run.php: 1956 cases, 1950 passed, 6 failed (exit 1), clean after the fixes.
+  - `P22I-TT` (27E's renames broke the plan-named P22 ID scan) was fixed: the three cases now
+    carry both IDs; `BinaryRelease` is 14/14 again.
+  - The remaining six are pre-existing, none reads the 27 copy: `P23D-T6` (known),
+    `P19A-T3` + `P20A-T3` (known), `P17A-T6` (26G's activation seed writes an `activations`
+    row the test's two-table allowlist does not expect), and `MemberDashboardLiveTest` x2
+    (26H's `42ec994` added the "Not queued yet" General Harvest card, so the tile renders for a
+    member with no position — a 26H defect). An earlier run taken while the smoke was live
+    collided on `storage/locks` and also reported `P21C-T17`/`T20`; those pass in the clean run.
+  - The repository's position is unchanged: `P22I-T10` records the full suite as
+    environment-blocked, never a PASS. 27E measured it and fixed the one failure that was 27's.
