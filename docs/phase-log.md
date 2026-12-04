@@ -9679,6 +9679,9 @@ the evidence index, the transcripts and the sign-off row, plus the one count fix
   paid — and the sentence keeps the gate's own denominator. The fixtures now create one
   registered-but-unpaid direct, so `TeamHarvestMemberViewTest` and `TeamHarvestAdminViewTest` prove the
   numbers differ (1 paid of 2 accounts) instead of passing on a fixture where they coincide.
+- **27D-F2 — the member counter's label.** The earnings card's progress counter read `Direct members
+  1 / 3` while counting paid buyers. It reads `1 / 3 paid` now, and the bar's aria-label says *with a
+  paid package*; `P20F-T6` asserts the labelled counter and forbids the bare reading (`c0c2979`).
 - **The pack's release section is pending.** QA27-21…23 (`APP_PHASE`, the tag, the sign-off tick) are
   27E's; the pack marks them pending rather than green, because `APP_PHASE` is still 26.
 - **The manual read is a 27D deliverable, not a 27D pass.** A second person who did not write 27B must

@@ -4,12 +4,12 @@ Phase 27 is the **Team Harvest copy pass** ([plan](../phase-27-team-harvest-laun
 the gate copy and added the guard, 27C wrote the docs, 27D is this pack and its evidence, and 27E is the
 release. **No money, no position, no schema and no migration.**
 
-Tree: `11ec079` (branch `p27-sweep`) · Date: 2026-12-03 · Schema: `ecowealth_sneat_test`.
+Tree: `c0c2979` (branch `p27-sweep`) · Date: 2026-12-03 · Schema: `ecowealth_sneat_test`.
 
-Every transcript below was produced on that tree, after two corrections: the 27B follow-up `70d2a85`
+Every transcript below was produced on that tree, after three corrections: the 27B follow-up `70d2a85`
 moved the gate count from `HarvestQueue::directs()` (member accounts) to `HarvestQueue::activeDirects()`
-(paid buyers), and `11ec079` split the admin card's two counts so one card never carries two different
-`of 3` figures.
+(paid buyers), `11ec079` split the admin card's two counts so one card never carries two different
+`of 3` figures, and `c0c2979` labelled the member card's counter (`1 / 3 paid`).
 
 | File | Covers | Command | Result |
 |---|---|---|---|
@@ -46,6 +46,12 @@ then how many have paid) and the sentence keeps the gate's own denominator. `P20
 fixture — one paid and one unpaid direct — and asserts both strings (`Not qualified: 1 of 3 direct
 active buyers.` beside `2 · 1 paid`), so the two numbers are proved to differ and neither is mislabelled;
 `03-admin-cards.txt` records the case passing.
+
+**27D-F2 — the member counter's label.** The member earnings card's counter read `Direct members 1 / 3`,
+which read as a count of the member's directs while the number was the paid gate. It now reads
+`1 / 3 paid`, and the bar's aria-label names the paid package. `02-member-cards.txt` records `P20F-T6`
+passing on a fixture with two directs and one paid, which asserts `1 / 3 paid` and forbids
+`Direct members 1 / 3`.
 
 ## What a manual check means
 
