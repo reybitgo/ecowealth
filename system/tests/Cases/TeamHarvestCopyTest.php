@@ -110,10 +110,12 @@ return [
 
         assert_same(3, TeamHarvestLevel::GATE_DEFAULT, 'P27B-T20: the value 3 is unchanged');
 
+        $progress = (string) file_get_contents($appRoot . '/app/views/member/earnings/_team_progress.php');
+        assert_contains('>Direct members</span>', $progress, 'P27B-T20: the progress label is unchanged');
         assert_contains(
-            '>Direct members</span>',
-            (string) file_get_contents($appRoot . '/app/views/member/earnings/_team_progress.php'),
-            'P27B-T20: the progress label is unchanged'
+            '<?= $paidDirects ?> / <?= $gate ?> paid',
+            $progress,
+            '27D-F2: the counter names its population instead of reading as the direct-member count'
         );
         assert_contains(
             'status-tile-label">Direct members<',

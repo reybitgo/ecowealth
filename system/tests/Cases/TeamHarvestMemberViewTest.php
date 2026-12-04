@@ -579,6 +579,8 @@ return [
         assert_contains('Not qualified yet', $html);
         assert_contains('You are not qualified yet: 1 of 3 direct active buyers.', $flatHtml);
         assert_contains('When your third direct member\'s package is approved', $flatHtml);
+        assert_contains('1 / 3 paid', $flatHtml, '27D-F2: the counter labels its population');
+        assert_not_contains('Direct members 1 / 3', $flatHtml, '27D-F2: it never reads as the direct-member count');
 
         /* No matrix, no award table — and no region for either. */
         assert_not_contains('Your Team matrix', $html);

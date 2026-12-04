@@ -66,7 +66,8 @@ Expected
 Steps: run `php tests\run.php TeamHarvestMemberView`.
 
 Expected: the entry sentence says **when your Nth direct member's package is approved, you enter the
-queue**; the count reads `X of Y direct active buyers`; the rule names a **paid package**.
+queue**; the count reads `X of Y direct active buyers`; the counter under the bar reads `X / Y paid`;
+the rule names a **paid package**.
 
 ### QA27-03 — The progress card, queued
 

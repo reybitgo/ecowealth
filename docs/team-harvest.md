@@ -778,7 +778,7 @@ The record of the fix:
 | `TeamHarvestService::PURCHASES_COPY` | "This bonus does not depend on any purchase — yours or your teammates'." | the package is the entry gate; once you qualify, no purchase fills a slot |
 | `earnings.php` FAQ | "N members register with you as their sponsor. That is all." | N direct members **pay for a package**; an account that has not paid does not count |
 | `earnings.php` FAQ | "Does buying anything help? — No. Purchases play no part in this bonus." | buying a package opens the gate; repeat purchases do not fill a level |
-| `_team_progress.php` (not queued) | "You are not qualified yet: X of Y direct members." · "When your Nth direct member registers, you enter the queue" | X of Y direct **active buyers**; the Nth direct's **package approval** is the event |
+| `_team_progress.php` (not queued) | "You are not qualified yet: X of Y direct members." · "When your Nth direct member registers, you enter the queue" | X of Y direct **active buyers**; the Nth direct's **package approval** is the event; the counter under the bar says `X / Y paid`, so the number names its population |
 | `_team_progress.php` (queued) | "you qualified … when you registered your Nth direct member" | when that direct's **package was approved** |
 | `admin/members/_team_harvest.php` | "they enter the queue when their Nth direct member registers" | when their Nth direct's **package is approved**; the qualified-at sentence names the approval, and the tile separates the direct-member count from the paid count (`2 · 1 paid`) |
 | `admin/members/_harvest.php` | "a member enters the queue when they hold N direct member accounts" | as an **active buyer** with N direct **active buyers**; positions never renumber |
