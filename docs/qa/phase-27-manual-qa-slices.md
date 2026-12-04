@@ -92,7 +92,7 @@ until it has been looked at and the shot is saved.
 
 | # | Guide | Screen | Must be true | Screenshot | Status |
 |---|---|---|---|---|---|
-| S17 | §4 step 1 | 7 · `/admin/settings` | label **Direct members needed to qualify** · value 3 · range 1–10 · hint names the paid package · depth **Levels that pay** 10 · strip **Seeded and switched off.** · ten ladder rows. Then the one allowed write: tick the bonus, **Save settings** in this card only → strip **Seeded, switch on — nothing is waiting.** | `QA27-M1-7-settings.png` | ☐ |
+| S17 | §4 step 1 | 7 · `/admin/settings` | label **Direct members needed to qualify** · value 3 · range 1–10 · hint names the paid package · depth **Levels that pay** 10 · strip **Seeded and switched off.** · ten ladder rows. Then the one allowed write: tick the bonus, **Save settings** in this card only → strip **Seeded, switch on — nothing is waiting.** | `QA27-M1-7-settings.png` | ☑ 3 · 10 · off→on |
 | S18 | §4 step 2 | 1 · david `/earnings?ledger=team_harvest` | **Not qualified yet** · **0 of 3 direct active buyers** · **0 / 3 paid** · both FAQ answers name the paid package · no matrix, position, amount or date | `QA27-M1-1-earnings-notqueued.png` | ☐ |
 | S19 | §4 step 3 | 3a · david dashboard | tile visible (stream is on) · same badge and sentence as S18 | `QA27-M1-3a-dashboard-notqueued.png` | ☐ |
 | S20 | §4 step 4 | 4a · admin members, empty queue | **A member enters the queue as an active buyer with 3 direct active buyers.** · **Nobody holds the gate yet…** · badge **Seeded** | `QA27-M1-4a-queue-empty.png` | ☐ |
@@ -145,9 +145,14 @@ activation hook is live, so david's activation in S23 is what queues maria. Both
 **Part 3 is now complete:** `app/config.local.php` carries the temporary qa27 `DB_NAME` line and a
 private window is signed in as `superadmin`; **Members** reads 1–5 of 5 (juan, maria, peter, sarah,
 david), so the app is on the scratch schema and not the development copy.
-**Next:** S17 (§4 step 1 — `/admin/settings`: the **Direct members needed to qualify** label at 3, the
-depth at 10, the **Seeded and switched off.** strip and ten ladder rows, then the one allowed write,
-the Team Harvest switch, to the seeded, on, nothing-waiting strip).
+**Part 4 has started:** S17 read `/admin/settings` before the write — the label **Direct members needed
+to qualify** at 3 (range 1–10), the depth **Levels that pay** at 10, the **Seeded and switched off.**
+strip and ten ladder rows — then made the one allowed write on this schema, the Team Harvest switch,
+and the strip now reads **Seeded, switch on — nothing is waiting.** with 0 positions. Team Harvest is on;
+General Harvest is still off.
+**Next:** S18 (§4 step 2 — david's `/earnings?ledger=team_harvest`: **Not qualified yet**, **0 of 3 direct
+active buyers**, **0 / 3 paid**, both FAQ answers naming the paid package, and no matrix, position, amount
+or date).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -167,9 +172,10 @@ the Team Harvest switch, to the seeded, on, nothing-waiting strip).
 | S14 | doctor green, nine checks `[ OK ]` · reconcile clean, nine sections · both `EXIT:0` · the two off/unseeded warnings | `09-gate-commands.txt` |
 | S15 | `members: 0` · `inserted: 0` · baseline `2026-12-04 13:10:20` · `team_harvest_enabled 0` / `general_harvest_enabled 0` · queue 0 · "The activation hook is now live" · `EXIT:0` | `10-queue-seed.txt` |
 | S16 | config backup taken, qa27 `DB_NAME` override added · `DB_NAME` resolves to `ecowealth_sneat_qa27` · private window, `superadmin` signed in · Members **1–5 of 5**: david, sarah, peter, maria, juan | (screen read, no file) |
+| S17 | label **Direct members needed to qualify** 3 (1–10) · depth 10 · **Seeded and switched off.** · ten ladder rows · the one write: switch on → **Seeded, switch on — nothing is waiting.** · audit `settings.update` `team_harvest_enabled` 0→1, amounts and depth unchanged | `QA27-M1-7-settings.png` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices.
+slices, and Part 4 stands at 1 of 13.
 
 ## Notes from the run so far
 
@@ -239,3 +245,24 @@ slices.
   That is the state S16 and the empty screens need, and the seed is what makes david's activation in S23
   queue maria. `ECO_DB_NAME` was set inline for the seed and empty before and after it, and
   `app/config.local.php` still carries no `qa27` line, so the Part 2 harness rule holds.
+- **S17 settings read and the one write.** The Team Harvest card read exactly as §4 step 1 expects: the
+  label **Direct members needed to qualify** with value 3 and the input bounded 1–10 (step 1); its hint
+  naming the paid package (**…have paid for a package — a registered account does not count. Staff
+  accounts never count.**) and the `--rebuild` note; the depth **Levels that pay** at 10 with the
+  levels-above-the-depth hint; the strip **Seeded and switched off.** with **0 positions recorded since
+  2026-12-04 13:10:20**; and ten ladder rows, both as amount inputs and in the **Saved ladder** table
+  (₱1,000.00 … ₱3,500,000.00, ₱5,095,000.00 cumulative). `QA27-M1-7-settings.png` holds the pre-write
+  screen. The Desktop preview panel captures at 263×600 (every emulated viewport is scaled into it), so
+  the PNG is a 1440×2400 headless-Chrome render of the same authenticated page — the HTML the signed-in
+  `superadmin` session served, with the app's own CSS and chrome — rather than a panel capture, so the
+  labels and the ten rows stay legible; it is the pre-write state, taken before the switch was touched.
+  The one allowed write then ticked **Enable the Team Harvest bonus** and pressed **Save settings** in
+  that card only: the page answered **Team Harvest bonus: 1 setting and the Team Harvest ladder saved.**,
+  the strip changed to **Seeded, switch on — nothing is waiting.** with **0 positions recorded since
+  2026-12-04 13:10:20 and every completed level has been evaluated.**, and the page's own live-refresh
+  banner (**These settings changed in another tab.**) appeared as its background refresh noticed the
+  change — not an error. The audit log holds exactly one `settings.update`
+  (`team_harvest_enabled` `0`→`1`, section `commissions-team-harvest`) and one
+  `team_harvest.ladder.update` whose before/after levels, depth and gate are identical; no other setting
+  moved. `harvest_queue` stays 0 rows, `team_harvest_ledger_since` is unchanged, and the five demo
+  members are untouched. General Harvest is still off.
