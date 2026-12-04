@@ -78,7 +78,7 @@ A group is a pass only with `Failed: 0` **and** exit code 0. Capture the exit fr
 | S12 | §3.2 | `mysql -u root ecowealth_sneat_qa27 < database/install.sql`, then the three count queries | 42 tables · 92 settings · enabled 0 / max_levels 10 / qualify_directs 3 | `07-qa27-install.txt` | ☑ 42 · 92 · 0/10/3 · `EXIT:0` |
 | S13 | §3.3 | `db_reset.php --force --confirm=ecowealth_sneat_qa27 --demo` | five members, four
 with a package; four approved activations; `harvest_queue` = 0 | `08-demo-reset.txt` | ☑ 5 · 4 · 4 · 0 · `EXIT:0` |
-| S14 | §3.4 | `team_harvest_catchup.php --doctor` and `wallet_reconcile.php` | both exit 0; **green**; the two off/unseeded warnings | `09-gate-commands.txt` | ☐ |
+| S14 | §3.4 | `team_harvest_catchup.php --doctor` and `wallet_reconcile.php` | both exit 0; **green**; the two off/unseeded warnings | `09-gate-commands.txt` | ☑ both `EXIT:0` · green · 2 warnings |
 | S15 | §3.5 | `harvest_queue_seed.php` | members 0 · inserted 0 · a baseline · **the activation hook is now live** | `10-queue-seed.txt` | ☐ |
 | S16 | §3.6 | Back up `app/config.local.php`, add the `DB_NAME` line, incognito window, sign in `superadmin` / `Super@123`, open Members | exactly five names: juan, maria, peter, sarah, david | (screen, no file) | ☐ |
 
@@ -136,11 +136,12 @@ Read-only, browser closed.
 ## Where this run has got to
 
 **Done:** S01, S02, S03, S04, S05, S06, S07, S08, S09, S10 — **Part 2 complete** at 126 of 126 — plus
-S11, S12 and S13. The qa27 scratch schema is imported from `database/install.sql` (42 tables, 92
+S11, S12, S13 and S14. The qa27 scratch schema is imported from `database/install.sql` (42 tables, 92
 settings, the stream off, ten levels, the gate at 3) and carries the demo tree: five members, four with
-a package, four approved activations, an empty queue.
-**Next:** S14 (§3.4 — `team_harvest_catchup.php --doctor` and `wallet_reconcile.php`: both exit 0, green,
-the two off/unseeded warnings).
+a package, four approved activations, an empty queue. Both gate commands are green on it: the doctor's
+nine checks pass and the wallet reconcile is clean in all nine sections.
+**Next:** S15 (§3.5 — `harvest_queue_seed.php`: members 0, inserted 0, a baseline, and the activation
+hook live).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -157,8 +158,9 @@ the two off/unseeded warnings).
 | S11 | `qa27` ×2 in the DROP/CREATE · both lines `EXIT:0` · `utf8mb4_unicode_ci` · grant present · 0 tables | `07-qa27-install.txt` |
 | S12 | `install.sql` `EXIT:0` · 42 tables · 92 settings · `enabled 0` / `max_levels 10` / `qualify_directs 3` | `07-qa27-install.txt` |
 | S13 | `Reset complete and verified.` · `EXIT:0` · 5 members (4 with package #1, david pending/NULL) · 4 approved activations · `harvest_queue` 0 | `08-demo-reset.txt` |
+| S14 | doctor green, nine checks `[ OK ]` · reconcile clean, nine sections · both `EXIT:0` · the two off/unseeded warnings | `09-gate-commands.txt` |
 
-Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is at 3 of 6 slices.
+Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is at 4 of 6 slices.
 
 ## Notes from the run so far
 
@@ -201,3 +203,11 @@ Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 
   `2026-12-04 13:01:30`. The three queries then read 42 tables, 92 settings and `enabled 0` /
   `max_levels 10` / `qualify_directs 3`, exactly as §3.2 expects. `ECO_DB_NAME` was empty and
   `app/config.local.php` still carried no `qa27` line at the import, so the Part 2 harness rule holds.
+- **S14 gate commands.** `team_harvest_catchup.php --doctor` printed all nine checks `[ OK ]`, the two
+  expected warnings (unseeded, stream off), **The doctor is green.** and `EXIT:0`. `wallet_reconcile.php`
+  printed every section `OK` (wallets, commissions, transfers, payouts, repeat-purchase, royalty, Team
+  Harvest, General Harvest, product binary), the Team Harvest `queued positions: 0` with `[unseeded]`
+  and `[stream_off]`, the closing `All good` line and `EXIT:0`. Both commands read only: the queue
+  stayed at 0 positions, the award ledger at 0 rows and no baseline was written, so §3.5 still has the
+  unseeded state it needs. `ECO_DB_NAME` was empty before and after each command and
+  `app/config.local.php` still carries no `qa27` line.

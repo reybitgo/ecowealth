@@ -1,0 +1,134 @@
+START 2026-12-04T13:07:36
+# Phase 27 manual QA - S14 / section 3.4: the doctor and the wallet reconcile, before seeding
+# Date: 2026-12-04
+# Screen schema: ecowealth_sneat_qa27
+# Working directory: C:\laragon\www\ecowealth\system
+
+## Preconditions
+$ echo $ECO_DB_NAME
+[]
+$ grep -n qa27 app/config.local.php
+(no match)
+# ECO_DB_NAME is set inline on each command and cleared by the same line, so the Part 2 harness
+# rule holds. app/config.local.php does not name qa27 yet - that override is S16.
+# Both commands read qa27 and write nothing. They run here, before section 3.5 seeds the queue, so
+# the doctor's two expected warnings match the phase pack.
+
+## Step 3.4, line 1 - the doctor
+$ ECO_DB_NAME=ecowealth_sneat_qa27 php bin/team_harvest_catchup.php --doctor
+EcoWealth Team Harvest — doctor
+  [ OK ]  clock      0 s apart (tolerance 60 s)
+  [ OK ]  tables     harvest_queue, team_harvest_levels and team_harvest_awards exist
+  [ OK ]  settings   all four present · gate 3 · depth 10
+  [ OK ]  seed       not seeded — the switch is off, so nothing can pay (plan D-04)
+  [ OK ]  baseline   not written yet
+  [ OK ]  queue      0 position(s) · next #1 · deepest n 0
+  [ OK ]  awards     0 row(s) · ₱0.00 credited · 0 baseline
+  [ OK ]  drift      0 counter(s) disagree with a recount · 0 below their baseline
+  [ OK ]  reconcile  awards = wallet movements = ₱0.00, counters clean
+  warning: The queue is not seeded: run bin/harvest_queue_seed.php before enabling the stream.
+  warning: The stream is switched off (team_harvest_enabled = 0); the queue still records positions.
+
+The doctor is green.
+EXIT:0
+# Expected exit 0 and "The doctor is green." Matches: all nine checks are [ OK ], no [FAIL].
+# The two warnings are exactly the two the guide expects, and are not failures:
+#   - the queue is not seeded (section 3.5 seeds it, and the seed is what S23 depends on);
+#   - the stream is switched off (team_harvest_enabled = 0, the install default).
+# The doctor is read-only and takes no lock: it wrote nothing, and the run left qa27 exactly as
+# section 3.3 left it - 0 queue positions, 0 award rows, no baseline.
+
+## Step 3.4, line 2 - the wallet reconcile
+$ ECO_DB_NAME=ecowealth_sneat_qa27 php bin/wallet_reconcile.php
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat_qa27 (127.0.0.1)
+  accounts checked:  7
+  accounts with ledger: 3
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   0 (0.00)
+  skipped awards:    0
+  ledger total:      0.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  0
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 0.00
+  counter drift:     0 row(s) · 0 below the baseline
+  warning:           [unseeded] the queue is not seeded; nothing can be evaluated until bin/harvest_queue_seed.php runs
+  warning:           [stream_off] the Team Harvest bonus is switched off (team_harvest_enabled = 0)
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 0.00
+  warning:           [unarmed] the board is unarmed; nothing can pay until bin/general_harvest_arm.php runs
+  warning:           [disabled] the stream is switched off (general_harvest_enabled = 0); the queue still records positions
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  binary ledger:     0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.
+EXIT:0
+# Expected exit 0, a Team Harvest section with "queued positions: 0", the same two warnings, and
+# "OK — every credited award has its wallet movement...". All four match.
+# Every section reads OK with no mismatch and the report has no FAIL line. The Team Harvest
+# warnings are the section's own [unseeded] and [stream_off] codes - the same two facts the doctor
+# reports in prose. General Harvest adds its own two (unarmed, disabled): the board is unarmed and
+# that stream is off, which is the install default and not a Phase 27 item.
+END 2026-12-04T13:07:37 (S14)
+
+## Postcondition
+$ echo $ECO_DB_NAME
+[]
+# Empty again: the inline assignment did not survive either command, so the harness rule holds.
+
+## Result
+Both gate commands exit 0 on the qa27 scratch schema. The doctor is green with all nine checks
+[ OK ], and it names the two expected warnings: the queue is not seeded and the stream is switched
+off. The wallet reconcile is clean in all nine sections, its Team Harvest section reads "queued
+positions: 0" with the same two warnings, and the closing "All good" line names every stream.
+Neither command writes: after both runs the queue is still empty, the award ledger is still 0 rows
+and no baseline is written, so section 3.5 has the unseeded state it needs.
