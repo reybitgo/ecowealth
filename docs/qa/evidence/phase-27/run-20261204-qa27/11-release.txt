@@ -1,0 +1,18 @@
+START 2026-12-04T12:55:52
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+TeamHarvestReleaseTest
+  [32mPASS[0m  P27E-T1 APP_PHASE is 27 in config and in every phase-badge guard
+  [32mPASS[0m  P27E-T4 the docs cold read: the spec is released and the runbook names the screens
+  [32mPASS[0m  P27E-T4 the QA pack, the evidence index and the signed sign-off row
+  [32mPASS[0m  P27E-T4 the copy guard exists, its red run is evidence, and the labels are unchanged
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+EXIT:0
+END 2026-12-04T12:56:03
