@@ -65,3 +65,53 @@ $ mysql -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE tabl
 0
 EXIT:0
 END 2026-12-04T12:59:08 (S11)
+
+## S12 / section 3.2: import the bundle into qa27, then the three count queries
+# START 2026-12-04T13:01:30 (the installer's own install_completed_at stamp; the MySQL server clock
+# and the workstation clock agree to the minute). Recorded from system/, the documented working directory.
+
+## Step 3.2, the import
+# Git Bash: the client is not on PATH, so it was invoked by its full path. This is the guide's
+# "mysql -u root ecowealth_sneat_qa27 < database/install.sql" line, resolved the same way as in S11.
+$ mysql -u root ecowealth_sneat_qa27 < database/install.sql
+# The guide says the import prints nothing when it works. This bundle prints its own installer report:
+tables_created	settings_rows	staff_rows	members_rows	products_rows	packages_rows	levels_rows	contents_rows	team_harvest_levels_rows	general_harvest_levels_rows	general_harvest_board_rows	codes_rows
+42	92	2	0	7	2	18	10	10	10	1	0
+key_name	value
+install_channel	install.sql
+install_completed_at	2026-12-04 13:01:30
+install_version	1.0.0
+site_name	EcoWealth
+username	role	member_status	is_active
+admin	admin	active	1
+superadmin	superadmin	active	1
+id	baseline_n	armed_at	armed_by	settled_n
+1	NULL	NULL	NULL	0
+EXIT:0
+
+## Step 3.2, count 1 - the tables
+$ mysql -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ecowealth_sneat_qa27';"
+42
+EXIT:0
+# Expected 42 - matches.
+
+## Step 3.2, count 2 - the settings
+$ mysql -u root -N -e "SELECT COUNT(*) FROM ecowealth_sneat_qa27.settings;"
+92
+EXIT:0
+# Expected 92 - matches.
+
+## Step 3.2, count 3 - the three Team Harvest settings
+$ mysql -u root -N -e "SELECT key_name, value FROM ecowealth_sneat_qa27.settings WHERE key_name IN ('team_harvest_enabled','team_harvest_qualify_directs','team_harvest_max_levels') ORDER BY key_name;"
+team_harvest_enabled	0
+team_harvest_max_levels	10
+team_harvest_qualify_directs	3
+EXIT:0
+# Expected enabled 0, max_levels 10, qualify_directs 3 - matches, printed in key order as the guide notes.
+
+## Result
+42 tables - 92 settings - team_harvest_enabled 0 / team_harvest_max_levels 10 /
+team_harvest_qualify_directs 3. All three counts match section 3.2 on the first run.
+The stream ships off by design; it is switched on exactly once, in slice S17.
+The development lock was not touched: db_install.php was not used.
+END 2026-12-04T13:02:56 (S12)

@@ -75,7 +75,7 @@ A group is a pass only with `Failed: 0` **and** exit code 0. Capture the exit fr
 | # | Guide | What you do | Expected | Evidence | Status |
 |---|---|---|---|---|---|
 | S11 | §3.1 | `DROP`/`CREATE` `ecowealth_sneat_qa27`; grant it to `'ecowealth'@'127.0.0.1'` | the command contains `qa27` **twice** | `07-qa27-install.txt` | ☑ `qa27` ×2 · `EXIT:0` |
-| S12 | §3.2 | `mysql -u root ecowealth_sneat_qa27 < database/install.sql`, then the three count queries | 42 tables · 92 settings · enabled 0 / max_levels 10 / qualify_directs 3 | `07-qa27-install.txt` | ☐ |
+| S12 | §3.2 | `mysql -u root ecowealth_sneat_qa27 < database/install.sql`, then the three count queries | 42 tables · 92 settings · enabled 0 / max_levels 10 / qualify_directs 3 | `07-qa27-install.txt` | ☑ 42 · 92 · 0/10/3 · `EXIT:0` |
 | S13 | §3.3 | `db_reset.php --force --confirm=ecowealth_sneat_qa27 --demo` | five members, four with a package; four approved activations; `harvest_queue` = 0 | `08-demo-reset.txt` | ☐ |
 | S14 | §3.4 | `team_harvest_catchup.php --doctor` and `wallet_reconcile.php` | both exit 0; **green**; the two off/unseeded warnings | `09-gate-commands.txt` | ☐ |
 | S15 | §3.5 | `harvest_queue_seed.php` | members 0 · inserted 0 · a baseline · **the activation hook is now live** | `10-queue-seed.txt` | ☐ |
@@ -134,10 +134,11 @@ Read-only, browser closed.
 
 ## Where this run has got to
 
-**Done:** S01, S02, S03, S04, S05, S06, S07, S08, S09, S10 — **Part 2 complete** at 126 of 126 — and
-S11. The qa27 scratch schema exists, is empty, and is granted to the app user.
-**Next:** S12 (§3.2 — `mysql -u root ecowealth_sneat_qa27 < database/install.sql`, then the three count
-queries: 42 tables · 92 settings · enabled 0 / max_levels 10 / qualify_directs 3).
+**Done:** S01, S02, S03, S04, S05, S06, S07, S08, S09, S10 — **Part 2 complete** at 126 of 126 — plus
+S11 and S12. The qa27 scratch schema is imported from `database/install.sql`: 42 tables, 92 settings,
+the stream off, ten levels, the gate at 3.
+**Next:** S13 (§3.3 — `db_reset.php --force --confirm=ecowealth_sneat_qa27 --demo`: five members, four
+with a package, four approved activations, `harvest_queue` = 0).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -152,8 +153,9 @@ queries: 42 tables · 92 settings · enabled 0 / max_levels 10 / qualify_directs
 | S09 | `Cases: 7 Passed: 7 Failed: 0` · `EXIT:0` · 26s | `06-trigger.txt` |
 | S10 | `Cases: 4 Passed: 4 Failed: 0` · `EXIT:0` · 11s | `11-release.txt` |
 | S11 | `qa27` ×2 in the DROP/CREATE · both lines `EXIT:0` · `utf8mb4_unicode_ci` · grant present · 0 tables | `07-qa27-install.txt` |
+| S12 | `install.sql` `EXIT:0` · 42 tables · 92 settings · `enabled 0` / `max_levels 10` / `qualify_directs 3` | `07-qa27-install.txt` |
 
-Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done.
+Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is at 2 of 6 slices.
 
 ## Notes from the run so far
 
@@ -183,3 +185,9 @@ Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done.
   empty between commands: it is set inline for the reset, doctor, reconcile and seed and cleared on the
   same line. The second watch starts at S16: once `app/config.local.php` names qa27, any test group
   header that says `ecowealth_sneat_qa27` is a finding, not a pass.
+- **S12 import.** The bundle prints its own installer report before the count queries answer: 42 tables,
+  92 settings, 2 staff rows, 0 members, 7 products, 2 packages, 18 levels, 10 contents, 10 Team Harvest
+  levels, 10 General Harvest levels, 1 General board row, 0 codes, and `install_completed_at`
+  `2026-12-04 13:01:30`. The three queries then read 42 tables, 92 settings and `enabled 0` /
+  `max_levels 10` / `qualify_directs 3`, exactly as §3.2 expects. `ECO_DB_NAME` was empty and
+  `app/config.local.php` still carried no `qa27` line at the import, so the Part 2 harness rule holds.
