@@ -60,7 +60,7 @@ Run from `system/`, one group per slice, one slice at a time.
 | S05 | §2 #4 | `php tests/run.php TeamHarvestConfiguration` | 25 / 0 | `04-settings-labels.txt` | ☑ 25 / 0 |
 | S06 | §2 #5 | `php tests/run.php SettingsPage` | 10 / 0 | `04-settings-labels.txt` (append) | ☑ 10 / 0 |
 | S07 | §2 #6 | `php tests/run.php HarvestQueue` | 32 / 0 | `05-engine-regression.txt` | ☑ 32 / 0 |
-| S08 | §2 #7 | `php tests/run.php HarvestQueueGuard` | 2 / 0 | `05-engine-regression.txt` (append) | ☐ |
+| S08 | §2 #7 | `php tests/run.php HarvestQueueGuard` | 2 / 0 | `05-engine-regression.txt` (append) | ☑ 2 / 0 |
 | S09 | §2 #8 | `php tests/run.php GeneralHarvestTrigger` | 7 / 0 | `06-trigger.txt` | ☐ |
 | S10 | §2 #9 | `php tests/run.php TeamHarvestRelease` | 4 / 0 | `11-release.txt` | ☐ |
 
@@ -134,8 +134,8 @@ Read-only, browser closed.
 
 ## Where this run has got to
 
-**Done:** S01, S02, S03, S04, S05, S06, S07. **Next:** S08 (`HarvestQueueGuard`, 2 cases, appended
-to `05-engine-regression.txt`).
+**Done:** S01, S02, S03, S04, S05, S06, S07, S08. **Next:** S09 (`GeneralHarvestTrigger`, 7 cases, to
+`06-trigger.txt`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -146,8 +146,9 @@ to `05-engine-regression.txt`).
 | S05 | `Cases: 25 Passed: 25 Failed: 0` · `EXIT:0` · 17s | `04-settings-labels.txt` |
 | S06 | `Cases: 10 Passed: 10 Failed: 0` · `EXIT:0` · 13s | `04-settings-labels.txt` |
 | S07 | `Cases: 32 Passed: 32 Failed: 0` · `EXIT:0` · 4m17s | `05-engine-regression.txt` |
+| S08 | `Cases: 2 Passed: 2 Failed: 0` · `EXIT:0` · 20s | `05-engine-regression.txt` |
 
-Totals so far: **113 of 126 automated cases**, 0 failed.
+Totals so far: **115 of 126 automated cases**, 0 failed.
 
 ## Notes from the run so far
 

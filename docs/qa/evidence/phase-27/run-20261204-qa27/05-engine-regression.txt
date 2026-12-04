@@ -46,3 +46,23 @@ Cases: 32   Passed: 32   Failed: 0
 All good.
 EXIT:0
 END 2026-12-04T12:47:07
+
+================================================================
+S08  §2 #7  php tests/run.php HarvestQueueGuard
+================================================================
+START 2026-12-04T12:49:14
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+HarvestQueueGuardTest
+  PASS  P26G-T6 a queued member cannot be deleted; the position survives and suspension reconciles
+  PASS  P26G-T3 a reset with queued members clears the queue and the board before the members
+
+----------------------------------------------------------------
+Cases: 2   Passed: 2   Failed: 0
+All good.
+EXIT:0
+END 2026-12-04T12:49:34
