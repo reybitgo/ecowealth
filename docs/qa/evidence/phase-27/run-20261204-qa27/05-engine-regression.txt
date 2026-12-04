@@ -1,0 +1,48 @@
+START 2026-12-04T12:42:50
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+HarvestQueueGuardTest
+  [32mPASS[0m  P26G-T6 a queued member cannot be deleted; the position survives and suspension reconciles
+  [32mPASS[0m  P26G-T3 a reset with queued members clears the queue and the board before the members
+
+HarvestQueueTest
+  [32mPASS[0m  P20C-T1 three member directs put the sponsor in the queue
+  [32mPASS[0m  P20C-T2 a fourth direct writes no second row and keeps the position
+  [32mPASS[0m  P20C-T3 two members qualify in the order their gates opened
+  [32mPASS[0m  P20C-T4 position is qualification order, not tree order
+  [32mPASS[0m  P20C-T5 a staff direct never counts and is never queued
+  [32mPASS[0m  P20C-T6 the company account never holds a position
+  [32mPASS[0m  P26C-T12 a paid direct counts whatever its status; an unpaid one never does
+  [32mPASS[0m  P20C-T8 the gate is configurable and a change is not retroactive
+  [32mPASS[0m  P20C-T9 the hook is inert until the queue has been seeded
+  [32mPASS[0m  P20C-T10 the seed dry run writes nothing and reports every position
+  [32mPASS[0m  P20C-T11 the seed reconstructs positions, counters and the baseline
+  [32mPASS[0m  P20C-T12 --by-id orders by member id and the dry run reports the diff
+  [32mPASS[0m  P20C-T13 a second seed writes nothing
+  [32mPASS[0m  P20C-T14 a non-empty queue is refused and --force only appends
+  [32mPASS[0m  P20C-T15 a tree with no gate holder seeds an empty but live queue
+  [32mPASS[0m  P20C-T16 a qualification twelve levels down moves all eleven queued ancestors
+  [32mPASS[0m  P20C-T17 a qualification under a sibling subtree moves nothing else
+  [32mPASS[0m  P20C-T18 a member who qualified after the newcomer is not retro-counted
+  [32mPASS[0m  P20C-T19 every stored counter equals a from-scratch recount
+  [32mPASS[0m  P20C-T20 a counter edit is reported and repaired only with --apply
+  [32mPASS[0m  P20C-T21 a rebuild never rewrites the baseline
+  [32mPASS[0m  P20C-T22 the whole phase moves no money
+  [32mPASS[0m  P26D-T4 a free registration queues nobody; the activation is the only trigger
+  [32mPASS[0m  P20C-T24 a sponsor cycle and a self-sponsor terminate and are reported
+  [32mPASS[0m  P20C-T25 the matrix fills twelve teammates into the 3-ary layout
+  [32mPASS[0m  P20C-T26 stats() reports fixture B: 121 qualified and a deepest of 120
+  [32mPASS[0m  P20C-T27 the job is a real command: --help, exit codes and a full seed
+  [32mPASS[0m  P20C-T28 a seeded row records the gate as its direct count and the third instant
+  [32mPASS[0m  P20C-T29 the 3-ary slot arithmetic is exact and structural
+  [32mPASS[0m  P20C-T30 an invalid gate refuses the seed and a clean queue verifies
+
+----------------------------------------------------------------
+Cases: 32   Passed: 32   Failed: 0
+All good.
+EXIT:0
+END 2026-12-04T12:47:07

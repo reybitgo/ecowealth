@@ -59,7 +59,7 @@ Run from `system/`, one group per slice, one slice at a time.
 | S04 | §2 #3 | `php tests/run.php TeamHarvestAdminView` | 23 / 0 | `03-admin-cards.txt` | ☑ 23 / 0 |
 | S05 | §2 #4 | `php tests/run.php TeamHarvestConfiguration` | 25 / 0 | `04-settings-labels.txt` | ☑ 25 / 0 |
 | S06 | §2 #5 | `php tests/run.php SettingsPage` | 10 / 0 | `04-settings-labels.txt` (append) | ☑ 10 / 0 |
-| S07 | §2 #6 | `php tests/run.php HarvestQueue` | 32 / 0 | `05-engine-regression.txt` | ☐ |
+| S07 | §2 #6 | `php tests/run.php HarvestQueue` | 32 / 0 | `05-engine-regression.txt` | ☑ 32 / 0 |
 | S08 | §2 #7 | `php tests/run.php HarvestQueueGuard` | 2 / 0 | `05-engine-regression.txt` (append) | ☐ |
 | S09 | §2 #8 | `php tests/run.php GeneralHarvestTrigger` | 7 / 0 | `06-trigger.txt` | ☐ |
 | S10 | §2 #9 | `php tests/run.php TeamHarvestRelease` | 4 / 0 | `11-release.txt` | ☐ |
@@ -134,8 +134,8 @@ Read-only, browser closed.
 
 ## Where this run has got to
 
-**Done:** S01, S02, S03, S04, S05, S06. **Next:** S07 (`HarvestQueue`, 32 cases,
-`05-engine-regression.txt`).
+**Done:** S01, S02, S03, S04, S05, S06, S07. **Next:** S08 (`HarvestQueueGuard`, 2 cases, appended
+to `05-engine-regression.txt`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -145,17 +145,18 @@ Read-only, browser closed.
 | S04 | `Cases: 23 Passed: 23 Failed: 0` · `EXIT:0` · 3m01s | `03-admin-cards.txt` |
 | S05 | `Cases: 25 Passed: 25 Failed: 0` · `EXIT:0` · 17s | `04-settings-labels.txt` |
 | S06 | `Cases: 10 Passed: 10 Failed: 0` · `EXIT:0` · 13s | `04-settings-labels.txt` |
+| S07 | `Cases: 32 Passed: 32 Failed: 0` · `EXIT:0` · 4m17s | `05-engine-regression.txt` |
 
-Totals so far: **81 of 126 automated cases**, 0 failed.
+Totals so far: **113 of 126 automated cases**, 0 failed.
 
 ## Notes from the run so far
 
 - **Timing.** The harness is slow on this machine: about 18s per case, 5m37s for the 19-case group.
-  Part 2 is roughly 38 minutes of test time, and `HarvestQueue` (32 cases) is the longest at ~10
-  minutes. The rate varies: `TeamHarvestAdminView` ran 23 cases in 3m01s (~8s per case) and
-  `TeamHarvestConfiguration` ran 25 cases in 17s; `SettingsPage` ran 10 in 13s. Run the
-  groups in the background and poll, rather than capping them at a few minutes — a short wall clock
-  kills a healthy run and leaves a partial transcript.
+  Part 2 is roughly 38 minutes of test time, and `HarvestQueue` (32 cases) is the longest at ~4
+  minutes. The rate varies: `TeamHarvestAdminView` ran 23 cases in 3m01s (~8s per case),
+  `TeamHarvestConfiguration` ran 25 cases in 17s, `SettingsPage` ran 10 in 13s, and `HarvestQueue` ran
+  32 in 4m17s. Run the groups in the background and poll, rather than capping them at a few
+  minutes — a short wall clock kills a healthy run and leaves a partial transcript.
 - **Build deviation.** HEAD is three commits past `p27e-release`: the beginner guide itself (expected)
   plus two docs/test commits. The non-documentation files changed since the tag are three
   `system/tests/Cases/*ReleaseTest.php` files and `system/tests/smoke.ps1`; none is one of the nine
