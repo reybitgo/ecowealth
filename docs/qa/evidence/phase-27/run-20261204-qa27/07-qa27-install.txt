@@ -1,0 +1,67 @@
+START 2026-12-04T12:59:03
+# Phase 27 manual QA - S11 / section 3.1: create the qa27 scratch schema and grant it
+# Date: 2026-12-04
+# Screen schema: ecowealth_sneat_qa27
+# mysql client: C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe (not on PATH in Git Bash)
+
+## Preconditions
+$ echo $ECO_DB_NAME
+[]
+$ grep -n qa27 app/config.local.php   # must not name qa27 yet (that is S16)
+(no match)
+
+## Command check - the DROP/CREATE command must contain qa27 twice
+qa27 occurrences: 2
+
+## Step 3.1, line 1
+$ mysql -u root -e "DROP DATABASE IF EXISTS ecowealth_sneat_qa27; CREATE DATABASE ecowealth_sneat_qa27 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+EXIT:0
+
+## Step 3.1, line 2
+$ mysql -u root -e "GRANT ALL PRIVILEGES ON ecowealth_sneat_qa27.* TO 'ecowealth'@'127.0.0.1'; FLUSH PRIVILEGES;"
+EXIT:0
+
+## Verify: the schema exists with the requested charset and collation
+$ mysql -u root -N -e "SELECT SCHEMA_NAME, DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='ecowealth_sneat_qa27';"
+ecowealth_sneat_qa27	utf8mb4	utf8mb4_unicode_ci
+EXIT:0
+
+## Verify: the app user's grant on qa27
+$ mysql -u root -N -e "SHOW GRANTS FOR 'ecowealth'@'127.0.0.1';"
+GRANT CREATE ON *.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_doc_verify_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_install_cli_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_install_manual_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_install_pma_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_install_refused_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_install_web_prod_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_install_web_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_ir8_live`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_ir8_reset`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_migration_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_migtest`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa17a`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa17a_install`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa17a_reset`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa17g`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa24`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa25`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa26`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_qa27`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_reset_manual`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_reset_prod_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_reset_web_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_restore_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_tool_a_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_tool_b_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `ecowealth_sneat_use_probe_test`.* TO `ecowealth`@`127.0.0.1`
+GRANT ALL PRIVILEGES ON `if0_42820471_ew1_db`.* TO `ecowealth`@`127.0.0.1`
+EXIT:0
+
+## Verify: the schema is empty (the 42 tables arrive in S12 / section 3.2)
+$ mysql -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ecowealth_sneat_qa27';"
+0
+EXIT:0
+END 2026-12-04T12:59:08 (S11)
