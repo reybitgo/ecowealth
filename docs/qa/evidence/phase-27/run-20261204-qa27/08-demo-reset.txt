@@ -1,0 +1,130 @@
+START 2026-12-04T13:04:53
+# Phase 27 manual QA - S13 / section 3.3: add the demo people to the qa27 scratch schema
+# Date: 2026-12-04
+# Screen schema: ecowealth_sneat_qa27
+# Working directory: C:\laragon\www\ecowealth\system
+# mysql client: C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe (not on PATH in Git Bash)
+
+## Preconditions
+$ echo $ECO_DB_NAME
+[]
+# Set inline on the reset line and cleared by the same line, as section 3.3 prescribes, so the
+# Part 2 harness rule holds: the test runner never sees ECO_DB_NAME pointing at qa27.
+
+## Step 3.3 - the reset. Both database names in the command are ecowealth_sneat_qa27.
+$ ECO_DB_NAME=ecowealth_sneat_qa27 php bin/db_reset.php --force --confirm=ecowealth_sneat_qa27 --demo
+EcoWealth database reset
+  target : ecowealth_sneat_qa27 at 127.0.0.1:3306 (8.4.3)
+  mode   : preview, then the typed confirmation
+  rows   : 0 members · 2 staff · 0 orders · 0 ledger · 0 codes
+  catalogue: 7 products / 2 packages (kept)
+  options: audit kept (0 rows) · codes 0 · uploads proofs deleted · demo yes
+  last reset: never
+  packages: #1 Package A (active) · #2 Package B (active)
+
+Reset
+   OK   lock                   Advisory lock acquired                             0 rows (2 ms)
+   OK   preflight              Preflight check                                    2 rows (6 ms)
+   OK   counts                 Snapshot the row counts                            0 rows (388 ms)
+   OK   impersonation          S-Login sessions                                   0 deleted (1 ms)
+   OK   unilevel               Repeat-purchase bonus awards and month snapshots     0 deleted (1 ms)
+   OK   royalty                Royalty bonus awards and month headers             0 deleted (4 ms)
+   OK   general_harvest        General Harvest award ledger                       0 deleted (2 ms)
+   OK   harvest                Team Harvest queue positions and level awards      0 deleted (2 ms)
+   OK   product_binary         Product binary points, awards and nodes            0 deleted (7 ms)
+   OK   orders                 Shop orders, payments, invoices and fulfilment     0 deleted (12 ms)
+   OK   carts                  Carts and cart lines                               0 deleted (17 ms)
+   OK   addresses              Address book                                       0 deleted (1 ms)
+   OK   wallet                 Wallet ledger, transfers and admin top-ups         0 deleted (7 ms)
+   OK   payouts                Payout requests                                    0 deleted (4 ms)
+   OK   commissions            Commissions and activations                        0 deleted (6 ms)
+   OK   codes                  Registration codes                                 0 deleted (2 ms)
+   OK   sessions               Remember-me sessions (all users)                   0 deleted (3 ms)
+   OK   general_harvest_board  Return the General Harvest board to unarmed        0 rows (3 ms)
+   OK   members                Member accounts                                    0 deleted (11 ms)
+   OK   staff                  Reset the staff accounts                           2 rows (14 ms)
+  SKIP  catalogue              Keep the existing catalogue                        0 rows (0 ms)
+  SKIP  audit_clear            Keep the audit log                                 0 rows (0 ms)
+   OK   live                   Bump live revisions                               18 rows (6 ms)
+   OK   settings               Write the reset metadata                           2 rows (15 ms)
+   OK   audit                  Append the reset audit row                         1 rows (161 ms)
+   OK   auto_increment         Reset AUTO_INCREMENT counters                     26 rows (1403 ms)
+   OK   uploads                Delete orphaned upload files                       2 rows (6 ms)
+   OK   demo                   Install the demo tree                             11 rows (116 ms)
+  SKIP  codes_generate         Generate registration codes                        0 rows (6 ms)
+   OK   verify                 Verify the reset                                  18 rows (622 ms)
+
+Verification
+   OK   Member accounts               5 member row(s) (expected 5)
+   OK   Business rows                 5 rows across 25 tables (all zero)
+   OK   Staff accounts                2 staff, balances zero, package/sponsor null, active
+   OK   Catalogue                     7 products, 2 packages, 18 levels, 10 contents (kept: unchanged from the snapshot)
+   OK   Registration codes            3 code row(s) (expected 3)
+   OK   Demo fixtures                 5 demo members: juan, maria, peter, sarah, david; david is pending with no package; juan 2000.00/1500.00, maria 1000.00/800.00, peter 500.00/400.00; 4 of 4 approved activations (juan, maria, peter, sarah); 3 of 3 adjustment rows (ref_ids 9001–9003); 3 of 3 demo codes: DEMO-EXPD-4C9M, DEMO-PKGA-2A7K, DEMO-PKGB-3B8L
+   OK   Audit trail                   1 system.db_reset row(s) (expected 1)
+   OK   Wallet reconciliation         WalletService::reconcile clean
+   OK   Commission reconciliation     CommissionService::reconcile clean
+   OK   Transfer reconciliation       TransferService::reconcile clean
+   OK   Payout reconciliation         PayoutService::reconcile clean
+   OK   Repeat-purchase reconciliation  UnilevelService::reconcile clean
+   OK   Royalty reconciliation        RoyaltyService::reconcile clean
+   OK   Team Harvest reconciliation   TeamHarvestService::reconcile clean
+   OK   General Harvest reconciliation  GeneralHarvestService::reconcile clean
+   OK   Product binary points         BinaryService::reconcile clean
+   OK   Live revisions                18 of 18 standard surfaces (existing incremented, missing at 1)
+   OK   AUTO_INCREMENT counters       23 counter(s) at 1 (3 table(s) hold rows, so their counter continues)
+
+  deleted: 0 rows · members 0 → 5 · orders 0 → 0 · ledger 0 → 3 · codes 0 → 3
+  catalogue: 7 products / 2 packages · audit 1 rows · live 18 surfaces · counters reset 26
+
+Demo fixtures (development/QA only)
+  members: 5 · codes: 3 · ledger rows: 3
+  sign in: juan / Demo@1234
+
+Reset complete and verified.
+  sign in: admin
+  sign in: superadmin
+  next:    sign in as admin, confirm the empty member/order lists, then delete bin/db_reset.php on a production host.
+EXIT:0
+# Expected exit 0 and a verification report with no failed checks - the report has no FAIL line.
+# The three SKIP lines are the reset's own keeps (catalogue, audit log, code generation), not failures.
+
+## Postcondition
+$ echo $ECO_DB_NAME
+[]
+# Empty again: the inline assignment did not survive the command.
+
+## Confirm 1 - the five demo members; four active with a package, david pending with NULL
+$ mysql -u root -N -e "SELECT username, member_status, package_id FROM ecowealth_sneat_qa27.users WHERE role='member' ORDER BY id;"
+juan	active	1
+maria	active	1
+peter	active	1
+sarah	active	1
+david	pending	NULL
+EXIT:0
+# Expected five rows: juan, maria, peter and sarah active with a package id; david pending with NULL.
+# Matches. Package #1 is Package A.
+
+## Confirm 2 - the four paid members have their approved purchase records
+$ mysql -u root -N -e "SELECT u.username FROM ecowealth_sneat_qa27.activations a JOIN ecowealth_sneat_qa27.users u ON u.id = a.user_id WHERE a.status = 'approved' ORDER BY u.username;"
+juan
+maria
+peter
+sarah
+EXIT:0
+# Expected juan, maria, peter, sarah - david has none yet. Matches; this is what the gate reads.
+
+## Confirm 3 - nobody holds the gate yet
+$ mysql -u root -N -e "SELECT COUNT(*) FROM ecowealth_sneat_qa27.harvest_queue;"
+0
+EXIT:0
+# Expected 0. Matches.
+
+## Result
+Five members, four with a package, four approved activations, harvest_queue = 0 - section 3.3
+matches on the first run. The reset kept the catalogue and the ladder, cleared the business rows and
+seeded the demo tree: juan paid Package A, maria paid Package A with two paid directs (peter, sarah)
+and one pending (david), so maria is one paid direct short of the gate of 3.
+david's code for S23 is DEMO-PKGA-2A7K (printed in the demo fixtures line above).
+The development lock was not touched: db_install.php was not used.
+END 2026-12-04T13:04:58 (S13)
