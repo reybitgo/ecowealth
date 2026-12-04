@@ -5,6 +5,8 @@
 
 # Local configuration (database credentials, payment accounts, flags)
 config.local.php
+# The QA walkthrough backs the file up next to itself and restores it in §6
+config.local.php.qa-backup
 
 # Uploaded media (directories are created at runtime; keep the guards)
 system/public/uploads/*

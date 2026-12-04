@@ -80,7 +80,7 @@ A group is a pass only with `Failed: 0` **and** exit code 0. Capture the exit fr
 with a package; four approved activations; `harvest_queue` = 0 | `08-demo-reset.txt` | ☑ 5 · 4 · 4 · 0 · `EXIT:0` |
 | S14 | §3.4 | `team_harvest_catchup.php --doctor` and `wallet_reconcile.php` | both exit 0; **green**; the two off/unseeded warnings | `09-gate-commands.txt` | ☑ both `EXIT:0` · green · 2 warnings |
 | S15 | §3.5 | `harvest_queue_seed.php` | members 0 · inserted 0 · a baseline · **the activation hook is now live** | `10-queue-seed.txt` | ☑ 0 · 0 · baseline 13:10:20 · `EXIT:0` |
-| S16 | §3.6 | Back up `app/config.local.php`, add the `DB_NAME` line, incognito window, sign in `superadmin` / `Super@123`, open Members | exactly five names: juan, maria, peter, sarah, david | (screen, no file) | ☐ |
+| S16 | §3.6 | Back up `app/config.local.php`, add the `DB_NAME` line, incognito window, sign in `superadmin` / `Super@123`, open Members | exactly five names: juan, maria, peter, sarah, david | (screen, no file) | ☑ 1–5 of 5 |
 
 S15 is not optional: without it david's activation queues nobody. Do not use `db_install.php` — the
 development lock is present.
@@ -136,14 +136,18 @@ Read-only, browser closed.
 ## Where this run has got to
 
 **Done:** S01, S02, S03, S04, S05, S06, S07, S08, S09, S10 — **Part 2 complete** at 126 of 126 — plus
-S11, S12, S13, S14 and S15. The qa27 scratch schema is imported from `database/install.sql` (42 tables,
+S11, S12, S13, S14, S15 and S16. The qa27 scratch schema is imported from `database/install.sql` (42 tables,
 92 settings, the stream off, ten levels, the gate at 3) and carries the demo tree: five members, four
 with a package, four approved activations, an empty queue. Both gate commands are green on it: the
 doctor's nine checks pass and the wallet reconcile is clean in all nine sections. The queue is now
 seeded: the baseline is `2026-12-04 13:10:20`, no position exists yet (nobody holds the gate) and the
 activation hook is live, so david's activation in S23 is what queues maria. Both streams are still off.
-**Next:** S16 (§3.6 — back up `app/config.local.php`, add the `DB_NAME` line, open a private window and
-sign in as `superadmin` / `Super@123`; Members must list exactly juan, maria, peter, sarah and david).
+**Part 3 is now complete:** `app/config.local.php` carries the temporary qa27 `DB_NAME` line and a
+private window is signed in as `superadmin`; **Members** reads 1–5 of 5 (juan, maria, peter, sarah,
+david), so the app is on the scratch schema and not the development copy.
+**Next:** S17 (§4 step 1 — `/admin/settings`: the **Direct members needed to qualify** label at 3, the
+depth at 10, the **Seeded and switched off.** strip and ten ladder rows, then the one allowed write,
+the Team Harvest switch, to the seeded, on, nothing-waiting strip).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -162,8 +166,10 @@ sign in as `superadmin` / `Super@123`; Members must list exactly juan, maria, pe
 | S13 | `Reset complete and verified.` · `EXIT:0` · 5 members (4 with package #1, david pending/NULL) · 4 approved activations · `harvest_queue` 0 | `08-demo-reset.txt` |
 | S14 | doctor green, nine checks `[ OK ]` · reconcile clean, nine sections · both `EXIT:0` · the two off/unseeded warnings | `09-gate-commands.txt` |
 | S15 | `members: 0` · `inserted: 0` · baseline `2026-12-04 13:10:20` · `team_harvest_enabled 0` / `general_harvest_enabled 0` · queue 0 · "The activation hook is now live" · `EXIT:0` | `10-queue-seed.txt` |
+| S16 | config backup taken, qa27 `DB_NAME` override added · `DB_NAME` resolves to `ecowealth_sneat_qa27` · private window, `superadmin` signed in · Members **1–5 of 5**: david, sarah, peter, maria, juan | (screen read, no file) |
 
-Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is at 5 of 6 slices.
+Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
+slices.
 
 ## Notes from the run so far
 
@@ -214,6 +220,17 @@ Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 
   stayed at 0 positions, the award ledger at 0 rows and no baseline was written, so §3.5 still has the
   unseeded state it needs. `ECO_DB_NAME` was empty before and after each command and
   `app/config.local.php` still carries no `qa27` line.
+- **S16 config override.** `app/config.local.php` was copied to `app/config.local.php.qa-backup` and
+  given the temporary `defined('DB_NAME') || define('DB_NAME', 'ecowealth_sneat_qa27');` line at the
+  end; the diff against the backup is those three added lines and nothing else. `php -r "require
+  'app/config.php'; echo DB_NAME;"` reads `ecowealth_sneat_qa27` (`APP_PHASE` stays `27`) and
+  `/ecowealth/system/login` answers 200. A private window signed in as `superadmin` / `Super@123`, and
+  **Members** reads **Showing 1–5 of 5** — david (pending activation), sarah, peter, maria and juan —
+  which is the demo tree, not the development copy, so the app is on qa27. §3.6 asks for the screen
+  read only, so no screenshot was taken. The override stays in place through Parts 4 and 5 and is
+  restored in S35; `ECO_DB_NAME` remains empty and no Part 2 group runs again on this run, so the
+  harness rule is not at risk. `.gitignore` now also covers `config.local.php.qa-backup`, so the
+  credential-bearing backup cannot be staged by accident; the backup itself is deleted in S35.
 - **S15 queue seed.** `harvest_queue_seed.php` printed `members: 0`, `inserted: 0` and the baseline
   `2026-12-04 13:10:20` (`team_harvest_ledger_since`), with `EXIT:0` and the closing line **The
   activation hook is now live (team_harvest_ledger_since is set).** A read-back confirmed both switches
