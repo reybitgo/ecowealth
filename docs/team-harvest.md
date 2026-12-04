@@ -3,11 +3,11 @@
 **Scope:** Team Harvest only. General Harvest is separate and is described in
 `docs/general-harvest.md`. Both streams share **one** qualified-member queue (`harvest_queue`), **one**
 seed and **one** activation event; this document covers the Team side.
-**Status:** **as-built record** (26H, 2026-12-03). The launch in §5.1 is what ships: the installer
+**Status:** **released** (27E, 2026-12-04). The engine is the 26H as-built record: the installer
 seeds and arms a fresh board, and the first General Harvest enable launches an unarmed one (D-26-2 =
 C). §5.2 is the repair and CLI path. The trigger is activation approval (26C), a registration writes
 nothing (26D), and a queued member is suspended, never deleted (26G). §10 is the finished state;
-§10.1 is the record of the 27B copy fix (closed 2026-12-03).
+§10.1 is the record of the 27B copy fix (closed 2026-12-03), released at 27E with `APP_PHASE = 27`.
 **Audience:** owner/operator, admin, QA.
 **Related:** `docs/general-harvest.md` (the shared gate and the General board),
 `docs/phase-26-general-harvest-launch.md` (the go-live plan that shipped the shared trigger, gate and

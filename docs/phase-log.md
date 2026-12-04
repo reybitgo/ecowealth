@@ -9690,3 +9690,85 @@ the evidence index, the transcripts and the sign-off row, plus the one count fix
 ### Next
 
 27E — `APP_PHASE = 27`, the five release guards, `TeamHarvestReleaseTest`, the record and the tag.
+
+## Phase 27E — the release
+
+**Date:** 2026-12-04 · **Branch:** `p27-sweep` · **Gate tag:** `p27e-release` · **Status:** complete — the badge, the five guards, the record and the tag. No engine, no schema, no queue write and no money moved.
+
+### Delivered
+
+| File | Change |
+|---|---|
+| `system/app/config.php` | `APP_PHASE = 27` (the release badge; no route reads it), with the comment naming Phase 27 |
+| `system/tests/Cases/HardeningTest.php` | `P15 the build reports phase 27`; the four assertions follow the badge |
+| `system/tests/Cases/BinaryReleaseTest.php`, `PackageBinaryReleaseTest.php`, `GeneralHarvestReleaseTest.php` | the phase-badge cases become **P27E-T3** and assert 27; the old assertions become the negative checks (26 and 25) |
+| `system/tests/Cases/GeneralHarvestConfigurationTest.php` | `P21B-T25` asserts 27 (`27E owns the release badge`) |
+| `system/tests/Cases/TeamHarvestReleaseTest.php` | new, 4 cases: the badge in the five guards; the docs cold read (the spec is released, the runbook's screens and the three operator docs name active buyers); the QA pack, the evidence index and the signed row; the copy guard, its red run and the four unchanged labels |
+| `system/tests/Cases/GeneralHarvestFoundationTest.php` | the stale `P21A-T16` migration guard: `029` → `030` (26G's miss; see the deviation below) |
+| [`docs/team-harvest.md`](team-harvest.md) | the status line reads **released** (27E) and still points at §10.1's record |
+| [`docs/phase-27-team-harvest-launch.md`](phase-27-team-harvest-launch.md) | status: **27E (the release) landed 2026-12-04** |
+| `system/README.md` | the current status and the `APP_PHASE` table row read 27 |
+| [`docs/qa/phase-27-team-harvest.md`](qa/phase-27-team-harvest.md) | Section E: three checks **pass**, `09-release.txt` as the evidence, the released date on the header |
+| [`docs/qa/README.md`](qa/README.md), [`docs/qa/sign-off-sheet.md`](qa/sign-off-sheet.md) | the Phase 27 rows, the 23 checks, the tag and the countersignature |
+| [`docs/qa/evidence/phase-27/README.md`](qa/evidence/phase-27/README.md), `09-release.txt` | the release row and the transcript |
+| this log | this row |
+
+### The release, in one paragraph
+
+The phase ships no behaviour: it makes the build say it is released. `APP_PHASE` moves 26 → 27 and
+the four earlier guards follow it, so the suite and the release guard agree about the badge. The spec's
+status line reads **released**, the runbook names the four screens a member and an admin read at the
+gate, the three operator documents and `system/README.md` name direct **active buyers**, and the QA pack
+marks its three release checks pass with `09-release.txt` behind them. The copy itself was 27B's and is
+unchanged: `PURCHASES_COPY`, the two FAQ answers, the two progress cards, the dashboard card, the admin
+member card, the admin queue card and the admin report still name a **paid package** and the **approval**,
+the labels `Direct members` and `Direct members needed to qualify` still read as they did, `3` and
+`1–10` are untouched, and `TeamHarvestCopyTest` is still the guard. Tag `p27e-release`.
+
+### Release notes (P27E-T7)
+
+- **The copy strings, before → after.** `PURCHASES_COPY`: *does not depend on any purchase* → *the package is the entry gate, and a purchase fills no slot after it*; `earnings.php:504`: *N members register with you* → *N direct members pay for a package*; `earnings.php:513`: *Purchases play no part* → *buying a package opens your gate, repeat purchases fill no level*; the two progress cards and the dashboard card: *when your Nth direct member registers* → *when that direct's package is approved*; the admin member card, the admin queue card's two sentences and the admin report: *direct member accounts* → *direct active buyers*; the three setting-description lines (`system/README.md:1481`, `docs/deploy.md:1519`, `docs/admin-guide.md:770`) → the same correction. The label `Direct members needed to qualify`, the value `3` and the range `1–10` did not move (D-27-1 = A).
+- **The tests that moved.** `TeamHarvestCopyTest` (new in 27B: red on the 26H tree, green now), `TeamHarvestMemberViewTest:924` (and `:576` for the count), `TeamHarvestAdminViewTest:836`, the badge in `HardeningTest`, `BinaryReleaseTest`, `PackageBinaryReleaseTest`, `GeneralHarvestReleaseTest` and `GeneralHarvestConfigurationTest:1935`, and the new `TeamHarvestReleaseTest`.
+- **The two decisions.** D-27-1 = A (the sentences, not the labels) and D-27-2 = A (no ladder freeze; a recorded award keeps its amount) — both signed 2026-12-03, and the phase applied them without adding a setting or a schema.
+- **Phase 27 changed no engine.** No migration, no schema, no queue write, no award, no wallet movement and no position. The paid gate, the activation trigger, the ancestor-first order, `qualified_at`, the RESTRICT deletion guard and the shared queue are 26B–26H's and were not touched.
+
+### Verification
+
+- `php -r "require 'app/config.php'; echo APP_PHASE;"` — `27`.
+- `php tests/run.php Hardening` — **10 / 10**; `BinaryRelease` — **14 / 14** (10 product-binary + 4 package-binary); `GeneralHarvestRelease` — **4 / 4**; `GeneralHarvestConfiguration` — **41 / 41**; `GeneralHarvestFoundation` — **15 / 15**; `TeamHarvestRelease` — **4 / 4**.
+- `php tests/run.php TeamHarvestCopy` — **4 / 4**; `TeamHarvestMemberView` — **19 / 19**; `TeamHarvestAdminView` — **23 / 23**; `TeamHarvestConfiguration` — **25 / 25**; `SettingsPage` — **10 / 10**; `ReportView` — **11 / 11**; `Parity` — **16 / 16**.
+- `php bin/build_install_sql.php --check` — exit 0; `php bin/wallet_reconcile.php` — exit 0;
+  `php bin/team_harvest_catchup.php --doctor` — exit 0 ("The doctor is green");
+  `php bin/harvest_queue_seed.php --rebuild` — exit 0, **0 drift, 0 missing, 0 legacy**.
+- The transcripts are [`docs/qa/evidence/phase-27/09-release.txt`](qa/evidence/phase-27/09-release.txt).
+
+### Deviations and open items
+
+- **The full suite and `smoke.ps1` were not run.** The reset-heavy groups take hours, and the smoke
+  script needs a running app and an HTTP session; the 13 groups this change touches were run one at a
+  time, and their counts are above. This is not a green full-suite claim, and QA27-M1 (the browser
+  read) is still **not run** — it needs a second person.
+- **One stale guard was repaired, outside 27's own files.** `GeneralHarvestFoundationTest:1294`
+  (`P21A-T16`) asserted `029_general_harvest_activation.sql` was the newest migration; 26G added
+  `030_harvest_queue_restrict.sql` and moved `MigrationTest:1340` but left this guard reading 029, so
+  `Parity` was **15 / 16** on the 27D tree. 27E corrects the expectation only (no schema change) and
+  `GeneralHarvestFoundation` is **15 / 15**, `Parity` **16 / 16**. It is the one file this release
+  touches that the plan's §11 does not list.
+- **The manual read is still 27D's deliverable, not a 27E pass.** A screen that contradicts the card
+  is a 27B defect and would be fixed there.
+- **`p26h-release..p27e-release` also carries 13 Phase 26 commits.** The 26H tag sits at `42ec994`;
+  the 26G board fix, the demo-activation seed and the Phase 26 QA records landed after it
+  (`50b769f`…`c3d9676`), so the plan's `git diff p26h-release..p27e-release --stat` lists those
+  files too. The 27 range (`c3d9676..p27e-release`, **44 files**) is strings, tests and docs only:
+  no migration, no schema, no seed, no route and no money (`TeamHarvestService.php` is 27B's
+  `PURCHASES_COPY`). The tag was not moved: a released tag is not rewritten.
+
+### Rollback
+
+A phase badge is not rolled back: a wrong `APP_PHASE` on a released tag is corrected in the next phase
+with its own note. If the release must be undone, the copy stays (it is right) and the badge is the only
+revert.
+
+### Next
+
+The Phase 27 report — written after 27E, from this log, the QA pack and the evidence index.

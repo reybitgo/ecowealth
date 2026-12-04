@@ -2,9 +2,9 @@
 
 **Status:** plan — **27A signed 2026-12-03** (D-27-1 = A, D-27-2 = A; §13). **27B landed** (the
 constant, the guard, the five screens, `system/README.md`; tag `p27b-copy`); **27C and 27D landed**
-(the docs, the QA pack and the evidence index; tags `p27c-docs`, `p27d-qa`). **27E (the release) is
-next**: `APP_PHASE` is still 26 and the spec's status line still reads as-built. The sequence is
-proposed; the report is written **after** 27E.
+(the docs, the QA pack and the evidence index; tags `p27c-docs`, `p27d-qa`). **27E (the release) landed 2026-12-04**:
+`APP_PHASE` is 27, the five guards assert it and the spec's status line reads released; tag
+`p27e-release`. The sequence is proposed; the report is written **after** 27E.
 **Date:** 2026-12-03.
 **Audience:** the product owner (27A), the developer (27B–27C), QA (27D) and whoever signs the
 release (27E).

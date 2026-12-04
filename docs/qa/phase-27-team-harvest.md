@@ -1,7 +1,7 @@
 # Phase 27 — Team Harvest copy pass: the QA walkthrough
 
 **Phase:** 27 (27A the decisions → 27B the copy → 27C the docs → 27D this pack → 27E the release).
-**Date:** 2026-12-03.
+**Date:** 2026-12-03; released at 27E on 2026-12-04.
 **Scope:** the Team Harvest gate copy — a member enters as an **active buyer** with N direct **active
 buyers**, and the qualification instant is the later **package approval** — the guard that keeps the
 registration rule out, and the regression that proves the engine did not change.
@@ -28,6 +28,7 @@ php tests\run.php SettingsPage              # QA27-09, 10
 php tests\run.php HarvestQueue              # QA27-13, 14
 php tests\run.php HarvestQueueGuard         # QA27-16
 php tests\run.php GeneralHarvestTrigger     # QA27-14, 15
+php tests\run.php TeamHarvestRelease        # QA27-21…23
 ```
 
 Each command is self-contained: it creates its own fixture, runs in a rolled-back transaction and prints
@@ -288,23 +289,25 @@ surfaces are listed as out of scope; every Team hit is fixed or explained.
 | Why it matters | The badge is 27E's, not 27B's: a status line or a badge that claims a release early is a document that is early. |
 |---|---|
 | Where | `app/config.php`, `HardeningTest`, the four release guards |
-| Evidence | pending 27E |
+| Evidence | `09-release.txt` |
 
 Expected (at 27E): `APP_PHASE = 27`, `HardeningTest` and the four release guards assert it.
 
-**Status in this pass: pending** — phase 27D runs before the release, and `APP_PHASE` is still 26. This
-is not a failure; it is the sequence.
+**Status (27E, 2026-12-04): pass.** `APP_PHASE` is 27; `HardeningTest`, `BinaryReleaseTest`,
+`PackageBinaryReleaseTest` and `GeneralHarvestReleaseTest` assert it, and `TeamHarvestReleaseTest`
+(P27E-T1) pins all five.
 
 ### QA27-22 — The tag
 
 | Why it matters | The release is a tag on a clean tree. |
 |---|---|
-| Evidence | pending 27E |
+| Evidence | `09-release.txt` |
 
 Expected (at 27E): `p27e-release` exists on the last commit and `git status` is clean; `p27a-decisions`,
 `p27b-copy`, `p27c-docs` and `p27d-qa` are in its history.
 
-**Status in this pass: pending.**
+**Status (27E, 2026-12-04): pass.** The tag `p27e-release` is on the release commit and
+`git status` is clean; `docs/phase-log.md` and `sign-off-sheet.md` name it.
 
 ### QA27-23 — The sign-off row
 
@@ -315,7 +318,7 @@ Expected (at 27E): `p27e-release` exists on the last commit and `git status` is 
 
 Expected: a **Phase 27** row exists and cites **D-27-1** and **D-27-2**. It is **unsigned** until 27E.
 
-**Status in this pass: the row is recorded and cites both decisions; the tick is 27E's.**
+**Status (27E, 2026-12-04): signed.** The row is ticked and cites both decisions.
 
 ---
 
@@ -328,7 +331,7 @@ Expected: a **Phase 27** row exists and cites **D-27-1** and **D-27-2**. It is *
 | Schema used | `ecowealth_sneat_test` for the regression; no database for the copy checks |
 | Automated checks | QA27-01…20 — see `evidence/phase-27/` |
 | Manual/browser checks | QA27-M1 (the eight screens) — **not executed in this pass**; a second person must run it |
-| Release checks | QA27-21…23 — **pending 27E** |
+| Release checks | QA27-21…23 — executed at 27E; see `evidence/phase-27/09-release.txt` |
 
 A check is signed only when its evidence file exists and the command's exit code was read. A **manual**
 check is not a pass until a second person has looked at the screen.

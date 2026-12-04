@@ -6,6 +6,9 @@ release. **No money, no position, no schema and no migration.**
 
 Tree: `c0c2979` (branch `p27-sweep`) · Date: 2026-12-03 · Schema: `ecowealth_sneat_test`.
 
+**27E released the copy on 2026-12-04**: `APP_PHASE` moved 26 → 27, the five phase-badge guards
+follow it, and the tag `p27e-release` is on the record commit. Nothing else in this folder moved.
+
 Every transcript below was produced on that tree, after three corrections: the 27B follow-up `70d2a85`
 moved the gate count from `HarvestQueue::directs()` (member accounts) to `HarvestQueue::activeDirects()`
 (paid buyers), `11ec079` split the admin card's two counts so one card never carries two different
@@ -23,6 +26,7 @@ moved the gate count from `HarvestQueue::directs()` (member accounts) to `Harves
 | `06-gate-commands.txt` | QA27-17, 18 — the bundle check, the reconcile and the doctor | `php bin\build_install_sql.php --check`, `php bin\wallet_reconcile.php`, `php bin\team_harvest_catchup.php --doctor` | all **exit 0** |
 | `07-docs-cold-read.txt` | QA27-12 and 27C's cold read — the three operator docs and the spec's gate sections | `grep -n` over `team-harvest.md`, `system/README.md`, `docs/deploy.md`, `docs/admin-guide.md` | every hit allowed and explained in the file; no stale operator line |
 | `08-trigger.txt` | QA27-14, 15 — the activation approval and the upgrade | `php tests\run.php GeneralHarvestTrigger` | **7 / 7** |
+| `09-release.txt` | QA27-21…23 — the badge, the four earlier guards, the docs cold read, the tag and the signed row | `php tests\run.php TeamHarvestRelease`, `php -r "require 'app/config.php'; echo APP_PHASE;"`, `git tag -l p27e-release` | **4 / 4**, `27`, the tag on the record commit |
 | `manual-read-20261203.txt` | QA27-M1 — the eight screens read in a browser | manual | **NOT RUN** — recorded as manual |
 
 ## The two stale cases, and why they were repaired

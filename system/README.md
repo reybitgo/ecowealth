@@ -4,11 +4,11 @@ Membership, shop and e-wallet for **EcoWealth**, built as plain PHP 8 + MySQL wi
 framework and no Composer. This folder is the backend application; the public marketing
 front door is the repo-root `index.html` (decision D23 in `dmp/plan-ecowealth-cart-system.md`).
 
-**Current status: Phase 26 — the general Harvest launch, released at 26H
-(`docs/phase-26-general-harvest-launch.md`). 26A signed the two go-live decisions, 26B added the paid
-predicate and the audit CLI, 26C–26E moved the trigger to activation approval and rebuilt the seed over
-the same predicate, 26F added the one-transaction launch, 26G made a queued position undeletable and
-26H is this release record. `APP_PHASE` is 26 from the 26H gate.**
+**Current status: Phase 27 — the Team Harvest copy pass, released at 27E
+(`docs/phase-27-team-harvest-launch.md`). 27A signed the two copy decisions, 27B corrected the
+gate copy and added its guard, 27C wrote the docs, 27D the QA pack and the evidence index, and
+27E is this release record. The general Harvest launch shipped at 26H: the paid gate, the
+activation trigger and the undeletable queue position. `APP_PHASE` is 27 from the 27E gate.**
 Phase 15 delivered the hardening, dashboards, reports and launch work; Phase 16 (the IR-1 … IR-8
 install/reset workstream, `dmp/plan-ecowealth-install-reset.md`) added the production install bundle,
 the CLI and browser installers and the guarded development reset, changing no application route or
@@ -490,7 +490,7 @@ The full checklist, with the verification queries and the backup step, is in
 |---|---|---|
 | `APP_ENV` | `production` (local: `development`) | `development` shows debug detail; later-phase nav items stay hidden until their phase ships |
 | `APP_DEBUG` | derived from `APP_ENV` | Debug detail on error pages |
-| `APP_PHASE` | `26` | Build phase, drives later-phase nav visibility |
+| `APP_PHASE` | `27` | Build phase, drives later-phase nav visibility |
 | `APP_BASE_URL` | auto-detected | Set by `public/index.php` before bootstrapping |
 | `APP_URL` | empty | Canonical origin for copyable links, e.g. `http://localhost` or `https://www.ecowealth.com`; empty → derived from the request. The install prefix comes from `APP_BASE_URL` |
 | `DB_NAME` | `ecowealth_sneat` (`ecowealth_sneat_test` when `APP_ENV=test`) | Override with the `ECO_DB_NAME` environment variable |

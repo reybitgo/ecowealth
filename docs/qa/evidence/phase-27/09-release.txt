@@ -1,0 +1,79 @@
+Phase 27 · 27E — the release · 2026-12-04
+
+Tree: the 27D correction commits (`789cfeb`) plus the 27E code and record commits.
+Branch: `p27-sweep`. Schema: `ecowealth_sneat_test` (the harness rebuilds it per group).
+This pass moved the badge, the five guards, the docs and the tag. No engine, no schema, no
+queue write and no money moved: `APP_PHASE` is a label, and the copy is not data.
+
+1. The badge — QA27-21
+
+   $ php -r "require 'app/config.php'; echo APP_PHASE;"
+   27
+   $ grep -n "define('APP_PHASE'" app/config.php
+   39:defined('APP_PHASE') || define('APP_PHASE', 27);
+
+2. The guards — QA27-21
+
+   $ php tests/run.php Hardening                          # 10 / 10, exit 0
+   $ php tests/run.php BinaryRelease                       # 14 / 14, exit 0 (10 product-binary + 4 package-binary)
+   $ php tests/run.php GeneralHarvestRelease               # 4 / 4, exit 0
+   $ php tests/run.php GeneralHarvestConfiguration         # 41 / 41, exit 0
+   $ php tests/run.php GeneralHarvestFoundation            # 15 / 15, exit 0 (after the stale 029 guard was corrected)
+   $ php tests/run.php TeamHarvestRelease                  # 4 / 4, exit 0
+
+3. The copy, the labels and the engine — QA27-19, 20, 13…18
+
+   $ php tests/run.php TeamHarvestCopy                     # 4 / 4, exit 0
+   $ php tests/run.php TeamHarvestMemberView               # 19 / 19, exit 0
+   $ php tests/run.php TeamHarvestAdminView                # 23 / 23, exit 0
+   $ php tests/run.php TeamHarvestConfiguration            # 25 / 25, exit 0
+   $ php tests/run.php SettingsPage                         # 10 / 10, exit 0
+   $ php tests/run.php ReportView                          # 11 / 11, exit 0
+   $ php tests/run.php Parity                              # 16 / 16, exit 0
+
+4. The gate commands — QA27-17, 18
+
+   $ php bin/build_install_sql.php --check                 # exit 0
+   $ php bin/wallet_reconcile.php                           # exit 0 — every award has its wallet movement
+   $ php bin/team_harvest_catchup.php --doctor              # exit 0 — "The doctor is green."
+   $ php bin/harvest_queue_seed.php --rebuild               # exit 0 — 0 drift, 0 missing, 0 legacy
+
+5. The tag — QA27-22
+
+   Gate: `git tag p27e-release` on this record commit (a clean tree), then
+
+   $ git tag -l p27e-release
+   p27e-release
+   History: p27a-decisions → p27b-copy → p27c-docs → p27d-qa → p27e-release
+
+6. The docs cold read — QA27-12, 21
+
+   The spec's status line reads **released** (27E) and still points at §10.1's record; the runbook's
+   *What a member reads at the gate (Phase 27)* names the four screens and says an old-rule queue is
+   26E's cutover; `system/README.md`, `docs/deploy.md` and `docs/admin-guide.md` name direct
+   **active buyers**; the build README's current status and `APP_PHASE` row read 27.
+
+7. Not run
+
+   - The full suite: the reset-heavy groups take hours. The groups above are the ones this change
+     touches, and their counts are this file's table — not a green full-suite claim.
+   - `powershell -File tests/smoke.ps1`: it needs the running app and an HTTP session; not run in
+     this pass, recorded as not run rather than green.
+   - QA27-M1: manual. A second person must read the eight screens; not run here.
+
+8. The one stale guard repaired
+
+   `GeneralHarvestFoundationTest:1294` (`P21A-T16`) still asserted `029` was the newest migration.
+   26G added `030_harvest_queue_restrict.sql` and moved `MigrationTest:1340`, but not this guard.
+   27E corrects the expectation (no schema change), and `GeneralHarvestFoundation` is 15 / 15.
+
+9. The 27 range, and the plan's gate
+
+   $ git diff --stat c3d9676..p27e-release
+   44 files changed.
+   Strings, tests and docs only: no migration, no schema, no seed, no route and no money. The one
+   application file in the range is `TeamHarvestService.php`, and it is 27B's `PURCHASES_COPY`.
+
+   The plan's gate reads `git diff p26h-release..p27e-release`, which is 13 commits longer: the 26H
+   tag sits at `42ec994`, and the 26G board fix, the demo-activation seed and the Phase 26 QA
+   records landed after it. The tag was not moved — a released tag is not rewritten.

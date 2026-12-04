@@ -1749,8 +1749,8 @@ complete and every row cites a named phase and a named case; `APP_PHASE = 21` is
 
 ## 27. Phase 27 — Team Harvest copy pass (sections A–E of the Phase 27 pack)
 
-Document: [phase-27-team-harvest.md](phase-27-team-harvest.md) — **sections A–E, 23 checks, pending
-27E**
+Document: [phase-27-team-harvest.md](phase-27-team-harvest.md) — **sections A–E, 23 checks, released at
+27E (2026-12-04)**
 
 Phase 27 is a **copy pass**: it changes what a member and an administrator read at the Team Harvest
 gate — a member enters as an **active buyer** with N direct **active buyers**, and the qualification
@@ -1762,7 +1762,7 @@ members needed to qualify`, the value `3` and the range `1–10` are unchanged) 
 ladder freeze; a recorded award keeps its amount). Both signed by the product owner on 2026-12-03
 ([plan §13](../phase-27-team-harvest-launch.md)).
 
-**Prerequisites:** tag `p27b-copy` (or the `p27d-qa` tree) on `p27-sweep`; sections A–E reviewed; the
+**Prerequisites:** tag `p27c-docs` (or the `p27d-qa` tree) on `p27-sweep`; sections A–E reviewed; the
 app running for QA27-M1 on a scratch schema (`ecowealth_sneat_qa27`).
 
 **Automated gate (run before the manual pass):**
@@ -1776,6 +1776,7 @@ php tests\run.php SettingsPage              # 10 / 10
 php tests\run.php HarvestQueue              # 32 / 32
 php tests\run.php HarvestQueueGuard         # 2 / 2
 php tests\run.php GeneralHarvestTrigger     # the activation trigger (QA27-14, 15)
+php tests\run.php TeamHarvestRelease        # 4 / 4 (QA27-21…23)
 php bin\build_install_sql.php --check       # exit 0
 php bin\wallet_reconcile.php                # exit 0
 php bin\team_harvest_catchup.php --doctor   # exit 0
@@ -1788,15 +1789,15 @@ php bin\team_harvest_catchup.php --doctor   # exit 0
 | QA27-13…18 | the engine is untouched: no queue row for a registration, the activation queues buyer then sponsor, an upgrade queues nobody, the deletion refusal, the doctor and the reconcile | ☑ Pass ☐ Fail ☐ Blocked | `05-engine-regression.txt`, `08-trigger.txt`, `06-gate-commands.txt` |
 | QA27-19…20 | the guard was red on the 26H tree and is green now; the sweep accounts for every Team surface | ☑ Pass ☐ Fail ☐ Blocked | `copy-guard-red-20261203.txt`, `01-copy-guard.txt`, `sweep-20261203.txt` |
 | QA27-M1 | the eight screens read in a browser | ☐ Pass ☐ Fail ☐ Blocked — **manual, not run** | `manual-read-20261203.txt` |
-| QA27-21…23 | `APP_PHASE`, the tag and this row | ☐ Pass ☐ Fail ☐ Blocked — **pending 27E** | `06-gate-commands.txt` |
+| QA27-21…23 | `APP_PHASE`, the tag and this row | ☑ Pass ☐ Fail ☐ Blocked | `09-release.txt` |
 
 | Phase 27 summary | |
 |---|---|
-| Executed | **20 automated checks executed; 1 manual not run; 3 release checks pending 27E** |
-| Passed / Failed / Blocked | **20 / 0 / 0** automated |
+| Executed | **23 automated checks executed; 1 manual not run (recorded as manual)** |
+| Passed / Failed / Blocked | **23 / 0 / 0** automated |
 | Stale cases repaired | `TeamHarvestConfiguration` **25 / 25**: `P20B-T1` matched a lowercase *nothing* the card capitalises, and `P20B-T20` pinned `APP_PHASE = 23`; both fixed in 27D (`11ec079`) |
 | Defects | 0 in this phase |
-| Decision | ☐ Approved ☐ Approved with notes ☐ Rejected — **the tick is 27E's** |
+| Decision | ☑ Approved ☐ Approved with notes ☐ Rejected — signed at 27E, 2026-12-04 |
 
 ---
 
@@ -1885,7 +1886,7 @@ For each defect the developer fixes, the tester retests that single check and ch
 | Phase 23 | ☑ Yes ☐ No | Package binary bonus release: `APP_PHASE` **23**, `HardeningTest` asserts 23, `PackageBinaryReleaseTest` P23G-T1–T6 green, QA pack sections A–G (46 checks) complete; Appendix B acceptance run executed (QA23G-02); section G **4 / 4** executed (4 Pass · 0 Fail · 0 Blocked). Evidence: `QA23G-01.txt`…`QA23G-04.txt`. Full suite 1,846 cases (1,754 passed; 92 failures all pre-existing Phase 7/9/15/19/20/21/22 flakiness, none phase-23 regressions). Tag `p23g-release` recorded on `feature/package-binary`. |
 | Phase 24 | ☑ Yes ☐ No | Package commissions walkthrough, executed end to end on **2026-11-23** against a fresh isolated schema (`ecowealth_sneat_qa24`) over a real HTTP server plus the real CLIs: **29 of 30 assertions passed on that pass; the document is closed 29/29 by the 1 December reconciliation** — registration codes, standard and pending registration, a manual proof approved and another rejected, the Package A binary pair (₱100.00 once), the direct/indirect ladder (₱500 / ₱100 / ₱50, admin level 4 skipped), the late activation paying four levels, the no-package sponsor skipped, the zero-point stamps, Team Harvest level 1 (₱1,000.00), General Harvest level 1 (₱2,000.00 once the queue reached 7), the member and admin ledgers with their exports, and `wallet_reconcile` exit 0 with commissions credited **₱4,040.00** equal to the commission ledger, 0 orphan awards. The cleanup step (`QA24-29`) failed there because deleting the QA members was blocked by the `binary_volume → binary_awards` foreign key; the cleanup was corrected and closed on **2026-12-01** with the `db_reset` verifier fix (`9c1ab31`) — exit 0, all 26 AUTO_INCREMENT counters at 1, the QA settings restored. A 30-assertion re-run on **2026-11-28** passed **30/30**. The per-check reconciliation of 1 December is in [evidence/phase-24/QA24-reconciliation.md](evidence/phase-24/QA24-reconciliation.md); it also fixed a General Harvest live-feed defect (`P24-T1`, `AdminCommissionLiveTest`). Decision: **29/29, approved with the notes recorded there**. The run corrected six walkthrough steps; the document is now **v3.23**. Evidence: `evidence/phase-24/` (43 images, 4 text files); report: [phase-24-run-report.md](phase-24-run-report.md). |
 
-| Phase 27 | ☐ Yes ☐ No | Team Harvest copy pass, 27A–27D complete and 27E outstanding. **D-27-1 = A** (the sentences, not the labels) and **D-27-2 = A** (no ladder freeze), both signed 2026-12-03. The copy names a paid package and the activation approval on every Team gate surface; `TeamHarvestCopyTest` is red on the 26H tree and green now; the label, the value `3` and the range `1–10` unchanged. Green: copy guard **4 / 4**, member view **19 / 19**, admin view **23 / 23**, settings page **10 / 10**, queue **32 / 32**, deletion guard **2 / 2**, the bundle check, `wallet_reconcile` and the doctor all exit 0. `TeamHarvestConfiguration` **25 / 25** (two stale phase-20 cases repaired). The admin member card shows one count per question — the gate sentence counts paid buyers, the tile counts accounts and names the paid ones — so no card carries two `of 3` figures, and the member card's counter reads `1 / 3 paid` rather than a bare `1 / 3`. QA27-M1 (the browser read) **not run**; tags `p27c-docs` and `p27d-qa`; `APP_PHASE` is still 26 until 27E. |
+| Phase 27 | ☑ Yes ☐ No | Team Harvest copy pass, 27A–27E complete; released at 27E. **D-27-1 = A** (the sentences, not the labels) and **D-27-2 = A** (no ladder freeze), both signed 2026-12-03. The copy names a paid package and the activation approval on every Team gate surface; `TeamHarvestCopyTest` is red on the 26H tree and green now; the label, the value `3` and the range `1–10` unchanged. Green: copy guard **4 / 4**, member view **19 / 19**, admin view **23 / 23**, settings page **10 / 10**, queue **32 / 32**, deletion guard **2 / 2**, the bundle check, `wallet_reconcile` and the doctor all exit 0. `TeamHarvestConfiguration` **25 / 25** (two stale phase-20 cases repaired). The admin member card shows one count per question — the gate sentence counts paid buyers, the tile counts accounts and names the paid ones — so no card carries two `of 3` figures, and the member card's counter reads `1 / 3 paid` rather than a bare `1 / 3`. QA27-M1 (the browser read) **not run**; tags `p27a-decisions`, `p27b-copy`, `p27c-docs`, `p27d-qa` and `p27e-release`; `APP_PHASE` is 27 from the 27E gate, and the five guards assert it (`TeamHarvestRelease` **4 / 4**). **Countersigned 2026-12-04 (lead).** |
 | Phase 26 | ☑ Yes ☐ No | General Harvest launch and guard: the paid gate (buyer **and** 3 paid directs, suspension permanent), the activation trigger (buyer then sponsor, ancestor first, `qualified_at` = the later purchase), the one-transaction launch (fresh install armed at `N₀ = 0`, stream off; an unarmed board launched by its first enable), and the RESTRICT queue FK plus reset order (DOC-01). QA pack `phase-26-general-harvest.md`, **24** checks (QA26-01…24); the automated pass covers **21** (including the QA26-24 bundle check); the manual pass adds the three screen checks and the runbook read on `ecowealth_sneat_qa26`, so all **24 / 24** checks are executed and passing (`14-results.md`). Evidence: `evidence/phase-26/` (`run-20261203/` automated, `run-20261203-qa26/` manual); tests `GeneralHarvestGate` 8/8, `GeneralHarvestTrigger` 7/7, `GeneralHarvestSeed` 6/6, `GeneralHarvestLaunch` 12/12, `HarvestQueueGuard` 2/2, `MigrationTest` 29/29, `GeneralHarvestRelease` 4/4; `build_install_sql --check` exit 0. Tag `p26h-release` recorded. **Countersigned 2026-12-03 (lead).** |
 
 Phases 1–17 are **Approved**: 57 / 57 Phase 17 checks passed across the seven gates, the Phase 17 release
