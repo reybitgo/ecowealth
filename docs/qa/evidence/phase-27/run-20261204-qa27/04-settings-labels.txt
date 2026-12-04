@@ -1,0 +1,43 @@
+START 2026-12-04T12:35:37
+
+Warning: session_start(): open(C:\Users\reybi\AppData\Local\Temp\tmp.KFgjiVzgHs\sess_c5vrp1hqm6efj50hbaq42de852, O_RDWR) failed: No such file or directory (2) in C:\laragon\www\ecowealth\system\app\auth.php on line 44
+
+Warning: session_start(): Failed to read session data: files (path: C:\Users\reybi\AppData\Local\Temp\tmp.KFgjiVzgHs) in C:\laragon\www\ecowealth\system\app\auth.php on line 44
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+TeamHarvestConfigurationTest
+  [32mPASS[0m  P20B-T1 the card on a fresh database shows the reference ladder, the knobs and the unseeded strip
+  [32mPASS[0m  P20B-T23 the card states the two rules an operator must not have to guess
+  [32mPASS[0m  P20B-T16 an enabled stream with an empty baseline still reads not seeded and still saves
+  [32mPASS[0m  P20B-T18 the card stacks its ten inputs and scrolls the table inside the card
+  [32mPASS[0m  P20B-T19 the card is server-rendered with JavaScript off
+  [32mPASS[0m  P20B-T4 a ladder totalling more than 25,000,000.00 is a sum error and writes nothing
+  [32mPASS[0m  P20B-T5 an amount above the 10,000,000.00 ceiling is a field error on that level
+  [32mPASS[0m  P20B-T6 four decimals or text is refused, two decimals is accepted
+  [32mPASS[0m  P20B-T7 enabling the stream with an all-zero ladder is refused on the switch
+  [32mPASS[0m  P20B-T8 the gate is a whole number 1–10 and a refusal keeps the previous value
+  [32mPASS[0m  P20B-T9 the depth is a whole number 1–10
+  [32mPASS[0m  P20B-T2 saving the reference ladder and the three knobs writes ten rows and one audit row
+  [32mPASS[0m  P20B-T3 three blank amounts are saved as 0.00 and render blank again
+  [32mPASS[0m  P20B-T10 a depth of 3 is saved and levels 4–10 are marked not paid with their amounts kept
+  [32mPASS[0m  P20B-T14 a refused save changes neither store and its values and errors survive the redirect
+  [32mPASS[0m  P20B-T17 a ladder edit with an award in place changes the price but never the award
+  [32mPASS[0m  P20B-T11 the generated ladder equals Appendix A line for line
+  [32mPASS[0m  P20B-T20 the phase adds no schema: 42 tables, 89 seed settings, ten ladder rows
+  [32mPASS[0m  P20B-T12 amount(11) is 0.00 and threshold(0) is refused
+  [32mPASS[0m  P20B-T13 amounts() and map() read ten keys in one query and zero-fill a missing row
+  [32mPASS[0m  P20B-T15 three registrations after configuring write no queue row, no award and no money
+  [32mPASS[0m  P20B-T21 the audit payload carries the three knobs and the ten amounts
+  [32mPASS[0m  P20B-T22 no other card can write the ladder and the amounts are not settings keys
+  [32mPASS[0m  P20B-T24 a card that does not post the amount fields never clears the ladder
+  [32mPASS[0m  P20B-T25 the reference toolbar carries its state, actions and stored values
+
+----------------------------------------------------------------
+Cases: 25   Passed: 25   Failed: 0
+All good.
+EXIT:0
+END 2026-12-04T12:35:54

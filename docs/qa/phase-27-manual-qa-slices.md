@@ -57,7 +57,7 @@ Run from `system/`, one group per slice, one slice at a time.
 | S02 | §2 #1 | `php tests/run.php TeamHarvestCopy` | 4 / 0 | `01-copy-guard.txt` | ☑ 4 / 0 |
 | S03 | §2 #2 | `php tests/run.php TeamHarvestMemberView` | 19 / 0 | `02-member-cards.txt` | ☑ 19 / 0 |
 | S04 | §2 #3 | `php tests/run.php TeamHarvestAdminView` | 23 / 0 | `03-admin-cards.txt` | ☑ 23 / 0 |
-| S05 | §2 #4 | `php tests/run.php TeamHarvestConfiguration` | 25 / 0 | `04-settings-labels.txt` | ☐ |
+| S05 | §2 #4 | `php tests/run.php TeamHarvestConfiguration` | 25 / 0 | `04-settings-labels.txt` | ☑ 25 / 0 |
 | S06 | §2 #5 | `php tests/run.php SettingsPage` | 10 / 0 | `04-settings-labels.txt` (append) | ☐ |
 | S07 | §2 #6 | `php tests/run.php HarvestQueue` | 32 / 0 | `05-engine-regression.txt` | ☐ |
 | S08 | §2 #7 | `php tests/run.php HarvestQueueGuard` | 2 / 0 | `05-engine-regression.txt` (append) | ☐ |
@@ -134,7 +134,8 @@ Read-only, browser closed.
 
 ## Where this run has got to
 
-**Done:** S01, S02, S03, S04. **Next:** S05 (`TeamHarvestConfiguration`, 25 cases).
+**Done:** S01, S02, S03, S04, S05. **Next:** S06 (`SettingsPage`, 10 cases, appended to
+`04-settings-labels.txt`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -142,14 +143,16 @@ Read-only, browser closed.
 | S02 | `Cases: 4 Passed: 4 Failed: 0` · `EXIT:0` | `01-copy-guard.txt` |
 | S03 | `Cases: 19 Passed: 19 Failed: 0` · `EXIT:0` · 5m37s | `02-member-cards.txt` |
 | S04 | `Cases: 23 Passed: 23 Failed: 0` · `EXIT:0` · 3m01s | `03-admin-cards.txt` |
+| S05 | `Cases: 25 Passed: 25 Failed: 0` · `EXIT:0` · 17s | `04-settings-labels.txt` |
 
-Totals so far: **46 of 126 automated cases**, 0 failed.
+Totals so far: **71 of 126 automated cases**, 0 failed.
 
 ## Notes from the run so far
 
 - **Timing.** The harness is slow on this machine: about 18s per case, 5m37s for the 19-case group.
   Part 2 is roughly 38 minutes of test time, and `HarvestQueue` (32 cases) is the longest at ~10
-  minutes. The rate varies: `TeamHarvestAdminView` ran 23 cases in 3m01s (~8s per case). Run the
+  minutes. The rate varies: `TeamHarvestAdminView` ran 23 cases in 3m01s (~8s per case) and
+  `TeamHarvestConfiguration` ran 25 cases in 17s. Run the
   groups in the background and poll, rather than capping them at a few minutes — a short wall clock
   kills a healthy run and leaves a partial transcript.
 - **Build deviation.** HEAD is three commits past `p27e-release`: the beginner guide itself (expected)
@@ -160,5 +163,9 @@ Totals so far: **46 of 126 automated cases**, 0 failed.
   `C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe`. Laragon → Terminal avoids the issue.
 - **Evidence format.** Test transcripts carry `START`/`END` timestamps and `EXIT:` captured from
   `php`; the S03 transcript is the complete run, not the partial attempt killed by a short timeout.
+- **S05 session warnings.** The S05 transcript opens with two `session_start()` warnings from
+  `app/auth.php:44`: PHP's session save path was a temp directory that had already been removed. The
+  run still completed 25 of 25 with `EXIT:0`; the warnings are machine noise, not a finding, and are
+  left in the transcript unedited. `ECO_DB_NAME` was empty before the group.
 - **Sign-off row.** `docs/qa/sign-off-sheet.md` already shows Phase 27 ☑ Yes, countersigned
   2026-12-04. S32 confirms it as a reader; this run does not change it.
