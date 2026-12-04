@@ -251,3 +251,29 @@ edit the copy during the QA run.
 | Merge a red guard | a test that fails on the tree it lands on blocks everything after it |
 | Roll a released tag back | a released tag is not rewritten; a wrong badge is corrected in the next phase with a note |
 | Rewrite a `credited` award or a paid position while "fixing the copy" | phase 27 writes no money; a sentence cannot repair a ledger |
+
+---
+
+## 4. As built (2026-12-04)
+
+This section records what the repository actually did, checked against `git log` after 27E. The
+sequence's §1 remains the plan; this is the record, and the phase log carries the detail.
+
+| Unit | The sequence said | The repository did | Why it is safe |
+|---|---|---|---|
+| R0 | one branch, no merge | `p27-sweep`, sweep commit `51c830a`, evidence `sweep-20261203.txt`; nothing merged (`main` is 224 commits behind) | read-only |
+| R1 | one commit | `1952fa8`, tag `p27a-decisions` | docs only |
+| R2 | three commits: the red guard on a branch, the constant + its test + the guard, the screens | the red guard on `p27b-guard-red` (`a14e059`, not an ancestor of the release); `2f41687` (constant, the two FAQ answers, the guard); `9e38669` (five screens, `system/README.md`, three assertions), tag `p27b-copy`; then the follow-ups `70d2a85` (the count sentences), `efb58fb`, `11ec079`, `8c1833d` and `c0c2979` (the member counter's label and the evidence) | every string landed with the assertion that pins it — rule 2 was kept at the string/assertion level; the count sentences were a 27B follow-up the phase log records |
+| R3/R4 | 27C and 27D, in either order; 27D first recommended | 27C `ad861ad` (tag `p27c-docs`), then 27D `664442b` (tag `p27d-qa`), then the 27D repairs | the sequence allows either order; the pack still reads the build |
+| R5 | one code commit, then one record commit, then the tag | `e69ef95` (the badge, four guards, the release test), `c8d031d` (the record), tag `p27e-release` | the badge moved with every guard |
+| — | `git diff p26h-release..p27e-release --stat` lists only strings, tests and docs | the 26H tag sits at `42ec994`, 13 Phase 26 commits before the 27 base, so the range carries those too. The 27 range (`c3d9676..p27e-release`, 44 files) is strings, tests and docs — no migration, schema, seed or route | the tag was not moved: a released tag is not rewritten |
+| — | the plan's §11 lists every file | `GeneralHarvestFoundationTest.php` is the one file outside it: 26G added migration 030 and moved `MigrationTest:1340`, not `P21A-T16` | recorded in the plan's §11 as a 27E deviation |
+
+**The gates, as measured at 27E.** `APP_PHASE` prints 27; `Hardening` 10/10, `BinaryRelease` 14/14,
+`GeneralHarvestRelease` 4/4, `GeneralHarvestConfiguration` 41/41, `GeneralHarvestFoundation` 15/15,
+`Parity` 16/16, `TeamHarvestRelease` 4/4, `TeamHarvestCopy` 4/4, `TeamHarvestMemberView` 19/19,
+`TeamHarvestAdminView` 23/23, `TeamHarvestConfiguration` 25/25, `SettingsPage` 10/10, `ReportView`
+11/11; the four CLIs exit 0. The full suite and `smoke.ps1` were run on a scratch install
+(`ecowealth_sneat_qa27`, Apache + MySQL), and QA27-M1 (the browser read) was executed on the same
+scratch copy — see the phase log's 27E follow-up row for the results and the one script defect the
+smoke run found.

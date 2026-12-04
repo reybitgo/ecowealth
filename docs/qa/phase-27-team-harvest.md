@@ -138,6 +138,12 @@ Expected: the empty-state sentence names N direct **active buyers**.
 > [`evidence/phase-27/manual-read-20261203.txt`](evidence/phase-27/manual-read-20261203.txt). That file
 > carries the one-line-per-screen checklist; it is **not** a pass until a second person has signed it.
 > A screen that contradicts the card is a **27B** defect, fixed in 27B, never a 27D pass.
+>
+> **27E read the eight screens again** on a fresh scratch install (`ecowealth_sneat_qa27`: a plain
+> `database/install.sql` plus the demo tree), with the sentences each page rendered. The transcript is
+> [`evidence/phase-27/manual-read-20261204.txt`](evidence/phase-27/manual-read-20261204.txt); every
+> gate sentence names a paid package or an active buyer and no screen says *register*. The read was done
+> by the agent that wrote 27E, so the second-person line on the sign-off sheet is still the owner's.
 
 ---
 
@@ -330,7 +336,7 @@ Expected: a **Phase 27** row exists and cites **D-27-1** and **D-27-2**. It is *
 | Date | ______________________ |
 | Schema used | `ecowealth_sneat_test` for the regression; no database for the copy checks |
 | Automated checks | QA27-01…20 — see `evidence/phase-27/` |
-| Manual/browser checks | QA27-M1 (the eight screens) — **not executed in this pass**; a second person must run it |
+| Manual/browser checks | QA27-M1 (the eight screens) — read at 27E on `ecowealth_sneat_qa27` (transcript `evidence/phase-27/manual-read-20261204.txt`); a second person still signs it |
 | Release checks | QA27-21…23 — executed at 27E; see `evidence/phase-27/09-release.txt` |
 
 A check is signed only when its evidence file exists and the command's exit code was read. A **manual**

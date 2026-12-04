@@ -63,6 +63,12 @@ result, capture evidence and sign the phase off.
 > database; the regression checks run on `ecowealth_sneat_test`; a check marked **manual** is not a pass
 > until a second person has looked at the screen. Its evidence lives in `evidence/phase-27/`, indexed by
 > that folder's `README.md`.
+>
+> **QA27-M1 was read at 27E** on a fresh scratch install (`ecowealth_sneat_qa27`: `database/install.sql`
+> plus the demo tree), with signed-in sessions — `evidence/phase-27/manual-read-20261204.txt`. Every gate
+> sentence names a paid package or an active buyer and no screen says *register*. The read was done by
+> the agent that wrote 27E over HTTP, not in a graphical browser; the second-person signature is still
+> the owner's.
 
 > **Your job as tester: verify, record, report.** Do not change code, do not edit the database
 > except where a step explicitly tells you to, and never test on anything other than the local

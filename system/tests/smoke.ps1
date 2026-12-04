@@ -3615,7 +3615,7 @@ try {
     $p20gMemberTab = Invoke-App -Path '/earnings?ledger=team_harvest' -Session 'member'
     Assert-That 'P20G-T8' ($p20gMemberTab.Status -eq 200 `
             -and $p20gMemberTab.Body -match 'Your Team Harvest bonus' `
-            -and $p20gMemberTab.Body -match 'You are not qualified yet: 0 of 3 direct members\.' `
+            -and $p20gMemberTab.Body -match 'You are not qualified yet: 0 of 3 direct active buyers\.' `
             -and $p20gMemberTab.Body -match 'data-live-region="earnings-team-progress"' `
             -and $p20gMemberTab.Body -notmatch 'data-live-region="earnings-team-matrix"') `
         "GET /earnings?ledger=team_harvest shows an unqualified member the gate and no matrix (status=$($p20gMemberTab.Status))"

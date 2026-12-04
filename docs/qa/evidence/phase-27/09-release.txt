@@ -77,3 +77,30 @@ queue write and no money moved: `APP_PHASE` is a label, and the copy is not data
    The plan's gate reads `git diff p26h-release..p27e-release`, which is 13 commits longer: the 26H
    tag sits at `42ec994`, and the 26G board fix, the demo-activation seed and the Phase 26 QA
    records landed after it. The tag was not moved — a released tag is not rewritten.
+
+--- Follow-up, 2026-12-04 (post-release; the tag above did not move) ---
+
+QA27-M1: the eight screens read on a fresh scratch install (`ecowealth_sneat_qa27`: `install.sql` +
+the demo tree, Apache + MySQL) with signed-in HTTP sessions. Transcript: `manual-read-20261204.txt`.
+Every gate sentence names a paid package or an active buyer; no screen says *register*. The second
+person's signed line on the sign-off sheet is still the owner's.
+
+smoke.ps1 (same scratch schema): 253 passed, 15 failed, exit 1.
+  - One failure was 27B's: `P20G-T8` pinned `0 of 3 direct members.`; the sentence 27B ships is
+    `0 of 3 direct active buyers.`. Fixed in `smoke.ps1` (one line, test-only); it passes next run.
+  - The other 14 are pre-existing: `P7-T4`, `P9-T1`, `P10-T2`, `P10-T8`, `P17B-T19` x2, `P19B-T6`,
+    `P20B-T4`, `P21B-T4`, `P21B-T9`, `P18-T29`, `P20G-T9`..`T12` — the settings-card field count,
+    the Phase 9/10 sponsor fixtures (and the Team Harvest queue walk they cascade into), the
+    ladder/depth settings checks the demo seed's values fail, and the cron dry-run payload. None
+    reads the 27 copy; the script is behind Phases 7/9/10/17B/18/19B/20G/21B. Recorded as a
+    pre-existing script staleness — the plan's "smoke.ps1 green" gate cannot be met from the
+    repository as it stands, and the script was not re-written here.
+
+php tests/run.php: two executions.
+  - The first reached 1336 cases and reported `P22I-TT` (27E's renames broke the plan-named P22 ID
+    scan) and `P23D-T6` (known pre-existing). `P22I-TT` fixed: the three cases now carry both IDs;
+    `BinaryRelease` is 14/14 again.
+  - A run taken while the smoke was live collided on `storage/locks` and also reported
+    `P21C-T17`/`T20` — run-order collisions, not product failures.
+  - The clean re-run after the fixes is recorded with the follow-up's notes; the repository's own
+    position is unchanged: the full suite is environment-blocked (`P22I-T10`), never a PASS.

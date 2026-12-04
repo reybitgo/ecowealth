@@ -9772,3 +9772,75 @@ revert.
 ### Next
 
 The Phase 27 report — written after 27E, from this log, the QA pack and the evidence index.
+
+## Phase 27E — follow-up: the read, the smoke and the suite (2026-12-04)
+
+No production file moved. This follow-up closes the four items 27E's own record left open — the
+QA27-M1 read, the smoke and full-suite gates, and three as-built notes — and fixes the two test-only
+defects the runs found. The release tag and commit stand; this is a post-release follow-up.
+
+### The two defects found (both test-only)
+
+- **27B left the smoke's P20G-T8 assertion stale.** `tests/smoke.ps1:3618` still read
+  `You are not qualified yet: 0 of 3 direct members.`; the sentence 27B ships is `0 of 3 direct active
+  buyers.` 27B moved the copy without the assertion its plan's §11 names ("`smoke.ps1` — only if a
+  string the smoke reads changes"), so P20G-T8 failed on every tree after `9e38669`. Fixed: one line.
+  P20G-T8 passes in the next run.
+- **27E's own renames broke traceability.** Renaming `P22I-T1`→`P22I-T1 (P27E-T3)` and
+  `P23G-T1`→`P23G-T1 (P27E-T3)` broke `P22I-TT` — the scan reads a plan-named P22 ID from the test
+  name, and `P22I-T` no longer matched. 27E renamed the three cases to carry both IDs
+  (`P22I-T1 (P27E-T3)`, `P23G-T1 (P27E-T3)`, `P26H-T14 (P27E-T3)`); `BinaryRelease` is **14 / 14**.
+
+### QA27-M1 — the eight screens (read at 27E)
+
+Read on a fresh scratch install (`ecowealth_sneat_qa27`: `database/install.sql` + the demo tree
+seed, Apache + MySQL) with signed-in HTTP sessions; transcript
+`docs/qa/evidence/phase-27/manual-read-20261204.txt`. `qa27m1` (pending, no package) and `qa27m2`
+(queued, position #1) render: every gate sentence names a paid package or an active buyer; no screen
+says *register*; the label is `Direct members needed to qualify`; the member card reads `0 of 3` and
+`Position #1`; the admin report reads the queue's state, no money. The read was done by the agent
+that wrote 27E over HTTP, not in a graphical browser; the second-person line is the owner's to sign.
+
+### Smoke — executed
+
+`tests/smoke.ps1` on the scratch schema: **253 passed, 15 failed, exit 1**. One of the 15 was the
+27B sentence above (now fixed). The other 14 are pre-existing:
+- `P7-T4` (the settings card's field count — the demo seed's account/seller values),
+- `P9-T1`, `P10-T2`, `P10-T8`, and the `P20G-T9`…`T12` queue walk that cascades from them
+  (the Phase 9/10 sponsor fixtures),
+- `P17B-T19` ×2, `P19B-T6`, `P20B-T4`, `P21B-T4`, `P21B-T9` (ladder/depth settings checks the
+  demo seed's values fail),
+- `P18-T29` (the cron dry-run payload).
+
+None of them reads the 27 copy. The smoke is behind Phases 7/9/10/17B/18/19B/20G/21B on this build,
+so the plan's gate ("`smoke.ps1` green") cannot be met from the repository as it stands. Recorded as
+a pre-existing script staleness, not a 27E defect, and not re-written here.
+
+### The full suite — environment-blocked
+
+`php tests/run.php` was executed twice. The first run reached 1336 cases and reported `P22I-TT` (the
+rename above, fixed) and `P23D-T6` (`the member panel splits product vs package` — the known
+pre-existing failure from 22–23). A run taken while the smoke was live collided on `storage/locks` and
+also reported `P21C-T17`/`T20`; those are run-order collisions, not product failures. The clean
+re-run (after the fixes) is recorded here when it lands. The repository's own position is already
+that this gate is environment-blocked, never a PASS: `P22I-T10` (`full suite and smoke: green at
+recorded counts; exit 0 — environment-blocked`) and the 22I deviations in this log say so.
+
+### The as-built notes the releases left open
+
+- **27C before 27D.** The tag order (`p27c-docs` before `p27d-qa`) satisfies "either order"; the one
+  repair (the docs pages citing QA23X IDs before 27D landed them) was 27C's.
+- **The plan's §11 file list.** `GeneralHarvestFoundationTest.php` is the only file outside it: 26G
+  added migration 030 and moved `P21A-T16`'s guard from `029` to `030`; 27E corrected the guard (no
+  schema change). Added to §11.
+- **The 26H tag position.** `p26h-release` sits at `42ec994`, 13 Phase 26 commits before the 27 base,
+  so the plan's `p26h-release..p27e-release` range carries them. The 27-only range
+  (`c3d9676..p27e-release`, 44 files: strings, tests, docs) is the one the release evidence reads.
+  The tag was **not** rewritten.
+- **27B's guard rule** stayed at the string level: every screen landed with the assertion that pins
+  it; the follow-up runs (the count sentences, the counters' label) are recorded in the 27B section,
+  not as part of R2.
+
+### Next
+
+The Phase 27 report, then the phase-28 kickoff (same "step 0 → gates → 28A…" sequence as 27's).

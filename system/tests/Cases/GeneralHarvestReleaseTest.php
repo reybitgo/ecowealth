@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 return [
 
-    'P27E-T3 APP_PHASE is 27, migrations 029/030 exist and the bundle carries both' => function (): void {
+    'P26H-T14 (P27E-T3) APP_PHASE is 27, migrations 029/030 exist and the bundle carries both' => function (): void {
         $root   = dirname(__DIR__, 2);
         $config = (string) file_get_contents($root . '/app/config.php');
 

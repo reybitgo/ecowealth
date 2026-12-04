@@ -11,7 +11,7 @@ declare(strict_types=1);
  * ============================================================== */
 
 return [
-    'P27E-T3 APP_PHASE is 27 in config, the suite header and HardeningTest' => function (): void {
+    'P23G-T1 (P27E-T3) APP_PHASE is 27 in config, the suite header and HardeningTest' => function (): void {
         $root   = dirname(__DIR__, 2) . '/app';
         $config = (string) file_get_contents($root . '/config.php');
 

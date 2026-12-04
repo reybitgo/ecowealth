@@ -563,6 +563,7 @@ the only revert.
 | `system/app/views/admin/reports/_team_harvest.php` | 27B |
 | `system/README.md` | 27B, 27C |
 | `system/tests/Cases/TeamHarvestMemberViewTest.php` | 27B |
+| `system/tests/Cases/GeneralHarvestFoundationTest.php` | 27E (the one file outside 27's own plan: 26G added migration 030 and left `P21A-T16` reading 029; 27E corrects the expectation, no schema change) |
 | `system/tests/smoke.ps1` | 27B (only if a string the smoke reads changes) |
 | [`docs/deploy.md`](deploy.md), [`docs/admin-guide.md`](admin-guide.md) | 27B/27C |
 | [`team-harvest.md`](team-harvest.md) | 27A, 27C, 27E |

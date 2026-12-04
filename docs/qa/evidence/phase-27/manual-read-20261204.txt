@@ -1,0 +1,61 @@
+Phase 27 · 27E — QA27-M1, the eight gate screens read again · 2026-12-04
+
+Tree: the 27E code and record commits (tag `p27e-release`, plus this follow-up).
+App: http://localhost/ecowealth/system (Laragon, Apache + MySQL 8.4.3).
+Schema: `ecowealth_sneat_qa27` — a fresh install of the current build
+(`database/install.sql`: 42 tables · 92 settings · 2 staff · 7 products · 2 packages · 18 levels ·
+10 contents · 10 Team Harvest levels), never the development copy and never a live shop.
+States: `qa27m1` (pending, no package, no queue row) and `qa27m2` (a queue row, position #1).
+The queue row is a **fixture** for the copy read, not engine evidence — QA27-13…18 is the engine
+check and passes separately.
+
+How this was read: signed-in HTTP sessions against the running app (the server-rendered pages), by
+the agent that wrote 27E — not by a second person in a graphical browser. The second-person line on
+the sign-off sheet is still the owner's to sign; this file records what the pages say, not a peer
+review.
+
+1. `/earnings` as `qa27m1` (no package) — QA27-02, QA27-05
+   "You are not qualified yet: 0 of 3 direct active buyers."
+   "…direct members have a paid package."
+   "Direct members with a paid package toward the Team Harvest gate"
+   "…direct members pay for a package — an account that has not paid does not count."
+   "…purchases do not fill a level."
+
+2. `/earnings` as `qa27m2` (queued) — QA27-03
+   "You qualified for position #1 when your third direct member's package was approved."
+   "…the package is the entry gate. Once you qualify, no purchase — yours or your teammates' —
+   fills a slot."
+
+3. `/dashboard`, both states — QA27-04
+   not queued: "…paid package; nothing…"
+   queued: "Position #1"
+
+4. `/admin/members` as the admin — QA27-07 (empty)
+   "…direct active buyers."
+   "the queue is empty and nothing can pay."
+   "Not qualified"
+
+5. `/admin/members/3` (`qa27m1`) — QA27-06
+   "Not qualified: 0 of 3 direct active buyers."
+   "Direct members"
+
+6. `/admin/members/4` (`qa27m2`) — QA27-06 (queued)
+   "Position #1"
+
+7. `/admin/commissions?ledger=team_harvest` — QA27-08
+   "queue is not seeded." · "queue exists." (the report reads the queue's state, no money)
+
+8. `/admin/settings`, Commissions — QA27-09, QA27-10
+   "Direct members needed to qualify"
+   "…have paid for a package — a registered account does not count. Staff accounts never count.
+   Changing it never moves an existing position; after a lowering, run
+   bin/harvest_queue_seed.php --rebuild…"
+
+The checklist, one line per screen: every gate sentence names a **paid package** or an **active
+buyer**; no gate sentence says *register* or *registered*; the footer and `PURCHASES_COPY` agree; the
+label reads `Direct members needed to qualify` and the hint still names the package. The eight screens
+agree with the cards; no 27B defect was found.
+
+Not a backup, not a reset: the read wrote no money and no position. The two members, their queue row
+and the scratch schema are disposable; the run leaves `ecowealth_sneat` and the development copy as it
+found them.
