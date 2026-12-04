@@ -1,0 +1,31 @@
+# Phase 27 manual QA - environment record
+# Date: 2026-12-04
+# Screen schema: ecowealth_sneat_qa27
+
+## php -v
+PHP 8.3.16 (cli) (built: Jan 14 2025 20:10:08) (ZTS Visual C++ 2019 x64)
+Copyright (c) The PHP Group
+Zend Engine v4.3.16, Copyright (c) Zend Technologies
+
+## mysql --version
+C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe  Ver 8.4.3 for Win64 on x86_64 (MySQL Community Server - GPL)
+
+## Build record
+$ git rev-parse --short HEAD
+928b833
+$ git tag -l p27e-release
+p27e-release
+$ git status --short
+
+## Tester notes
+- The mysql client is not on PATH in Git Bash on this machine; it was called as
+  /c/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysql.exe
+- HEAD 928b833 is 3 commits after tag p27e-release (c8d031d); the tag is an ancestor of HEAD.
+- Commits after the tag: 928b833 (this beginner guide - expected per the guide),
+  0f7fc0a and a96aac9 (docs and test fixes).
+- Non-documentation files changed since the tag:
+    system/tests/Cases/BinaryReleaseTest.php
+    system/tests/Cases/GeneralHarvestReleaseTest.php
+    system/tests/Cases/PackageBinaryReleaseTest.php
+    system/tests/smoke.ps1
+- None of those is one of the nine groups run in Part 2.

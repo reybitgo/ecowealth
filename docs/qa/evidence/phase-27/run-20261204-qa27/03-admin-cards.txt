@@ -1,0 +1,37 @@
+START 2026-12-04T12:29:43
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+TeamHarvestAdminViewTest
+  [32mPASS[0m  P20E-T1 the three existing tabs keep their fragments, bytes and counts
+  [32mPASS[0m  P20E-T2 the fourth tab renders the pill, header, tiles, levels, filters and rows
+  [32mPASS[0m  P20E-T3 fixture A tiles read 25,000 credited, 18 awards, 13 recipients, 0 baseline, 0 open
+  [32mPASS[0m  P20E-T4 baseline rows are counted in their own tile, never in Credited
+  [32mPASS[0m  P20E-T5 the ledger filters level, status, dates and search, and fall back silently
+  [32mPASS[0m  P20E-T6 the level card lists ten levels, marks depth and zero amounts
+  [32mPASS[0m  P20E-T7 the Harvest column reads the stored position and the queue card counts it
+  [32mPASS[0m  P20E-T8 the harvest filter pages, combines with status and never leaks a member
+  [32mPASS[0m  P20E-T9 a queued member panel shows the position, the progress and the awards
+  [32mPASS[0m  P20E-T10 an unqualified member sees the gate, not a matrix
+  [32mPASS[0m  P20E-T11 a baseline member marks levels 1 and 2 Before go-live with no wallet link
+  [32mPASS[0m  P20E-T12 the ledger CSV is the plan C.5 columns and audits one export
+  [32mPASS[0m  P20E-T13 the reports cards and the dashboard KPI read the same numbers
+  [32mPASS[0m  P20E-T14 the range CSV carries the award rows and a queue summary block
+  [32mPASS[0m  P20E-T15 an award bumps the ledger and the dashboard and leaves the other tabs alone
+  [32mPASS[0m  P20E-T16 and T17 a member session cannot reach the ledger or the directory filter
+  [32mPASS[0m  P20E-T18 the ledger stays inside eight selects and the position adds no N+1
+  [32mPASS[0m  P20E-T19 the queue card scrolls its table and stacks its tiles
+  [32mPASS[0m  P20E-T20 an unseeded database says so and names the job
+  [32mPASS[0m  P20E-T21 a seeded queue with no awards shows positions and the open liability
+  [32mPASS[0m  P20E-T22 a member with a position and no awards is in the queue and absent from the ledger
+  [32mPASS[0m  P20E-T23 an export with no rows is a header and one audit row
+  [32mPASS[0m  P20E-T24 no new route, no inventory entry and no admin GET moves money
+
+----------------------------------------------------------------
+Cases: 23   Passed: 23   Failed: 0
+All good.
+EXIT:0
+END 2026-12-04T12:32:44

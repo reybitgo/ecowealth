@@ -1,0 +1,16 @@
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+TeamHarvestCopyTest
+  [32mPASS[0m  P27B-T13 no Team surface says a registration opens the gate
+  [32mPASS[0m  P27B-T13 the constants keep the exclusions, both halves of the footnote and the ladder rule
+  [32mPASS[0m  P27B-T13 the labels, the range and the value are unchanged
+  [32mPASS[0m  P27B-T13 the FAQ and the screens name the paid package and the approval
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+EXIT:0

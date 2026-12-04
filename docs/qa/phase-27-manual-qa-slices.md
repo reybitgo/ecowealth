@@ -1,0 +1,164 @@
+# Phase 27 manual QA — slice plan and run log
+
+Companion to [`phase-27-manual-qa-beginner.md`](phase-27-manual-qa-beginner.md). That guide is a
+single 75–90 minute run. This file splits the same work into **37 slices** so it can be done one at a
+time, in order, with a record of where the run stopped.
+
+The beginner guide is authoritative. If this file and the guide disagree, follow the guide and fix this
+file.
+
+| | |
+|---|---|
+| Run folder | `docs/qa/evidence/phase-27/run-20261204-qa27/` |
+| Run date | 2026-12-04 |
+| Build under test | `928b833` — tag `p27e-release` at `c8d031d`, an ancestor of HEAD, tree clean |
+| Harness schema | `ecowealth_sneat_test` (Part 2 only) |
+| Screen schema | `ecowealth_sneat_qa27` (Part 3 onward) |
+| Working directory | `C:\laragon\www\ecowealth\system` |
+
+**Status:** ☑ done · ⧗ in progress · ☐ not started · ✗ failed / blocked
+
+Paths in the *Evidence* column are relative to the run folder.
+
+**How to use it.** Mark a slice ⧗ when you start it, ☑ with its evidence file when it passes, and ✗
+with a one-line cause if it does not. Stop at the slice boundary — the next slice is always safe to
+leave for later, except where the ordering notes below say otherwise.
+
+---
+
+## Rules that the slice boundaries depend on
+
+1. **`ECO_DB_NAME` must be empty** before every test group in Part 2. Check it: `echo $ECO_DB_NAME`.
+   If it points at qa27, the harness recreates qa27 and destroys the demo state.
+2. **Part 2 before Part 3.** The copy tests must run before the `DB_NAME` override exists. Once
+   `app/config.local.php` names qa27, any test group header that says `ecowealth_sneat_qa27` is a
+   finding.
+3. **One test group at a time.** They drop and recreate the same `ecowealth_sneat_test` schema.
+4. **Screens in this order.** The empty states (screens 4a, 5a, 6a) must be read before david's
+   activation in slice 23, or they are gone for good.
+5. **Exactly one write on qa27:** the Team Harvest bonus switch in slice 17. Nothing else.
+6. **Never a second write, never a hand-inserted queue row, never an edited test or copy.** A mismatch
+   is a finding, not a repair.
+
+---
+
+## Part 1 — environment (1 slice)
+
+| # | Guide | What you do | Expected | Evidence | Status |
+|---|---|---|---|---|---|
+| S01 | §1 | `php -v`, `mysql --version`, `git rev-parse --short HEAD`, `git tag -l p27e-release`, `git status --short`; then create the run folder | PHP and MySQL answer; tag present; clean tree | `00-environment.txt` | ☑ |
+
+## Part 2 — the automated checks, 126 cases (9 slices)
+
+Run from `system/`, one group per slice, one slice at a time.
+
+| # | Guide | Command | Expected | Evidence | Status |
+|---|---|---|---|---|---|
+| S02 | §2 #1 | `php tests/run.php TeamHarvestCopy` | 4 / 0 | `01-copy-guard.txt` | ☑ 4 / 0 |
+| S03 | §2 #2 | `php tests/run.php TeamHarvestMemberView` | 19 / 0 | `02-member-cards.txt` | ☑ 19 / 0 |
+| S04 | §2 #3 | `php tests/run.php TeamHarvestAdminView` | 23 / 0 | `03-admin-cards.txt` | ☑ 23 / 0 |
+| S05 | §2 #4 | `php tests/run.php TeamHarvestConfiguration` | 25 / 0 | `04-settings-labels.txt` | ☐ |
+| S06 | §2 #5 | `php tests/run.php SettingsPage` | 10 / 0 | `04-settings-labels.txt` (append) | ☐ |
+| S07 | §2 #6 | `php tests/run.php HarvestQueue` | 32 / 0 | `05-engine-regression.txt` | ☐ |
+| S08 | §2 #7 | `php tests/run.php HarvestQueueGuard` | 2 / 0 | `05-engine-regression.txt` (append) | ☐ |
+| S09 | §2 #8 | `php tests/run.php GeneralHarvestTrigger` | 7 / 0 | `06-trigger.txt` | ☐ |
+| S10 | §2 #9 | `php tests/run.php TeamHarvestRelease` | 4 / 0 | `11-release.txt` | ☐ |
+
+Covers: S02 QA27-01/05/19 · S03 QA27-01…05 · S04 QA27-06…08 · S05 QA27-09…11 ·
+S06 QA27-09/10 · S07 QA27-13/14 · S08 QA27-16 · S09 QA27-14/15 · S10 QA27-21…23.
+
+A group is a pass only with `Failed: 0` **and** exit code 0. Capture the exit from `php`, not from
+`tee`.
+
+## Part 3 — the qa27 scratch schema (6 slices)
+
+| # | Guide | What you do | Expected | Evidence | Status |
+|---|---|---|---|---|---|
+| S11 | §3.1 | `DROP`/`CREATE` `ecowealth_sneat_qa27`; grant it to `'ecowealth'@'127.0.0.1'` | the command contains `qa27` **twice** | `07-qa27-install.txt` | ☐ |
+| S12 | §3.2 | `mysql -u root ecowealth_sneat_qa27 < database/install.sql`, then the three count queries | 42 tables · 92 settings · enabled 0 / max_levels 10 / qualify_directs 3 | `07-qa27-install.txt` | ☐ |
+| S13 | §3.3 | `db_reset.php --force --confirm=ecowealth_sneat_qa27 --demo` | five members, four with a package; four approved activations; `harvest_queue` = 0 | `08-demo-reset.txt` | ☐ |
+| S14 | §3.4 | `team_harvest_catchup.php --doctor` and `wallet_reconcile.php` | both exit 0; **green**; the two off/unseeded warnings | `09-gate-commands.txt` | ☐ |
+| S15 | §3.5 | `harvest_queue_seed.php` | members 0 · inserted 0 · a baseline · **the activation hook is now live** | `10-queue-seed.txt` | ☐ |
+| S16 | §3.6 | Back up `app/config.local.php`, add the `DB_NAME` line, incognito window, sign in `superadmin` / `Super@123`, open Members | exactly five names: juan, maria, peter, sarah, david | (screen, no file) | ☐ |
+
+S15 is not optional: without it david's activation queues nobody. Do not use `db_install.php` — the
+development lock is present.
+
+## Part 4 — QA27-M1, the eight screens (13 slices)
+
+One screenshot per slice from `Win`+`Shift`+`S`, saved into the run folder. A screen is not a pass
+until it has been looked at and the shot is saved.
+
+| # | Guide | Screen | Must be true | Screenshot | Status |
+|---|---|---|---|---|---|
+| S17 | §4 step 1 | 7 · `/admin/settings` | label **Direct members needed to qualify** · value 3 · range 1–10 · hint names the paid package · depth **Levels that pay** 10 · strip **Seeded and switched off.** · ten ladder rows. Then the one allowed write: tick the bonus, **Save settings** in this card only → strip **Seeded, switch on — nothing is waiting.** | `QA27-M1-7-settings.png` | ☐ |
+| S18 | §4 step 2 | 1 · david `/earnings?ledger=team_harvest` | **Not qualified yet** · **0 of 3 direct active buyers** · **0 / 3 paid** · both FAQ answers name the paid package · no matrix, position, amount or date | `QA27-M1-1-earnings-notqueued.png` | ☐ |
+| S19 | §4 step 3 | 3a · david dashboard | tile visible (stream is on) · same badge and sentence as S18 | `QA27-M1-3a-dashboard-notqueued.png` | ☐ |
+| S20 | §4 step 4 | 4a · admin members, empty queue | **A member enters the queue as an active buyer with 3 direct active buyers.** · **Nobody holds the gate yet…** · badge **Seeded** | `QA27-M1-4a-queue-empty.png` | ☐ |
+| S21 | §4 step 5 | 5a · admin david | **Not qualified** · **No queue position, no matrix.** · **0 of 3 direct active buyers** · **Direct members** tile **0 · 0 paid** · no matrix or award table | `QA27-M1-5a-member-notqualified.png` | ☐ |
+| S22 | §4 step 6 | 6a · admin reports | **Nobody holds the gate yet…** empty-state sentence | `QA27-M1-6a-report-empty.png` | ☐ |
+| S23 | §4 step 7 | pivot | david activates with `DEMO-PKGA-2A7K` · then the queue query shows **maria**, `source=activation` | `QA27-M1-7-activation.png` | ☐ |
+| S24 | §4 step 8 | 2 · maria `/earnings?ledger=team_harvest` | **Harvest position #1** · qualified sentence names the approval · footer names the package gate · two exclusions · footnote does not say *does not depend on any purchase* | `QA27-M1-2-earnings-queued.png` | ☐ |
+| S25 | §4 step 9 | 3b · maria dashboard | **Harvest position #1** · **0 qualified teammates** · **Level 1 is 0 of 3 slots full…** | `QA27-M1-3b-dashboard-queued.png` | ☐ |
+| S26 | §4 step 10 | 4b · admin members, populated | maria **#1** · date · 0 teammates · 0 levels · ₱0.00 · `activation` · **Queued 1** · **Next position #2** | `QA27-M1-4b-queue-populated.png` | ☐ |
+| S27 | §4 step 11 | 5b · admin maria | **Position #1** · qualified-at names the approval · four tiles · **3 directs · levels that pay: 10** | `QA27-M1-5b-member-queued.png` | ☐ |
+| S28 | §4 step 12 | 6b/6c · report + ledger | report lists maria #1 · ledger heading **Team Harvest ledger** · **Seeded** and **Paying** · no **The queue is not seeded.** · six counters · ten ladder rows | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` | ☐ |
+| S29 | §4 step 13 | 8 · the register scan | no positive "qualifies by registering" claim anywhere; only the negatives | `QA27-M1-8-register-scan.md` | ☐ |
+
+## Part 5 — release and documentation reads (5 slices)
+
+Read-only, browser closed.
+
+| # | Guide | What you do | Expected | Evidence | Status |
+|---|---|---|---|---|---|
+| S30 | §5 QA27-21 | `php -r "require 'app/config.php'; echo APP_PHASE;"` | `27` | `12-release-read.md` | ☐ |
+| S31 | §5 QA27-22 | `git tag -l p27e-release`, `git log --oneline -1 p27e-release`, `git status --short` | tag present · subject names the 27E release · only documentation entries | `12-release-read.md` | ☐ |
+| S32 | §5 QA27-23 | Read the Phase 27 row in `docs/qa/sign-off-sheet.md` | ☑ Yes · cites D-27-1 and D-27-2 · names `p27e-release` and the green totals. **Read only — do not edit.** | `12-release-read.md` | ☐ |
+| S33 | §5 QA27-12 | Two `Select-String` sweeps over `README.md`, `docs/deploy.md`, `docs/admin-guide.md`; then the runbook section | first pattern ≥1 hit in each file · second pattern **no** hits · runbook has **What a member reads at the gate (Phase 27)** | `13-docs-cold-read.txt` | ☐ |
+| S34 | §5 QA27-19/20 | Read `copy-guard-red-20261203.txt` and `sweep-20261203.txt` | tree `1952fa8`, 4/1/3 · sweep's first line carries **9 hits for "Direct members"…** · four lists · two `_general_*` out of scope | `14-guard-and-sweep.md` | ☐ |
+
+## Part 6 — put the application back (1 slice)
+
+| # | Guide | What you do | Expected | Evidence | Status |
+|---|---|---|---|---|---|
+| S35 | §6 | Close the private window · confirm no `qa27` in `app/config.local.php` · remove the `.qa-backup` · open the normal app once | no match for qa27 · backup gone · development copy loads · qa27 left in place for the lead | (note in `15-results.md`) | ☐ |
+
+## Part 7 — the record (2 slices)
+
+| # | Guide | What you do | Expected | Evidence | Status |
+|---|---|---|---|---|---|
+| S36 | §7 | Copy the 24-row table into the run folder and fill it | Pass / Fail / Blocked per check, with cause and evidence for every non-pass | `15-results.md` | ☐ |
+| S37 | §8 | **Only if the lead asks:** append the run block to the evidence index | one `## Independent QA run — run-20261204-qa27` section | `README.md` (evidence index) | ☐ optional |
+
+---
+
+## Where this run has got to
+
+**Done:** S01, S02, S03, S04. **Next:** S05 (`TeamHarvestConfiguration`, 25 cases).
+
+| Slice | Result | Evidence |
+|---|---|---|
+| S01 | PHP 8.3.16 · MySQL 8.4.3 · HEAD `928b833` · tag `p27e-release` · tree clean | `00-environment.txt` |
+| S02 | `Cases: 4 Passed: 4 Failed: 0` · `EXIT:0` | `01-copy-guard.txt` |
+| S03 | `Cases: 19 Passed: 19 Failed: 0` · `EXIT:0` · 5m37s | `02-member-cards.txt` |
+| S04 | `Cases: 23 Passed: 23 Failed: 0` · `EXIT:0` · 3m01s | `03-admin-cards.txt` |
+
+Totals so far: **46 of 126 automated cases**, 0 failed.
+
+## Notes from the run so far
+
+- **Timing.** The harness is slow on this machine: about 18s per case, 5m37s for the 19-case group.
+  Part 2 is roughly 38 minutes of test time, and `HarvestQueue` (32 cases) is the longest at ~10
+  minutes. The rate varies: `TeamHarvestAdminView` ran 23 cases in 3m01s (~8s per case). Run the
+  groups in the background and poll, rather than capping them at a few minutes — a short wall clock
+  kills a healthy run and leaves a partial transcript.
+- **Build deviation.** HEAD is three commits past `p27e-release`: the beginner guide itself (expected)
+  plus two docs/test commits. The non-documentation files changed since the tag are three
+  `system/tests/Cases/*ReleaseTest.php` files and `system/tests/smoke.ps1`; none is one of the nine
+  Part 2 groups. Recorded in `00-environment.txt` for the lead.
+- **`mysql` is not on `PATH` in Git Bash** here; the client is
+  `C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe`. Laragon → Terminal avoids the issue.
+- **Evidence format.** Test transcripts carry `START`/`END` timestamps and `EXIT:` captured from
+  `php`; the S03 transcript is the complete run, not the partial attempt killed by a short timeout.
+- **Sign-off row.** `docs/qa/sign-off-sheet.md` already shows Phase 27 ☑ Yes, countersigned
+  2026-12-04. S32 confirms it as a reader; this run does not change it.
