@@ -11,17 +11,17 @@ declare(strict_types=1);
  * ============================================================== */
 
 return [
-    'P22I-T1 APP_PHASE is 26 in config, the constant and HardeningTest' => function (): void {
+    'P27E-T3 APP_PHASE is 27 in config, the constant and HardeningTest' => function (): void {
         $root   = dirname(__DIR__, 2) . '/app';
         $config = (string) file_get_contents($root . '/config.php');
 
-        assert_contains("define('APP_PHASE', 26)", $config, 'config.php must mark phase 26');
-        assert_same(26, APP_PHASE, 'APP_PHASE constant must be 26');
+        assert_contains("define('APP_PHASE', 27)", $config, 'config.php must mark phase 27');
+        assert_same(27, APP_PHASE, 'APP_PHASE constant must be 27');
 
         $hardening = (string) file_get_contents(dirname(__DIR__, 2) . '/tests/Cases/HardeningTest.php');
-        assert_contains("assert_same(26, APP_PHASE)", $hardening, 'HardeningTest must assert phase 26');
+        assert_contains("assert_same(27, APP_PHASE)", $hardening, 'HardeningTest must assert phase 27');
+        assert_not_contains("assert_same(26, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 26');
         assert_not_contains("assert_same(25, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 25');
-        assert_not_contains("assert_same(24, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 24');
     },
 
     'P22I-T2 measured release counts: 42 tables, 86 settings, migration 026, one placement route' => function (): void {

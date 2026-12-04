@@ -5,7 +5,7 @@ declare(strict_types=1);
  *  GeneralHarvestReleaseTest — Phase 26H, the release record
  *
  *  The phase ships no behaviour: it is the copy, the as-built docs,
- *  the QA pack, the evidence index, APP_PHASE = 26 and this guard.
+ *  the QA pack, the evidence index, APP_PHASE = 27 (moved at 27E) and this guard.
  *  These cases pin the release:
  *
  *      marker       APP_PHASE 26 in config, the constant and
@@ -24,15 +24,15 @@ declare(strict_types=1);
 
 return [
 
-    'P26H-T14 APP_PHASE is 26, migrations 029/030 exist and the bundle carries both' => function (): void {
+    'P27E-T3 APP_PHASE is 27, migrations 029/030 exist and the bundle carries both' => function (): void {
         $root   = dirname(__DIR__, 2);
         $config = (string) file_get_contents($root . '/app/config.php');
 
-        assert_contains("define('APP_PHASE', 26)", $config, 'config.php must mark phase 26');
-        assert_same(26, APP_PHASE, 'APP_PHASE constant must be 26');
+        assert_contains("define('APP_PHASE', 27)", $config, 'config.php must mark phase 27');
+        assert_same(27, APP_PHASE, 'APP_PHASE constant must be 27');
 
         $hardening = (string) file_get_contents($root . '/tests/Cases/HardeningTest.php');
-        assert_contains('assert_same(26, APP_PHASE)', $hardening, 'HardeningTest must assert phase 26');
+        assert_contains('assert_same(27, APP_PHASE)', $hardening, 'HardeningTest must assert phase 27');
 
         foreach (['029_general_harvest_activation.sql', '030_harvest_queue_restrict.sql'] as $migration) {
             assert_true(

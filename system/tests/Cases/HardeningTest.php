@@ -175,8 +175,8 @@ return [
         assert_contains('hash_equals', (string) file_get_contents(dirname(__DIR__, 2) . '/app/helpers.php'));
     },
 
-    'P15 the build reports phase 26' => function (): void {
-        assert_same(26, APP_PHASE);
+    'P15 the build reports phase 27' => function (): void {
+        assert_same(27, APP_PHASE);
         assert_true(defined('APP_NAME'));
         assert_true(defined('APP_DEBUG'));
         assert_true(defined('APP_TIMEZONE'));
@@ -185,7 +185,7 @@ return [
         /* The config no longer defines APP_URL twice (Phase 15 cleanup). */
         $config = (string) file_get_contents(dirname(__DIR__, 2) . '/app/config.php');
         assert_same(1, substr_count($config, "define('APP_URL'"), 'APP_URL is declared once');
-        assert_contains("define('APP_PHASE', 26)", $config, 'config.php must mark phase 26');
-        assert_not_contains("define('APP_PHASE', 25)", $config, 'config.php must not mark phase 25');
+        assert_contains("define('APP_PHASE', 27)", $config, 'config.php must mark phase 27');
+        assert_not_contains("define('APP_PHASE', 26)", $config, 'config.php must not mark phase 26');
     },
 ];

@@ -1286,12 +1286,15 @@ return [
         setting_cache_clear();
         assert_false(setting_bool('general_harvest_enabled', true));
 
-        /* The suite's own count guard: the migration list ends at 029 and
+        /* The suite's own count guard: the migration list ends at 030 and
          * the reset list, the schema and the bundle all agree at 42. */
         $migrations = array_map('basename', glob($appRoot . '/database/migrations/*.sql') ?: []);
         sort($migrations, SORT_STRING);
 
-        assert_same('029_general_harvest_activation.sql', end($migrations), '029 is the newest migration');
+        /* 26G added 030 and moved `MigrationTest:1340`, but left this 21A
+         * guard reading 029; 27E corrects the stale expectation (no schema
+         * change in 27). */
+        assert_same('030_harvest_queue_restrict.sql', end($migrations), '030 is the newest migration');
         assert_same(42, count(test_table_list(test_pdo(['db' => DB_NAME]))));
         assert_same(42, count(DatabaseResetService::ALL_TABLES));
         assert_same(42, DbTarget::fromConfig()->tableCount(DB_NAME));
