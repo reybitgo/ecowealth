@@ -1,0 +1,40 @@
+START 2026-12-04T13:10:18
+# Phase 27 manual QA - S15 / section 3.5: seed the queue (baseline + live activation hook)
+# Date: 2026-12-04
+# Screen schema: ecowealth_sneat_qa27
+# Working directory: C:\laragon\www\ecowealth\system
+
+## Preconditions
+$ echo $ECO_DB_NAME
+[]
+$ grep -n qa27 app/config.local.php
+(no match)
+# ECO_DB_NAME is set inline for the seed and cleared by the same line, so the Part 2 harness
+# rule still holds. app/config.local.php carries no qa27 line - that override is S16.
+# Section 3.4 wrote nothing, so the queue is still unseeded and the seed has the state it needs.
+
+## Step 3.5 - the seed
+$ ECO_DB_NAME=ecowealth_sneat_qa27 php bin/harvest_queue_seed.php
+EcoWealth Team Harvest queue seed
+  database:  ecowealth_sneat_qa27 (127.0.0.1)
+  gate:      3 direct member account(s)
+  order:     qualified_at — the later first purchase
+  members:   0 member(s) hold the gate
+  queued:    0 position(s) already assigned · 0 candidate(s) skipped
+  inserted:  0 position(s)
+  baseline:  2026-12-04 13:10:20 (team_harvest_ledger_since)
+  excludes:  0 level(s) already complete at the baseline · ₱0.00 over 0 member(s) — recorded as baseline rows by 20D, never credited (D-07)
+
+The activation hook is now live (team_harvest_ledger_since is set).
+The stream is still switched off: turn on Team Harvest in /admin/settings → Commissions.
+EXIT:0
+
+## Read-back - both streams off, the baseline written, the queue still empty
+$ mysql -u root -N -e "SELECT key_name, value FROM ecowealth_sneat_qa27.settings WHERE key_name IN ('team_harvest_enabled','general_harvest_enabled','team_harvest_ledger_since') ORDER BY key_name;"
+general_harvest_enabled	0
+team_harvest_enabled	0
+team_harvest_ledger_since	2026-12-04 13:10:20
+EXIT:0
+$ mysql -u root -N -e "SELECT COUNT(*), COALESCE(MAX(id),0) FROM ecowealth_sneat_qa27.harvest_queue;"
+0	0
+EXIT:0
