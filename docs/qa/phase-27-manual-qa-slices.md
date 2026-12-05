@@ -115,7 +115,7 @@ Read-only, browser closed.
 | S30 | §5 QA27-21 | `php -r "require 'app/config.php'; echo APP_PHASE;"` | `27` | `12-release-read.md` | ☑ 27 · `EXIT:0` |
 | S31 | §5 QA27-22 | `git tag -l p27e-release`, `git log --oneline -1 p27e-release`, `git status --short` | tag present · subject names the 27E release · only documentation entries | `12-release-read.md` | ☑ `p27e-release` · `c8d031d` · tree clean |
 | S32 | §5 QA27-23 | Read the Phase 27 row in `docs/qa/sign-off-sheet.md` | ☑ Yes · cites D-27-1 and D-27-2 · names `p27e-release` and the green totals. **Read only — do not edit.** | `12-release-read.md` | ☑ Yes · D-27-1/2 · `p27e-release` · 22 facts, 0 missing |
-| S33 | §5 QA27-12 | Two `Select-String` sweeps over `README.md`, `docs/deploy.md`, `docs/admin-guide.md`; then the runbook section | first pattern ≥1 hit in each file · second pattern **no** hits · runbook has **What a member reads at the gate (Phase 27)** | `13-docs-cold-read.txt` | ☐ |
+| S33 | §5 QA27-12 | Two `Select-String` sweeps over `README.md`, `docs/deploy.md`, `docs/admin-guide.md`; then the runbook section | first pattern ≥1 hit in each file · second pattern **no** hits · runbook has **What a member reads at the gate (Phase 27)** | `13-docs-cold-read.txt` | ☑ 9 hits · 0 hits · :210/:229 |
 | S34 | §5 QA27-19/20 | Read `copy-guard-red-20261203.txt` and `sweep-20261203.txt` | tree `1952fa8`, 4/1/3 · sweep's first line carries **9 hits for "Direct members"…** · four lists · two `_general_*` out of scope | `14-guard-and-sweep.md` | ☐ |
 
 ## Part 6 — put the application back (1 slice)
@@ -255,9 +255,24 @@ section (lines 1750–1810) and the row, all 22 `[ OK ]`, and the sheet's sha256
 identical before and after — read only, as the slice asks. HEAD was `80aab9e`, the tree clean at both
 ends. One placement note for the lead, not a finding: the row sits after Phase 24's and before
 Phase 26's in §21's table.
-**Next:** S33 (§5 QA27-12 — the two `Select-String` sweeps over `README.md`, `docs/deploy.md` and
-`docs/admin-guide.md`, then the runbook's **What a member reads at the gate (Phase 27)** section; read
-only, saved as `13-docs-cold-read.txt`).
+**S33 reads the operator documents cold:** the first sweep, `Select-String -Pattern "active buyers"`
+over `README.md`, `docs/deploy.md` and `docs/admin-guide.md`, returned nine hits — three in
+`system/README.md` (1455, 1481, 1570), one in `docs/deploy.md` (1519) and five in `docs/admin-guide.md`
+(734, 770, 877, 892, 1126) — so every file names the paid gate, and the three description rows
+(`README.md:1481`, `deploy.md:1519`, `admin-guide.md:770`) all say **members who have paid for a
+package** with `3` and the range `1–10` unchanged and the staff exclusion intact. The second sweep, for
+**direct member accounts needed**, printed nothing at all, so the pre-27C wording is gone from all three
+files. `docs/runbook.md:210` carries the section §5 asks for — **### What a member reads at the gate
+(Phase 27)** — naming the four screens to read after deploying (`/earnings`, `/dashboard`,
+`/admin/members` and `/admin/members/{id}`, `/admin/settings → Commissions`), the rule that a screen
+still saying *register* is a 27B defect, and at :229 that the copy does not make an **old-rule queue**
+valid because a queue built by the registration rule is **26E's** cutover. One expectation nit for the
+lead, not a finding: the guide says the empty second sweep exits 1, but Windows PowerShell 5.1's
+`Select-String` writes nothing and exits 0; the pass condition — no output — is what holds, and the
+zero-match result is the check that matters. Read only: the tree was clean at `f146500` before and
+after the sweeps; the transcript is `13-docs-cold-read.txt`.
+**Next:** S34 (§5 QA27-19/20 — read `copy-guard-red-20261203.txt` and `sweep-20261203.txt`; read only,
+saved as `14-guard-and-sweep.md`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -293,9 +308,10 @@ only, saved as `13-docs-cold-read.txt`).
 | S30 | `php -r "require 'app/config.php'; echo APP_PHASE;"` → **27** · `EXIT:0` · constant at `app/config.php:39` · `TeamHarvestRelease` 4/4 `P27E-T1` in `11-release.txt` · tree `23f0115`, no change | `12-release-read.md` |
 | S31 | `git tag -l p27e-release` → `p27e-release` · `git log --oneline -1` → `c8d031d docs(phase-27): record the release, its QA row and the tag` (body opens **27E releases the copy pass:**) · `p27a`–`p27d` ancestors · `git status --short` empty, zero entries, nothing under `system/` · HEAD `0bd6e29`, the recorded build deviation | `12-release-read.md` |
 | S32 | `docs/qa/sign-off-sheet.md:1889` · **Phase 27 ☑ Yes** · **D-27-1 = A** / **D-27-2 = A** (signed 2026-12-03) · five tags, `p27e-release` among them · seven green totals **4/4 · 19/19 · 23/23 · 10/10 · 32/32 · 2/2 · 4/4** · **Countersigned 2026-12-04 (lead)** · §27 page **23 / 0 / 0**, six **☑ Pass** groups, **☑ Approved** at 27E · 22 fact checks, 0 missing · sha256 unchanged | `12-release-read.md` |
+| S33 | `Select-String` **active buyers** → 9 hits, at least one in each file: `README.md` 3 (1455, 1481, 1570), `docs/deploy.md` 1 (1519), `docs/admin-guide.md` 5 (734, 770, 877, 892, 1126) · all three gate rows say **members who have paid for a package**, `3` and `1–10` unchanged · **direct member accounts needed** → 0 hits, no output · `docs/runbook.md:210` **What a member reads at the gate (Phase 27)**, :229 an old-rule queue is **26E's** cutover · tree `f146500`, clean before and after | `13-docs-cold-read.txt` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, Part 4 is complete at 13 of 13, and Part 5 stands at 3 of 5 (S30, S31, S32).
+slices, Part 4 is complete at 13 of 13, and Part 5 stands at 4 of 5 (S30, S31, S32, S33).
 
 ## Notes from the run so far
 

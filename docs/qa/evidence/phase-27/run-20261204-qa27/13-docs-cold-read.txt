@@ -1,0 +1,113 @@
+START 2026-12-05T09:52:28+08:00
+# Phase 27 manual QA - S33 / section 5: QA27-12, the operator documents
+# Date: 2026-12-05
+# Build under test: f146500
+# Schema: ecowealth_sneat_qa27 (named by app/config.local.php; this slice queries no schema)
+# Working directory: C:\laragon\www\ecowealth\system
+# Read-only: no code, no database and no document is changed by this slice.
+#
+# Console note: Windows PowerShell renders U+2014 and U+2013 as "-" in these captures.
+# The documents themselves carry the em dash and the en dash (the label's range is 1–10);
+# the lines below were also read raw with sed, and the readable quotes use the document's own
+# punctuation.
+
+## Preconditions
+$ git rev-parse --short HEAD
+f146500
+$ git status --short
+(no output)
+# The working tree was clean before the sweeps; the only entries after this slice are the two
+# documentation files the run itself writes (this evidence file and the slice plan).
+
+## Step 1 - the first sweep: the paid gate is named in all three operator documents
+$ Select-String -Path README.md, ..\docs\deploy.md, ..\docs\admin-guide.md -Pattern "active buyers"
+C:\laragon\www\ecowealth\system\README.md:1455:member enters the **Harvest queue** as an active buyer at the configured number of direct active buyers,
+C:\laragon\www\ecowealth\system\README.md:1481:| `team_harvest_qualify_directs` | `3` | Direct **active buyers** - members who have paid for a package - needed to enter the queue (1-10); staff never count. |
+C:\laragon\www\ecowealth\system\README.md:1570:- **The gate** is `team_harvest_qualify_directs` (default 3) **direct active buyers** plus the
+C:\laragon\www\ecowealth\docs\deploy.md:1519:| `team_harvest_qualify_directs` | `3` | Direct **active buyers** - members who have paid for a package - needed to enter the queue, 1-10; staff never count. |
+C:\laragon\www\ecowealth\docs\admin-guide.md:734:the queue as an **active buyer** with the configured number of direct **active buyers** - members who
+C:\laragon\www\ecowealth\docs\admin-guide.md:770:| **Direct members needed to qualify** | 3 | Whole number 1-10. A member enters the queue as an active buyer with this many direct **active buyers** - members who have paid for a package; staff and unpaid accounts never count. |
+C:\laragon\www\ecowealth\docs\admin-guide.md:877:| **Nobody holds the gate yet** | the queue is seeded and empty | wait for the first member to reach the gate (3 direct active buyers by default) |
+C:\laragon\www\ecowealth\docs\admin-guide.md:892:For a member who has not qualified it says **Not qualified: n of 3 direct active buyers** - `n` counts
+C:\laragon\www\ecowealth\docs\admin-guide.md:1126:For a member who has not qualified: the gate ("2 of 3 direct active buyers") and no board panel. Baseline
+
+--- per-file counts from the same run (wrapper, added for the per-file proof) ---
+TOTAL HITS: 9
+  per file: README.md => 3
+  per file: ..\docs\deploy.md => 1
+  per file: ..\docs\admin-guide.md => 5
+EXIT:0
+# At least one hit in each of the three files: Pass. Nine hits in total (3 / 1 / 5).
+
+## Step 2 - the second sweep: the pre-27C wording is gone
+$ Select-String -Path README.md, ..\docs\deploy.md, ..\docs\admin-guide.md -Pattern "direct member accounts needed"
+(no output)
+--- match count from the same pattern ---
+TOTAL HITS: 0
+EXIT:0
+# The command printed nothing: Pass. The old "direct member accounts needed" description does not
+# occur in any of the three files (Select-String is case-insensitive by default).
+#
+# Expectation nit for the lead, not a finding: the guide says "exit 1 is the expected result".
+# On this box (Windows PowerShell 5.1) Select-String writes nothing for a no-match and does not
+# fail, so the process exits 0. The guide's pass condition - the second command prints nothing -
+# is what holds here, and the zero-match result is the check that matters.
+
+## Step 3 - the three gate descriptions, read in full
+$ sed -n '1481p' README.md
+| `team_harvest_qualify_directs` | `3` | Direct **active buyers** — members who have paid for a package — needed to enter the queue (1–10); staff never count. |
+$ sed -n '1519p' ../docs/deploy.md
+| `team_harvest_qualify_directs` | `3` | Direct **active buyers** — members who have paid for a package — needed to enter the queue, 1–10; staff never count. |
+$ sed -n '770p' ../docs/admin-guide.md
+| **Direct members needed to qualify** | 3 | Whole number 1–10. A member enters the queue as an active buyer with this many direct **active buyers** — members who have paid for a package; staff and unpaid accounts never count. |
+# All three name direct active buyers and a package that has been paid for; the value 3 and the
+# range 1–10 are unchanged, and all three keep the staff exclusion.
+
+## Step 4 - the runbook section
+$ Select-String -Path ..\docs\runbook.md -Pattern '^### What a member reads at the gate \(Phase 27\)$'
+C:\laragon\www\ecowealth\docs\runbook.md:210:### What a member reads at the gate (Phase 27)
+
+$ Select-String -Path ..\docs\runbook.md -Pattern 'old-rule queue'
+C:\laragon\www\ecowealth\docs\runbook.md:229:copy does not make an **old-rule queue** valid - a queue built by the registration rule is 26E's
+
+$ Select-String -Path ..\docs\runbook.md -Pattern '26E'
+C:\laragon\www\ecowealth\docs\runbook.md:229:copy does not make an **old-rule queue** valid - a queue built by the registration rule is 26E's
+C:\laragon\www\ecowealth\docs\runbook.md:410:| `legacy_gate` | The queue was built by the old registration rule | Report it with `bin\harvest_queue_seed.php --legacy`, then reset and reseed in a maintenance window (26E, spec §5.3) |
+
+--- the section, lines 210-231, read in full ---
+### What a member reads at the gate (Phase 27)
+
+Phase 27 is a copy pass: the engine did not change, and no position and no peso moved. What a member
+and an administrator read now says what the gate does — a member enters as an **active buyer** with the
+configured number of direct **active buyers**, and the event that starts the clock is that direct's
+**package approval**, not their registration.
+
+Read it once after deploying:
+
+- **/earnings → Team Harvest**: the FAQ's *How do I qualify?* answer and the progress card name a paid
+  package and the approval; the matrix footer names the package as the gate and says a purchase fills
+  no slot after it.
+- **/dashboard**: the Team Harvest tile says the same thing in the same words.
+- **/admin/members** and **/admin/members/{id}**: the queue card and the member card name active buyers
+  and the approval instant.
+- **/admin/settings → Commissions**: the label `Direct members needed to qualify`, its value and the
+  hint are unchanged; the hint still explains the paid gate.
+
+A screen that still says *register* is a **27B** defect: fix the copy, do not edit a position. And the
+copy does not make an **old-rule queue** valid — a queue built by the registration rule is 26E's
+cutover (`php bin\harvest_queue_seed.php --legacy`, reset, reseed), not a sentence.
+
+# The heading is exactly the one §5 asks for, and :229 says an old-rule queue is 26E's cutover.
+# The section also names the four screens to read after deploying and the 27B defect rule; the
+# legacy_gate row at :410 points at the same repair.
+
+## QA27-12 - Pass
+- first pattern: nine hits, at least one in each of README.md, docs/deploy.md and docs/admin-guide.md
+  (3 / 1 / 5);
+- second pattern: no hits in any of the three files;
+- docs/runbook.md:210 has **What a member reads at the gate (Phase 27)**, and :229 says an old-rule
+  queue is 26E's cutover.
+
+Read only: the sweeps and the reads wrote nothing. HEAD was f146500 and the working tree was clean
+before the slice; no code, no database and no operator document was touched.
+END 2026-12-05T09:55:02+08:00
