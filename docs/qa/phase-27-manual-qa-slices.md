@@ -112,7 +112,7 @@ Read-only, browser closed.
 
 | # | Guide | What you do | Expected | Evidence | Status |
 |---|---|---|---|---|---|
-| S30 | §5 QA27-21 | `php -r "require 'app/config.php'; echo APP_PHASE;"` | `27` | `12-release-read.md` | ☐ |
+| S30 | §5 QA27-21 | `php -r "require 'app/config.php'; echo APP_PHASE;"` | `27` | `12-release-read.md` | ☑ 27 · `EXIT:0` |
 | S31 | §5 QA27-22 | `git tag -l p27e-release`, `git log --oneline -1 p27e-release`, `git status --short` | tag present · subject names the 27E release · only documentation entries | `12-release-read.md` | ☐ |
 | S32 | §5 QA27-23 | Read the Phase 27 row in `docs/qa/sign-off-sheet.md` | ☑ Yes · cites D-27-1 and D-27-2 · names `p27e-release` and the green totals. **Read only — do not edit.** | `12-release-read.md` | ☐ |
 | S33 | §5 QA27-12 | Two `Select-String` sweeps over `README.md`, `docs/deploy.md`, `docs/admin-guide.md`; then the runbook section | first pattern ≥1 hit in each file · second pattern **no** hits · runbook has **What a member reads at the gate (Phase 27)** | `13-docs-cold-read.txt` | ☐ |
@@ -226,8 +226,14 @@ account that has not paid does not count** — and the rest are labels (the **Re
 Member rank, **Registered business name**) or the referral widget's **every signup through this link is
 recorded in your Team chain**, which is the unilevel chain, not a qualification. The written record is
 `QA27-M1-8-register-scan.md`; the scan read only — queue 1, awards 0, audit log still 6 rows.
-**Next:** S30 (§5 QA27-21 — `php -r "require 'app/config.php'; echo APP_PHASE;"` reads `27`, written to
-`12-release-read.md`).
+**Part 5 has started:** S30 read the phase badge — `php -r "require 'app/config.php'; echo APP_PHASE;"`
+printed **27** with `EXIT:0` at `09:36:30`, and the constant is defined once at `app/config.php:39`
+(`defined('APP_PHASE') || define('APP_PHASE', 27);`). `11-release.txt`'s `P27E-T1` already asserts the
+same value in the config and in every phase-badge guard, under a `phase 27` header. The tree was
+`23f0115` and `git status --short` was empty before and after the read; no code, database or document
+was written. The transcript is the first section of `12-release-read.md`.
+**Next:** S31 (§5 QA27-22 — `git tag -l p27e-release`, the tag's commit subject and a `git status
+--short` carrying only documentation entries, written to `12-release-read.md`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -260,9 +266,10 @@ recorded in your Team chain**, which is the unilevel chain, not a qualification.
 | S27 | admin maria `/admin/members/4` · **Position #1** · **Qualified Dec 5, 2026 8:42 AM · when their third direct member's package was approved** · **3 directs · levels that pay: 10** · tiles **TEAMMATES 0** / **LEVELS PAID 0** / **PAID ₱0.00** / **BEFORE GO-LIVE 0 · ₱0.00** · ten-row ladder all **0%** (**In progress**), Level 1 ₱1,000.00 … Level 10 ₱3,500,000.00 · awards empty state **No level has completed yet** · membership **Active associate**, Package A, sponsor **@juan** · **finding:** the same page's General Harvest ladder prints `Undefined array key "percent"` ×10 (`_general_harvest.php:227`) · **fixed separately** in `f86e375` (view reads `progress`; P21E-T9 asserts a full level at **100%**) | `QA27-M1-5b-member-queued.png` |
 | S28 | admin reports `/admin/reports#report-team-harvest` · **Team Harvest bonus** · **₱0.00 credited across 0 awards and 0 recipients** · counters Awards 0 / Recipients 0 / Before go-live ₱0.00 (0 recorded) / This month ₱0.00 / All time ₱0.00 / Open liability ₱0.00 · queue line **Seeded · Dec 4, 2026 1:10 PM · 1 position · next #2 · deepest 0 teammates** · one row **#1 @maria Dec 5, 2026 0 0 ₱0.00** · ten ladder rows, all **Yes** under Pays · then `/admin/commissions?ledger=team_harvest` · heading **Team Harvest ledger** · badges **Seeded · Dec 4, 2026 1:10 PM** and **Paying** · no **The queue is not seeded.** · six counters (Credited ₱0.00 · 0 paid levels, This month ₱0.00, Awards 0, Recipients 0, Before go-live ₱0.00 · 0 levels, Open liability ₱0.00 · 0 levels across 0 members) · ten-row **Level distribution**, every level **Pays** · awards empty state **No level has completed yet** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` |
 | S29 | the register scan · ten live screen states (the 4a and 6a empty states from S20/S22) · no positive "qualifies by registering" claim · only the two negatives — settings hint **a registered account does not count**, FAQ **an account that has not paid does not count** · other hits are labels (nav **Register**, **Registration codes**, **Free standard registration**, **Automatic on registration**, **Registered business name**) and the referral widget's **every signup … recorded in your Team chain** · General Harvest's *third direct member registers* sentence out of scope and not rendered on these screens · queue 1, awards 0, audit log unchanged | `QA27-M1-8-register-scan.md` |
+| S30 | `php -r "require 'app/config.php'; echo APP_PHASE;"` → **27** · `EXIT:0` · constant at `app/config.php:39` · `TeamHarvestRelease` 4/4 `P27E-T1` in `11-release.txt` · tree `23f0115`, no change | `12-release-read.md` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 is complete at 13 of 13.
+slices, Part 4 is complete at 13 of 13, and Part 5 stands at 1 of 5 (S30).
 
 ## Notes from the run so far
 
@@ -631,3 +638,11 @@ slices, and Part 4 is complete at 13 of 13.
   rows ending at S23's two (`code.redeem` and `member.activate`, both `2026-12-05 08:42:03`),
   `harvest_queue` stays at one row, `team_harvest_awards` at 0 rows, and both switches, the gate, the
   depth and the baseline are unchanged. Evidence: `QA27-M1-8-register-scan.md`.
+- **S30 the phase badge.** `php -r "require 'app/config.php'; echo APP_PHASE;"` printed `27` and exited
+  `0` at `09:36:30` on 2026-12-05, with the tree at `23f0115` and `git status --short` empty before and
+  after the read. The constant is defined once, `app/config.php:39`
+  (`defined('APP_PHASE') || define('APP_PHASE', 27);`), and Part 2 already covered the five guards:
+  `11-release.txt` shows `TeamHarvestRelease` 4 / 4 with `P27E-T1 APP_PHASE is 27 in config and in
+  every phase-badge guard` under a `phase 27` header. The browser was closed and the qa27 schema was
+  not queried. Nothing was written — no code, no database, no document — and the transcript is the
+  first section of `12-release-read.md`.
