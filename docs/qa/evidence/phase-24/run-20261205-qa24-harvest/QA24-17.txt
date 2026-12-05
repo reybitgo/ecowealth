@@ -1,0 +1,54 @@
+QA24-17 — The Package binary tab shows the package source
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 12:2x
+Staff session: superadmin (Finance → Commissions)
+
+Step 1 — Finance → Commissions: seven pills, ending Product Binary and Package Binary.
+Package Binary active at /admin/commissions?ledger=binary (the last pill).
+
+Step 2 — the pair row on Package binary
+Dec 5, 2026 11:58 AM · Pair · 1 pair · @QA24_Sponsor · buyer @QA24_Member_B ·
+Dec 5, 2026 — Right · Source "Package activation" · Points 2000 · Rate 10.000% ·
+Amount +₱100.00 · Status Credited · wallet link present.
+(The panel is 263 px wide and this table is 1,045 px wide, so its columns do not fit
+ one shot: the ledger capture shows Date / Kind / Member, and the row capture shows
+ Source "Package activation" in full. Points 2000 and the ₱100.00 sit in the tab's own
+ tiles in the same capture — Package points 2000 pts, Package pairs 1, Pair bonus
+ ₱100.00, Total credited ₱100.00. The complete row text is quoted above.)
+
+Tiles on Package binary: Total credited ₱100.00 · Pending release ₱0.00 ·
+This month ₱100.00 · Awards 1 · Recipients 1 · Self bonus ₱0.00 · Pair bonus ₱100.00 ·
+Package pairs 1 · Package points 2000 pts · Cancelled 0 · Unrecovered ₱0.00.
+A package pair is credited at once, so Pending release is zero.
+
+Step 3 — Product Binary tab (/admin/commissions?ledger=product_binary)
+- Active pill: Product Binary. The package pair is not there: ledger "0 rows",
+  "Awards: No records", empty state "No product binary has been paid".
+- Tiles read Product pairs 0, Product points 0 pts, Awards 0, Total credited ₱0.00 —
+  the tab's own counters, not the package ones.
+
+Step 4 — read-only check, both tabs
+- Controls inside the ledger card: one "Filter" button. Page-wide scan for
+  button/link text matching delete, reverse, edit, void or cancel: none.
+- Filter fields on the form: q, kind, status, side, product_id, from, to, per_page.
+  There is no `source` field — the tab is the filter, as documented.
+
+Counts at read time: binary_awards (pair) 1, ewallet_ledger ref_type=binary 1.
+
+Deviations and notes
+- Staff UI driven by the superadmin session (admin password not recorded).
+- The ledger table is ~1,045 px wide inside a 169 px wrapper at this panel width. The
+  row capture scrolls that wrapper horizontally to the Source column; nothing was
+  hidden, reordered or edited, and both captures are the same single row.
+- A style element injected into the page for the captures sets a smaller table font and
+  lets the compact cards wrap. It applies to those screenshots only; the app's own CSS
+  and every value on the page are untouched. The injected font did not shrink this
+  table's columns (they are width-driven), which is why Source and Points still cannot
+  share one 169 px window.
+
+Evidence
+- QA24-17-binary-ledger.png      — Package Binary tab: seven pills, tiles, ledger row start
+- QA24-17-binary-ledger-row.png  — same tab: Source "Package activation", Points 2000
+- QA24-17-product-binary-tab.png — Product Binary tab: Product pairs 0, Product points 0 pts, empty
+
+Result: PASS

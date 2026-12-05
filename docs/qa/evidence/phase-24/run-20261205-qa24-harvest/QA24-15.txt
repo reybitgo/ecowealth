@@ -1,0 +1,47 @@
+QA24-15 — Placement is exactly what the registration form said
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 12:1x
+Staff session: superadmin (Window A); member session QA24_Sponsor (Window B)
+
+Steps 1–2 — Commerce → Members → member → Binary placement card (run as superadmin)
+- @QA24_Member_B (id 5): Upline @QA24_Sponsor, Side Right, Depth 2, Path LR, badge Placed, Moves 0
+- @QA24_Member_A (id 4): Upline @QA24_Sponsor, Side Left,  Depth 2, Path LL, badge Placed, Moves 0
+- @QA24_Sponsor  (id 3): Upline @admin,        Side Left,  Depth 1, Path L,  badge Placed, Moves 0
+
+Step 3 — SQL (phpMyAdmin query, run through the app's PDO against ecowealth_sneat_qa24h)
+SELECT u.username AS mbr, up.username AS upline, n.side, n.state, n.depth, n.path,
+       n.left_points, n.right_points, n.pairs_paid
+  FROM binary_nodes n
+  JOIN users u ON u.id = n.user_id
+  LEFT JOIN users up ON up.id = n.upline_id
+ WHERE u.username IN ('QA24_Sponsor','QA24_Member_A','QA24_Member_B')
+ ORDER BY u.username;
+
+mbr             | upline       | side  | state  | depth | path | left | right | pairs_paid
+QA24_Member_A   | QA24_Sponsor | left  | placed | 2     | LL   | 0    | 0     | 0
+QA24_Member_B   | QA24_Sponsor | right | placed | 2     | LR   | 0    | 0     | 0
+QA24_Sponsor    | admin        | left  | placed | 1     | L    | 0    | 0     | 1
+
+Counts at read time: users 11, binary_nodes 10 (the company root plus nine members).
+
+What this shows
+- Three rows, one per member, all placed — one node per member, nothing floating.
+- A is left of Sponsor and B is right of Sponsor, so the sides the form recorded are
+  the sides the tree holds.
+- Sponsor's row carries pairs_paid = 1 with left_points = 0 and right_points = 0: the
+  pair consumed one 1,000-point block from each side.
+
+Deviations and notes
+- Staff UI was driven by the superadmin session, not the `admin` account: the admin
+  password chosen at install is not recorded (same deviation as QA24-02 and QA24-01).
+- The preview panel is 263 px wide. The placement card's key/value table was allowed
+  to wrap (width 100%, no nowrap) so its values stay legible in a screenshot at that
+  width. No value on the page was edited; every figure in the image is the page's own.
+- Captures are viewport shots rather than full pages: the member page is ~9,400 px
+  tall at this width and an unreadable single image.
+
+Evidence
+- QA24-15-binary-placement.png — @QA24_Member_B's Binary placement card (Right, depth 2, LR, Placed)
+- QA24-15-binary-nodes.png       — @QA24_Sponsor's Binary placement card (under @admin, Left, depth 1, L)
+
+Result: PASS

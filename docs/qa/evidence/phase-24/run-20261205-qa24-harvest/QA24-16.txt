@@ -1,0 +1,48 @@
+QA24-16 — The pair completes: ₱100 to QA24_Sponsor, exactly once
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 12:1x
+Staff session: superadmin (Window A); member session QA24_Sponsor (Window B)
+
+Step 1 — SQL, the pair award
+SELECT a.id, a.kind, a.status, a.amount, a.pair_count, a.hold_days,
+       a.activation_id, a.ledger_id, a.source
+  FROM binary_awards a JOIN users u ON u.id = a.user_id
+ WHERE u.username = 'QA24_Sponsor' AND a.kind = 'pair' ORDER BY a.id;
+
+id=1 kind=pair status=credited amount=100.00 pair_count=1 hold_days=0
+activation_id=3 ledger_id=4 source=activation
+
+Step 2 — SQL, its ledger line
+SELECT id, user_id, type, amount, ref_type, ref_id, created_at
+  FROM ewallet_ledger WHERE ref_type = 'binary' ORDER BY id;
+
+id=4 user=3 type=credit amount=100.00 ref=binary/1 at=2026-12-05 11:58:53
+
+Step 3 — Window B, signed in as QA24_Sponsor → Money → E-wallet
+- Top of the statement, newest first: "Product binary · Package binary pair —
+  activation #3 · Dec 5, 2026 11:58 AM · Credit · +₱100.00 · Balance ₱700.00".
+  The stream label on the wallet row is the shared `binary` stream's historical
+  label (Product binary); the row's own source is the package activation.
+- Balances: Total ₱700.00, Withdrawable ₱700.00, Non-withdrawable ₱0.00.
+- Statement totals: Credits ₱700.00, Debits ₱0.00, Net +₱700.00, 3 movements
+  (the pair ₱100, the level-2 ₱100 from B, the level-1 ₱500 from A).
+
+Step 4 — the admin side of the same award (Commerce → Members → @QA24_Sponsor →
+Product binary card): Left 0 pts, Right 0 pts, Personal 0 pts, Points matched
+2000 pts, Pairs paid 1, Pairs today 1, Daily cap 20, Room today 19.
+
+Counts at read time
+- binary_awards with kind = 'pair': 1 (no second award for the activation).
+- ewallet_ledger with ref_type = 'binary': 1; for user 3: 1 (no second credit).
+
+Deviations and notes
+- Staff UI driven by the superadmin session (admin password not recorded).
+- 263 px preview panel; the Product binary tiles are captured at that width, where the
+  card's 13-column tables would not fit, so the award is evidenced by the tiles, the
+  SQL above and the wallet statement rather than by the panel's own table.
+
+Evidence
+- QA24-16-binary-award.png  — @QA24_Sponsor's Product binary tiles (pairs paid 1, 2000 pts matched)
+- QA24-16-binary-wallet.png — @QA24_Sponsor's E-wallet: ₱700 withdrawable and the +₱100 "Product binary" credit
+
+Result: PASS
