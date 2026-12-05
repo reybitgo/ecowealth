@@ -93,7 +93,7 @@ until it has been looked at and the shot is saved.
 | # | Guide | Screen | Must be true | Screenshot | Status |
 |---|---|---|---|---|---|
 | S17 | §4 step 1 | 7 · `/admin/settings` | label **Direct members needed to qualify** · value 3 · range 1–10 · hint names the paid package · depth **Levels that pay** 10 · strip **Seeded and switched off.** · ten ladder rows. Then the one allowed write: tick the bonus, **Save settings** in this card only → strip **Seeded, switch on — nothing is waiting.** | `QA27-M1-7-settings.png` | ☑ 3 · 10 · off→on |
-| S18 | §4 step 2 | 1 · david `/earnings?ledger=team_harvest` | **Not qualified yet** · **0 of 3 direct active buyers** · **0 / 3 paid** · both FAQ answers name the paid package · no matrix, position, amount or date | `QA27-M1-1-earnings-notqueued.png` | ☐ |
+| S18 | §4 step 2 | 1 · david `/earnings?ledger=team_harvest` | **Not qualified yet** · **0 of 3 direct active buyers** · **0 / 3 paid** · both FAQ answers name the paid package · no matrix, position, amount or date | `QA27-M1-1-earnings-notqueued.png` | ☑ 0 of 3 · no matrix |
 | S19 | §4 step 3 | 3a · david dashboard | tile visible (stream is on) · same badge and sentence as S18 | `QA27-M1-3a-dashboard-notqueued.png` | ☐ |
 | S20 | §4 step 4 | 4a · admin members, empty queue | **A member enters the queue as an active buyer with 3 direct active buyers.** · **Nobody holds the gate yet…** · badge **Seeded** | `QA27-M1-4a-queue-empty.png` | ☐ |
 | S21 | §4 step 5 | 5a · admin david | **Not qualified** · **No queue position, no matrix.** · **0 of 3 direct active buyers** · **Direct members** tile **0 · 0 paid** · no matrix or award table | `QA27-M1-5a-member-notqualified.png` | ☐ |
@@ -150,9 +150,11 @@ to qualify** at 3 (range 1–10), the depth **Levels that pay** at 10, the **See
 strip and ten ladder rows — then made the one allowed write on this schema, the Team Harvest switch,
 and the strip now reads **Seeded, switch on — nothing is waiting.** with 0 positions. Team Harvest is on;
 General Harvest is still off.
-**Next:** S18 (§4 step 2 — david's `/earnings?ledger=team_harvest`: **Not qualified yet**, **0 of 3 direct
-active buyers**, **0 / 3 paid**, both FAQ answers naming the paid package, and no matrix, position, amount
-or date).
+**Two screens are read:** S18 shows david still at the gate — **Not qualified yet**, **0 of 3 direct
+active buyers**, **0 / 3 paid**, both FAQ answers naming the paid package, and no matrix, position,
+amount or date anywhere on the card.
+**Next:** S19 (§4 step 3 — david's dashboard: the Team Harvest tile now visible because the stream is on,
+with the same badge and the same package-approval sentence as S18).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -173,9 +175,10 @@ or date).
 | S15 | `members: 0` · `inserted: 0` · baseline `2026-12-04 13:10:20` · `team_harvest_enabled 0` / `general_harvest_enabled 0` · queue 0 · "The activation hook is now live" · `EXIT:0` | `10-queue-seed.txt` |
 | S16 | config backup taken, qa27 `DB_NAME` override added · `DB_NAME` resolves to `ecowealth_sneat_qa27` · private window, `superadmin` signed in · Members **1–5 of 5**: david, sarah, peter, maria, juan | (screen read, no file) |
 | S17 | label **Direct members needed to qualify** 3 (1–10) · depth 10 · **Seeded and switched off.** · ten ladder rows · the one write: switch on → **Seeded, switch on — nothing is waiting.** · audit `settings.update` `team_harvest_enabled` 0→1, amounts and depth unchanged | `QA27-M1-7-settings.png` |
+| S18 | david (pending, no package) · badge **Not qualified yet** · **You are not qualified yet: 0 of 3 direct active buyers.** · **0 / 3 paid** · the *third direct member's package is approved* sentence · FAQ **How do I qualify?** and **Does buying anything help?** both name the paid package · no matrix table, no position, no ₱ amount, no date | `QA27-M1-1-earnings-notqueued.png` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 stands at 1 of 13.
+slices, and Part 4 stands at 2 of 13.
 
 ## Notes from the run so far
 
@@ -266,3 +269,18 @@ slices, and Part 4 stands at 1 of 13.
   `team_harvest.ladder.update` whose before/after levels, depth and gate are identical; no other setting
   moved. `harvest_queue` stays 0 rows, `team_harvest_ledger_since` is unchanged, and the five demo
   members are untouched. General Harvest is still off.
+- **S18 david's earnings, not queued.** Laragon had been stopped between slices and was started again
+  before this one; qa27 came back unchanged (`enabled 1`, gate 3, depth 10, baseline
+  `2026-12-04 13:10:20`, `harvest_queue` 0, david pending with `NULL`), so S18 read the state S17 left.
+  Signed in as `david` / `Demo@1234` in the private window and opened
+  `/earnings?ledger=team_harvest`: the badge reads **Not qualified yet**, the bold sentence **You are not
+  qualified yet: 0 of 3 direct active buyers.**, followed by **When your third direct member's package is
+  approved, you enter the queue and your matrix starts filling with members who qualify after you.**, and
+  the counter under the bar reads **Direct members — 0 / 3 paid**. Both FAQ answers name the paid package:
+  **You and 3 of your direct members pay for a package — an account that has not paid does not count.**
+  and **Buying a package is what opens your gate. Repeat purchases do not fill a level.** There is no
+  matrix table, no position badge, no peso amount and no date on the card; the footnote reads **The Team
+  Harvest bonus depends only on who qualified, and when. Nothing on this card is a promise of a date…**.
+  `QA27-M1-1-earnings-notqueued.png` is a 1440×1000 render of the same authenticated page, for the same
+  reason as S17's capture. Reading wrote nothing: the audit log still ends at S17's two rows,
+  `harvest_queue` stays 0 and david is still pending with no package.
