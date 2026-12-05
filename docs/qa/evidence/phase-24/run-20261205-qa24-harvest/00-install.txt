@@ -1,0 +1,57 @@
+EcoWealth database installer
+  database: ecowealth_sneat_qa24h at 127.0.0.1:3306
+  channel:  cli
+  mode:     install
+
+Preflight
+  OK    PHP version          8.3.16
+  OK    pdo_mysql extension  loaded
+  OK    fileinfo extension   loaded
+  OK    mbstring extension   loaded
+  OK    json extension       loaded
+  OK    config.local.php     app/config.local.php is readable
+  OK    MySQL server         connected — MySQL 8.4.3
+  OK    Database name        ecowealth_sneat_qa24h
+  OK    Database exists      ecowealth_sneat_qa24h exists
+  OK    Database empty       no tables — ready for the bundle
+  OK    install.sql          database/install.sql — 75 statements, 110,409 bytes
+  OK    Storage writable     storage is writable
+  OK    Lock directory       storage is writable
+  OK    Install lock         storage/install.lock is absent
+  OK    INSTALL_KEY          not required outside production
+
+Preflight passed — ecowealth_sneat_qa24h can be installed.
+
+Installing
+  OK    lock              Advisory lock acquired (1 ms)
+  SKIP  create_database   Database already exists (6 ms)
+  OK    guard             Target schema is empty (6 ms)
+  OK    bundle            Import database/install.sql (6063 ms)
+  OK    harvest_launch    Seed and arm the General Harvest board at N0 = 0 (170 ms)
+  OK    staff             Set both staff accounts (244 ms)
+  OK    settings          Write the install metadata (7 ms)
+  OK    verify            Verify the installation (583 ms)
+  OK    lock_file         Write the install lock (9 ms)
+
+Verification
+  OK    Tables                 42 of 42 tables
+  OK    Settings               92 of 92 settings
+  OK    Staff accounts         admin (admin), superadmin (superadmin)
+  OK    Staff sign-in          2 passwords verified
+  OK    Members                0 of 0 members
+  OK    Catalogue              7 products / 2 packages / 18 levels / 10 contents / 10 harvest levels
+  OK    General Harvest board  10 of 10 ladder rows / 1 of 1 board row (armed at N0 = 0, switch off)
+  OK    Harvest launch audit   1 seed + 1 arm audit row(s) (via install, N0 = 0)
+  OK    Registration codes     0 of 0 codes
+  OK    No transactional rows  every shop, wallet, membership and session table is empty
+  OK    Install metadata       version 1.0.0 · channel cli · 2026-12-05 11:08:22
+  OK    Install lock           storage/install.lock records the install into ecowealth_sneat_qa24h
+
+  counts: tables 42 · settings 92 · staff 2 · members 0 · products 7 · packages 2 · levels 18 · contents 10 · codes 0
+
+Installed and verified.
+  lock:    storage/install.lock
+  sign in: admin (admin)
+  sign in: superadmin (superadmin)
+  harvest: seeded and armed at N0 = 0 (0 baseline row(s), switch off) — turn it on in Settings → Commissions when ready.
+  next:    change both staff passwords, then delete bin/db_install.php and database/install.sql before going live.

@@ -1761,8 +1761,10 @@ final class HarvestQueue
          * setting(); reading them again per call would add selects to the
          * ledger and the member tab (P20E-T18/P20F-T19 budgets). The
          * scratch connection an install or a reset opens has its own row
-         * set, so it still reads through. */
-        if ($this->pdo === db()) {
+         * set, so it still reads through. The CLI installer does not load
+         * app/database.php, so db() may be undefined there; without it this
+         * is certainly a scratch connection. */
+        if (function_exists('db') && $this->pdo === db()) {
             return (string) setting($key, (string) ($default ?? ''));
         }
 
@@ -1955,8 +1957,12 @@ final class HarvestQueue
      */
     private function baselineReport(array $missing, array $byUser): array
     {
-        $amounts = TeamHarvestLevel::amounts();
-        $max     = TeamHarvestLevel::maxLevels();
+        if ($missing === []) {
+            return ['levels' => 0, 'amount' => 0.0, 'members' => 0, 'rows' => []];
+        }
+
+        $amounts = TeamHarvestLevel::amounts($this->pdo);
+        $max     = TeamHarvestLevel::maxLevels($this->pdo);
         $counts  = $this->recountFrom($byUser);
 
         $rows    = [];

@@ -1,0 +1,24 @@
+EcoWealth database installer
+  database: ecowealth_sneat_qa24h at 127.0.0.1:3306
+  channel:  cli
+  mode:     install
+
+Preflight
+  OK    PHP version          8.3.16
+  OK    pdo_mysql extension  loaded
+  OK    fileinfo extension   loaded
+  OK    mbstring extension   loaded
+  OK    json extension       loaded
+  OK    config.local.php     app/config.local.php is readable
+  OK    MySQL server         connected — MySQL 8.4.3
+  OK    Database name        ecowealth_sneat_qa24h
+  OK    Database exists      ecowealth_sneat_qa24h exists
+  OK    Database empty       no tables — ready for the bundle
+  OK    install.sql          database/install.sql — 75 statements, 110,409 bytes
+  OK    Storage writable     storage is writable
+  OK    Lock directory       storage is writable
+  OK    Install lock         storage/install.lock is absent
+  OK    INSTALL_KEY          not required outside production
+
+Preflight passed — ecowealth_sneat_qa24h can be installed.
+db_install: Call to undefined function db()

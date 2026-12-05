@@ -1,0 +1,35 @@
+QA24-08 — Package A binary points and the package-binary switches
+Schema: ecowealth_sneat_qa24h
+Signed in as: superadmin
+
+Package A before
+id 1, slug package-a, binary_enabled 0, binary_points 0
+
+Package edit
+- Catalogue -> Packages -> Package A (/admin/packages/1/edit)
+- Package binary enabled: on
+- Points per activation: 1000
+- Save changes -> banner "Package updated."
+- Packages list row: "Package A package-a ... Active Package binary 1000 pts"
+
+Settings -> Commissions -> Package binary
+- Before: package_binary_enabled 0; package_binary_requires_package 1
+- Switched "Package binary enabled" on, left "Require a binary package to earn package pairs" on.
+- Save -> banner "Package binary: 1 setting saved."
+- Reloaded: both switches still on.
+- The page again showed the "These settings changed in another tab..." notice; it did not block the save.
+
+MySQL verification
+package-a | binary_enabled 1 | binary_points 1000
+package_binary_enabled          1
+package_binary_requires_package 1
+
+Harvest state unchanged
+general_harvest_board: baseline_n 0, armed_at 2026-12-05 11:08:22, settled_n 0
+harvest_queue: 0 rows
+
+Evidence screenshots
+QA24-08-package-binary.png (packages list badge)
+QA24-08-package-binary-setting.png (Package binary card, both switches on)
+
+Result: PASS

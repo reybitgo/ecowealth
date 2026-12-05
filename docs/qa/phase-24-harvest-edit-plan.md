@@ -502,9 +502,37 @@ Capture verbatim, then paste into the doc:
 
 ## 6. Confirmation run (before applying v3.24)
 
-**Schema:** `ecowealth_sneat_qa24h`, created with `bin\db_install.php` (choose a password; the
-installer refuses `Admin@123`).
+**Schema:** `ecowealth_sneat_qa24h` — empty and utf8mb4 before the install (the setup below creates
+it), then install with `bin\db_install.php` and choose a password (the installer refuses
+`Admin@123`).
 **Evidence:** `docs/qa/evidence/phase-24/run-20261205-qa24-harvest/`.
+
+**Setup — do this first, or the install stalls:**
+
+1. **Move the install lock aside.** `system/storage/install.lock` makes every installer refuse with
+   *This installation is already locked* (on this machine it records the 2026-11-28 install into
+   `ecowealth_sneat_doc01_verify`):
+   ```powershell
+   Move-Item C:\laragon\www\ecowealth\system\storage\install.lock `
+             C:\laragon\www\ecowealth\system\storage\install.lock.before-qa24h
+   ```
+   Git Bash: `mv system/storage/install.lock system/storage/install.lock.before-qa24h`. Restore it
+   after the run if the development copy should stay the installed tree.
+2. **Grant the app's MySQL user the new schema.** The app connects as the user in
+   `system/app/config.local.php` — here `ecowealth@127.0.0.1`. It holds `CREATE` globally but `ALL`
+   only on schemas granted by name, so the preflight passes and the first table/seed write fails.
+   As MySQL root (phpMyAdmin → SQL):
+   ```sql
+   CREATE DATABASE IF NOT EXISTS ecowealth_sneat_qa24h
+     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   GRANT ALL PRIVILEGES ON ecowealth_sneat_qa24h.* TO 'ecowealth'@'127.0.0.1';
+   ```
+3. **Verify before installing** — this must end `Preflight passed`; the two checks that failed on
+   this machine were *Database empty* and *Install lock*:
+   ```powershell
+   php bin\db_install.php --check --database=ecowealth_sneat_qa24h
+   ```
+
 **Scope:** Parts 1–3 (the tree), Part 4 (to re-confirm QA24-13's ₱650), Part 5 (QA24-19), then
 QA24-05, QA24-12, QA24-20…26, QA24-06, QA24-18, QA24-27, QA24-28, QA24-29.
 

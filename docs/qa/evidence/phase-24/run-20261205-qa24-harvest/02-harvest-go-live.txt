@@ -1,0 +1,45 @@
+Harvest go-live verification (superadmin)
+Schema: ecowealth_sneat_qa24h
+Card: Settings -> Commissions -> Harvest go-live (/admin/settings#harvest-go-live)
+
+State read from the card
+1. Team Harvest queue
+   - State: Seeded
+   - Baseline marker: 2026-12-05 11:08:22
+   - Gate at the seed: 1 direct member(s)
+   - Positions recorded: 0
+   - Team Harvest stream: on
+   - Card note: "The queue is already seeded. Pressing Seed the queue again only reports this state; nothing is written."
+
+2. General Harvest board
+   - State: Armed
+   - Baseline N0: 0
+   - Armed at: 2026-12-05 11:08:22
+   - Settled to: 0 position(s)
+   - Queue: 0 position(s)
+   - General Harvest stream: off (before the switch-on step)
+   - Card note: "The board is already armed. Pressing Arm the board again only reports this state; nothing is written."
+
+Repeat-button proof
+- Pressed "Seed the queue": banner read
+  "Harvest is already seeded (baseline 2026-12-05 11:08:22; 0 position(s)) and armed (N0 = 0 on Dec 5, 2026 11:08 AM). Nothing was changed."
+- Pressed "Arm the board": the same combined banner remained; no new rows or timestamps.
+
+Switch-on step
+- General Harvest card: switch "Enable the General Harvest bonus" on, Save.
+- Banner: "General Harvest bonus: 1 setting and the General Harvest ladder saved."
+
+Final MySQL check
+general_harvest_board: baseline_n = 0, armed_at = 2026-12-05 11:08:22, settled_n = 0
+harvest_queue: 0 rows
+general_harvest_awards: 0 rows
+settings:
+  general_harvest_enabled        1
+  general_harvest_max_levels     1
+  team_harvest_enabled           1
+  team_harvest_qualify_directs   1
+  team_harvest_max_levels        1
+  team_harvest_ledger_since      2026-12-05 11:08:22
+  package_binary_enabled         0
+
+Result: PASS

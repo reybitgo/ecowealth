@@ -1,0 +1,30 @@
+Fresh-install blockers fixed before the run could start
+
+The first two installs aborted after importing 42 tables. The CLI installer loads only
+app/config.php and app/autoload.php, so global db() helpers are absent; the launch path
+still reached them.
+
+1. system/app/Models/HarvestQueue.php — settingValue()
+   Only compare $this->pdo with db() when db() exists, so a scratch connection reads the
+   settings row directly.
+
+2. system/app/Models/HarvestQueue.php — baselineReport()
+   Pass $this->pdo to TeamHarvestLevel::amounts() and TeamHarvestLevel::maxLevels().
+   The report was reading the global ladder and hit the missing db().
+
+3. system/app/Models/TeamHarvestLevel.php — maxLevels(?PDO $pdo = null)
+   When a PDO is supplied, read team_harvest_max_levels from that connection instead of
+   the global settings cache. Web callers keep the old no-argument behaviour.
+
+4. system/bin/db_install.php
+   Require app/helpers.php (as bin/db_reset.php already does) so setting_cache_clear()
+   exists when the launch writes the seed marker.
+
+After these four changes the install completed:
+- 42/42 tables, 92/92 settings, both staff accounts, both passwords verified.
+- Harvest launch: seeded and armed at N0 = 0, switch off; 1 seed + 1 arm audit row.
+- Install lock written to system/storage/install.lock.
+Full console output: 00-install.txt.
+
+These four files are uncommitted as of this evidence file. The plan commit d3098d6
+contains only docs/qa/phase-24-harvest-edit-plan.md.

@@ -1,0 +1,36 @@
+QA24-07 — Record the defaults, then apply the QA settings
+Schema: ecowealth_sneat_qa24h (fresh install, 2026-12-05 11:08:22)
+Signed in as: admin
+
+BEFORE (settings table, after install)
+commission_direct_enabled        1
+commission_indirect_enabled      1
+commission_indirect_max_levels   10
+team_harvest_enabled             0
+team_harvest_qualify_directs     3
+team_harvest_max_levels          10
+general_harvest_enabled          0
+general_harvest_max_levels       10
+package_binary_enabled           0
+
+AFTER (reloaded page + MySQL)
+commission_direct_enabled        1
+commission_indirect_enabled      1
+commission_indirect_max_levels   4
+team_harvest_enabled             1
+team_harvest_qualify_directs     1
+team_harvest_max_levels          1
+general_harvest_enabled          0   (switched on later, after the launch check)
+general_harvest_max_levels       1
+package_binary_enabled           0   (QA24-08 turns this on)
+
+Save banners
+- Commissions: 1 setting saved.
+- Team Harvest bonus: 3 settings and the Team Harvest ladder saved.
+- General Harvest bonus: 1 setting and the General Harvest ladder saved.
+
+Notes
+- The page repeatedly showed the notice "These settings changed in another tab. Your unsaved input was kept, so this page may be out of date. Reload the page to see the latest." It did not block any save; every value above survived a reload and is confirmed in MySQL.
+- A before screenshot and an after screenshot of the cards are saved as QA24-07-settings-before.png and QA24-07-settings-after.png (preview panel resolution 263x600).
+
+Result: PASS

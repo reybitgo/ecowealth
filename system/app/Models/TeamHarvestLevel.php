@@ -358,10 +358,24 @@ final class TeamHarvestLevel
 
     /** The deepest level that may pay (1 … 10); levels above it are shown
      *  as complete but not paid, and their amounts are kept. */
-    public static function maxLevels(): int
+    public static function maxLevels(?PDO $pdo = null): int
     {
+        if ($pdo === null) {
+            return self::clamp(
+                setting_int('team_harvest_max_levels', self::DEPTH_DEFAULT),
+                self::DEPTH_MIN,
+                self::DEPTH_MAX
+            );
+        }
+
+        /* A scratch connection (install/reset) has no global settings cache
+         * and no db(); read the depth from its own row set. */
+        $statement = $pdo->prepare('SELECT value FROM settings WHERE key_name = ? LIMIT 1');
+        $statement->execute(['team_harvest_max_levels']);
+        $value = $statement->fetchColumn();
+
         return self::clamp(
-            setting_int('team_harvest_max_levels', self::DEPTH_DEFAULT),
+            $value === false || $value === null ? self::DEPTH_DEFAULT : (int) $value,
             self::DEPTH_MIN,
             self::DEPTH_MAX
         );
