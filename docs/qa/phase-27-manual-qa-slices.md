@@ -103,7 +103,7 @@ until it has been looked at and the shot is saved.
 | S25 | §4 step 9 | 3b · maria dashboard | **Harvest position #1** · **0 qualified teammates** · **Level 1 is 0 of 3 slots full…** | `QA27-M1-3b-dashboard-queued.png` | ☑ #1 · 0 of 0 · Level 1 0 of 3 |
 | S26 | §4 step 10 | 4b · admin members, populated | maria **#1** · date · 0 teammates · 0 levels · ₱0.00 · `activation` · **Queued 1** · **Next position #2** | `QA27-M1-4b-queue-populated.png` | ☑ #1 · Queued 1 · next #2 |
 | S27 | §4 step 11 | 5b · admin maria | **Position #1** · qualified-at names the approval · four tiles · **3 directs · levels that pay: 10** | `QA27-M1-5b-member-queued.png` | ☑ |
-| S28 | §4 step 12 | 6b/6c · report + ledger | report lists maria #1 · ledger heading **Team Harvest ledger** · **Seeded** and **Paying** · no **The queue is not seeded.** · six counters · ten ladder rows | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` | ☐ |
+| S28 | §4 step 12 | 6b/6c · report + ledger | report lists maria #1 · ledger heading **Team Harvest ledger** · **Seeded** and **Paying** · no **The queue is not seeded.** · six counters · ten ladder rows | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` | ☑ maria #1 · Seeded/Paying · 6 · 10 |
 | S29 | §4 step 13 | 8 · the register scan | no positive "qualifies by registering" claim anywhere; only the negatives | `QA27-M1-8-register-scan.md` | ☐ |
 
 ## Part 5 — release and documentation reads (5 slices)
@@ -208,9 +208,15 @@ page also renders a **General Harvest display finding**: its ten-row ladder prin
 array key "percent"` at `app/views/admin/members/_general_harvest.php:227` once per row, because the
 service supplies `progress` and the view reads `percent`. Recorded for the lead and fixed separately
 after the slice in `f86e375`; S28 onward runs on that HEAD.
-**Next:** S28 (§4 step 12 — the populated report and the ledger: maria #1 on the **Team Harvest bonus**
-queue table, then the **Team Harvest ledger** with **Seeded** / **Paying**, six counters and ten ladder
-rows).
+**S28 reads the populated report and the ledger:** `/admin/reports#report-team-harvest` as `superadmin`
+shows the **Team Harvest bonus** card's queue line **Seeded · Dec 4, 2026 1:10 PM · 1 position · next #2 ·
+deepest 0 teammates** over a one-row table — **#1**, **@maria**, **Dec 5, 2026**, 0 teammates, 0 levels
+paid, **₱0.00** — so the empty gate of S22 is gone. `/admin/commissions?ledger=team_harvest` carries the
+heading **Team Harvest ledger**, the badges **Seeded · Dec 4, 2026 1:10 PM** and **Paying**, no **The
+queue is not seeded.** warning, six counters and the ten-row level distribution. No qa27 write: the
+audit log still ends at S23's two rows, the queue stays at one position and the award ledger at 0 rows.
+**Next:** S29 (§4 step 13 — the register scan: no positive "qualifies by registering" claim on any of
+the eight screens, only the negatives, written to `QA27-M1-8-register-scan.md`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -241,9 +247,10 @@ rows).
 | S25 | maria's dashboard · badge **Harvest position #1** · **View your matrix** · **0 qualified teammates count toward your matrix.** · **Level 1 is 0 of 3 slots full and pays ₱1,000.00 when the block completes at 3 teammates.** · Earned ₱0.00 / Levels paid 0 / Teammates 0 / Next level Level 1 · Level 1 progress **0.0%** · General Harvest tile still **Position #1** / **Not paying yet** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-3b-dashboard-queued.png` |
 | S26 | admin members · **Team Harvest queue** · **A member enters the queue as an active buyer with 3 direct active buyers.** · badge **Seeded · Dec 4, 2026 1:10 PM** · tiles **QUEUED 1** / **NEXT POSITION #2** / **DEEPEST TEAM 0 teammates** / **OPEN LIABILITY · NOT YET PAID ₱0.00** · row **#1 @maria Dec 5, 2026 0 0 0 ₱0.00 activation** · **Showing the first 1 of 1 position.** · directory maria HARVEST **#1**, david **Active associate** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-4b-queue-populated.png` |
 | S27 | admin maria `/admin/members/4` · **Position #1** · **Qualified Dec 5, 2026 8:42 AM · when their third direct member's package was approved** · **3 directs · levels that pay: 10** · tiles **TEAMMATES 0** / **LEVELS PAID 0** / **PAID ₱0.00** / **BEFORE GO-LIVE 0 · ₱0.00** · ten-row ladder all **0%** (**In progress**), Level 1 ₱1,000.00 … Level 10 ₱3,500,000.00 · awards empty state **No level has completed yet** · membership **Active associate**, Package A, sponsor **@juan** · **finding:** the same page's General Harvest ladder prints `Undefined array key "percent"` ×10 (`_general_harvest.php:227`) · **fixed separately** in `f86e375` (view reads `progress`; P21E-T9 asserts a full level at **100%**) | `QA27-M1-5b-member-queued.png` |
+| S28 | admin reports `/admin/reports#report-team-harvest` · **Team Harvest bonus** · **₱0.00 credited across 0 awards and 0 recipients** · counters Awards 0 / Recipients 0 / Before go-live ₱0.00 (0 recorded) / This month ₱0.00 / All time ₱0.00 / Open liability ₱0.00 · queue line **Seeded · Dec 4, 2026 1:10 PM · 1 position · next #2 · deepest 0 teammates** · one row **#1 @maria Dec 5, 2026 0 0 ₱0.00** · ten ladder rows, all **Yes** under Pays · then `/admin/commissions?ledger=team_harvest` · heading **Team Harvest ledger** · badges **Seeded · Dec 4, 2026 1:10 PM** and **Paying** · no **The queue is not seeded.** · six counters (Credited ₱0.00 · 0 paid levels, This month ₱0.00, Awards 0, Recipients 0, Before go-live ₱0.00 · 0 levels, Open liability ₱0.00 · 0 levels across 0 members) · ten-row **Level distribution**, every level **Pays** · awards empty state **No level has completed yet** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 stands at 11 of 13.
+slices, and Part 4 stands at 12 of 13.
 
 ## Notes from the run so far
 
@@ -550,4 +557,34 @@ slices, and Part 4 stands at 11 of 13.
   screenshot stays as the as-found evidence; S28 onward runs on `f86e375`. No qa27 write:
   `harvest_queue` stays at one row, `team_harvest_awards` at 0 rows, the audit log still ends at S23's
   two rows (`code.redeem` and `member.activate`, both `2026-12-05 08:42:03`), and both switches, the
+  gate, the depth and the baseline are unchanged.
+- **S28 the populated report and the ledger.** Laragon answered `/ecowealth/system/login` with 200 and
+  the qa27 read-back was the state S27 left: `team_harvest_enabled 1`, `general_harvest_enabled 0`, gate
+  3, depth 10, baseline `2026-12-04 13:10:20`, one `harvest_queue` row (maria, user 4, qualified
+  `2026-12-05 08:42:03`, `teammates 0`, `source=activation`) and `team_harvest_awards` at 0 rows. The
+  local Chromium still carried `superadmin`'s session, so `/admin/reports#report-team-harvest` opened at
+  a 1440-wide viewport. The **Team Harvest bonus** card reads **₱0.00 credited in this window across 0
+  awards and 0 recipients**, with the six counters **Awards 0**, **Recipients 0**, **Before go-live
+  ₱0.00 · 0 recorded, never paid**, **This month ₱0.00**, **All time ₱0.00** and **Open liability ₱0.00 ·
+  0 levels · not yet paid**. The queue line reads **Seeded · Dec 4, 2026 1:10 PM · 1 position · next #2 ·
+  deepest 0 teammates**, the empty-state sentence **Nobody holds the gate yet…** is gone, and the queue
+  table (POSITION, MEMBER, QUALIFIED AT, TEAMMATES, LEVELS PAID, PAID) holds one row: **#1**, **@maria**,
+  **Dec 5, 2026**, 0, 0, **₱0.00** — the same position, qualified date and zero figures S24–S27 state.
+  **The ladder in this window** lists the ten levels from Level 1 (3 needed, ₱1,000.00) to Level 10
+  (88,572 needed, ₱3,500,000.00), each with 0 paid awards, ₱0.00 paid, 0 before go-live and **Yes**
+  under **Pays**. `QA27-M1-6b-report-populated.png` is a 1152×1024 headless-Chrome render of the card at
+  a 1440-wide viewport: the Desktop preview panel captures at 263×600, so a panel shot would not keep
+  the queue row and the ten ladder rows legible, for the same reason as S17–S25's captures.
+  `/admin/commissions?ledger=team_harvest` then reads exactly as §4 step 12 expects: the heading **Team
+  Harvest ledger**; the badges **Seeded · Dec 4, 2026 1:10 PM** and **Paying** (beside **0 rows**); the
+  warning **The queue is not seeded.** absent; the six counters **Credited ₱0.00 · 0 paid levels in the
+  wallets**, **This month ₱0.00**, **Awards 0**, **Recipients 0**, **Before go-live ₱0.00 · 0 levels
+  recorded, never paid** and **Open liability ₱0.00 · 0 levels across 0 members — not yet paid**; and
+  **Level distribution** with its ten rows, Level 1 (3 teammates, block 3, ₱1,000.00) through Level 10
+  (88,572 teammates, block 59,049, ₱3,500,000.00), every one **Pays**. The award table under the ledger
+  heading is the empty state **No level has completed yet. A member's first level needs 3 qualified
+  teammates.**, since no level has paid. `QA27-M1-6c-ledger.png` is a 1152×1221 headless-Chrome render of
+  the stats, the level distribution and the ledger heading together. Reading wrote nothing: the audit
+  log still holds 6 rows and ends at S23's two (`code.redeem` and `member.activate`, both `2026-12-05
+  08:42:03`), `harvest_queue` stays at one row, `team_harvest_awards` at 0 rows, and both switches, the
   gate, the depth and the baseline are unchanged.
