@@ -128,7 +128,7 @@ Read-only, browser closed.
 
 | # | Guide | What you do | Expected | Evidence | Status |
 |---|---|---|---|---|---|
-| S36 | §7 | Copy the 24-row table into the run folder and fill it | Pass / Fail / Blocked per check, with cause and evidence for every non-pass | `15-results.md` | ☐ |
+| S36 | §7 | Copy the 24-row table into the run folder and fill it | Pass / Fail / Blocked per check, with cause and evidence for every non-pass | `15-results.md` | ☑ 24 / 24 Pass · 0 failed · 0 blocked |
 | S37 | §8 | **Only if the lead asks:** append the run block to the evidence index | one `## Independent QA run — run-20261204-qa27` section | `README.md` (evidence index) | ☐ optional |
 
 ---
@@ -309,9 +309,20 @@ QA tab was reopened — a note for the lead, not a finding, and the app-facing h
 five demo members), `team_harvest_enabled 1` / `general_harvest_enabled 0`, baseline
 `2026-12-04 13:10:20`, `harvest_queue` 1 row, `team_harvest_awards` 0 rows, `audit_log` 6 rows.
 Evidence is `15-results.md`.
-**Next:** S36 (§7 — copy the 24-row table into `15-results.md` and fill it Pass / Fail / Blocked per
-check, with a cause and the evidence file for every non-pass; S37 stays optional and waits for the
-lead).
+**S36 records the run:** `15-results.md` now carries §7's table — the guide's 24 rows and four columns
+copied verbatim — with every row **Pass**, so the sheet reads **24 / 24 passed, 0 failed, 0 blocked**
+and the "cause and evidence for every non-pass" rule has nothing to describe. The summary block is
+filled: `928b833` under test with the tag `p27e-release` = `c8d031d` and the docs-only trail to
+`e40f554`; Copy 4/4 · Member 19/19 · Admin 23/23 · Config 25/25 · Settings 10/10 · Queue 32/32 ·
+Guard 2/2 · Trigger 7/7 · Release 4/4 (126 of 126, every group `Failed: 0` and `EXIT:0`); `QA27-M1`
+8 of 8 screens; the folder `run-20261204-qa27`. Each row cites the transcript or screenshot that
+proves it, and the notes after the table carry what a clean sheet should still say: S27's General
+Harvest `Undefined array key "percent"` warning (outside the twenty-four, fixed in `f86e375`), the
+build deviation, the private window S35 could not close, the single qa27 write against 0 dropped rows,
+and the sign-off sheet left to the lead. Nothing was re-run to fill the table and the schema, the
+config and the sign-off sheet were untouched.
+**Next:** S37 only if the lead asks (§8 — append the `## Independent QA run — run-20261204-qa27`
+block to the evidence index); no other slice is outstanding. The run's twenty-four checks are all Pass.
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -350,11 +361,12 @@ lead).
 | S33 | `Select-String` **active buyers** → 9 hits, at least one in each file: `README.md` 3 (1455, 1481, 1570), `docs/deploy.md` 1 (1519), `docs/admin-guide.md` 5 (734, 770, 877, 892, 1126) · all three gate rows say **members who have paid for a package**, `3` and `1–10` unchanged · **direct member accounts needed** → 0 hits, no output · `docs/runbook.md:210` **What a member reads at the gate (Phase 27)**, :229 an old-rule queue is **26E's** cutover · tree `f146500`, clean before and after | `13-docs-cold-read.txt` |
 | S34 | QA27-19 transcript: tree `1952fa8` (branch `p27b-guard-red`, ancestor of `p27e-release`) · `Cases: 4 Passed: 1 Failed: 3`, `Exit: 1` · three failures name the old FAQ sentence, the old footnote and the missing paid-package sentence · the one pass is the label/range/value scope · QA27-20 first line **9 hits for "Direct members" (5 Team, 2 General — out of scope, 2 Royalty)** · four lists · the two `_general_*` lines out of scope and unchanged · 15 Team surfaces: 14 fixed, 1 explained (label scope) · the new-guard greps return nothing · no branch checked out, `207a97f` | `14-guard-and-sweep.md` |
 | S35 | `app/config.local.php` restored from the backup (byte for byte) · `grep qa27` no output · `DB_NAME` **ecowealth_sneat**, `APP_PHASE` 27 · backup removed · `/ecowealth/system/login` **200**, title **Sign in \| EcoWealth**, nothing submitted · private window not attached to this session, so not closed (lead's note) · qa27 kept and untouched: 42 tables, 7 users, `team_harvest_enabled 1` / general 0, baseline `2026-12-04 13:10:20`, queue 1 row, awards 0, audit 6 | `15-results.md` |
+| S36 | `15-results.md` carries §7's 24-row table with every row **Pass** — **24 / 24 passed, 0 failed, 0 blocked** — and the filled summary: `928b833` / `p27e-release` `c8d031d`, docs-only trail to `e40f554`, 126 / 126 automated (4/4 · 19/19 · 23/23 · 25/25 · 10/10 · 32/32 · 2/2 · 7/7 · 4/4), `QA27-M1` 8 / 8 screens, evidence `run-20261204-qa27` · notes carry S27's General Harvest `percent` finding (outside the 24, fixed `f86e375`), the build deviation, the private window, the one qa27 write and the untouched sign-off row | `15-results.md` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, Part 4 is complete at 13 of 13, Part 5 is complete at 5 of 5 (S30, S31, S32, S33, S34) and
-Part 6 is complete at 1 of 1 (S35). Part 7 is next: S36 copies and fills the results table, S37 stays
-optional.
+slices, Part 4 is complete at 13 of 13, Part 5 is complete at 5 of 5 (S30, S31, S32, S33, S34), Part 6
+is complete at 1 of 1 (S35) and Part 7 is done at 1 of 2 (S36 — **24 / 24 Pass**, 0 failed, 0 blocked).
+Only S37 remains, and it stays optional until the lead asks.
 
 ## Notes from the run so far
 
@@ -781,3 +793,15 @@ optional.
   + 5 demo), `team_harvest_enabled 1` / `general_harvest_enabled 0`, baseline `2026-12-04 13:10:20`,
   `harvest_queue` 1 row, `team_harvest_awards` 0 rows, `audit_log` 6 rows. Nothing but the evidence and
   this plan was written; the note is `15-results.md`.
+- **S36 records the run.** `15-results.md` was rewritten around §7: the guide's 24-row table with its
+  four columns copied intact and every row answered **Pass**, so the sheet is **24 / 24 passed, 0
+  failed, 0 blocked** and the "cause and evidence for every non-pass" rule has nothing to describe;
+  each row cites the transcript or screenshot that proves it. The summary block is filled — `928b833`
+  under test, tag `p27e-release` = `c8d031d`, docs-only trail to `e40f554`; Copy 4/4 · Member 19/19 ·
+  Admin 23/23 · Config 25/25 · Settings 10/10 · Queue 32/32 · Guard 2/2 · Trigger 7/7 · Release 4/4;
+  `QA27-M1` 8/8 screens; `run-20261204-qa27` — and the notes after the table keep what a clean sheet
+  should still say: S27's General Harvest `Undefined array key "percent"` warning (outside the
+  twenty-four, fixed in `f86e375`), the build deviation the tag's tree explains, the private window
+  S35 could not close, the single qa27 write (S17's switch) with 0 rows dropped, and the sign-off
+  sheet left to the lead. Nothing was re-run to fill the table; the schema, the config, the sign-off
+  sheet and every transcript were untouched, and only `15-results.md` and this plan changed.
