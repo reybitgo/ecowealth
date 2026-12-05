@@ -116,7 +116,7 @@ Read-only, browser closed.
 | S31 | §5 QA27-22 | `git tag -l p27e-release`, `git log --oneline -1 p27e-release`, `git status --short` | tag present · subject names the 27E release · only documentation entries | `12-release-read.md` | ☑ `p27e-release` · `c8d031d` · tree clean |
 | S32 | §5 QA27-23 | Read the Phase 27 row in `docs/qa/sign-off-sheet.md` | ☑ Yes · cites D-27-1 and D-27-2 · names `p27e-release` and the green totals. **Read only — do not edit.** | `12-release-read.md` | ☑ Yes · D-27-1/2 · `p27e-release` · 22 facts, 0 missing |
 | S33 | §5 QA27-12 | Two `Select-String` sweeps over `README.md`, `docs/deploy.md`, `docs/admin-guide.md`; then the runbook section | first pattern ≥1 hit in each file · second pattern **no** hits · runbook has **What a member reads at the gate (Phase 27)** | `13-docs-cold-read.txt` | ☑ 9 hits · 0 hits · :210/:229 |
-| S34 | §5 QA27-19/20 | Read `copy-guard-red-20261203.txt` and `sweep-20261203.txt` | tree `1952fa8`, 4/1/3 · sweep's first line carries **9 hits for "Direct members"…** · four lists · two `_general_*` out of scope | `14-guard-and-sweep.md` | ☐ |
+| S34 | §5 QA27-19/20 | Read `copy-guard-red-20261203.txt` and `sweep-20261203.txt` | tree `1952fa8`, 4/1/3 · sweep's first line carries **9 hits for "Direct members"…** · four lists · two `_general_*` out of scope | `14-guard-and-sweep.md` | ☑ `1952fa8` · 4/1/3 · 9 hits · four lists · 2 General out of scope |
 
 ## Part 6 — put the application back (1 slice)
 
@@ -271,8 +271,32 @@ lead, not a finding: the guide says the empty second sweep exits 1, but Windows 
 `Select-String` writes nothing and exits 0; the pass condition — no output — is what holds, and the
 zero-match result is the check that matters. Read only: the tree was clean at `f146500` before and
 after the sweeps; the transcript is `13-docs-cold-read.txt`.
-**Next:** S34 (§5 QA27-19/20 — read `copy-guard-red-20261203.txt` and `sweep-20261203.txt`; read only,
-saved as `14-guard-and-sweep.md`).
+**S34 reads the guard's red run and the sweep:** QA27-19 is `copy-guard-red-20261203.txt` (28 lines,
+sha256 `9b2c4c8…`): the guard run **RED on the 26H tree**, tree `1952fa8` on branch `p27b-guard-red`
+before any 27B copy change, `php tests/run.php TeamHarvestCopy` from `system/`, **Exit: 1**, `Cases: 4
+Passed: 1 Failed: 3`, the three failures naming the old FAQ sentence (`earnings.php still says
+"purchases play no part"`), the old purchases footnote (`did not expect to find "does not depend on any
+purchase"`) and the missing paid-package sentence (`P27B-T16 … expected to find "pay for a package"`),
+with the one pass on the labels, the range and the value. The commit is `1952fa8 docs(phase-27): sign
+the two Team Harvest copy decisions`, the branch still exists, and it is an ancestor of
+`p27e-release` — the sweep's `10d3a68` is an ancestor of it in turn. QA27-20 is
+`sweep-20261203.txt` (211 lines, sha256 `c31f459…`): its **first line** carries the label count — **9
+hits for "Direct members" (5 Team Harvest, 2 General — out of scope, 2 Royalty)** — over tree `10d3a68`
+on branch `p27-sweep`, and it holds **four lists**: list 1, the 34 lines in 15 files (12 Team copy, 1
+code comment, 6 General, 3 Royalty, 12 engine) plus the 3 surfaces the pattern misses, for 15 Team
+surfaces; list 2, the four guard phrases — 6 literal hits in 5 files, 7 case-insensitive in 6, with
+the capitalised *Purchases* and **members register with you** both invisible to it; list 3, the labels,
+the same nine hits split 5 / 2 / 2 and the note that D-27-1 = B would cost five Team strings; list 4,
+the two `_general_*` lines. The two General surfaces — `_general_header.php:62` and
+`_general_progress.php:42` — are recorded as **out of scope** and are still on today's tree unchanged.
+Every Team hit is either fixed (14 of the 15) or explained (the go-live gate display, label scope);
+the engine's 12 lines are docblocks, Royalty's 3 are another stream and the 6 General lines plus list
+4's two are the General copy pass. `grep -rni "purchases play no part"` and the same read for **does
+not depend on any purchase** now return nothing, and S02's green 4 / 0 is the after. Read only: no
+branch checked out, HEAD `207a97f`, tree clean before and after.
+**Next:** S35 (§6 — close the private window, restore `app/config.local.php` from the `.qa-backup` so
+no `qa27` line remains, remove the backup, and open the normal app once; qa27 is left in place for the
+lead).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -309,9 +333,10 @@ saved as `14-guard-and-sweep.md`).
 | S31 | `git tag -l p27e-release` → `p27e-release` · `git log --oneline -1` → `c8d031d docs(phase-27): record the release, its QA row and the tag` (body opens **27E releases the copy pass:**) · `p27a`–`p27d` ancestors · `git status --short` empty, zero entries, nothing under `system/` · HEAD `0bd6e29`, the recorded build deviation | `12-release-read.md` |
 | S32 | `docs/qa/sign-off-sheet.md:1889` · **Phase 27 ☑ Yes** · **D-27-1 = A** / **D-27-2 = A** (signed 2026-12-03) · five tags, `p27e-release` among them · seven green totals **4/4 · 19/19 · 23/23 · 10/10 · 32/32 · 2/2 · 4/4** · **Countersigned 2026-12-04 (lead)** · §27 page **23 / 0 / 0**, six **☑ Pass** groups, **☑ Approved** at 27E · 22 fact checks, 0 missing · sha256 unchanged | `12-release-read.md` |
 | S33 | `Select-String` **active buyers** → 9 hits, at least one in each file: `README.md` 3 (1455, 1481, 1570), `docs/deploy.md` 1 (1519), `docs/admin-guide.md` 5 (734, 770, 877, 892, 1126) · all three gate rows say **members who have paid for a package**, `3` and `1–10` unchanged · **direct member accounts needed** → 0 hits, no output · `docs/runbook.md:210` **What a member reads at the gate (Phase 27)**, :229 an old-rule queue is **26E's** cutover · tree `f146500`, clean before and after | `13-docs-cold-read.txt` |
+| S34 | QA27-19 transcript: tree `1952fa8` (branch `p27b-guard-red`, ancestor of `p27e-release`) · `Cases: 4 Passed: 1 Failed: 3`, `Exit: 1` · three failures name the old FAQ sentence, the old footnote and the missing paid-package sentence · the one pass is the label/range/value scope · QA27-20 first line **9 hits for "Direct members" (5 Team, 2 General — out of scope, 2 Royalty)** · four lists · the two `_general_*` lines out of scope and unchanged · 15 Team surfaces: 14 fixed, 1 explained (label scope) · the new-guard greps return nothing · no branch checked out, `207a97f` | `14-guard-and-sweep.md` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, Part 4 is complete at 13 of 13, and Part 5 stands at 4 of 5 (S30, S31, S32, S33).
+slices, Part 4 is complete at 13 of 13, and Part 5 is complete at 5 of 5 (S30, S31, S32, S33, S34).
 
 ## Notes from the run so far
 
