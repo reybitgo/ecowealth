@@ -1,0 +1,90 @@
+QA24-19 — The queue: who qualified, and in what order
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05
+Read as: admin (Harvest go-live card is read-only for that role)
+Expectation applied: phase-24-harvest-edit-plan.md §4.7 (three rows, paid
+gate, `source = activation`). The v3.23 walkthrough still prints the retired
+six-row / `registration` text; the plan replaces it in v3.24.
+
+The check's query (phpMyAdmin is not running on this machine, so the same
+statement was executed through a read-only PDO script against the app's own
+connection; nothing was written):
+
+  SELECT q.id AS position, u.username, q.teammates, q.baseline_n,
+         q.directs_at_qualification, q.source, q.qualified_at
+    FROM harvest_queue q
+    JOIN users u ON u.id = q.user_id
+   ORDER BY q.id;
+
+  position  username        teammates  baseline_n  directs  source      qualified_at
+  #1        QA24_Sponsor    2          0           1        activation  2026-12-05 11:58:09
+  #2        QA24_Member_A   1          0           1        activation  2026-12-05 11:58:52
+  #3        QA24_Member_B   0          0           1        activation  2026-12-05 13:11:04
+
+  rows: 3   max(id): 3
+
+- **Three** rows, exactly the order QA24_Sponsor (1), QA24_Member_A (2),
+  QA24_Member_B (3). Positions are 1…3 with no gaps.
+- Each `directs_at_qualification` is **1** — the gate set in QA24-07 — and
+  each `source` is **`activation`**. No row is `seed`, `repair` or
+  `registration`: the queue was live before the tree and every row was
+  written by an approval (A's, B's, then C's at QA24-04).
+- No `QA24_Team_*`, `…a`, `NoPkg_*` or `Zero*` row exists — the five Team
+  accounts and their `a` children are free/standard and never held a
+  position. `QA24_Member_C` holds no row either: the position created by C's
+  approval belongs to B, as plan §4.9 records.
+
+Seed marker
+
+  SELECT key_name, value FROM settings WHERE key_name = 'team_harvest_ledger_since';
+  team_harvest_ledger_since = 2026-12-05 11:08:22
+
+11:08:22 is **earlier** than the first row's `qualified_at` (11:58:09), so
+the queue was live before QA24_Sponsor qualified — the Part 1 order. The
+marker is the install instant from 00-install.txt, not a later seed.
+
+Settings → Commissions → Harvest go-live (read-only, admin)
+
+  Harvest go-live
+  1 · Team Harvest queue                       Seeded
+    Baseline marker     Dec 5, 2026 11:08 AM
+    Gate at the seed    1 direct member(s)
+    Positions recorded  3
+    Team Harvest stream on
+    The queue is already seeded. Pressing Seed the queue again only reports
+    this state; nothing is written.
+
+  2 · General Harvest board                    Armed
+    Baseline N₀         0
+    Armed at            Dec 5, 2026 11:08 AM
+    Settled to          3 position(s)
+    Queue               3 position(s)
+    General Harvest stream on
+
+The card reads the same three positions as the query. `Settled to 3` with
+the board at N₀ = 0 means positions 1–3 were settled and **no block is
+full**: node 0 fills at N = 4, which is QA24-12 (D's approval).
+
+Nothing has paid
+  team_harvest_awards     0 rows / ₱0.00
+  general_harvest_awards  0 rows / ₱0.00
+  general_harvest_board   baseline_n 0 · armed_at 2026-12-05 11:08:22 · settled_n 3
+
+Deviations
+- phpMyAdmin is not running on this machine (Laragon's Apache/phpMyAdmin are
+  down with MySQL); the check's own statement was run through a read-only
+  script on the app's connection. The statement text and the rows are
+  transcribed above verbatim.
+- The superadmin session from Part 1 was lost when the server restarted.
+  The card is read as `admin`: it shows the same state and dry runs, with
+  the seed/arm buttons disabled ("Only a superadmin can seed or arm…").
+- The dev server and MySQL were restarted before this check (see QA24-11's
+  deviation); no queue row, award or setting changed across the restart.
+
+Evidence files
+QA24-19-harvest-queue.png — Harvest go-live card, full 1280×900: Seeded,
+                            marker Dec 5 2026 11:08 AM, gate 1, Positions
+                            recorded 3; Armed, N₀ 0, Settled to 3, Queue 3.
+
+Result: PASS (matches phase-24-harvest-edit-plan.md §4.7 exactly: three
+positions, activation, directs 1, nothing paid)

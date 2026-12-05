@@ -1,0 +1,79 @@
+QA24-11 — Activation 3: QA24_Member_C pays three levels and skips level 4
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05
+Staff session: admin (default-profile tab; see deviations)
+Member sessions: QA24_Member_B, QA24_Member_A, QA24_Sponsor (Demo@1234)
+
+Step 1 — Finance → Commissions, filter "Member, source or package" = QA24_Member_C
+URL: /admin/commissions?q=QA24_Member_C
+
+Result: exactly 4 rows (table order is level-descending):
+
+  RECIPIENT      SOURCE          TYPE                    AMOUNT    STATUS
+  @admin         @QA24_Member_C  Indirect referral L4   ₱40.00    Skipped
+                 (Package A)                             not paid  "recipient has no package"
+  @QA24_Sponsor  @QA24_Member_C  Indirect referral L3   +₱50.00   Credited
+  @QA24_Member_A @QA24_Member_C  Indirect referral L2   +₱100.00  Credited
+  @QA24_Member_B @QA24_Member_C  Direct referral L1     +₱500.00  Credited
+
+Every row carries activation #4 · GCash · Dec 5, 2026 1:11 PM. The skipped
+row is muted, marked "not paid", and has no ledger link; the three credited
+rows each link their wallet entry.
+Stat cards on the page: Total credited ₱1,750.00 (3 members paid), Awards 6,
+Average ₱291.67, Skipped 1.
+
+Step 2 — the three members' Earnings pages
+
+  QA24_Member_B  Total credited ₱500.00 · 1 award · Direct ₱500.00 ·
+                 Indirect ₱0.00 · "0 indirect awards · ₱0.00"
+  QA24_Member_A  Total credited ₱600.00 · 2 awards · Direct ₱500.00 ·
+                 Indirect ₱100.00 · Level 2 "1 award · indirect referral ₱100.00"
+  QA24_Sponsor   Total credited ₱650.00 · 3 awards · Direct ₱500.00 ·
+                 Indirect ₱150.00 · Level 2 ₱100.00 + Level 3 ₱50.00
+                 ("2 indirect awards · ₱150.00")
+
+The ₱40 level-4 skip is not redirected to anyone: `admin` is the company
+root and holds no package, which is exactly the skip this check exists to
+show. Sponsor's ₱650 at this point is the figure QA24-13 checks (unchanged
+from v3.23: ₱500 direct + ₱150 indirect; the ₱100 binary pair and the
+Harvest awards are separate streams).
+
+MySQL confirmation (read-only script, same run)
+  commissions WHERE source_user_id = C (id 12), ORDER BY level:
+    #7  QA24_Member_B  direct_referral    L1  500.00  credited  ledger 5
+    #8  QA24_Member_A  indirect_referral  L2  100.00  credited  ledger 6
+    #9  QA24_Sponsor   indirect_referral  L3   50.00  credited  ledger 7
+    #10 admin          indirect_referral  L4   40.00  skipped   no ledger,
+        reason "recipient has no package"
+  credited per member: Sponsor 650.00 (direct 500 / indirect 150),
+    A 600.00 (500 / 100), B 500.00 (500 / 0), C 0.00.
+  withdrawable: Sponsor 750.00, A 600.00, B 500.00, C 0.00 — unchanged by
+  these awards (they were credited at QA24-04 and are already in the wallets).
+
+Nothing in the Harvest streams moved: team_harvest_awards 0 rows,
+general_harvest_awards 0 rows, board settled_n 3 (QA24-19 checks this).
+
+Deviations
+- The dev server and MySQL were both down when this check began (the PHP
+  server started at 11:08 had stopped and no mysqld process was listening on
+  3306). Both were restarted against ecowealth_sneat_qa24h; the schema, the
+  tree, the wallets and QA24-04's four commission rows were re-read before
+  the check and were unchanged. No row was written by the restart.
+- The superadmin browser session from Part 1 was gone with the server. This
+  check ran as `admin`, which is the account the check names ("As admin"),
+  and whose password is the constant of the earlier automated run. The
+  superadmin password is still not recorded (QA24-02 deviation), so the
+  Harvest go-live card is read as admin in QA24-19 — the card is read-only
+  for that role ("Only a superadmin can seed or arm… the buttons are
+  disabled for this account").
+- The browser panel captured QA24-11-admin-ledger-levels.png at 263×600
+  (panel clamp, the same limit QA24-04 notes). The four rows, amounts,
+  statuses and the skip reason are transcribed verbatim above; the image is
+  a landing shot, not the primary record.
+
+Evidence files
+QA24-11-admin-ledger-levels.png — Commissions filtered to QA24_Member_C:
+                                4 rows, L1 ₱500 / L2 ₱100 / L3 ₱50 credited,
+                                L4 admin ₱40 skipped "not paid"
+
+Result: PASS
