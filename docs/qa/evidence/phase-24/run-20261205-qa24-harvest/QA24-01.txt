@@ -1,0 +1,52 @@
+QA24-01 — Standard members: free accounts with no package
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 12:01–12:03
+Method: each account in its own fresh incognito tab, /register, Standard (free) mode
+
+Registrations
+QA24_Team_1   sponsor QA24_Sponsor   upline QA24_Member_A  left   qa24.team1@example.test   12:01
+QA24_Team_1a  sponsor QA24_Team_1    upline (blank)        left   qa24.team1a@example.test
+QA24_Team_2   sponsor QA24_Sponsor   upline QA24_Member_A  right  qa24.team2@example.test   12:02
+QA24_Team_2a  sponsor QA24_Team_2    upline (blank)        left   qa24.team2a@example.test
+QA24_Team_3   sponsor QA24_Sponsor   upline QA24_Team_1    right  qa24.team3@example.test   12:02
+QA24_Team_3a  sponsor QA24_Team_3    upline (blank)        left   qa24.team3a@example.test
+
+MySQL verification
+user            status  package  sponsor         method    wallet   upline          side   state
+QA24_Team_1     active  NULL     QA24_Sponsor    standard    0.00   QA24_Member_A   left   placed
+QA24_Team_1a    active  NULL     QA24_Team_1     standard    0.00   QA24_Team_1     left   placed
+QA24_Team_2     active  NULL     QA24_Sponsor    standard    0.00   QA24_Member_A   right  placed
+QA24_Team_2a    active  NULL     QA24_Team_2     standard    0.00   QA24_Team_2     left   placed
+QA24_Team_3     active  NULL     QA24_Sponsor    standard    0.00   QA24_Team_1     right  placed
+QA24_Team_3a    active  NULL     QA24_Team_3     standard    0.00   QA24_Team_3     left   placed
+
+Every Team account: member_status active, package NULL, reg_payment_method standard,
+withdrawable 0.00, one binary node on the chosen side, state placed.
+No points were added by any of the six registrations: every Team node shows
+left_points 0, right_points 0, pairs_paid 0.
+
+No money, no activation, no queue row from this block
+activations 3 (the three paid members only)
+commissions 6 (unchanged from QA24-02)
+ewallet_ledger 4 (unchanged)
+binary_awards 1 (unchanged)
+harvest_queue 2 (Sponsor #1, Member_A #2 — unchanged)
+
+Sponsor's genealogy (sponsor tree)
+8 in team, 2 levels. Direct recruits 4: QA24_Member_A, QA24_Team_1, QA24_Team_2, QA24_Team_3.
+Level 2: QA24_Member_B, QA24_Team_1a, QA24_Team_2a, QA24_Team_3a.
+The page carries the Harvest #1 badge for the Sponsor.
+
+Evidence files
+QA24-01-register-standard.png — the Team_1 form in Standard mode with sponsor, upline,
+left side selected and terms ticked, before submit.
+QA24-01-team-tree.png — QA24_Sponsor's genealogy: 4 direct recruits and the four level-2 members.
+
+Deviations
+- The form was filled programmatically through the browser's own DOM and posted through the
+  app's form (real POST with CSRF); fields were not clicked and typed one by one, so the
+  touch-level form experience was not exercised here.
+- The programme auto-suggests a side; left/right was set explicitly per §7.3 in every case and
+  the saved node matches the chosen side in all six rows.
+
+Result: PASS

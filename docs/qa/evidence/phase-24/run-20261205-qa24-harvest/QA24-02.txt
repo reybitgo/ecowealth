@@ -1,0 +1,67 @@
+QA24-02 — Registration codes create active members with their package
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 11:55–11:59
+Staff session: superadmin (tab A); registrations in an incognito tab (tab B)
+
+Codes issued (Commerce → Codes; Package A, ₱4,498.00 each, expiry 2027-01-05, quantity 1)
+1. 4W5C-GTNE-JW3D — issued 11:55 — used by QA24_Sponsor 11:57:17
+2. 75P5-L9CZ-V6LB — issued 11:56 — used by QA24_Member_A 11:58:09
+3. E4WA-3QE7-GE4J — issued 11:56 — used by QA24_Member_B 11:58:52
+
+Registrations (/register, Registration code mode, code validated before submit)
+- QA24_Sponsor — qa24.sponsor@example.test — sponsor blank, binary upline blank, left
+- QA24_Member_A — qa24.a@example.test — sponsor QA24_Sponsor, binary upline blank, left
+- QA24_Member_B — qa24.b@example.test — sponsor QA24_Member_A, binary upline QA24_Sponsor, right
+Every account was Active at once, Package A, reg_payment_method = code.
+
+MySQL verification (same session)
+
+users (members)
+QA24_Sponsor  active  package 1  sponsor admin             code  activated 11:57:17  withdrawable 700.00
+QA24_Member_A active  package 1  sponsor QA24_Sponsor      code  activated 11:58:09  withdrawable 500.00
+QA24_Member_B active  package 1  sponsor QA24_Member_A     code  activated 11:58:52  withdrawable   0.00
+
+binary_nodes
+QA24_Sponsor   upline admin            side left   state placed  left_points 0  right_points 0  pairs_paid 1
+QA24_Member_A  upline QA24_Sponsor     side left   state placed  left_points 0  right_points 0  pairs_paid 0
+QA24_Member_B  upline QA24_Sponsor     side right  state placed  left_points 0  right_points 0  pairs_paid 0
+
+commissions
+admin           direct_referral    L1  500.00  skipped  recipient has no package  (source QA24_Sponsor)
+QA24_Sponsor    direct_referral    L1  500.00  credited                             (source QA24_Member_A)
+admin           indirect_referral  L2  100.00  skipped  recipient has no package  (source QA24_Member_A)
+QA24_Member_A   direct_referral    L1  500.00  credited                             (source QA24_Member_B)
+QA24_Sponsor    indirect_referral  L2  100.00  credited                             (source QA24_Member_B)
+admin           indirect_referral  L3   50.00  skipped  recipient has no package  (source QA24_Member_B)
+
+binary_awards
+id 1  QA24_Sponsor  kind pair  status credited  amount 100.00  pair_count 1  hold_days 0  ledger_id 4
+
+ewallet_ledger
+id 1  QA24_Sponsor  credit   500.00  commission ref 2
+id 2  QA24_Member_A credit   500.00  commission ref 4
+id 3  QA24_Sponsor  credit   100.00  commission ref 5
+id 4  QA24_Sponsor  credit   100.00  binary ref 1 (pair award)
+
+harvest_queue (paid gate = 1; rows written on activation approval)
+#1 QA24_Sponsor  directs_at_qualification 1  teammates 1  source activation  11:58:09
+#2 QA24_Member_A directs_at_qualification 1  teammates 0  source activation  11:58:52
+
+reg_codes: 3 issued, 3 used, 0 unused, 0 expired.
+
+Money check
+QA24_Sponsor: ₱500 direct (A) + ₱100 indirect L2 (B) + ₱100 pair = ₱700.00 withdrawable
+QA24_Member_A: ₱500 direct (B)
+admin: ₱500 L1, ₱100 L2, ₱50 L3 all skipped — ₱650 not paid
+
+Evidence files
+QA24-02-code-used.png (three codes Used: total 3, unused 0, used 3)
+QA24-02-three-members.png (members list: 3 active, 3 with a package, queue 2, board queue 2)
+
+Deviations and gaps
+- All three codes were issued before the first registration, in one staff session; signing out of the only staff session would end the staff side of the run. Each code is still its own batch of one.
+- Codes were issued as superadmin, not admin (the staff password is not recorded in this run; the browser session was carried over from Part 1).
+- QA24-02-register-code.png was not captured while the code validated. The registration form was exercised three times; its validated state is recorded here and in the codes/members captures instead.
+- The page showed "The right side is open." for QA24_Member_A and auto-selected right; left was chosen explicitly and the node landed left.
+
+Result: PASS
