@@ -1,0 +1,70 @@
+QA24-03 — Invalid, used and expired codes are refused
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 12:44–12:52
+Staff session: superadmin (Window A, Commerce → Codes)
+Register session: a fresh incognito tab, signed out (Window B, /register → Registration code)
+
+Step 1 — unknown code
+/register → Registration code → ZZZZ-ZZZZ-ZZZZ → Validate
+  "That registration code is not recognised."
+
+Step 2 — submit anyway
+Same tab, username QA24_QA03_Bad, new email, password, terms → Create account
+  Returned to /register with "Please fix the highlighted field and try again." and the
+  field message above still shown. No account.
+
+Step 3 — the code QA24_Member_B used (the third code from QA24-02)
+Type E4WA-3QE7-GE4J → Validate
+  "That registration code has already been used."
+Submit with username QA24_QA03_Used → refused the same way; no account.
+  (The used-code message is recorded here but not screenshotted — the two named
+  evidence files carry the unknown and expired cases, as in the automated run.)
+
+Step 4 — the expired fixture this check creates
+4.1 Window A → Commerce → Codes → Package A, quantity 1, price 4,498.00 (the package
+    default), expiry left empty → Generate codes, confirmed in the dialog.
+    Issued: DQPS-J8ZC-RCEJ (id 4, unused, created_by 2/superadmin, 12:48:36).
+    Not used to register.
+4.2 UPDATE reg_codes
+      SET status = 'expired', expires_at = DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+    WHERE code = 'DQPS-J8ZC-RCEJ';
+    Rows affected: 1. Row now: status expired, expires_at 2026-12-04, used_by NULL.
+4.3 Commerce → Codes → status Expired → one row: DQPS-J8ZC-RCEJ, Package A, ₱4,498.00,
+    Expired, Used by "—", issued Dec 5, 2026 12:48 PM, expires Dec 4, 2026 12:00 AM.
+    "Showing 1–1 of 1".
+
+Step 5 — the expired code
+Type DQPS-J8ZC-RCEJ → Validate
+  "That registration code has expired."
+Submit with username QA24_QA03_Expired → refused; no account.
+
+Database check, before and after the block
+SELECT id, code, status, used_by, expires_at, created_by FROM reg_codes ORDER BY id;
+1 4W5C-GTNE-JW3D used    used_by=3 exp=2027-01-05 by=2
+2 75P5-L9CZ-V6LB used    used_by=4 exp=2027-01-05 by=2
+3 E4WA-3QE7-GE4J used    used_by=5 exp=2027-01-05 by=2
+4 DQPS-J8ZC-RCEJ expired used_by=NULL exp=2026-12-04 by=2
+
+- users 11 (9 members) before and after — no QA24_QA03_Bad, QA24_QA03_Used or
+  QA24_QA03_Expired row exists (searched by username prefix and email prefix).
+- activations 3, binary_nodes 10 before and after — no activation was created either.
+- reg_codes 3 → 4: the spare issued in step 4 is the only row this check added, and it
+  stays Expired with no member in Used by. QA24-29 deletes it with the other run codes.
+- The three QA24-02 codes still show the member who used each one (Sponsor 3, A 4, B 5).
+
+Deviations and notes
+- Staff side run as superadmin (the `admin` password is still not recorded).
+- 263 px preview panel: the code input truncates its own value on screen ("ZZZZ-ZZ",
+  "DQPS-J8") while the stored value is the full code; the values are quoted above.
+- The generate form's confirmation dialog was accepted inside the page (the panel's
+  click on the dialog's own button did not register at 263 px, so the confirm button
+  was activated through the page). One code was issued, as the row count shows.
+- The Expired list is a second capture beyond the two named files, because the status
+  filter and the row cannot share one 263 px frame with the table's other columns.
+
+Evidence
+- QA24-03-code-refused.png      — unknown code: "That registration code is not recognised."
+- QA24-03-code-expired.png      — expired code: "That registration code has expired."
+- QA24-03-code-expired-list.png — Commerce → Codes, status Expired: the spare, no user
+
+Result: PASS
