@@ -32,8 +32,9 @@ tree:
 | 8 | §16 records the totals at the end of Part 5, including the Harvest money | The Harvest money now lands with QA24-12, after C takes position #4. The stable cut moves to after QA24-26, before QA24-06 | §4 below; `TeamHarvestService.php:1062-1063` (`n_at_award` = the member's teammate count) |
 
 The other 21 checks (registration, codes, manual approval, referral ladder, binary pair, exports,
-cleanup) are not affected by the rule change and keep their v3.23 expectations. `QA24-13`'s
-**₱650** in particular must stay: it is the proof that D's activation is still late.
+cleanup) keep their v3.23 expectations; the one addition is QA24-04's Harvest bullet (§4.9), which
+records the position the paid gate creates on C's approval. `QA24-13`'s **₱650** in particular must
+stay: it is the proof that D's activation is still late.
 
 ---
 
@@ -333,7 +334,28 @@ Cut the seven check blocks from Part 5 and paste them into Part 6 **after QA24-1
   **Awards 1**, **Recipients 1**, **Before go-live ₱0.00**, **Open liability ₱0.00**; export matches;
   `general_harvest.export` in the audit log.
 
-### 4.9 QA24-05 (lines 1474–1511)
+### 4.9 QA24-04 — record the Harvest side effect (line 1020)
+
+QA24-04 keeps its v3.23 figures: C becomes **Active** with **Package A**, and the approval pays
+`QA24_Member_B` **₱500** (level 1), `QA24_Member_A` **₱100** (level 2) and `QA24_Sponsor` **₱50**
+(level 3). Under the paid gate the same approval is also a queue event, so the check must say so.
+
+**Insert after the ladder's third sub-bullet** (the `QA24_Sponsor` **₱50** line), before the
+"no Approve or Reject control" bullet:
+
+> - The approval is `QA24_Member_B`'s **first paid direct**, so B takes Harvest queue position
+>   **#3**: row #3 is `QA24_Member_B`, `directs_at_qualification` **1**, `source` **`activation`**,
+>   and its `qualified_at` is the approval instant. `QA24_Member_C` holds **no** row of its own —
+>   a pending account is not a buyer, and C qualifies only when D is approved in QA24-12, where C
+>   takes **#4**.
+> - Neither stream pays yet: Sponsor has **2 of 3** Team Harvest teammates (A and B), and the
+>   General Harvest board stands at **N = 3** — node 0 fills at **N = 4**.
+
+**Read the owner, not the applicant.** Position #3 belongs to `QA24_Member_B`; nothing in
+`harvest_queue` names C before QA24-12. QA24-19 is still the full read (three positions at Part 5),
+and this bullet is what explains why the third one exists. QA24-04's evidence files are unchanged.
+
+### 4.10 QA24-05 (lines 1474–1511)
 
 Replace the "Expected side effect" block:
 
@@ -345,7 +367,7 @@ Update **Before:** "QA24-04 passed and Part 5 finished. (The totals are recorded
 D's **approval**, not the registration, is what adds position #4.)" Update the "What it proves" line
 if it mentions the queue.
 
-### 4.10 QA24-12 (lines 1513–1543)
+### 4.11 QA24-12 (lines 1513–1543)
 
 Update **Before:** it currently ends "Part 5 is finished and the totals recorded"; replace that
 clause with "D is still pending" only — the totals are recorded after QA24-26.
@@ -371,7 +393,7 @@ Delete the old "**Already settled.** C qualified when D *registered*…" note; r
 > **Nothing was settled by QA24-05.** The rejection created no purchase and no position. This
 > approval is the trigger for both Harvest awards.
 
-### 4.11 QA24-06 (lines 1545–1581)
+### 4.12 QA24-06 (lines 1545–1581)
 
 Update **Before:** "Part 5 finished" → "QA24-26 finished and §16's totals recorded".
 
@@ -381,14 +403,14 @@ Update **Before:** "Part 5 finished" → "QA24-26 finished and §16's totals rec
     > added. (v3.23's "N reaches 8" is retired.)
 - Keep the two skipped rows and Sponsor's ₱100 credit unchanged.
 
-### 4.12 QA24-18 (lines 1583–1667)
+### 4.13 QA24-18 (lines 1583–1667)
 
 - Add to **You should see:** "The three Zero activations add no queue position — none has a direct —
   so N stays at **4** and no Harvest award is written. The referral and binary assertions above are
   unchanged."
 - No other change.
 
-### 4.13 QA24-27 (lines 1671–1717)
+### 4.14 QA24-27 (lines 1671–1717)
 
 - In the "You should see" text, change **General Harvest ₱4,000** to **₱2,000** (the new rule) and
   keep **Team Harvest ₱1,000**, **14 credited = ₱4,040**, **Product binary ₱100**.
@@ -396,15 +418,15 @@ Update **Before:** "Part 5 finished" → "QA24-26 finished and §16's totals rec
   paid ₱4,000 across two awards. Prefix it: "**Run of 1 December 2026 (v3.23, pre-Phase-26 rule) —
   Pass.**" and add a new run box for the confirmation run with **General Harvest ₱2,000.00**.
 
-### 4.14 QA24-28 (lines 1719–1775)
+### 4.15 QA24-28 (lines 1719–1775)
 
 - Step 3's expected line: team **₱1,000** (one award), general **₱2,000** (**one** award), pairs
   **₱100**.
-- The "Run of 1 December" box: same label change as §4.13, and **leave its General Harvest
+- The "Run of 1 December" box: same label change as §4.14, and **leave its General Harvest
   ₱4,000.00 as printed** (v3.23, two awards). The new confirmation-run box carries **₱2,000.00**.
 - Step 1's **23 rows / 14 credited / ₱4,040 / 9 skipped** are unchanged.
 
-### 4.15 QA24-29 (lines 1776–1930)
+### 4.16 QA24-29 (lines 1776–1930)
 
 - **Step 3:** insert the queue delete before the `users` delete and explain it:
 
@@ -429,7 +451,7 @@ Update **Before:** "Part 5 finished" → "QA24-26 finished and §16's totals rec
   seed-marker line — unchanged.
 - The 1 December run box: keep, label as v3.23; add the new run box.
 
-### 4.16 §16 — The totals (lines 1932–1971)
+### 4.17 §16 — The totals (lines 1932–1971)
 
 Rewrite the intro: "Record these **after QA24-26, before QA24-06** — the stable cut is still before
 the no-package and zero-point controls, but after D's approval."
@@ -470,7 +492,7 @@ Then the late table:
 
 Close with a final table: Sponsor **₱5,390**, A **₱650**, B **₱600**, C **₱500**, total **₱7,140**.
 
-### 4.17 Other references
+### 4.18 Other references
 
 - `§2` item 5 ("Team Harvest and General Harvest qualify, pay once…") — keep.
 - `§5` URL table — keep.
@@ -591,9 +613,10 @@ Apply the edits, then:
 ## 8. Out of scope
 
 - **Parts 2–4 and the referral/binary expectations** — untouched, except QA24-01's "What it proves"
-  sentence (paid directs, no expectation change).
-- **QA24-03, QA24-04, QA24-08, QA24-09…18** — untouched except the QA24-05/12 notes and QA24-18's
-  no-position sentence.
+  sentence (paid directs, no expectation change) and QA24-04's Harvest bullet (§4.9), which records
+  the queue position the approval creates; no ladder figure changes.
+- **QA24-03, QA24-08, QA24-09…18** — untouched except the QA24-05/12 notes and QA24-18's
+  no-position sentence. `QA24-04` left this list: §4.9 adds its Harvest bullet.
 - **`docs/qa/README.md` and `sign-off-sheet.md`** — not edited by this plan. The Phase 24 sign-off
   row is the historical 2026-11-23/12-01 record and stays as written; if the lead wants the new run
   reflected there, that is a separate decision.
