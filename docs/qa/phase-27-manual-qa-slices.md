@@ -102,7 +102,7 @@ until it has been looked at and the shot is saved.
 | S24 | §4 step 8 | 2 · maria `/earnings?ledger=team_harvest` | **Harvest position #1** · qualified sentence names the approval · footer names the package gate · two exclusions · footnote does not say *does not depend on any purchase* | `QA27-M1-2-earnings-queued.png` | ☑ #1 · package gate · 2 exclusions |
 | S25 | §4 step 9 | 3b · maria dashboard | **Harvest position #1** · **0 qualified teammates** · **Level 1 is 0 of 3 slots full…** | `QA27-M1-3b-dashboard-queued.png` | ☑ #1 · 0 of 0 · Level 1 0 of 3 |
 | S26 | §4 step 10 | 4b · admin members, populated | maria **#1** · date · 0 teammates · 0 levels · ₱0.00 · `activation` · **Queued 1** · **Next position #2** | `QA27-M1-4b-queue-populated.png` | ☑ #1 · Queued 1 · next #2 |
-| S27 | §4 step 11 | 5b · admin maria | **Position #1** · qualified-at names the approval · four tiles · **3 directs · levels that pay: 10** | `QA27-M1-5b-member-queued.png` | ☐ |
+| S27 | §4 step 11 | 5b · admin maria | **Position #1** · qualified-at names the approval · four tiles · **3 directs · levels that pay: 10** | `QA27-M1-5b-member-queued.png` | ☑ |
 | S28 | §4 step 12 | 6b/6c · report + ledger | report lists maria #1 · ledger heading **Team Harvest ledger** · **Seeded** and **Paying** · no **The queue is not seeded.** · six counters · ten ladder rows | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` | ☐ |
 | S29 | §4 step 13 | 8 · the register scan | no positive "qualifies by registering" claim anywhere; only the negatives | `QA27-M1-8-register-scan.md` | ☐ |
 
@@ -200,9 +200,17 @@ position is never renumbered; a level pays once, ever. Showing the first 1 of 1 
 **Open liability is derived, never stored: it moves with every qualification.** below it. The directory
 underneath still lists the five demo members with maria's **HARVEST** cell at **#1**, and david now
 reads **Active associate** with Package A.
-**Next:** S27 (§4 step 11 — maria's admin member card as `superadmin`: badge **Position #1**, a
-qualified-at sentence naming the approval, the four tiles and the line **3 directs · levels that pay:
-10**).
+**S27 reads maria's admin member card:** `/admin/members/4` as `superadmin` carries the badge **Position
+#1**, the qualified sentence **Qualified Dec 5, 2026 8:42 AM · when their third direct member's package
+was approved**, the line **3 directs · levels that pay: 10**, and the four tiles **TEAMMATES 0**,
+**LEVELS PAID 0**, **PAID ₱0.00** and **BEFORE GO-LIVE 0 · ₱0.00** over the ten-level matrix. The same
+page also renders a **General Harvest display finding**: its ten-row ladder prints `Warning: Undefined
+array key "percent"` at `app/views/admin/members/_general_harvest.php:227` once per row, because the
+service supplies `progress` and the view reads `percent`. Recorded for the lead; no code was changed
+during the run.
+**Next:** S28 (§4 step 12 — the populated report and the ledger: maria #1 on the **Team Harvest bonus**
+queue table, then the **Team Harvest ledger** with **Seeded** / **Paying**, six counters and ten ladder
+rows).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -232,9 +240,10 @@ qualified-at sentence naming the approval, the four tiles and the line **3 direc
 | S24 | maria signed in · `/earnings?ledger=team_harvest` · badge **Harvest position #1** · **You qualified for position #1 when your third direct member's package was approved.** · **Harvest position** tile **#1** / **Qualified Dec 5, 2026** · matrix card footer **The package is the entry gate. Once you qualify, no purchase — yours or your teammates' — fills a slot.** · exclusions **Only members who qualify after you count. Direct members who are not qualified do not count.** once · no *does not depend on any purchase* · queue 1 row, awards 0, audit log unchanged | `QA27-M1-2-earnings-queued.png` |
 | S25 | maria's dashboard · badge **Harvest position #1** · **View your matrix** · **0 qualified teammates count toward your matrix.** · **Level 1 is 0 of 3 slots full and pays ₱1,000.00 when the block completes at 3 teammates.** · Earned ₱0.00 / Levels paid 0 / Teammates 0 / Next level Level 1 · Level 1 progress **0.0%** · General Harvest tile still **Position #1** / **Not paying yet** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-3b-dashboard-queued.png` |
 | S26 | admin members · **Team Harvest queue** · **A member enters the queue as an active buyer with 3 direct active buyers.** · badge **Seeded · Dec 4, 2026 1:10 PM** · tiles **QUEUED 1** / **NEXT POSITION #2** / **DEEPEST TEAM 0 teammates** / **OPEN LIABILITY · NOT YET PAID ₱0.00** · row **#1 @maria Dec 5, 2026 0 0 0 ₱0.00 activation** · **Showing the first 1 of 1 position.** · directory maria HARVEST **#1**, david **Active associate** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-4b-queue-populated.png` |
+| S27 | admin maria `/admin/members/4` · **Position #1** · **Qualified Dec 5, 2026 8:42 AM · when their third direct member's package was approved** · **3 directs · levels that pay: 10** · tiles **TEAMMATES 0** / **LEVELS PAID 0** / **PAID ₱0.00** / **BEFORE GO-LIVE 0 · ₱0.00** · ten-row ladder all **0%** (**In progress**), Level 1 ₱1,000.00 … Level 10 ₱3,500,000.00 · awards empty state **No level has completed yet** · membership **Active associate**, Package A, sponsor **@juan** · **finding:** the same page's General Harvest ladder prints `Undefined array key "percent"` ×10 (`_general_harvest.php:227`) | `QA27-M1-5b-member-queued.png` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 stands at 10 of 13.
+slices, and Part 4 stands at 11 of 13.
 
 ## Notes from the run so far
 
@@ -504,3 +513,35 @@ slices, and Part 4 stands at 10 of 13.
   (`code.redeem` and `member.activate`, both `2026-12-05 08:42:03`), `harvest_queue` stays at one row,
   `team_harvest_awards` stays at 0 rows, and both switches, the gate, the depth and the baseline are
   unchanged.
+- **S27 maria's admin member card, queued — plus a General Harvest display defect.** Laragon answered
+  `/ecowealth/system/login` with 200 and the qa27 read-back was the state S26 left: `team_harvest_enabled
+  1`, `general_harvest_enabled 0`, gate 3, depth 10, baseline `2026-12-04 13:10:20`, one `harvest_queue`
+  row (maria, user 4, qualified `2026-12-05 08:42:03`, `directs_at_qualification 3`, `teammates 0`,
+  `baseline_n 0`, `source=activation`) and `team_harvest_awards` at 0 rows. The local Chromium still
+  carried `superadmin`'s session (the top-right avatar reads **S** and the sidebar carries the admin
+  sections), so `/admin/members/4` opened straight away at a 1440×1000 viewport. The **Team Harvest**
+  panel reads exactly as §4 step 11 expects: the badge **Position #1**; the qualified line **Qualified
+  Dec 5, 2026 8:42 AM · when their third direct member's package was approved**; the right-hand line
+  **3 directs · levels that pay: 10**; and the four tiles **TEAMMATES 0**, **LEVELS PAID 0**, **PAID
+  ₱0.00** and **BEFORE GO-LIVE 0 · ₱0.00**, over **This member qualified after go-live, so no level of
+  theirs was complete before the plan started paying.** and **Next level Level 1 — 0 of 3 slots, 3
+  teammates remaining, ₱1,000.00 when the block is full (3 teammates)**. The ten-row ladder reads
+  Level 1 **0 / 3 · 3 needed · 0% · ₱1,000.00 · In progress** through Level 10 **0 / 59,049 · 88,572
+  needed · 0% · ₱3,500,000.00 · In progress**, and the award table carries the empty state **No level has
+  completed yet · The first one needs 3 qualified teammates.**, so the panel states the same position,
+  gate date and zero figures as S24–S26. The membership card above it still reads **Active associate**,
+  Package A and sponsor **@juan**, so the screen is qa27's tree and not the development copy.
+  `QA27-M1-5b-member-queued.png` is a 1425×6198 full-page capture of that authenticated page from the
+  local Chromium at a 1440-wide viewport (1425 is the scrollbar's 15 px); the small **Freebuff** pill in
+  its top-left corner is the host app's badge, not part of the app. **Finding, outside this slice's four
+  checks:** the **General Harvest** panel on the same page renders `Warning: Undefined array key
+  "percent"` ten times — once in every ladder row — at
+  `app/views/admin/members/_general_harvest.php:227`. `GeneralHarvestService::statusFor()` builds each
+  level row with `progress`; only the `next` array carries `percent` (line 770). The warning text is
+  visible in the saved shot and the cell still falls back to **0%** through `(float) null`, so this is a
+  real display defect on the admin member card, not machine noise. It is General Harvest's surface, not
+  one of the eight Team Harvest screens, so §4 step 11's four checks still pass; it is recorded here for
+  the lead and the code was left untouched during the run. Reading wrote nothing: the audit log still
+  ends at S23's two rows (`code.redeem` and `member.activate`, both `2026-12-05 08:42:03`),
+  `harvest_queue` stays at one row, `team_harvest_awards` stays at 0 rows, and both switches, the gate,
+  the depth and the baseline are unchanged.
