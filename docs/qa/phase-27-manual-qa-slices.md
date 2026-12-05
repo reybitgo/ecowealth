@@ -104,7 +104,7 @@ until it has been looked at and the shot is saved.
 | S26 | §4 step 10 | 4b · admin members, populated | maria **#1** · date · 0 teammates · 0 levels · ₱0.00 · `activation` · **Queued 1** · **Next position #2** | `QA27-M1-4b-queue-populated.png` | ☑ #1 · Queued 1 · next #2 |
 | S27 | §4 step 11 | 5b · admin maria | **Position #1** · qualified-at names the approval · four tiles · **3 directs · levels that pay: 10** | `QA27-M1-5b-member-queued.png` | ☑ |
 | S28 | §4 step 12 | 6b/6c · report + ledger | report lists maria #1 · ledger heading **Team Harvest ledger** · **Seeded** and **Paying** · no **The queue is not seeded.** · six counters · ten ladder rows | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` | ☑ maria #1 · Seeded/Paying · 6 · 10 |
-| S29 | §4 step 13 | 8 · the register scan | no positive "qualifies by registering" claim anywhere; only the negatives | `QA27-M1-8-register-scan.md` | ☐ |
+| S29 | §4 step 13 | 8 · the register scan | no positive "qualifies by registering" claim anywhere; only the negatives | `QA27-M1-8-register-scan.md` | ☑ |
 
 ## Part 5 — release and documentation reads (5 slices)
 
@@ -145,7 +145,7 @@ activation hook is live, so david's activation in S23 is what queues maria. Both
 **Part 3 is now complete:** `app/config.local.php` carries the temporary qa27 `DB_NAME` line and a
 private window is signed in as `superadmin`; **Members** reads 1–5 of 5 (juan, maria, peter, sarah,
 david), so the app is on the scratch schema and not the development copy.
-**Part 4 has started:** S17 read `/admin/settings` before the write — the label **Direct members needed
+**Part 4 is complete:** S17 read `/admin/settings` before the write — the label **Direct members needed
 to qualify** at 3 (range 1–10), the depth **Levels that pay** at 10, the **Seeded and switched off.**
 strip and ten ladder rows — then made the one allowed write on this schema, the Team Harvest switch,
 and the strip now reads **Seeded, switch on — nothing is waiting.** with 0 positions. Team Harvest is on;
@@ -215,8 +215,19 @@ paid, **₱0.00** — so the empty gate of S22 is gone. `/admin/commissions?ledg
 heading **Team Harvest ledger**, the badges **Seeded · Dec 4, 2026 1:10 PM** and **Paying**, no **The
 queue is not seeded.** warning, six counters and the ten-row level distribution. No qa27 write: the
 audit log still ends at S23's two rows, the queue stays at one position and the award ledger at 0 rows.
-**Next:** S29 (§4 step 13 — the register scan: no positive "qualifies by registering" claim on any of
-the eight screens, only the negatives, written to `QA27-M1-8-register-scan.md`).
+**S29 is the register scan:** the eight screens were reopened through the app on qa27 — david's and
+maria's earnings cards, both dashboards, the populated queue card, david's and maria's admin cards, the
+populated report, the ledger and the settings card — and every *register / registration / sign up*
+occurrence was read in its sentence. No screen says a member qualifies by registering: the gate is
+named only with the paid package. The only register-meets-gate sentences are the two negatives — the
+settings hint **a registered account does not count. Staff accounts never count.** and the FAQ **an
+account that has not paid does not count** — and the rest are labels (the **Register** nav link, the
+**Registration codes** report, **Free standard registration**, **Automatic on registration** for the
+Member rank, **Registered business name**) or the referral widget's **every signup through this link is
+recorded in your Team chain**, which is the unilevel chain, not a qualification. The written record is
+`QA27-M1-8-register-scan.md`; the scan read only — queue 1, awards 0, audit log still 6 rows.
+**Next:** S30 (§5 QA27-21 — `php -r "require 'app/config.php'; echo APP_PHASE;"` reads `27`, written to
+`12-release-read.md`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -248,9 +259,10 @@ the eight screens, only the negatives, written to `QA27-M1-8-register-scan.md`).
 | S26 | admin members · **Team Harvest queue** · **A member enters the queue as an active buyer with 3 direct active buyers.** · badge **Seeded · Dec 4, 2026 1:10 PM** · tiles **QUEUED 1** / **NEXT POSITION #2** / **DEEPEST TEAM 0 teammates** / **OPEN LIABILITY · NOT YET PAID ₱0.00** · row **#1 @maria Dec 5, 2026 0 0 0 ₱0.00 activation** · **Showing the first 1 of 1 position.** · directory maria HARVEST **#1**, david **Active associate** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-4b-queue-populated.png` |
 | S27 | admin maria `/admin/members/4` · **Position #1** · **Qualified Dec 5, 2026 8:42 AM · when their third direct member's package was approved** · **3 directs · levels that pay: 10** · tiles **TEAMMATES 0** / **LEVELS PAID 0** / **PAID ₱0.00** / **BEFORE GO-LIVE 0 · ₱0.00** · ten-row ladder all **0%** (**In progress**), Level 1 ₱1,000.00 … Level 10 ₱3,500,000.00 · awards empty state **No level has completed yet** · membership **Active associate**, Package A, sponsor **@juan** · **finding:** the same page's General Harvest ladder prints `Undefined array key "percent"` ×10 (`_general_harvest.php:227`) · **fixed separately** in `f86e375` (view reads `progress`; P21E-T9 asserts a full level at **100%**) | `QA27-M1-5b-member-queued.png` |
 | S28 | admin reports `/admin/reports#report-team-harvest` · **Team Harvest bonus** · **₱0.00 credited across 0 awards and 0 recipients** · counters Awards 0 / Recipients 0 / Before go-live ₱0.00 (0 recorded) / This month ₱0.00 / All time ₱0.00 / Open liability ₱0.00 · queue line **Seeded · Dec 4, 2026 1:10 PM · 1 position · next #2 · deepest 0 teammates** · one row **#1 @maria Dec 5, 2026 0 0 ₱0.00** · ten ladder rows, all **Yes** under Pays · then `/admin/commissions?ledger=team_harvest` · heading **Team Harvest ledger** · badges **Seeded · Dec 4, 2026 1:10 PM** and **Paying** · no **The queue is not seeded.** · six counters (Credited ₱0.00 · 0 paid levels, This month ₱0.00, Awards 0, Recipients 0, Before go-live ₱0.00 · 0 levels, Open liability ₱0.00 · 0 levels across 0 members) · ten-row **Level distribution**, every level **Pays** · awards empty state **No level has completed yet** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` |
+| S29 | the register scan · ten live screen states (the 4a and 6a empty states from S20/S22) · no positive "qualifies by registering" claim · only the two negatives — settings hint **a registered account does not count**, FAQ **an account that has not paid does not count** · other hits are labels (nav **Register**, **Registration codes**, **Free standard registration**, **Automatic on registration**, **Registered business name**) and the referral widget's **every signup … recorded in your Team chain** · General Harvest's *third direct member registers* sentence out of scope and not rendered on these screens · queue 1, awards 0, audit log unchanged | `QA27-M1-8-register-scan.md` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 stands at 12 of 13.
+slices, and Part 4 is complete at 13 of 13.
 
 ## Notes from the run so far
 
@@ -588,3 +600,34 @@ slices, and Part 4 stands at 12 of 13.
   log still holds 6 rows and ends at S23's two (`code.redeem` and `member.activate`, both `2026-12-05
   08:42:03`), `harvest_queue` stays at one row, `team_harvest_awards` at 0 rows, and both switches, the
   gate, the depth and the baseline are unchanged.
+- **S29 the register scan.** Laragon answered `/ecowealth/system/login` with 200 and the qa27 read-back
+  was the state S28 left: `team_harvest_enabled 1`, `general_harvest_enabled 0`, gate 3, depth 10,
+  baseline `2026-12-04 13:10:20`, one `harvest_queue` row (maria, #1, `source=activation`) and
+  `team_harvest_awards` at 0 rows. The ten screen states were fetched through the app — `superadmin`
+  on `/admin/settings`, `/admin/members`, `/admin/members/7`, `/admin/members/4`, `/admin/reports` and
+  `/admin/commissions?ledger=team_harvest`; `david` and `maria` on `/earnings?ledger=team_harvest` and
+  `/dashboard` — every one answered 200, and each page was reduced to readable text before the scan.
+  No sentence on any screen says a member qualifies for the bonus by registering: the gate is always
+  named with the paid package (**You qualify when you and 3 of your direct members have a paid
+  package.**; **You qualified for position #1 when your third direct member's package was approved.**;
+  **A member enters the queue as an active buyer with 3 direct active buyers.**). The only two
+  register-meets-gate sentences are negatives — the settings hint **a registered account does not
+  count. Staff accounts never count.** and the FAQ **an account that has not paid does not count** —
+  plus david's General Harvest tile, **A registered account does not count: each direct member must
+  have paid for a package.** The remaining hits are labels: the sidebar's **Register** link to
+  `/ecowealth/system/register`, the report's **Registration codes** / **Registration-code revenue** /
+  **Payout register**, the settings page's **Registered business name**, **Free standard registration**
+  (a shopping-only account with no package and no code), **Referral bonuses and registration**, the rank
+  ladder's **Member — Automatic on registration** (rank, not the Harvest gate), and the admin cards'
+  **Member · sign-in enabled** / **Last sign-in**. The one sentence that mentions signups — both
+  dashboards' **every signup through this link is recorded in your Team chain** — describes the
+  unilevel referral chain and makes no Harvest claim. Source cross-check: the seventeen Team Harvest
+  view files carry zero matches for register / registration / sign-up, and `TeamHarvestService`'s four
+  matches are code comments about the registration hook. **Outside the scan, for the lead:** General
+  Harvest's progress card still says *When your third direct member registers, you enter the queue and
+  your blocks start* (`app/views/member/earnings/_general_progress.php:42`); it is the General Harvest
+  tab, which none of the eight screens renders, the sweep already treats the `_general_*` surfaces as
+  out of scope, and the copy was left untouched. The scan wrote nothing: the audit log still holds 6
+  rows ending at S23's two (`code.redeem` and `member.activate`, both `2026-12-05 08:42:03`),
+  `harvest_queue` stays at one row, `team_harvest_awards` at 0 rows, and both switches, the gate, the
+  depth and the baseline are unchanged. Evidence: `QA27-M1-8-register-scan.md`.
