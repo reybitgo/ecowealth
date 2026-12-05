@@ -114,7 +114,7 @@ Read-only, browser closed.
 |---|---|---|---|---|---|
 | S30 | §5 QA27-21 | `php -r "require 'app/config.php'; echo APP_PHASE;"` | `27` | `12-release-read.md` | ☑ 27 · `EXIT:0` |
 | S31 | §5 QA27-22 | `git tag -l p27e-release`, `git log --oneline -1 p27e-release`, `git status --short` | tag present · subject names the 27E release · only documentation entries | `12-release-read.md` | ☑ `p27e-release` · `c8d031d` · tree clean |
-| S32 | §5 QA27-23 | Read the Phase 27 row in `docs/qa/sign-off-sheet.md` | ☑ Yes · cites D-27-1 and D-27-2 · names `p27e-release` and the green totals. **Read only — do not edit.** | `12-release-read.md` | ☐ |
+| S32 | §5 QA27-23 | Read the Phase 27 row in `docs/qa/sign-off-sheet.md` | ☑ Yes · cites D-27-1 and D-27-2 · names `p27e-release` and the green totals. **Read only — do not edit.** | `12-release-read.md` | ☑ Yes · D-27-1/2 · `p27e-release` · 22 facts, 0 missing |
 | S33 | §5 QA27-12 | Two `Select-String` sweeps over `README.md`, `docs/deploy.md`, `docs/admin-guide.md`; then the runbook section | first pattern ≥1 hit in each file · second pattern **no** hits · runbook has **What a member reads at the gate (Phase 27)** | `13-docs-cold-read.txt` | ☐ |
 | S34 | §5 QA27-19/20 | Read `copy-guard-red-20261203.txt` and `sweep-20261203.txt` | tree `1952fa8`, 4/1/3 · sweep's first line carries **9 hits for "Direct members"…** · four lists · two `_general_*` out of scope | `14-guard-and-sweep.md` | ☐ |
 
@@ -242,8 +242,22 @@ HEAD; that is the build deviation `00-environment.txt` records, and the two non-
 the range (`a96aac9`'s test and `smoke.ps1` edits, S27's `f86e375` General Harvest fix) are both
 committed, which is why the tree is clean. No code, database or document other than this evidence
 trail was written; the transcript is the second section of `12-release-read.md`.
-**Next:** S32 (§5 QA27-23 — read the Phase 27 row in `docs/qa/sign-off-sheet.md` for **Yes**, D-27-1 and
-D-27-2, `p27e-release` and the green totals; read only, appended to `12-release-read.md`).
+**S32 reads the sign-off row:** `docs/qa/sign-off-sheet.md:1889` is the one `| Phase 27 |` row in §21's
+table and its decision cell is **☑ Yes ☐ No**. The note cites **D-27-1 = A** (the sentences, not the
+labels) and **D-27-2 = A** (no ladder freeze), both signed 2026-12-03, names all five phase tags with
+`p27e-release` among them plus `APP_PHASE` 27, and carries the seven green totals the guide lists —
+copy guard **4 / 4**, member view **19 / 19**, admin view **23 / 23**, settings page **10 / 10**, queue
+**32 / 32**, deletion guard **2 / 2**, `TeamHarvestRelease` **4 / 4** — with the bundle check,
+`wallet_reconcile` and the doctor at exit 0, closing **Countersigned 2026-12-04 (lead).** §27 above it
+agrees: **sections A–E, 23 checks, released at 27E (2026-12-04)**, six group rows all **☑ Pass**,
+**23 / 0 / 0** automated, **0** defects, **☑ Approved** at 27E. Twenty-two pattern reads ran against the
+section (lines 1750–1810) and the row, all 22 `[ OK ]`, and the sheet's sha256 (`cdb090c3…`) was
+identical before and after — read only, as the slice asks. HEAD was `80aab9e`, the tree clean at both
+ends. One placement note for the lead, not a finding: the row sits after Phase 24's and before
+Phase 26's in §21's table.
+**Next:** S33 (§5 QA27-12 — the two `Select-String` sweeps over `README.md`, `docs/deploy.md` and
+`docs/admin-guide.md`, then the runbook's **What a member reads at the gate (Phase 27)** section; read
+only, saved as `13-docs-cold-read.txt`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -278,9 +292,10 @@ D-27-2, `p27e-release` and the green totals; read only, appended to `12-release-
 | S29 | the register scan · ten live screen states (the 4a and 6a empty states from S20/S22) · no positive "qualifies by registering" claim · only the two negatives — settings hint **a registered account does not count**, FAQ **an account that has not paid does not count** · other hits are labels (nav **Register**, **Registration codes**, **Free standard registration**, **Automatic on registration**, **Registered business name**) and the referral widget's **every signup … recorded in your Team chain** · General Harvest's *third direct member registers* sentence out of scope and not rendered on these screens · queue 1, awards 0, audit log unchanged | `QA27-M1-8-register-scan.md` |
 | S30 | `php -r "require 'app/config.php'; echo APP_PHASE;"` → **27** · `EXIT:0` · constant at `app/config.php:39` · `TeamHarvestRelease` 4/4 `P27E-T1` in `11-release.txt` · tree `23f0115`, no change | `12-release-read.md` |
 | S31 | `git tag -l p27e-release` → `p27e-release` · `git log --oneline -1` → `c8d031d docs(phase-27): record the release, its QA row and the tag` (body opens **27E releases the copy pass:**) · `p27a`–`p27d` ancestors · `git status --short` empty, zero entries, nothing under `system/` · HEAD `0bd6e29`, the recorded build deviation | `12-release-read.md` |
+| S32 | `docs/qa/sign-off-sheet.md:1889` · **Phase 27 ☑ Yes** · **D-27-1 = A** / **D-27-2 = A** (signed 2026-12-03) · five tags, `p27e-release` among them · seven green totals **4/4 · 19/19 · 23/23 · 10/10 · 32/32 · 2/2 · 4/4** · **Countersigned 2026-12-04 (lead)** · §27 page **23 / 0 / 0**, six **☑ Pass** groups, **☑ Approved** at 27E · 22 fact checks, 0 missing · sha256 unchanged | `12-release-read.md` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, Part 4 is complete at 13 of 13, and Part 5 stands at 2 of 5 (S30, S31).
+slices, Part 4 is complete at 13 of 13, and Part 5 stands at 3 of 5 (S30, S31, S32).
 
 ## Notes from the run so far
 
@@ -672,5 +687,23 @@ slices, Part 4 is complete at 13 of 13, and Part 5 stands at 2 of 5 (S30, S31).
   from the tag to HEAD is the run's trail — the build deviation `00-environment.txt` already records —
   in which only `a96aac9` (three `tests/Cases/*ReleaseTest.php` edits and `smoke.ps1`) and S27's
   `f86e375` (the `_general_harvest.php` `progress` fix) are not `docs(qa): …`, and both are committed.
-  The phase badge and the build under test are unchanged from S30. No code, database or document
+  The phase badge and the build under test are unchanged from S30.
+- **S32 the sign-off row.** Read at `09:46:04`–`09:46:11` on 2026-12-05 with the tree at `80aab9e` and
+  `git status --short` empty before and after. `docs/qa/sign-off-sheet.md:1889` is the only
+  `| Phase 27 |` row in §21's table: the phase cell **Phase 27**, the decision cell **☑ Yes ☐ No**, and
+  a note that cites **D-27-1 = A** (the sentences, not the labels) and **D-27-2 = A** (no ladder
+  freeze), both signed 2026-12-03, names the five phase tags with `p27e-release` among them and
+  `APP_PHASE` 27, records the QA27-M1 read at 27E on `ecowealth_sneat_qa27`
+  (`manual-read-20261204.txt`), and lists the seven green totals — copy guard **4 / 4**, member view
+  **19 / 19**, admin view **23 / 23**, settings page **10 / 10**, queue **32 / 32**, deletion guard
+  **2 / 2**, `TeamHarvestRelease` **4 / 4** — plus the bundle check, `wallet_reconcile` and the doctor
+  at exit 0, closing **Countersigned 2026-12-04 (lead).** §27 above it agrees (sections A–E, 23
+  checks, released at 27E; six **☑ Pass** group rows; **23 / 0 / 0** passed / failed / blocked;
+  0 defects; **☑ Approved** at 27E). The read was a 22-pattern check of the section (lines
+  1750–1810) and the row (line 1889, 1,411 bytes): 22 `[ OK ]`, 0 missing. Read only held — the
+  sheet's sha256 was `cdb090c3…` before and after and `git status --short -- docs/qa/sign-off-sheet.md`
+  printed nothing, so no byte of the sheet, no code, no database row and no other document was
+  written. **Placement note for the lead, not a finding:** the row sits after Phase 24's and before
+  Phase 26's in §21's table, a quirk of the append; its content is unaffected and QA27-23 asks only
+  that the row be there with these facts. No code, database or document
   other than this evidence trail was written; the read left the tree as it found it.
