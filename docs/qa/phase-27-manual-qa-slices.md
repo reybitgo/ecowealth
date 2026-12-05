@@ -98,7 +98,7 @@ until it has been looked at and the shot is saved.
 | S20 | §4 step 4 | 4a · admin members, empty queue | **A member enters the queue as an active buyer with 3 direct active buyers.** · **Nobody holds the gate yet…** · badge **Seeded** | `QA27-M1-4a-queue-empty.png` | ☑ |
 | S21 | §4 step 5 | 5a · admin david | **Not qualified** · **No queue position, no matrix.** · **0 of 3 direct active buyers** · **Direct members** tile **0 · 0 paid** · no matrix or award table | `QA27-M1-5a-member-notqualified.png` | ☑ |
 | S22 | §4 step 6 | 6a · admin reports | **Nobody holds the gate yet…** empty-state sentence | `QA27-M1-6a-report-empty.png` | ☑ |
-| S23 | §4 step 7 | pivot | david activates with `DEMO-PKGA-2A7K` · then the queue query shows **maria**, `source=activation` | `QA27-M1-7-activation.png` | ☐ |
+| S23 | §4 step 7 | pivot | david activates with `DEMO-PKGA-2A7K` · then the queue query shows **maria**, `source=activation` | `QA27-M1-7-activation.png` | ☑ |
 | S24 | §4 step 8 | 2 · maria `/earnings?ledger=team_harvest` | **Harvest position #1** · qualified sentence names the approval · footer names the package gate · two exclusions · footnote does not say *does not depend on any purchase* | `QA27-M1-2-earnings-queued.png` | ☐ |
 | S25 | §4 step 9 | 3b · maria dashboard | **Harvest position #1** · **0 qualified teammates** · **Level 1 is 0 of 3 slots full…** | `QA27-M1-3b-dashboard-queued.png` | ☐ |
 | S26 | §4 step 10 | 4b · admin members, populated | maria **#1** · date · 0 teammates · 0 levels · ₱0.00 · `activation` · **Queued 1** · **Next position #2** | `QA27-M1-4b-queue-populated.png` | ☐ |
@@ -167,8 +167,13 @@ empty gate: the **Team Harvest bonus** card's queue line is **Seeded · Dec 4, 2
 positions · next #1 · deepest 0 teammates** over the only body it has — **Nobody holds the gate yet.
 The first member to reach 3 direct active buyers takes position #1.** — with no queue table, and **The
 ladder in this window** lists the ten levels all at 0 paid.
-**Next:** S23 (§4 step 7 — the pivot: david activates with `DEMO-PKGA-2A7K`, then the queue query must
-show **maria**, `source=activation`).
+**S23 is the pivot:** david activated with `DEMO-PKGA-2A7K` — the page answered **Welcome aboard! Your
+membership is active with Package A.**, the card reads **Active associate**, **Package A**, **Dec 5,
+2026 8:42 AM**, and activation `#5` (Code, ₱4,498.00, Approved) sits in the history. The guide's queue
+query then returned one row: **maria**, id 1, `2026-12-05 08:42:03`, `source=activation`. The empty
+states are gone; maria holds the gate.
+**Next:** S24 (§4 step 8 — maria's `/earnings?ledger=team_harvest`: **Harvest position #1**, the
+approval sentence, the package-gate footer, the two exclusions).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -194,9 +199,10 @@ show **maria**, `source=activation`).
 | S20 | admin members · **Team Harvest queue** card says **A member enters the queue as an active buyer with 3 direct active buyers.** · badge **Seeded · Dec 4, 2026 1:10 PM** · empty state **Nobody holds the gate yet. The first member to reach 3 direct active buyers takes position #1.** · no table or counters · directory **1–5 of 5**, david still pending · queue 0 rows, audit log unchanged | `QA27-M1-4a-queue-empty.png` |
 | S21 | admin david `/admin/members/7` · **Team Harvest** panel · badge **Not qualified** · **No queue position, no matrix.** · **Not qualified: 0 of 3 direct active buyers.** · the *third direct member's package is approved* sentence · **Direct members** tile **0 · 0 paid** · **Queue position —** · no matrix or award table · membership still **Pending activation**, package **None**, 0 directs · queue 0 rows, audit log unchanged | `QA27-M1-5a-member-notqualified.png` |
 | S22 | admin reports `/admin/reports` · **Team Harvest bonus** card · queue line **Seeded · Dec 4, 2026 1:10 PM · 0 positions · next #1 · deepest 0 teammates** · empty state **Nobody holds the gate yet. The first member to reach 3 direct active buyers takes position #1.** · no queue table · ten ladder rows, 0 paid awards each · General Harvest card unchanged · queue 0 rows, audit log unchanged | `QA27-M1-6a-report-empty.png` |
+| S23 | david signed in and activated with `DEMO-PKGA-2A7K` · **Welcome aboard! Your membership is active with Package A.** · **Active associate**, Package A, **Dec 5, 2026 8:42 AM** · activation `#5` Code ₱4,498.00 Approved · queue query one row: `maria 1 2026-12-05 08:42:03 activation` · audit `code.redeem` + `member.activate` | `QA27-M1-7-activation.png` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 stands at 6 of 13.
+slices, and Part 4 stands at 7 of 13.
 
 ## Notes from the run so far
 
@@ -373,3 +379,22 @@ slices, and Part 4 stands at 6 of 13.
   the audit log still ends at S17's two rows (`settings.update` and `team_harvest.ladder.update`, both
   `2026-12-04 13:27:32`), `harvest_queue` stays 0 rows, both switches, the gate, the depth and the
   baseline are unchanged, and david is still pending with no package.
+- **S23 the pivot: david activated, maria queued.** Laragon answered `/ecowealth/system/login` with 200
+  and the qa27 read-back was the state S17–S22 left: `team_harvest_enabled 1`, `general_harvest_enabled
+  0`, gate 3, depth 10, baseline `2026-12-04 13:10:20`, `harvest_queue` 0 rows, david pending with
+  `NULL`. The local Chromium still carried `superadmin`'s session, so david was read in a fresh
+  incognito tab (its own cookie jar) signed in as `david` / `Demo@1234`; `/ecowealth/system/membership`
+  showed **Pending**, package **None** and the **Registration code** form. Entering `DEMO-PKGA-2A7K`
+  and pressing **Activate with code** answered **Welcome aboard! Your membership is active with Package
+  A.**; the badge changed to **Active associate**, the card to **PACKAGE Package A** / **ACTIVATED Dec
+  5, 2026 8:42 AM**, and **Activation history** gained request `#5` — Package A, **Code**, ₱4,498.00,
+  **Approved**, Dec 5, 2026 8:42 AM. One write went through the app, with no hand edits: activation row
+  5 for david (user 7) is `code` / `approved` / `4498.00`, reg_code_id 1, commission and binary marked
+  processed; the audit log gained `code.redeem` (reg_code 1) and `member.activate` (user 7), both
+  `2026-12-05 08:42:03`. The guide's queue query then returned exactly one row:
+  `maria 1 2026-12-05 08:42:03 activation` — maria (user 4) holds position #1 with
+  `source=activation`, so david's activation was her third paid direct, as §4 step 7 expects.
+  `QA27-M1-7-activation.png` is a 1440×1000 full-page capture of that authenticated page from the local
+  Chromium at a 1440-wide viewport; the small **Freebuff** pill in its top-left corner is the host
+  app's badge, not part of the app. Both switches, the gate, the depth and the baseline are unchanged;
+  General Harvest is still off.
