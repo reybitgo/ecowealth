@@ -122,7 +122,7 @@ Read-only, browser closed.
 
 | # | Guide | What you do | Expected | Evidence | Status |
 |---|---|---|---|---|---|
-| S35 | §6 | Close the private window · confirm no `qa27` in `app/config.local.php` · remove the `.qa-backup` · open the normal app once | no match for qa27 · backup gone · development copy loads · qa27 left in place for the lead | (note in `15-results.md`) | ☐ |
+| S35 | §6 | Close the private window · confirm no `qa27` in `app/config.local.php` · remove the `.qa-backup` · open the normal app once | no match for qa27 · backup gone · development copy loads · qa27 left in place for the lead | (note in `15-results.md`) | ☑ no `qa27` · backup gone · dev copy loads · qa27 kept |
 
 ## Part 7 — the record (2 slices)
 
@@ -294,8 +294,23 @@ the engine's 12 lines are docblocks, Royalty's 3 are another stream and the 6 Ge
 4's two are the General copy pass. `grep -rni "purchases play no part"` and the same read for **does
 not depend on any purchase** now return nothing, and S02's green 4 / 0 is the after. Read only: no
 branch checked out, HEAD `207a97f`, tree clean before and after.
-**Next:** S35 (§6 — close the private window, restore `app/config.local.php` from the `.qa-backup` so
-no `qa27` line remains, remove the backup, and open the normal app once; qa27 is left in place for the
+**S35 puts the application back:** `app/config.local.php` was restored from the `.qa-backup` — the
+diff taken first was exactly S16's three lines (`25a26,28`: the blank line, the `QA 27 scratch schema
+(temporary, S16)` comment and the `DB_NAME` define) and after the copy `diff` printed nothing, so the
+file is byte for byte the backup. `grep -n qa27 app/config.local.php` printed nothing and
+`php -r "require 'app/config.php'; echo DB_NAME;"` answers `ecowealth_sneat` with `APP_PHASE` still
+`27`, so the override is gone. The backup was removed and `ls` no longer finds it. The normal app was
+then opened once on `/ecowealth/system/login`: **200**, title **Sign in | EcoWealth**, the signed-out
+card with nothing typed or submitted, so the app is back on the development copy (42 tables) and no
+qa27 row was read or written. The one step this slice could not do is close the private window: it
+belonged to an earlier session and `preview_status` reports no tabs here, so it was not closed and no
+QA tab was reopened — a note for the lead, not a finding, and the app-facing half of §6 is done.
+`ecowealth_sneat_qa27` is left in place for review and untouched: 42 tables, 7 users (2 staff + the
+five demo members), `team_harvest_enabled 1` / `general_harvest_enabled 0`, baseline
+`2026-12-04 13:10:20`, `harvest_queue` 1 row, `team_harvest_awards` 0 rows, `audit_log` 6 rows.
+Evidence is `15-results.md`.
+**Next:** S36 (§7 — copy the 24-row table into `15-results.md` and fill it Pass / Fail / Blocked per
+check, with a cause and the evidence file for every non-pass; S37 stays optional and waits for the
 lead).
 
 | Slice | Result | Evidence |
@@ -334,9 +349,12 @@ lead).
 | S32 | `docs/qa/sign-off-sheet.md:1889` · **Phase 27 ☑ Yes** · **D-27-1 = A** / **D-27-2 = A** (signed 2026-12-03) · five tags, `p27e-release` among them · seven green totals **4/4 · 19/19 · 23/23 · 10/10 · 32/32 · 2/2 · 4/4** · **Countersigned 2026-12-04 (lead)** · §27 page **23 / 0 / 0**, six **☑ Pass** groups, **☑ Approved** at 27E · 22 fact checks, 0 missing · sha256 unchanged | `12-release-read.md` |
 | S33 | `Select-String` **active buyers** → 9 hits, at least one in each file: `README.md` 3 (1455, 1481, 1570), `docs/deploy.md` 1 (1519), `docs/admin-guide.md` 5 (734, 770, 877, 892, 1126) · all three gate rows say **members who have paid for a package**, `3` and `1–10` unchanged · **direct member accounts needed** → 0 hits, no output · `docs/runbook.md:210` **What a member reads at the gate (Phase 27)**, :229 an old-rule queue is **26E's** cutover · tree `f146500`, clean before and after | `13-docs-cold-read.txt` |
 | S34 | QA27-19 transcript: tree `1952fa8` (branch `p27b-guard-red`, ancestor of `p27e-release`) · `Cases: 4 Passed: 1 Failed: 3`, `Exit: 1` · three failures name the old FAQ sentence, the old footnote and the missing paid-package sentence · the one pass is the label/range/value scope · QA27-20 first line **9 hits for "Direct members" (5 Team, 2 General — out of scope, 2 Royalty)** · four lists · the two `_general_*` lines out of scope and unchanged · 15 Team surfaces: 14 fixed, 1 explained (label scope) · the new-guard greps return nothing · no branch checked out, `207a97f` | `14-guard-and-sweep.md` |
+| S35 | `app/config.local.php` restored from the backup (byte for byte) · `grep qa27` no output · `DB_NAME` **ecowealth_sneat**, `APP_PHASE` 27 · backup removed · `/ecowealth/system/login` **200**, title **Sign in \| EcoWealth**, nothing submitted · private window not attached to this session, so not closed (lead's note) · qa27 kept and untouched: 42 tables, 7 users, `team_harvest_enabled 1` / general 0, baseline `2026-12-04 13:10:20`, queue 1 row, awards 0, audit 6 | `15-results.md` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, Part 4 is complete at 13 of 13, and Part 5 is complete at 5 of 5 (S30, S31, S32, S33, S34).
+slices, Part 4 is complete at 13 of 13, Part 5 is complete at 5 of 5 (S30, S31, S32, S33, S34) and
+Part 6 is complete at 1 of 1 (S35). Part 7 is next: S36 copies and fills the results table, S37 stays
+optional.
 
 ## Notes from the run so far
 
@@ -748,3 +766,18 @@ slices, Part 4 is complete at 13 of 13, and Part 5 is complete at 5 of 5 (S30, S
   Phase 26's in §21's table, a quirk of the append; its content is unaffected and QA27-23 asks only
   that the row be there with these facts. No code, database or document
   other than this evidence trail was written; the read left the tree as it found it.
+- **S35 put the application back.** `cp app/config.local.php.qa-backup app/config.local.php` restored
+  the development copy; the diff taken first was exactly S16's addition (`25a26,28` — the blank line,
+  the `QA 27 scratch schema (temporary, S16)` comment and
+  `defined('DB_NAME') || define('DB_NAME', 'ecowealth_sneat_qa27');`), and after the copy `diff`
+  printed nothing, so the file is byte for byte the backup (`2bb8da3a…`). `grep -n qa27
+  app/config.local.php` printed nothing, `DB_NAME` resolves to `ecowealth_sneat` and `APP_PHASE` is
+  `27`; the backup was removed and `ls` no longer finds it. The normal app opened once on
+  `/ecowealth/system/login` — HTTP **200**, title **Sign in | EcoWealth**, the signed-out card, nothing
+  typed or submitted — so the app is on the development copy (42 tables) and not qa27. The private
+  window is the one step the slice could not do: it belonged to an earlier session and
+  `preview_status` reports no tabs, so it was not closed and no QA tab was reopened; that is a note for
+  the lead, not a finding. qa27 is left in place and untouched for review — 42 tables, 7 users (2 staff
+  + 5 demo), `team_harvest_enabled 1` / `general_harvest_enabled 0`, baseline `2026-12-04 13:10:20`,
+  `harvest_queue` 1 row, `team_harvest_awards` 0 rows, `audit_log` 6 rows. Nothing but the evidence and
+  this plan was written; the note is `15-results.md`.
