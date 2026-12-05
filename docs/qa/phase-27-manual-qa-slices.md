@@ -100,7 +100,7 @@ until it has been looked at and the shot is saved.
 | S22 | §4 step 6 | 6a · admin reports | **Nobody holds the gate yet…** empty-state sentence | `QA27-M1-6a-report-empty.png` | ☑ |
 | S23 | §4 step 7 | pivot | david activates with `DEMO-PKGA-2A7K` · then the queue query shows **maria**, `source=activation` | `QA27-M1-7-activation.png` | ☑ |
 | S24 | §4 step 8 | 2 · maria `/earnings?ledger=team_harvest` | **Harvest position #1** · qualified sentence names the approval · footer names the package gate · two exclusions · footnote does not say *does not depend on any purchase* | `QA27-M1-2-earnings-queued.png` | ☑ #1 · package gate · 2 exclusions |
-| S25 | §4 step 9 | 3b · maria dashboard | **Harvest position #1** · **0 qualified teammates** · **Level 1 is 0 of 3 slots full…** | `QA27-M1-3b-dashboard-queued.png` | ☐ |
+| S25 | §4 step 9 | 3b · maria dashboard | **Harvest position #1** · **0 qualified teammates** · **Level 1 is 0 of 3 slots full…** | `QA27-M1-3b-dashboard-queued.png` | ☑ #1 · 0 of 0 · Level 1 0 of 3 |
 | S26 | §4 step 10 | 4b · admin members, populated | maria **#1** · date · 0 teammates · 0 levels · ₱0.00 · `activation` · **Queued 1** · **Next position #2** | `QA27-M1-4b-queue-populated.png` | ☐ |
 | S27 | §4 step 11 | 5b · admin maria | **Position #1** · qualified-at names the approval · four tiles · **3 directs · levels that pay: 10** | `QA27-M1-5b-member-queued.png` | ☐ |
 | S28 | §4 step 12 | 6b/6c · report + ledger | report lists maria #1 · ledger heading **Team Harvest ledger** · **Seeded** and **Paying** · no **The queue is not seeded.** · six counters · ten ladder rows | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` | ☐ |
@@ -178,9 +178,17 @@ card's footer **The package is the entry gate. Once you qualify, no purchase —
 teammates' — fills a slot.**, and the two exclusions once — **Only members who qualify after you
 count. Direct members who are not qualified do not count.** The tab never says *does not depend on any
 purchase*; that footnote is General Harvest's card, not this one.
-**Next:** S25 (§4 step 9 — maria's dashboard: **Harvest position #1**, **0 qualified teammates** and
-the **Level 1 is 0 of 3 slots full…** sentence, with the tiles using the same words as the earnings
-card).
+**S25 reads maria's dashboard at the same gate:** the **Team Harvest** tile is visible with the badge
+**Harvest position #1** and the **View your matrix** link; its sentence is **0 qualified teammates
+count toward your matrix. Level 1 is 0 of 3 slots full and pays ₱1,000.00 when the block completes at 3
+teammates.**; the read-outs are Earned ₱0.00, Levels paid 0, Teammates 0 and Next level Level 1; the
+bar reads **0.0%** and the footer keeps the private 3×10 matrix note. Those are the same badge,
+position, zero teammate count and Level 1 **0 of 3 slots / ₱1,000.00** figures S24's earnings card
+states. The General Harvest tile beside it still reads **Position #1** / **Not paying yet**, because
+that stream is off.
+**Next:** S26 (§4 step 10 — the admin queue card as `superadmin`: maria at **#1** with her qualified
+date, 0 teammates, 0 levels paid, ₱0.00 and source `activation`, over **Queued 1** and **Next position
+#2**).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -208,9 +216,10 @@ card).
 | S22 | admin reports `/admin/reports` · **Team Harvest bonus** card · queue line **Seeded · Dec 4, 2026 1:10 PM · 0 positions · next #1 · deepest 0 teammates** · empty state **Nobody holds the gate yet. The first member to reach 3 direct active buyers takes position #1.** · no queue table · ten ladder rows, 0 paid awards each · General Harvest card unchanged · queue 0 rows, audit log unchanged | `QA27-M1-6a-report-empty.png` |
 | S23 | david signed in and activated with `DEMO-PKGA-2A7K` · **Welcome aboard! Your membership is active with Package A.** · **Active associate**, Package A, **Dec 5, 2026 8:42 AM** · activation `#5` Code ₱4,498.00 Approved · queue query one row: `maria 1 2026-12-05 08:42:03 activation` · audit `code.redeem` + `member.activate` | `QA27-M1-7-activation.png` |
 | S24 | maria signed in · `/earnings?ledger=team_harvest` · badge **Harvest position #1** · **You qualified for position #1 when your third direct member's package was approved.** · **Harvest position** tile **#1** / **Qualified Dec 5, 2026** · matrix card footer **The package is the entry gate. Once you qualify, no purchase — yours or your teammates' — fills a slot.** · exclusions **Only members who qualify after you count. Direct members who are not qualified do not count.** once · no *does not depend on any purchase* · queue 1 row, awards 0, audit log unchanged | `QA27-M1-2-earnings-queued.png` |
+| S25 | maria's dashboard · badge **Harvest position #1** · **View your matrix** · **0 qualified teammates count toward your matrix.** · **Level 1 is 0 of 3 slots full and pays ₱1,000.00 when the block completes at 3 teammates.** · Earned ₱0.00 / Levels paid 0 / Teammates 0 / Next level Level 1 · Level 1 progress **0.0%** · General Harvest tile still **Position #1** / **Not paying yet** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-3b-dashboard-queued.png` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 stands at 8 of 13.
+slices, and Part 4 stands at 9 of 13.
 
 ## Notes from the run so far
 
@@ -431,3 +440,25 @@ slices, and Part 4 stands at 8 of 13.
   authenticated page. Reading wrote nothing: the audit log still ends at S23's two rows (`code.redeem`
   and `member.activate`, both `2026-12-05 08:42:03`), `harvest_queue` stays at one row,
   `team_harvest_awards` stays at 0 rows, and both switches, the gate and the baseline are unchanged.
+- **S25 maria's dashboard, queued.** Laragon answered `/ecowealth/system/login` with 200 and the qa27
+  read-back was the state S24 left: `team_harvest_enabled 1`, `general_harvest_enabled 0`, gate 3,
+  depth 10, baseline `2026-12-04 13:10:20`, one `harvest_queue` row (maria, #1, qualified
+  `2026-12-05 08:42:03`, `directs_at_qualification 3`, `source=activation`) and `team_harvest_awards`
+  at 0 rows. A fresh headless-Chrome session (its own cookie jar) signed in as `maria` / `Demo@1234`
+  and opened `/dashboard` at a 1440-wide viewport. The **Team Harvest** tile reads exactly as §4 step 9
+  expects: the badge **Harvest position #1** beside the title with the **View your matrix** link; the
+  sentence **0 qualified teammates count toward your matrix. Level 1 is 0 of 3 slots full and pays
+  ₱1,000.00 when the block completes at 3 teammates.**; the four read-outs Earned ₱0.00, Levels paid 0,
+  Teammates 0 and Next level Level 1; the progress bar labelled **Level 1 progress** at **0.0%**; and
+  the footer **A private 3×10 matrix, paid level by level the moment a block is full. The Team Harvest
+  bonus depends only on who qualified, and when.** The badge, the position, the zero teammate count and
+  the Level 1 **0 of 3 slots / ₱1,000.00** figures are the same ones S24's earnings card states, so the
+  dashboard and the earnings card name the same event in the same words. The General Harvest tile
+  beside it still reads **Position #1** with **Not paying yet** and its switch-off warning, because
+  that stream is off, and its body says the progress is recorded. `QA27-M1-3b-dashboard-queued.png` is
+  a 1440×2023 full-page headless-Chrome render of that authenticated page (the Desktop preview panel
+  captures at 263 px wide, so a panel shot would not keep the sentence and the read-outs legible, for
+  the same reason as S17's–S24's captures). Reading wrote nothing: the audit log still ends at S23's
+  two rows (`code.redeem` and `member.activate`, both `2026-12-05 08:42:03`), `harvest_queue` stays at
+  one row, `team_harvest_awards` stays at 0 rows, and both switches, the gate, the depth and the
+  baseline are unchanged.
