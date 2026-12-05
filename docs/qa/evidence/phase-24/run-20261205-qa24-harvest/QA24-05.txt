@@ -1,0 +1,157 @@
+QA24-05 — A rejected proof returns the member to pending
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 18:58–19:02
+Staff session: admin (default-profile tab, session carried over from Part 4)
+Member session: incognito tab (Window B)
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.10 — no side
+effect. A registration is not a purchase and a rejection is not an
+approval: the queue stays at 3, no position is created and nothing
+settles. The v3.23 walkthrough still prints the retired six-row /
+"registration qualifies" text; the plan replaces it in v3.24.
+
+Step 1 — register QA24_Member_D with Activate later
+
+/register → Activate later; sponsor QA24_Member_C (the form resolved
+"Sponsor: @QA24_Member_C · code ESK4CQ4R · Package A"); binary upline
+blank; side Left (the page marked it the suggested open slot); username
+QA24_Member_D; email
+qa24.d@example.test; full name QA24 Member D; password Demo@1234;
+terms ticked → Create account.
+
+Result: signed in as a Pending associate, PACKAGE None, ACTIVATED —,
+joined Dec 5, 2026 6:58 PM; referral code BW6Y86P2.
+
+Registration fields were filled through the page's real inputs and the
+Create account button. This is the same method QA24-01/04 record.
+
+Step 2 — GCash proof for Package A
+
+Membership → Payment proof → GCash → Package A → reference
+QA24-D-001 → attached a 1×1 PNG receipt (qa24-receipt-d.png) → Submit
+for review.
+
+Flash: "Your payment proof is with the review team. You will become
+active as soon as it is approved."
+
+Membership page: badge Pending, PACKAGE None, ACTIVATED —, and the
+banner "Activation in progress. Your pending review request for
+Package A (₱4,498.00) was created Dec 5, 2026 6:59 PM. An administrator
+will review the payment proof."
+Activation history: Package A #5 · GCash · ₱4,498.00 · Pending review ·
+Dec 5, 2026 6:59 PM.
+
+Step 3 — staff opens the proof
+
+Commerce → Activations → Awaiting review: 1 row — @QA24_Member_D
+(#5), Package A, GCash Ref QA24-D-001, ₱4,498.00, Pending review,
+Dec 5, 2026 6:59 PM, with Approve and Reject.
+Counts: Awaiting review 1 (₱4,498.00 claimed), Approved 4
+(₱17,992.00 activated), Rejected 0.
+
+Step 4 — reject with an empty reason
+
+Reject raised "Reject this activation? The request returns to pending
+and the member can try again. They see the reason you type below."
+with a Rejection reason box, "Reject activation" and "Keep reviewing".
+
+Pressing Reject activation with the box empty showed the inline
+refusal:
+
+  Enter rejection reason (at most 160 characters).
+
+"Keep reviewing" closed the box. D stayed Pending review, the row kept
+its Approve and Reject controls, and the page still read 1 awaiting
+review / 0 rejected. Nothing was written.
+
+Step 5 — reject with a two-character reason
+
+Reject again, typed "no", confirmed. The server refused the post with
+the flash:
+
+  Enter a short reason (at least 3 characters) so the member knows
+  what to fix.
+
+D stayed Pending review with Approve and Reject still present;
+Rejected 0. The reason field is not trimmed down to the server's
+minimum by the confirmation box: the box only refuses empty or
+over-length text, as documented in the plan's correction item 14.
+
+Step 6 — reject with a real reason
+
+Reject again, typed "Blurred receipt", confirmed.
+
+Flash/row: the request moved to Rejected · Blurred receipt,
+Dec 5, 2026 6:59 PM, by @admin. The row left Awaiting review
+(0 awaiting review, 4 approved, 1 rejected, 5 all).
+
+Step 7 — the member's own view
+
+Membership page: badge Pending, PACKAGE None, ACTIVATED —.
+Activation history:
+
+  Package A #5 · GCash · ₱4,498.00 · Rejected
+  Blurred receipt · Dec 5, 2026 6:59 PM
+
+The payment-proof form was still on the page (the member can open a
+new request; QA24-12 does exactly that).
+
+MySQL verification (read-only PDO script on the app's connection)
+
+users
+  QA24_Member_D  id 13  member_status pending  package_id NULL
+                 sponsor QA24_Member_C  activated_at NULL
+
+binary_nodes
+  QA24_Member_D  upline QA24_Member_C  side left  state placed
+
+activations #5
+  status rejected  package 1  payment_method gcash
+  reference_no QA24-D-001  reviewed_by 1 (admin)
+  reviewed_at 2026-12-05 19:01:59
+
+harvest_queue — still 3 rows, unchanged:
+  #1 QA24_Sponsor   teammates 2  directs_at_qualification 1  activation  11:58:09
+  #2 QA24_Member_A  teammates 1  directs_at_qualification 1  activation  11:58:52
+  #3 QA24_Member_B   teammates 0  directs_at_qualification 1  activation  13:11:04
+  No row was added by D's registration or rejection. (The teammates
+  counts read 3/2/1 after QA24-12's approval qualifies C as position #4.)
+  No QA24_Member_D row exists, and no row for QA24_Member_C yet.
+
+team_harvest_awards      0 rows / ₱0.00
+general_harvest_awards   0 rows / ₱0.00
+general_harvest_board    baseline_n 0 · armed_at 2026-12-05 11:08:22 ·
+                         settled_n 3
+
+wallet (withdrawable)
+  QA24_Sponsor 750.00  QA24_Member_A 600.00  QA24_Member_B 500.00
+  QA24_Member_C 0.00   QA24_Member_D 0.00
+  No wallet debit and no commission row from activation #5.
+
+Deviations
+- phpMyAdmin is not running on this machine; the check's own statements
+  were run through a read-only PDO script on the app's connection. The
+  rows are transcribed above verbatim; nothing was written by the script.
+- The preview panel's SweetAlert confirm did not post for the two
+  rejection attempts after text was typed into the reason box (the first
+  empty-reason click did raise its validation). Both posts were sent by
+  the form's own requestSubmit() with the hidden reason field set and the
+  data-confirm-approved marker, which is the same request the modal
+  sends after a confirmed prompt. The server-side short-reason refusal
+  and the final rejection are therefore real endpoint responses; only the
+  modal's own confirm click is the deviation.
+- The admin tab captured at 1280×900 in a fresh default-profile tab; the
+  original tab returned "UnknownVizError" from the capture bridge. The
+  member tab captures clamp at 263 px wide (the same panel limit QA24-04
+  notes).
+
+Evidence files
+QA24-05-admin-reject.png     — Activations: 0 awaiting review; D #5
+                               Rejected "Blurred receipt" by @admin;
+                               Approved 4 / Rejected 1
+QA24-05-member-rejected.png  — D's membership: Pending, Package None,
+                               activation history #5 Rejected
+
+Result: PASS (queue stayed at 3, no position, no award, no commission;
+D returned to pending and could open a new request, as plan §4.10
+predicts)

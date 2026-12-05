@@ -1,0 +1,147 @@
+QA24-12 — Activation 4 pays all four configured levels
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-05 19:03–19:06
+Staff session: admin (default-profile tab, session carried over from Part 4)
+Member session: incognito tab (QA24_Member_D)
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.11 — D's approval is
+also the Harvest trigger. C takes position #4, Sponsor's Team Harvest
+level 1 fills (₱1,000) and General Harvest node 0 fills (₱2,000), and the
+app settles both in the same instant. The v3.23 walkthrough still says
+the Harvest position was created by D's registration; the plan replaces
+that in v3.24.
+
+Step 1 — a new proof from D
+
+Membership → Payment proof → GCash → Package A → reference QA24-D-002 →
+attached a new 1×1 PNG receipt (qa24-receipt-d2.png) → Submit for review.
+
+Activation history: Package A #6 · GCash · ₱4,498.00 · Pending review ·
+Dec 5, 2026 7:03 PM. The rejected #5 row stayed above it in the history.
+
+Step 2 — approve D
+
+Commerce → Activations → D's #6 row, Approve. Confirmation:
+
+  Approve this activation?
+  The member becomes active with Package A and the commission hook runs once.
+  [Approve activation] [Keep reviewing]
+
+Confirmed. Flash:
+
+  Activation #6 approved — @QA24_Member_D is now active with Package A
+  (₱4,498.00).
+
+Row: Approved · Package binary: 1000 pts · ₱0.00 · Dec 5, 2026 ·
+by @admin. Counts: 0 awaiting review, 5 approved, 1 rejected, 5 all.
+No Approve or Reject control remains on D's row.
+
+Step 3 — Finance → Commissions, source QA24_Member_D
+
+URL: /admin/commissions?q=QA24_Member_D
+Exactly 4 rows, in level-descending table order:
+
+  RECIPIENT      SOURCE         TYPE                    AMOUNT    STATUS
+  @QA24_Sponsor  @QA24_Member_D Indirect referral L4   +₱40.00   Credited
+  @QA24_Member_A @QA24_Member_D Indirect referral L3   +₱50.00   Credited
+  @QA24_Member_B @QA24_Member_D Indirect referral L2   +₱100.00  Credited
+  @QA24_Member_C @QA24_Member_D Direct referral L1     +₱500.00  Credited
+
+Every row carries activation #6 · GCash · Dec 5, 2026 7:03 PM and a
+ledger link. There is no level-5 row: admin would be the fifth upline and
+is beyond the configured depth of 4, so nothing is evaluated there.
+Page tiles: Total credited ₱2,440.00 (this adds D's ₱690 to the earlier
+₱1,750); Awards 10; Skipped 4 (the four earlier admin rows only).
+
+Step 4 — Status = Skipped, source QA24_Member_D
+
+URL: /admin/commissions?q=QA24_Member_D&status=skipped
+0 rows — "No commissions match these filters". No skipped row exists for
+D's approval.
+
+Admin's wallet did not move: withdrawable ₱0.00, no new ledger line. The
+company root was never reached.
+
+Harvest side effect — both streams paid in the same instant
+
+harvest_queue — 4 rows:
+  #1 QA24_Sponsor   teammates 3  directs_at_qualification 1  activation  2026-12-05 11:58:09
+  #2 QA24_Member_A  teammates 2  directs_at_qualification 1  activation  2026-12-05 11:58:52
+  #3 QA24_Member_B  teammates 1  directs_at_qualification 1  activation  2026-12-05 13:11:04
+  #4 QA24_Member_C  teammates 0  directs_at_qualification 1  activation  2026-12-05 19:03:35
+
+C is position #4, created by D's approval (activation #6, 19:03:35).
+teammates counts qualified members below, so C is 0: D has no directs.
+
+team_harvest_awards — 1 row:
+  #1  QA24_Sponsor  level 1  threshold_n 3  n_at_award 3
+      ₱1,000.00  credited  ledger 12  2026-12-05 19:03:35
+
+general_harvest_awards — 1 row:
+  #1  seq 0  QA24_Sponsor  level 1  ₱2,000.00  credited  ledger 13
+      2026-12-05 19:03:35
+
+general_harvest_board:
+  baseline_n 0 · armed_at 2026-12-05 11:08:22 · settled_n 4
+Node 0 filled at N = 4 (positions 2, 3, 4). Node 1 needs N = 7 and is
+not complete.
+
+wallet_ledger — Sponsor, three separate credit lines, same instant:
+  #11  commission       +₱40.00    balance 790.00   withdrawable 790.00
+       "Indirect referral — Package A (level 4) — from @QA24_Member_D"
+  #12  team_harvest     +₱1,000.00 balance 1,790.00 withdrawable 1,790.00
+       "Team Harvest level 1 bonus"
+  #13  general_harvest  +₱2,000.00 balance 3,790.00 withdrawable 3,790.00
+       "General Harvest level 1 bonus"
+
+Sponsor's withdrawable balance rose by ₱3,040.00: ₱750 → ₱3,790.
+A 650.00 · B 600.00 · C 500.00 · D 0.00.
+
+Member pages as QA24_Sponsor
+
+/earnings?ledger=team_harvest
+  Earned ₱1,000.00 · 1 level paid into your e-wallet
+  Harvest position #1 · Qualified Dec 5, 2026 · Teammates 3
+  "You qualified for position #1 when your first direct member's package
+  was approved."
+  Level 1: 3 of 3 slots · ₱1,000.00 · Paid
+  Level 2: 0 of 9 · 12 teammates needed · In progress
+  Every level that pays at this depth is complete.
+
+/earnings?ledger=general_harvest
+  Earned ₱2,000.00 · 1 level paid into your e-wallet · Levels paid 1 of 10
+  Your next block: Position #1 · Level 2 · block #5–#13 · 0 of 9 filled
+  Queue at 4 · Level 1 (#2–#4) 3 of 3 ₱2,000.00 Paid
+  Level 2 (#5–#13) 0 of 9 ₱4,000.00 In progress — needs the queue to reach 13
+
+Sponsor's wallet page (My e-wallet)
+  Withdrawable ₱3,790.00, three most recent rows in this order:
+  General Harvest bonus +₱2,000.00 · Team Harvest bonus +₱1,000.00 ·
+  Commission (D level 4) +₱40.00 — all Dec 5, 2026 7:03 PM.
+
+Deviations
+- phpMyAdmin is not running on this machine; the statements above were
+  run through a read-only PDO script on the app's connection. Nothing was
+  written by the script.
+- The preview panel's SweetAlert confirm posted the approval on the first
+  real click. The two rejection prompts in QA24-05 needed the form's own
+  submit (see that transcript); this approval did not.
+- The admin ledger captures were taken in a fresh default-profile tab at
+  1280×900 (the original tab's capture bridge returned UnknownVizError).
+  The member captures clamp at 263 px wide, the panel limit QA24-04 and
+  QA24-11 note; the strings above are the primary record.
+
+Evidence files
+QA24-12-admin-ledger-skipped.png    — Commissions, source QA24_Member_D,
+                                      Status = Skipped: 0 rows
+QA24-12-levels.png                  — Commissions, source QA24_Member_D:
+                                      four credited rows L1–L4
+QA24-12-sponsor-team-harvest.png    — Team Harvest card: Earned ₱1,000.00,
+                                      1 level paid, position #1
+QA24-12-sponsor-general-harvest.png — General Harvest card: Earned
+                                      ₱2,000.00, 1 level paid
+QA24-12-sponsor-wallet.png          — E-wallet: withdrawable ₱3,790.00
+
+Result: PASS (four credited levels, no skipped row, no level 5; queue #4
+C; Team Harvest ₱1,000 + General Harvest ₱2,000 settled in the same
+instant, exactly as plan §3.2 and §4.11 predict)
