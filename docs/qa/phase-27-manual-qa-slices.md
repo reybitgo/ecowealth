@@ -96,7 +96,7 @@ until it has been looked at and the shot is saved.
 | S18 | §4 step 2 | 1 · david `/earnings?ledger=team_harvest` | **Not qualified yet** · **0 of 3 direct active buyers** · **0 / 3 paid** · both FAQ answers name the paid package · no matrix, position, amount or date | `QA27-M1-1-earnings-notqueued.png` | ☑ 0 of 3 · no matrix |
 | S19 | §4 step 3 | 3a · david dashboard | tile visible (stream is on) · same badge and sentence as S18 | `QA27-M1-3a-dashboard-notqueued.png` | ☑ tile · **Not qualified yet** · 0 of 3 |
 | S20 | §4 step 4 | 4a · admin members, empty queue | **A member enters the queue as an active buyer with 3 direct active buyers.** · **Nobody holds the gate yet…** · badge **Seeded** | `QA27-M1-4a-queue-empty.png` | ☑ |
-| S21 | §4 step 5 | 5a · admin david | **Not qualified** · **No queue position, no matrix.** · **0 of 3 direct active buyers** · **Direct members** tile **0 · 0 paid** · no matrix or award table | `QA27-M1-5a-member-notqualified.png` | ☐ |
+| S21 | §4 step 5 | 5a · admin david | **Not qualified** · **No queue position, no matrix.** · **0 of 3 direct active buyers** · **Direct members** tile **0 · 0 paid** · no matrix or award table | `QA27-M1-5a-member-notqualified.png` | ☑ |
 | S22 | §4 step 6 | 6a · admin reports | **Nobody holds the gate yet…** empty-state sentence | `QA27-M1-6a-report-empty.png` | ☐ |
 | S23 | §4 step 7 | pivot | david activates with `DEMO-PKGA-2A7K` · then the queue query shows **maria**, `source=activation` | `QA27-M1-7-activation.png` | ☐ |
 | S24 | §4 step 8 | 2 · maria `/earnings?ledger=team_harvest` | **Harvest position #1** · qualified sentence names the approval · footer names the package gate · two exclusions · footnote does not say *does not depend on any purchase* | `QA27-M1-2-earnings-queued.png` | ☐ |
@@ -150,7 +150,7 @@ to qualify** at 3 (range 1–10), the depth **Levels that pay** at 10, the **See
 strip and ten ladder rows — then made the one allowed write on this schema, the Team Harvest switch,
 and the strip now reads **Seeded, switch on — nothing is waiting.** with 0 positions. Team Harvest is on;
 General Harvest is still off.
-**Four screens are read:** S18 shows david still at the gate — **Not qualified yet**, **0 of 3 direct
+**Five screens are read:** S18 shows david still at the gate — **Not qualified yet**, **0 of 3 direct
 active buyers**, **0 / 3 paid**, both FAQ answers naming the paid package, and no matrix, position,
 amount or date anywhere on the card. S19 shows david's dashboard now carries the Team Harvest tile,
 because the stream is on: the same badge **Not qualified yet** and the same package-approval sentence as
@@ -158,10 +158,13 @@ S18, with a zeroed read-out under it. S20 reads the admin **Members** directory 
 **Team Harvest queue** card still names the gate in words — **A member enters the queue as an active
 buyer with 3 direct active buyers.** — and carries the **Seeded · Dec 4, 2026 1:10 PM** badge over the
 empty state **Nobody holds the gate yet. The first member to reach 3 direct active buyers takes position
-#1.**, with the directory at 1–5 of 5 and the queue still at 0 rows.
-**Next:** S21 (§4 step 5 — admin david, not qualified: the badge **Not qualified** and **No queue
-position, no matrix.**, **Not qualified: 0 of 3 direct active buyers.**, the **Direct members** tile
-**0 · 0 paid**, and no matrix or award table).
+#1.**, with the directory at 1–5 of 5 and the queue still at 0 rows. S21 reads david's own admin member
+card: the **Team Harvest** panel carries the badge **Not qualified** over **No queue position, no
+matrix.**, the bold sentence **Not qualified: 0 of 3 direct active buyers.** and the same *third direct
+member's package is approved* sentence as S18, and its two tiles read **Direct members 0 · 0 paid** and
+**Queue position —** — no matrix table and no award table.
+**Next:** S22 (§4 step 6 — the admin report at the empty gate: **Nobody holds the gate yet. The first
+member to reach 3 direct active buyers takes position #1.**).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -185,9 +188,10 @@ position, no matrix.**, **Not qualified: 0 of 3 direct active buyers.**, the **D
 | S18 | david (pending, no package) · badge **Not qualified yet** · **You are not qualified yet: 0 of 3 direct active buyers.** · **0 / 3 paid** · the *third direct member's package is approved* sentence · FAQ **How do I qualify?** and **Does buying anything help?** both name the paid package · no matrix table, no position, no ₱ amount, no date | `QA27-M1-1-earnings-notqueued.png` |
 | S19 | david's dashboard · Team Harvest tile present with the stream on · badge **Not qualified yet** · **You are not qualified yet: 0 of 3 direct active buyers.** · the same *third direct member's package is approved* sentence as S18 · Earned ₱0.00, Levels paid 0, Teammates 0, Next level — · **How the bonus works** link · General Harvest tile still **Not queued yet** (that stream is off) | `QA27-M1-3a-dashboard-notqueued.png` |
 | S20 | admin members · **Team Harvest queue** card says **A member enters the queue as an active buyer with 3 direct active buyers.** · badge **Seeded · Dec 4, 2026 1:10 PM** · empty state **Nobody holds the gate yet. The first member to reach 3 direct active buyers takes position #1.** · no table or counters · directory **1–5 of 5**, david still pending · queue 0 rows, audit log unchanged | `QA27-M1-4a-queue-empty.png` |
+| S21 | admin david `/admin/members/7` · **Team Harvest** panel · badge **Not qualified** · **No queue position, no matrix.** · **Not qualified: 0 of 3 direct active buyers.** · the *third direct member's package is approved* sentence · **Direct members** tile **0 · 0 paid** · **Queue position —** · no matrix or award table · membership still **Pending activation**, package **None**, 0 directs · queue 0 rows, audit log unchanged | `QA27-M1-5a-member-notqualified.png` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, and Part 4 stands at 4 of 13.
+slices, and Part 4 stands at 5 of 13.
 
 ## Notes from the run so far
 
@@ -320,6 +324,25 @@ slices, and Part 4 stands at 4 of 13.
   The directory underneath lists the five demo members (**Showing 1–5 of 5**) with david still **Pending
   activation**, so the screen is qa27's tree and not the development copy. `QA27-M1-4a-queue-empty.png`
   is a 1425×1760 full-page capture of that authenticated page from the local Chromium at a 1440-wide
+  viewport (1425 is the scrollbar's 15 px); the small **Freebuff** pill in its top-left corner is the
+  host app's badge, not part of the app. Reading wrote nothing: the audit log still ends at S17's two
+  rows (`settings.update` and `team_harvest.ladder.update`, both `2026-12-04 13:27:32`), `harvest_queue`
+  stays 0 rows, both switches are unchanged and david is still pending with no package.
+- **S21 david's admin member card, not qualified.** Laragon answered `/ecowealth/system/login` with 200
+  and the qa27 read-back was the state S17–S20 left: `team_harvest_enabled 1`, `general_harvest_enabled
+  0`, gate 3, depth 10, baseline `2026-12-04 13:10:20`, `harvest_queue` 0 rows, david pending with
+  `NULL` and no direct members at all (`sponsor_id` 7 matches nobody). The local Chromium was still
+  signed in as `superadmin` / `Super@123`, so `/admin/members` answered straight away with **Showing
+  1–5 of 5** and **View @david** opened `/admin/members/7`. The **Team Harvest** panel reads exactly as
+  §4 step 5 expects: the badge **Not qualified**, **No queue position, no matrix.**, the bold sentence
+  **Not qualified: 0 of 3 direct active buyers.**, then **They enter the queue when their third direct
+  member's package is approved; from that instant their matrix fills with members who qualify after
+  them.** — the same package-approval sentence as the member screens. The two tiles read **DIRECT
+  MEMBERS 0 · 0 paid** and **QUEUE POSITION —**; the panel has no matrix table and no award table, only
+  the read-only footnote. The membership card above it still reads **Pending activation**, package
+  **None**, sponsor **@maria**, and the directory's **Team Harvest** cell for david is **—**, so the
+  screen is qa27's tree and not the development copy. `QA27-M1-5a-member-notqualified.png` is a
+  1425×4098 full-page capture of that authenticated page from the local Chromium at a 1440-wide
   viewport (1425 is the scrollbar's 15 px); the small **Freebuff** pill in its top-left corner is the
   host app's badge, not part of the app. Reading wrote nothing: the audit log still ends at S17's two
   rows (`settings.update` and `team_harvest.ladder.update`, both `2026-12-04 13:27:32`), `harvest_queue`
