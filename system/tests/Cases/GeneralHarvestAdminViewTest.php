@@ -364,6 +364,10 @@ return [
         assert_same(GeneralHarvestAward::STATUS_CREDITED, (string) ($levels[0]['status'] ?? ''), 'level 1 is paid');
         assert_same(GeneralHarvestAward::STATUS_CREDITED, (string) ($levels[1]['status'] ?? ''), 'level 2 is paid');
         assert_same(GeneralHarvestAward::STATUS_CREDITED, (string) ($levels[2]['status'] ?? ''), 'level 3 is paid');
+
+        /* A paid level is full, so its row must print 100% from the level's
+         * own `progress`; reading a missing key silently printed 0% (S27). */
+        assert_contains('>100%<', $page['html'], 'a full level renders its 100% share');
     },
 
     /* ==========================================================

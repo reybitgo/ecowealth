@@ -224,7 +224,7 @@ $statusTones = [
                             </td>
                             <td class="text-end text-nowrap">
                               <?= $filled ?> / <?= $slots ?>
-                              <div class="small text-body-secondary"><?= (float) $level['percent'] ?>%</div>
+                              <div class="small text-body-secondary"><?= (float) $level['progress'] ?>%</div>
                             </td>
                             <td class="text-end text-nowrap"><?= e(money($amount)) ?></td>
                             <td class="text-nowrap">
