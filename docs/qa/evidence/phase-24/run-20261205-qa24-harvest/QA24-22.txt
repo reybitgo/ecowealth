@@ -1,0 +1,77 @@
+QA24-22 — The admin Team Harvest ledger
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 07:24–07:27 (Asia/Manila)
+Staff session: admin
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.8 — one credited
+row for QA24_Sponsor, ₱1,000.00, level 1; tiles Credited
+₱1,000.00 / Awards 1 / Recipients 1 / Before go-live ₱0.00 / Open
+liability ₱0.00; levels 2–10 "not paid — above the run's configured
+depth of 1"; the export matching and team_harvest.export in the audit log.
+
+Step 1 — Finance → Commissions → Team Harvest
+
+Header: Team Harvest bonus · Seeded · Dec 5, 2026 11:08 AM · Paying ·
+1 row.
+Tiles:
+  Credited         ₱1,000.00   1 paid level in the wallets
+  This month       ₱1,000.00   Credited since the first of the month
+  Awards           1           Levels paid — one row per member and level
+  Recipients       1           Members with at least one paid level
+  Before go-live   ₱0.00       0 levels recorded, never paid
+  Open liability   ₱0.00       0 levels across 0 members — not yet paid
+
+Level distribution (all ten rows):
+  Level 1   3 teammates needed   block 3   ₱1,000.00   1 paid  ₱1,000.00  Pays
+  Level 2  12                  9   ₱2,000.00   0       ₱0.00      Not paid
+            "above the configured depth of 1"
+  Level 3  39                 27   ₱4,000.00   0       ₱0.00      Not paid
+  Level 4 120                 81   ₱6,000.00   0       ₱0.00      Not paid
+  Level 5 363                243   ₱12,000.00  0       ₱0.00      Not paid
+  Level 6 1,092              729   ₱50,000.00  0       ₱0.00      Not paid
+  Level 7 3,279            2,187   ₱120,000.00 0       ₱0.00      Not paid
+  Level 8 9,840            6,561   ₱200,000.00 0       ₱0.00      Not paid
+  Level 9 29,523          19,683   ₱1,200,000.00 0     ₱0.00      Not paid
+  Level 10 88,572         59,049   ₱3,500,000.00 0     ₱0.00      Not paid
+"Levels that pay: 1" on the card badge.
+
+Step 2 — filters
+
+The filter bar carries Member, Level, Status, From, To.
+Member = QA24_Sponsor, Level = 1, Status = Paid →
+  "Showing 1–1 of 1", one row:
+  Dec 5, 2026 7:03 PM · @QA24_Sponsor · #1 · Level 1 · teammates 3 ·
+  threshold 3 · +₱1,000.00 · Paid · wallet #12
+The rows and the tiles are the same as the unfiltered view.
+
+Step 3 — export and audit
+
+Export CSV → /admin/commissions/export?ledger=team_harvest → HTTP 200,
+text/csv:
+  "Award id","Credited at",Member,Position,Level,"Teammates (n)",Threshold,Amount,Status,"Wallet reference"
+  1,"2026-12-05 19:03:35",QA24_Sponsor,1,1,3,3,1000.00,Paid,12
+
+audit_log, newest first at the time of the export:
+  #55  2026-12-06 07:24  admin  team_harvest.export  team_harvest_award
+       meta {"rows": 1, "tab": "team_harvest", "filters": {"q": "",
+       "to": "", "from": "", "level": "", "status": "", "user_id": 0}}
+
+Deviations
+- phpMyAdmin is running but its SQL/Browse result view is empty in this
+  build; the audit row was read with Laragon's mysql.exe 8.4.3.
+- The staff password was not recorded in this run; the QA admin password
+  was reset once so this block could be read (setup write, documented in
+  QA24-20).
+- The admin panel captures the viewport, not the page: QA24-22-...
+  .png shows the header/tiles and QA24-22-...-ledger.png shows the
+  filtered row after the cards above it were hidden for the shot.
+
+Evidence files
+QA24-22-admin-team-harvest.png        — header, Paying, 1 row, six tiles
+                                        (Credited ₱1,000.00)
+QA24-22-admin-team-harvest-ledger.png — filters QA24_Sponsor / Level 1 /
+                                        Paid and the credited row with
+                                        wallet #12
+
+Result: PASS (one credited ₱1,000.00 row, ledger 12; the six tiles match;
+levels 2–10 carry no paid row at depth 1; CSV and audit row match)

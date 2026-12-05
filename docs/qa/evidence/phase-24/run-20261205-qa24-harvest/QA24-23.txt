@@ -1,0 +1,73 @@
+QA24-23 — Confirm the board's baseline and its first settled position
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 07:27–07:29 (Asia/Manila)
+Staff session: admin
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.8 — baseline_n 0,
+armed_at set, settled_n 4; queue n = max_id = 4 with no gaps; awards 1,
+paid 2000.00, node 0 only; node 1 not complete at N = 4 (needs 7);
+header badges Armed and Paying; level 1 shows 1 paid award (₱2,000.00)
+and Next at N = 7.
+
+Step 1 — Finance → Commissions → General Harvest
+
+Header: General Harvest bonus · Armed · Paying · 1 row.
+Tiles: Credited ₱2,000.00 (1 paid block in the wallets) · Awards 1
+(Blocks decided — one row per node and level) · Recipients 1 (Node
+holders with at least one paid block) · Before go-live ₱0.00 (0 blocks
+recorded, never paid) · Open liability ₱0.00 (0 levels not yet settled).
+
+Level distribution, first two rows:
+  Level 1  4 members needed  3 block  ₱2,000.00  1 paid  ₱2,000.00
+           before go-live 0/₱0.00  Pays  Next at N 7
+  Level 2 13                 9        ₱4,000.00  0       ₱0.00
+           0/₱0.00  Not paying — above the configured depth of 1
+           Next at N 13
+
+Step 2 — the board and the queue (read-only SELECTs)
+
+  general_harvest_board: baseline_n 0 · settled_n 4 ·
+                         armed_at 2026-12-05 11:08:22
+  harvest_queue:         4 rows, n = 4, max_id = 4, gapless
+                         #1 QA24_Sponsor, #2 QA24_Member_A,
+                         #3 QA24_Member_B, #4 QA24_Member_C
+  general_harvest_awards: 1 row, SUM(amount) = 2000.00
+                         seq 0, QA24_Sponsor, level 1, credited,
+                         ledger 13
+  team_harvest_awards:   1 row, ₱1,000.00 (separate stream)
+
+Node 0 filled at N = 4 (positions #2–#4). Node 1 needs N = 7: its level-1
+block is #5–#7, and the run ends at N = 4.
+
+Defect found and repaired before recording this check
+  The level table rendered "Next at N = 0" for every level, although
+  GeneralHarvestBoard::frontier() returns 7 and 13 for levels 1 and 2.
+  The admin view included _general_harvest_levels.php with only
+  `levels` and `max_levels`, so the partial's `$frontier` fell back to
+  [] and every next_n cell printed 0 (a block waiting at N was never
+  printed either). Fixed in
+  system/app/views/admin/commissions/index.php by passing
+  'frontier' => $frontier. After the fix the page shows 7 and 13, which
+  is what this transcript records. The defect was present since the
+  view was introduced (git blame 1239527, 2026-11-17); it is the same
+  "Next at N zeroed" symptom the Phase 24 reconciliation noted on the
+  older screenshots.
+
+Deviations
+- The admin screenshot is a 1280×720 viewport capture. To show the level
+  table the stat cards above it were hidden in the DOM for the shot;
+  no data changed.
+- phpMyAdmin's SQL/Browse panel returns no result table in this build;
+  the statements above were run with Laragon's mysql.exe 8.4.3, all
+  SELECTs.
+- The staff password was reset once for this continuation (see QA24-20).
+
+Evidence files
+QA24-23-general-harvest-board.png — Armed + Paying, 1 row, the six tiles
+QA24-25-general-harvest-levels.png — the ten-row level table, captured
+                                     from this same board: level 1
+                                     Pays / Next at N 7, level 2
+                                     Not paying / Next at N 13
+
+Result: PASS (baseline 0, settled 4, queue 4 gapless, one ₱2,000 award
+to node 0; node 1 not complete at N = 4; Next at N corrected to 7/13)

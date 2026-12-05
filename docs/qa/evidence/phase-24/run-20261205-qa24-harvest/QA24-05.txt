@@ -96,7 +96,7 @@ Activation history:
 The payment-proof form was still on the page (the member can open a
 new request; QA24-12 does exactly that).
 
-MySQL verification (read-only PDO script on the app's connection)
+MySQL verification (Laragon mysql.exe 8.4.3; read-only SELECTs)
 
 users
   QA24_Member_D  id 13  member_status pending  package_id NULL
@@ -129,9 +129,12 @@ wallet (withdrawable)
   No wallet debit and no commission row from activation #5.
 
 Deviations
-- phpMyAdmin is not running on this machine; the check's own statements
-  were run through a read-only PDO script on the app's connection. The
-  rows are transcribed above verbatim; nothing was written by the script.
+- Resolved after the run: phpMyAdmin is up (Laragon/Apache on :80) and
+  its login and Database → Structure pages render, but the SQL/Browse
+  result panel returns a page with no result table in this 5.2.2 build.
+  The check's statements were therefore re-verified on 2026-12-06 07:22
+  with Laragon's mysql.exe 8.4.3 client (SELECTs only) and returned the
+  same rows transcribed above. Nothing was written.
 - The preview panel's SweetAlert confirm did not post for the two
   rejection attempts after text was typed into the reason box (the first
   empty-reason click did raise its validation). Both posts were sent by

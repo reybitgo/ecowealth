@@ -1,0 +1,95 @@
+QA24-21 — The member Team Harvest statement
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 07:24–07:26 (Asia/Manila)
+Member session: QA24_Sponsor (Demo@1234)
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.8 — position #1,
+the paid-gate sentence, the matrix footer and exclusions, level 1 Paid
+₱1,000, level 2 In progress (0 of 9, 12 needed), levels 3–10 with no
+paid row, the CSV matching, and no "does not depend on any purchase"
+copy on this tab.
+
+Step 1 — Earnings → Team Harvest (/earnings?ledger=team_harvest)
+
+Header: Earned ₱1,000.00 · "1 level paid into your e-wallet".
+Cards: Harvest position #1 · Qualified Dec 5, 2026 · Teammates 3
+(qualified members below you count once they qualified after you) ·
+Next level — · Before go-live ₱0.00.
+
+Position sentence:
+  "You qualified for position #1 when your first direct member's
+   package was approved."
+  "Qualified Dec 5, 2026 · your matrix counts every member below you
+   who qualified after you."
+
+The qualified card prints no separate "gate: 1 direct" line; the "first"
+in the sentence is the gate's 1, as the plan records.
+
+Matrix footer:
+  "The package is the entry gate. Once you qualify, no purchase —
+   yours or your teammates' — fills a slot."
+Exclusions line:
+  "Only members who qualify after you count. Direct members who are not
+   qualified do not count."
+
+Ten-row matrix:
+  Level 1   3 of 3    3    ₱1,000.00     Paid         100.0%
+  Level 2   0 of 9   12    ₱2,000.00     In progress    0.0%
+  Level 3   0 of 27  39    ₱4,000.00     In progress    0.0%
+  Level 4   0 of 81 120    ₱6,000.00     In progress    0.0%
+  Level 5   0 of 243 363   ₱12,000.00    In progress    0.0%
+  Level 6   0 of 729 1,092 ₱50,000.00    In progress    0.0%
+  Level 7   0 of 2,187 3,279 ₱120,000.00 In progress    0.0%
+  Level 8   0 of 6,561 9,840 ₱200,000.00 In progress    0.0%
+  Level 9   0 of 19,683 29,523 ₱1,200,000.00 In progress 0.0%
+  Level 10  0 of 59,049 88,572 ₱3,500,000.00 In progress 0.0%
+
+Teammates in qualification order: #2 @QA24_Member_A (Slot 1, Level 1,
+under You, Dec 5 2026), #3 @QA24_Member_B (Slot 2), #4 @QA24_Member_C
+(Slot 3).
+
+The plan's "levels 3–10 empty" is the no-teammate/no-paid-row state:
+the page renders all ten rows, each with its amount and "In progress
+0 of N", and none has a paid row. Recorded as the run shows it.
+
+Step 2 — Export CSV
+
+GET /earnings/export?ledger=team_harvest → HTTP 200, text/csv.
+Payload, verbatim:
+  Date,Level,"Teammates at award",Threshold,Amount,Status
+  "2026-12-05 19:03:35",1,3,3,1000.00,Paid
+One row, matching the screen's Level 1 row (3 teammates, threshold 3,
+₱1,000.00, Paid, 19:03:35).
+
+Step 3 — stats cards under a filter
+
+Applied Level = 2 (GET ?ledger=team_harvest&level=2&status=):
+  Earned ₱1,000.00 · 1 level paid into your e-wallet
+  Levels paid 1 · Earned ₱1,000.00
+The matrix and the teammate list did not change either; only the level
+history rows are filtered. This is the "stats cards do not change"
+behaviour the check describes (the page's only filters are Level and
+Status; the "source" switch is the Statement dropdown, which is the
+ledger tab itself).
+
+Step 4 — the copy that must not be here
+
+The tab does not say "does not depend on any purchase" anywhere (that
+sentence belongs to the General Harvest card, QA24-25). Its own line is
+"The Team Harvest bonus depends only on who qualified, and when."
+
+Deviations
+- The panel's member captures are full-page but 375 px wide; the
+  strings above were read from the live DOM and are the primary record.
+- phpMyAdmin's SQL/Browse panel is empty in this build; no statement was
+  needed for this check beyond the CSV, which was fetched through the
+  member's own session at the export URL.
+
+Evidence files
+QA24-21-member-team-harvest.png — the full Team Harvest statement:
+                                  position #1, the paid-gate sentence,
+                                  the 3×10 matrix and the teammate list
+
+Result: PASS (position #1, the sentence and both footers, level 1 Paid
+₱1,000, level 2 0 of 9 with 12 needed, no paid row on 3–10; CSV matches;
+the card carries no purchase-independence claim)

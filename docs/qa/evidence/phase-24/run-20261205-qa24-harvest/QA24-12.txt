@@ -120,9 +120,12 @@ Sponsor's wallet page (My e-wallet)
   Commission (D level 4) +₱40.00 — all Dec 5, 2026 7:03 PM.
 
 Deviations
-- phpMyAdmin is not running on this machine; the statements above were
-  run through a read-only PDO script on the app's connection. Nothing was
-  written by the script.
+- Resolved after the run: phpMyAdmin is up (Laragon/Apache on :80) and
+  its login and Database → Structure pages render, but the SQL/Browse
+  result panel returns a page with no result table in this 5.2.2 build.
+  The statements above were re-verified on 2026-12-06 07:22 with
+  Laragon's mysql.exe 8.4.3 client (SELECTs only); the rows were
+  unchanged. Nothing was written.
 - The preview panel's SweetAlert confirm posted the approval on the first
   real click. The two rejection prompts in QA24-05 needed the form's own
   submit (see that transcript); this approval did not.

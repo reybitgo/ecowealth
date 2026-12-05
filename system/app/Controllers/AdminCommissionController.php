@@ -1095,7 +1095,8 @@ final class AdminCommissionController
         fputcsv($out, self::generalHarvestCsvHeader());
 
         foreach ($export['rows'] as $row) {
-            fputcsv($out, self::generalHarvestCsvRow($row));
+            /* The payload already returns formatted CSV cells. */
+            fputcsv($out, $row);
         }
 
         fclose($out);

@@ -1,0 +1,73 @@
+QA24-26 — The admin General Harvest ledger
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 07:30–07:35 (Asia/Manila)
+Staff session: admin
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.8 — one credited
+₱2,000.00 row at level 1; tiles Credited ₱2,000.00 / Awards 1 /
+Recipients 1 / Before go-live ₱0.00 / Open liability ₱0.00; the export
+matching the screen; general_harvest.export in the audit log.
+
+Step 1 — Finance → Commissions → General Harvest, filtered
+
+Member = QA24_Sponsor, Level = 1, Status = Paid (credited).
+Header: General Harvest bonus · Armed · Paying · 1 row.
+Tiles:
+  Credited        ₱2,000.00  1 paid block in the wallets
+  Awards          1          Blocks decided — one row per node and level
+  Recipients      1          Node holders with at least one paid block
+  Before go-live  ₱0.00      0 blocks recorded, never paid
+  Open liability  ₱0.00      0 levels not yet settled — not yet paid
+Row:
+  Dec 5, 2026 7:03 PM · @QA24_Sponsor · #1 · Node 0 · Level 1 ·
+  queue (N) 4 · threshold 4 · +₱2,000.00 · Paid · wallet #13
+"Showing 1–1 of 1".
+
+Step 2 — export
+
+Defect found and repaired before recording this check:
+  GET /admin/commissions/export?ledger=general_harvest returned HTTP 500
+  and PHP warnings "Undefined array key level"/"seq" at
+  AdminCommissionController.php:1239–1240. exportGeneralHarvest()
+  passed each row from generalHarvestExportPayload() — already formatted
+  CSV cells — through generalHarvestCsvRow() a second time. Fixed by
+  writing the payload rows directly. The Team Harvest export was not
+  affected.
+
+After the fix, the same GET (filters QA24_Sponsor / level 1 / credited)
+returns HTTP 200, text/csv:
+  "Award ID","Credited at",Member,Position,"Node (seq)",Level,Block,
+  "Queue (N)",Threshold,Amount,Status,"Wallet reference"
+  1,"2026-12-05 19:03:35",QA24_Sponsor,1,0,1,#1–#3,4,4,2000.00,credited,13
+Every data column matches the row on screen (award 1, 19:03:35,
+QA24_Sponsor, position 1, node 0, level 1, block #1–#3, N 4,
+threshold 4, 2000.00, wallet 13). The Status cell prints the stored
+value "credited"; the screen renders the same state as the "Paid" badge.
+
+Step 3 — audit
+
+audit_log after the exports:
+  #58  2026-12-06 07:31  admin  general_harvest.export
+       general_harvest_award  meta {"rows": 1, "filters":
+       {"q": "QA24_Sponsor", "level": "1", "status": "credited", ...}}
+  #57  2026-12-06 07:30  admin  general_harvest.export  rows 1 (no filters)
+  #56  2026-12-06 07:30  admin  general_harvest.export  rows 1 (q only,
+       the 500 before the fix)
+  #55  2026-12-06 07:24  admin  team_harvest.export     rows 1
+
+Deviations
+- phpMyAdmin is running but its SQL/Browse result panel is empty in this
+  build; the audit rows were read with Laragon's mysql.exe 8.4.3.
+- The admin capture is a 1280×720 viewport shot (header, badges, tiles);
+  the row is transcribed above from the live DOM.
+- The fix to exportGeneralHarvest() is recorded here because the check
+  could not pass without it; no other export path was touched.
+
+Evidence files
+QA24-26-admin-general-harvest.png — General Harvest tab with the
+                                    QA24_Sponsor / Level 1 / Paid
+                                    filters, Armed + Paying, 1 row, the
+                                    five tiles
+
+Result: PASS (one credited ₱2,000.00 row, wallet 13; tiles match; the
+CSV matches the row; general_harvest.export recorded with the filters)

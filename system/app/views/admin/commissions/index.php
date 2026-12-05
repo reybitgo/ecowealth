@@ -744,6 +744,7 @@ $headerDescription = match (true) {
 <?= View::capture('admin/commissions/_general_harvest_levels', [
     'levels'     => $levels,
     'max_levels' => $max_levels,
+    'frontier'   => $frontier,
 ]) ?>
 
               <div class="card">

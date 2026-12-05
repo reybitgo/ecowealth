@@ -1,0 +1,83 @@
+QA24-25 — The progress view: the admin level table and the member's next block
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 07:29–07:32 (Asia/Manila)
+Staff session: admin
+Member session: QA24_Sponsor (Demo@1234)
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.8 — admin level 1:
+4 members needed, block 3, ₱2,000.00, 1 paid award, ₱2,000.00 paid,
+Pays, N = 7; levels 2–10: configured amounts and next completion (level
+2: N = 13), no paid row, depth marker "not paying — above the configured
+depth of 1"; member card Position #1 · queue at 4, next block Level 2
+0 of 9, queue needs 13.
+
+Step 1 — admin level distribution (General Harvest tab)
+
+  Level  1  4 needed   3 block  ₱2,000.00   1 paid  ₱2,000.00
+            0 before go-live / ₱0.00   Pays        Next at N 7
+  Level  2 13          9        ₱4,000.00   0       ₱0.00
+            0 / ₱0.00   Not paying — above the configured depth of 1
+            Next at N 13
+  Level  3 40         27        ₱8,000.00   0       ₱0.00   Next at N 40
+  Level  4 121        81        ₱12,000.00  0       ₱0.00   Next at N 121
+  Level  5 364       243        ₱25,000.00  0       ₱0.00   Next at N 364
+  Level  6 1,093     729        ₱100,000.00 0       ₱0.00   Next at N 1,093
+  Level  7 3,280   2,187        ₱250,000.00 0       ₱0.00   Next at N 3,280
+  Level  8 9,841   6,561        ₱480,000.00 0       ₱0.00   Next at N 9,841
+  Level  9 29,524 19,683        ₱2,500,000.00 0     ₱0.00   Next at N 29,524
+  Level 10 88,573 59,049        ₱5,000,000.00 0     ₱0.00   Next at N 88,573
+
+The level-1 "Next at N 7" cell was 0 before the frontier wiring fix
+recorded in QA24-23; the table above is the post-fix render.
+
+Step 2 — QA24_Sponsor → Earnings → General Harvest
+
+Header: Earned ₱2,000.00 · "1 level paid into your e-wallet".
+Cards: Levels paid 1 of 10 ("A level pays once, ever, and in full") ·
+Next block Level 2 ("0 of 9 slots · ₱4,000.00 when the block is full") ·
+Before go-live ₱0.00.
+
+"Your next block" card:
+  Position #1
+  Level 2 · block #5–#13
+  0 of 9 filled · 0.0%
+  "9 more qualified members needed. When the queue reaches 13, level 2
+   completes and pays ₱4,000.00."
+
+"Your ten blocks" card, badge "Queue at 4":
+  Level 1  #2–#4    3 of 3   ₱2,000.00   Paid
+  Level 2  #5–#13   0 of 9   ₱4,000.00   In progress — needs the queue
+                                          to reach 13
+  Level 3  #14–#40  0 of 27  ₱8,000.00   In progress — needs 40
+  Level 4  #41–#121 0 of 81  ₱12,000.00  In progress — needs 121
+  Level 5  #122–#364 0 of 243 ₱25,000.00 In progress — needs 364
+  Level 6  #365–#1,093 0 of 729 ₱100,000.00 — needs 1,093
+  Level 7  #1,094–#3,280 0 of 2,187 ₱250,000.00 — needs 3,280
+  Level 8  #3,281–#9,841 0 of 6,561 ₱480,000.00 — needs 9,841
+  Level 9  #9,842–#29,524 0 of 19,683 ₱2,500,000.00 — needs 29,524
+  Level 10 #29,525–#88,573 0 of 59,049 ₱5,000,000.00 — needs 88,573
+
+Level history: 1 level · "Position #1 · queue at 4 qualified members".
+The card also says "This bonus does not depend on any purchase, on your
+rank, or on the monthly Active status." — the General Harvest sentence
+the Team Harvest tab must not carry.
+
+Deviations
+- Admin captures show the viewport; the level table shot has the stat
+  cards above it hidden for the capture (rendering only).
+- The member capture is a 375 px-wide full page; the strings above are
+  read from the live DOM.
+- phpMyAdmin's SQL/Browse panel is empty in this build; no SQL was
+  needed here (the table and the card are the check's surfaces).
+
+Evidence files
+QA24-25-general-harvest-levels.png  — the ten-row level table with
+                                      Next at N 7 and 13 and the depth
+                                      markers
+QA24-25-member-next-block.png       — Sponsor's General Harvest card:
+                                      Position #1, queue at 4, Level 2
+                                      #5–#13 0 of 9, needs 13
+
+Result: PASS (level 1 Pays with one ₱2,000 award and N = 7; level 2
+N = 13 and the depth marker; the member card reads position #1, queue 4,
+next block 0 of 9 needing 13)

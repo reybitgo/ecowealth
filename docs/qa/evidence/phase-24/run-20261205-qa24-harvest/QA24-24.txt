@@ -1,0 +1,59 @@
+QA24-24 — The General Harvest credit lands in the wallet
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 07:29–07:31 (Asia/Manila)
+Member session: QA24_Sponsor (Demo@1234)
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.8 — one award,
+sequence 0 (queue position #1), QA24_Sponsor, level 1, ₱2,000.00,
+credited; total 2000.00; one General Harvest bonus credit of ₱2,000 and
+withdrawable up by ₱2,000; no second award (node 1 needs N = 7).
+
+Step 1 — the award row
+
+Finance → Commissions → General Harvest, filtered to QA24_Sponsor,
+Level 1, Status Paid → "Showing 1–1 of 1":
+  Dec 5, 2026 7:03 PM · @QA24_Sponsor · #1 · Node 0 · Level 1 ·
+  queue (N) 4 · threshold 4 · +₱2,000.00 · Paid · wallet #13
+
+Step 2 — totals (read-only SELECTs)
+
+  general_harvest_awards:
+    id 1 · seq 0 · QA24_Sponsor · level 1 · ₱2,000.00 · credited ·
+    ledger_id 13 · 2026-12-05 19:03:35
+  SUM(amount) = 2000.00
+  count(*) = 1 — no second award exists; node 1 ('QA24_Member_A') needs
+  N = 7 and the queue is at 4.
+
+Step 3 — QA24_Sponsor → Money → E-wallet
+
+Total balance ₱3,790.00; withdrawable ₱3,790.00; non-withdrawable ₱0.00.
+Statement, newest first:
+  General Harvest bonus — "General Harvest level 1 bonus"
+    Dec 5, 2026 7:03 PM · Credit  +₱2,000.00  Balance ₱3,790.00
+  Team Harvest bonus   — "Team Harvest level 1 bonus"
+    Dec 5, 2026 7:03 PM · Credit  +₱1,000.00  Balance ₱1,790.00
+  Commission — D level 4
+    Dec 5, 2026 7:03 PM · Credit  +₱40.00  Balance ₱790.00
+The wallet's ledger ids are not printed on the page; the rows above match
+ewallet_ledger #13, #12 and #11 exactly.
+
+Withdrawable rose from ₱750.00 before QA24-12 to ₱3,790.00: +₱40 (D
+level 4), +₱1,000 (Team Harvest) and +₱2,000 (General Harvest), all at
+19:03:35.
+
+Deviations
+- phpMyAdmin is running, but its SQL/Browse result panel is empty in
+  this build; the statements were run with Laragon's mysql.exe 8.4.3
+  (SELECTs only) and the page was read in the member session.
+- The member capture is a 375 px-wide full-page shot; the strings above
+  are the primary record.
+
+Evidence files
+QA24-24-general-harvest-award.png  — General Harvest ledger filtered to
+                                     QA24_Sponsor / Level 1 / Paid: the
+                                     ₱2,000 node-0 row with wallet #13
+QA24-24-general-harvest-wallet.png — E-wallet ₱3,790.00 with the
+                                     General Harvest +₱2,000 row on top
+
+Result: PASS (one credited ₱2,000 award, sequence 0, ledger 13; total
+2000.00; the credit is withdrawable and no second award exists)
