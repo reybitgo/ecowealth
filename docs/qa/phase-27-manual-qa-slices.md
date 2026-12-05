@@ -113,7 +113,7 @@ Read-only, browser closed.
 | # | Guide | What you do | Expected | Evidence | Status |
 |---|---|---|---|---|---|
 | S30 | §5 QA27-21 | `php -r "require 'app/config.php'; echo APP_PHASE;"` | `27` | `12-release-read.md` | ☑ 27 · `EXIT:0` |
-| S31 | §5 QA27-22 | `git tag -l p27e-release`, `git log --oneline -1 p27e-release`, `git status --short` | tag present · subject names the 27E release · only documentation entries | `12-release-read.md` | ☐ |
+| S31 | §5 QA27-22 | `git tag -l p27e-release`, `git log --oneline -1 p27e-release`, `git status --short` | tag present · subject names the 27E release · only documentation entries | `12-release-read.md` | ☑ `p27e-release` · `c8d031d` · tree clean |
 | S32 | §5 QA27-23 | Read the Phase 27 row in `docs/qa/sign-off-sheet.md` | ☑ Yes · cites D-27-1 and D-27-2 · names `p27e-release` and the green totals. **Read only — do not edit.** | `12-release-read.md` | ☐ |
 | S33 | §5 QA27-12 | Two `Select-String` sweeps over `README.md`, `docs/deploy.md`, `docs/admin-guide.md`; then the runbook section | first pattern ≥1 hit in each file · second pattern **no** hits · runbook has **What a member reads at the gate (Phase 27)** | `13-docs-cold-read.txt` | ☐ |
 | S34 | §5 QA27-19/20 | Read `copy-guard-red-20261203.txt` and `sweep-20261203.txt` | tree `1952fa8`, 4/1/3 · sweep's first line carries **9 hits for "Direct members"…** · four lists · two `_general_*` out of scope | `14-guard-and-sweep.md` | ☐ |
@@ -232,8 +232,18 @@ printed **27** with `EXIT:0` at `09:36:30`, and the constant is defined once at 
 same value in the config and in every phase-badge guard, under a `phase 27` header. The tree was
 `23f0115` and `git status --short` was empty before and after the read; no code, database or document
 was written. The transcript is the first section of `12-release-read.md`.
-**Next:** S31 (§5 QA27-22 — `git tag -l p27e-release`, the tag's commit subject and a `git status
---short` carrying only documentation entries, written to `12-release-read.md`).
+**S31 reads the tag:** `git tag -l p27e-release` answers `p27e-release` and
+`git log --oneline -1 p27e-release` answers `c8d031d docs(phase-27): record the release, its QA row and
+the tag` (committed 2026-12-04 09:51:58 +0800, body opening **27E releases the copy pass:**); the four
+earlier phase tags are all ancestors of it. `git status --short` printed nothing — **zero** entries, so
+nothing is uncommitted and nothing under `system/` is modified, which is the guide's rule satisfied
+with nothing to classify. HEAD is `0bd6e29`, the run's own S30 evidence commit, so the tag is not on
+HEAD; that is the build deviation `00-environment.txt` records, and the two non-`docs(qa)` commits in
+the range (`a96aac9`'s test and `smoke.ps1` edits, S27's `f86e375` General Harvest fix) are both
+committed, which is why the tree is clean. No code, database or document other than this evidence
+trail was written; the transcript is the second section of `12-release-read.md`.
+**Next:** S32 (§5 QA27-23 — read the Phase 27 row in `docs/qa/sign-off-sheet.md` for **Yes**, D-27-1 and
+D-27-2, `p27e-release` and the green totals; read only, appended to `12-release-read.md`).
 
 | Slice | Result | Evidence |
 |---|---|---|
@@ -267,9 +277,10 @@ was written. The transcript is the first section of `12-release-read.md`.
 | S28 | admin reports `/admin/reports#report-team-harvest` · **Team Harvest bonus** · **₱0.00 credited across 0 awards and 0 recipients** · counters Awards 0 / Recipients 0 / Before go-live ₱0.00 (0 recorded) / This month ₱0.00 / All time ₱0.00 / Open liability ₱0.00 · queue line **Seeded · Dec 4, 2026 1:10 PM · 1 position · next #2 · deepest 0 teammates** · one row **#1 @maria Dec 5, 2026 0 0 ₱0.00** · ten ladder rows, all **Yes** under Pays · then `/admin/commissions?ledger=team_harvest` · heading **Team Harvest ledger** · badges **Seeded · Dec 4, 2026 1:10 PM** and **Paying** · no **The queue is not seeded.** · six counters (Credited ₱0.00 · 0 paid levels, This month ₱0.00, Awards 0, Recipients 0, Before go-live ₱0.00 · 0 levels, Open liability ₱0.00 · 0 levels across 0 members) · ten-row **Level distribution**, every level **Pays** · awards empty state **No level has completed yet** · queue 1 row, awards 0, audit log unchanged | `QA27-M1-6b-report-populated.png`, `QA27-M1-6c-ledger.png` |
 | S29 | the register scan · ten live screen states (the 4a and 6a empty states from S20/S22) · no positive "qualifies by registering" claim · only the two negatives — settings hint **a registered account does not count**, FAQ **an account that has not paid does not count** · other hits are labels (nav **Register**, **Registration codes**, **Free standard registration**, **Automatic on registration**, **Registered business name**) and the referral widget's **every signup … recorded in your Team chain** · General Harvest's *third direct member registers* sentence out of scope and not rendered on these screens · queue 1, awards 0, audit log unchanged | `QA27-M1-8-register-scan.md` |
 | S30 | `php -r "require 'app/config.php'; echo APP_PHASE;"` → **27** · `EXIT:0` · constant at `app/config.php:39` · `TeamHarvestRelease` 4/4 `P27E-T1` in `11-release.txt` · tree `23f0115`, no change | `12-release-read.md` |
+| S31 | `git tag -l p27e-release` → `p27e-release` · `git log --oneline -1` → `c8d031d docs(phase-27): record the release, its QA row and the tag` (body opens **27E releases the copy pass:**) · `p27a`–`p27d` ancestors · `git status --short` empty, zero entries, nothing under `system/` · HEAD `0bd6e29`, the recorded build deviation | `12-release-read.md` |
 
 Totals so far: **126 of 126 automated cases**, 0 failed. Part 2 is done; Part 3 is complete at 6 of 6
-slices, Part 4 is complete at 13 of 13, and Part 5 stands at 1 of 5 (S30).
+slices, Part 4 is complete at 13 of 13, and Part 5 stands at 2 of 5 (S30, S31).
 
 ## Notes from the run so far
 
@@ -646,3 +657,20 @@ slices, Part 4 is complete at 13 of 13, and Part 5 stands at 1 of 5 (S30).
   every phase-badge guard` under a `phase 27` header. The browser was closed and the qa27 schema was
   not queried. Nothing was written — no code, no database, no document — and the transcript is the
   first section of `12-release-read.md`.
+- **S31 the tag.** The three §5 commands answered at `09:40:40`–`09:40:42` on 2026-12-05 with the tree
+  at `0bd6e29`: `git tag -l p27e-release` printed `p27e-release`; `git log --oneline -1 p27e-release`
+  printed `c8d031d docs(phase-27): record the release, its QA row and the tag`; and `git status
+  --short` printed nothing, all three `EXIT:0`. The tag resolves to
+  `c8d031dc49e3a07a1bfd3cb17318a73eb66c0dd6`, committed `2026-12-04 09:51:58 +0800`; its body opens
+  **27E releases the copy pass:**, so the subject names the release by phase and the body names 27E.
+  The four earlier phase tags (`p27a-decisions`, `p27b-copy`, `p27c-docs`, `p27d-qa`) are all
+  ancestors of `p27e-release`, read with `git merge-base --is-ancestor`, and the tagged commit is nine
+  documentation files — eight under `docs/` plus `system/README.md` — so it touches no application
+  code. The tree is clean with zero entries (`--untracked-files=all` included), so nothing is
+  uncommitted and nothing under `system/` is out of place; the guide's rule for QA27-22 is met with
+  nothing to classify. HEAD is not the tag: it is `0bd6e29`, S30's own evidence commit, and the range
+  from the tag to HEAD is the run's trail — the build deviation `00-environment.txt` already records —
+  in which only `a96aac9` (three `tests/Cases/*ReleaseTest.php` edits and `smoke.ps1`) and S27's
+  `f86e375` (the `_general_harvest.php` `progress` fix) are not `docs(qa): …`, and both are committed.
+  The phase badge and the build under test are unchanged from S30. No code, database or document
+  other than this evidence trail was written; the read left the tree as it found it.
