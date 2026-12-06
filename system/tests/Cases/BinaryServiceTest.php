@@ -618,9 +618,12 @@ return [
     /* ----------------------------------------------------------
      *  Product-binary lifetime caches (F1, docs/qa/
      *  product-commission-remediation.md §4.4)
+     *
+     *  F1-T1/T2, not P22D IDs: the P22 plan does not name these, and
+     *  P22I-TT rejects any test label claiming a plan ID it does not.
      *  ---------------------------------------------------------- */
 
-    'P22D-T73 product orders maintain the credited caches; a pair never reduces them' => function () use ($buildFixtureTree, $createProduct, $preset, $createOrder, $createOrderItem): void {
+    'F1-T1 product orders maintain the credited caches; a pair never reduces them' => function () use ($buildFixtureTree, $createProduct, $preset, $createOrder, $createOrderItem): void {
         $tree = $buildFixtureTree();
         $preset();
 
@@ -686,7 +689,7 @@ return [
         assert_same(true, $audit['ok'], 'after the pair: ' . json_encode(array_slice($audit['drifts'], 0, 5)));
     },
 
-    'P22D-T74 auditFix repairs a corrupted credited cache and touches nothing else' => function () use ($buildFixtureTree, $createProduct, $preset, $createOrder, $createOrderItem): void {
+    'F1-T2 auditFix repairs a corrupted credited cache and touches nothing else' => function () use ($buildFixtureTree, $createProduct, $preset, $createOrder, $createOrderItem): void {
         $tree = $buildFixtureTree();
         $preset();
 
