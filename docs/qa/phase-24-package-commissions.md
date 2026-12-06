@@ -12,14 +12,14 @@ you never "fix" data.
 | | |
 |---|---|
 | **Phase** | 24 — package commissions: registration, activation, direct, indirect, binary package, team harvest and general harvest |
-| **Document version** | **v3.23** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers. v3.18 makes QA24-18 use the form's automatic upline sweep instead of typed free-slot uplines, and v3.19 adds QA24-06's level-3 `admin` skip to the expected ledger rows, and v3.20 states that QA24-27's **Product binary** section covers both binary sources, and v3.21 names QA24-18's three skipped `admin` rows and records QA24-28's 9 skipped / 14 credited / ₱4,040 commission counts, and v3.22 records the app fix (`8e56e3e`) that keeps an armed board's unchanged ladder from tripping QA24-27's `ladder_frozen`, with the reset caveat for a copy stamped before it, and v3.23 adds the audited ladder-adoption command (`bin\general_harvest_ladder_adopt.php`) that records the digest on such a copy only when the audit trail proves no ladder save moved an amount |
+| **Document version** | **v3.24** — v3.1's amounts and states were reproduced by an automated HTTP run against a fresh schema (`ecowealth_sneat_qa24`); v3.2 changed the QA24-29 cleanup, v3.3 corrected one quoted amount (the level-4 skip in QA24-11), v3.4 gave QA24-03 a documented fixture for its expired code, v3.5 added QA24-18's missing proof-submission step, v3.6 made QA24-05's reason check reachable before the rejection, v3.7 moved QA24-04's second approval from the screen to the automated checks that perform it, v3.8 makes the admin login the account of the copy rather than a fixed default, v3.9 turns QA24-19's empty-queue recovery into a Blocked stop-and-restart instead of a late seed, v3.10 deletes only the registration codes the run issued, v3.11 gives QA24-18's no-volume check a query keyed to its three activations, v3.12 makes §3.4's backup command run on this Windows setup, v3.13 gives §5's URL column the full `/ecowealth/system/` path, v3.14 names the accounts QA24-29 expects to survive so the check no longer depends on demo data a fresh schema never seeds, v3.15 makes QA24-29 prove the Team Harvest seed marker was cleared so the cleanup returns the documented pre-test state, and v3.16 moves Part 1's seed and arm from the terminal to the superadmin-only **Harvest go-live** card (the CLI stays as the documented fallback), and v3.17 splits the binary ledger into **Product binary** (`?ledger=product_binary`) and **Package binary** (`?ledger=binary`) tabs, so QA24-17 names the Package binary tab and checks both. These corrections remain manual checks (see the box below and `phase-24-run-report.md`), except item 15, which the automated suite covers. v3.18 makes QA24-18 use the form's automatic upline sweep instead of typed free-slot uplines, and v3.19 adds QA24-06's level-3 `admin` skip to the expected ledger rows, and v3.20 states that QA24-27's **Product binary** section covers both binary sources, and v3.21 names QA24-18's three skipped `admin` rows and records QA24-28's 9 skipped / 14 credited / ₱4,040 commission counts, and v3.22 records the app fix (`8e56e3e`) that keeps an armed board's unchanged ladder from tripping QA24-27's `ladder_frozen`, with the reset caveat for a copy stamped before it, and v3.23 adds the audited ladder-adoption command (`bin\general_harvest_ladder_adopt.php`) that records the digest on such a copy only when the audit trail proves no ladder save moved an amount, and v3.24 follows Phase 26 and Phase 27 into the Harvest part: the gate is paid direct active buyers, the queue moves on activation approvals, the queue is three positions before QA24-12 and four after it, both Harvest awards fire in QA24-12, General Harvest pays once (₱2,000), the Part 1 launch is verified rather than hand-run on a fresh install, and QA24-29 deletes the queue rows before the accounts |
 | **Who this is for** | A tester with no prior knowledge of EcoWealth |
 | **App URL** | `http://localhost/ecowealth/system/` |
 | **Admin login** | the admin account of **this copy** — see §3.1. On the development copy `ecowealth_sneat` that is `admin` / `Admin@123`; a schema installed with `bin\db_install.php` uses the password chosen at install time, because the installer refuses `Admin@123` |
 | **Your test accounts** | all prefixed `QA24`, password `Demo@1234`, created by you during the run |
 | **Checks** | 29 (QA24-01 … QA24-29) |
 | **Time** | 3–4 hours, including setup. Do not split it across days: the walkthrough depends on the order. |
-| **Evidence folder** | `docs/qa/evidence/phase-24/` |
+| **Evidence folder** | `docs/qa/evidence/phase-24/` (confirmation run: `docs/qa/evidence/phase-24/run-20261205-qa24-harvest/`) |
 
 > **If you tested v1 or v2 of this document, discard those results.** v3 was corrected by executing
 > the walkthrough against a fresh schema; the run report and raw log are in
@@ -110,7 +110,7 @@ you never "fix" data.
 >     empty tree. Seeding it after the registrations reconstructs the members the tree already holds
 >     and writes a fresh `team_harvest_ledger_since`; every level already complete at that instant is
 >     recorded and never paid (D-06/D-07), so QA24-20, QA24-23 and QA24-24 could only fail — and the
->     reconstructed rows carry `source = seed` instead of `registration`. An empty queue at QA24-19
+>     reconstructed rows carry `source = seed` instead of `activation`. An empty queue at QA24-19
 >     is therefore an ordering failure to report: the check marks itself **Blocked**, the run stops,
 >     and the tester restores the pre-run backup (or runs
 >     `bin\db_reset.php --force --confirm=<database>`) and starts again from the "Before QA24-08"
@@ -196,8 +196,8 @@ you never "fix" data.
 >     `QA24_Sponsor` **₱500.00 credited**, level 2 `admin` **₱100.00 skipped** (*recipient has no
 >     package*). QA24-18's expected list now names both rows instead of only saying that extra rows
 >     are expected, and QA24-28 states what the whole run holds before cleanup — **14 credited**
->     commission rows totalling **₱4,040** and **9 skipped** rows (4 from Part 5, 2 from QA24-06 and
->     3 from QA24-18). Part 16's late-activations row records the three skips too.
+>     commission rows totalling **₱4,040** and **9 skipped** rows (4 from the referral ladder, 2 from
+>     QA24-06 and 3 from QA24-18). Part 16's late row records the QA24-18 skips too.
 >
 > 29. **QA24-27's `ladder_frozen` false positive is fixed in the app, not in the document.** A
 >     settings-card save on an armed board rewrote all ten identical `general_harvest_levels` rows,
@@ -219,6 +219,21 @@ you never "fix" data.
 >     `general_harvest.ladder.adopt` audit row. If it refuses, clear the state with a business reset
 >     (`bin\db_reset.php`, which ends the run's data) and start Part 1 again, or start from a fresh
 >     copy. A run that follows Part 1 on this build passes QA24-27 as written.
+>
+> 30. **The Harvest gate is paid.** A member qualifies when they are an active buyer and N of
+>     their direct members are active buyers; N is QA24-07's gate (1 in this run). A free
+>     registration qualifies nobody — Phase 26 QA26-01, Phase 27 QA27-13.
+> 31. **The queue is fired by approvals, not registrations.** Every live row carries
+>     `source = activation`; the six-row queue of v3.23 is now three rows before QA24-12 and four
+>     after it. The Team, `…a`, NoPkg and Zero accounts never hold a position.
+> 32. **Both Harvest awards fire in QA24-12.** C takes position #4 when D is approved; that fills
+>     Sponsor's Team Harvest level 1 (₱1,000) and General Harvest node 0 (₱2,000). Part 5 reads the
+>     gate and the empty awards; the payout checks follow QA24-12.
+> 33. **Part 1 verifies the launch on a fresh install.** `bin\db_install.php` seeds the queue and
+>     arms the board at N₀ = 0 with the stream off; the Seed/Arm card is the verification and repair
+>     path. A raw `database/install.sql` import still leaves the board unarmed and uses the card.
+> 34. **QA24-29 deletes the queue rows before the accounts.** `harvest_queue.user_id` is
+>     `ON DELETE RESTRICT` (`fk_hq_user`), so the v3.23 order now fails with MySQL 1451.
 
 > **v3.16 — the Harvest go-live card.** The two one-time jobs in Part 1 are now two idempotent
 > buttons on Settings → Commissions → **Harvest go-live**: a superadmin presses **Seed the queue**,
@@ -257,13 +272,14 @@ a member carry enough points, that member earns a **pair** award. A member's bin
 | **Direct referral** | The person who directly introduced the new member gets a fixed bonus (Package A: ₱500). | The sponsor (level 1) |
 | **Indirect referral** | Members further up the sponsor chain also get a smaller amount each (Package A: level 2 ₱100, level 3 ₱50). | Uplines at levels 2–4 in this run |
 | **Binary package** | When a member's left and right legs each hold 1,000 package points, they earn one pair = ₱100. | The owner of the pair |
-| **Team Harvest** | A member who recruits enough direct members joins a queue. When enough qualified members appear *after* them, the first matrix level pays ₱1,000. | The queued member |
+| **Team Harvest** | A member who is an active buyer with enough direct active buyers joins a queue. When enough qualified members appear *after* them, the first matrix level pays ₱1,000. | The queued member |
 | **General Harvest** | Qualified members each hold a slot on a shared 3-slot-wide board. When a slot's block fills, its holder is paid ₱2,000. | The slot's holder |
 
 Every award listed in this document must produce exactly **one award row, one wallet credit and one
 ledger row**, must pay a member only once per level, and must never pay a member who is not eligible.
-The same stream can pay more than one member in a run (General Harvest pays the Sponsor at position #1 and `QA24_Member_A` at #2),
-but each member's level pays once, ever. That is what this document checks.
+A stream can pay more than one member in a run — Team Harvest pays every member whose block fills —
+but each member's level pays once, ever. In this run the General Harvest board pays one node only
+(position #1). That is what this document checks.
 
 ---
 
@@ -418,7 +434,7 @@ You should see a PHP 8.x version line. If `php` is not recognised, use Laragon's
 ### 3.7 One rule about the data
 
 The whole walkthrough depends on the accounts being registered **in the order given**. Each
-registration adds points, queue positions or commission rows that later checks expect. If you skip a
+activation adds points, queue positions or commission rows that later checks expect. If you skip a
 step or register an extra member, finish the run and note it in the defect log rather than trying to
 delete your way back. Cleanup (QA24-29) removes every `QA24…` account at the end.
 
@@ -446,8 +462,8 @@ Look here whenever a word is unfamiliar. You are not expected to memorise it.
 | **Package** | The membership product (Package A here) that carries the bonuses, the ladder and the binary points. |
 | **Pair** | Two legs of 1,000 points each under one binary member = ₱100 in this run. |
 | **Points** | Package A carries 1,000 binary points. Points are stamped on the activation, never recalculated. |
-| **Qualified member** | A member with at least one direct member. That is the Harvest gate in this run. |
-| **Queue** | The ordered list (`harvest_queue`) of qualified members. Position 1 is the first ever qualified. |
+| **Qualified member** | A member who is an active buyer and has N direct active buyers (members with an approved package), where N is the gate set in QA24-07. N is **1** in this run. A free account never qualifies. |
+| **Queue** | The ordered list (`harvest_queue`) of qualified members. Position 1 is the first ever qualified **under the paid rule; positions are created when a package is approved**. |
 | **Reconciler** | A command that checks every wallet balance and award against the ledger and reports mismatches. |
 | **Sponsor** | The member who introduced this member (sponsor tree). |
 | **Standard member** | A free account: can shop, cannot earn commission. No package, no activation. |
@@ -530,9 +546,10 @@ Every check is a small table followed by numbered steps.
 - The **referral ladder** needs four activations in a chain, so the last one reaches level 4 — the
   company account — and proves a level-4 skip.
 - The **binary pair** needs one member on each side of the same binary parent.
-- The **harvest streams** need qualified members: with the gate lowered to one direct, a member
-  qualifies the moment they have one direct. Three extra standard members give the queue enough
-  positions for the first Harvest level.
+- The **harvest streams** need paid members: with the gate lowered to one direct, a member
+  qualifies when their first direct member's **package is approved**. The three standard Team
+  accounts fill binary slots at zero points and hold **no** queue position; the positions come from
+  the paid chain — Sponsor, A, B and, at QA24-12, C.
 
 ### 7.2 The shape
 
@@ -581,6 +598,10 @@ The **Registration form** columns are literally what you type. Leave a cell sayi
 Emails can be anything unique that looks like an address (`qa24.sponsor@example.test`). Password for
 every `QA24…` account: `Demo@1234`.
 
+**Who can enter the queue.** Only an account that is itself an active buyer with the gate's
+number of active-buyer directs. `QA24_Team_1/2/3`, `QA24_Team_1a/2a/3a`, `QA24_NoPkg_Sponsor` and
+`QA24_Zero1–3` are free accounts and never appear in `harvest_queue`.
+
 > **Why the binary sides matter.** `admin`'s left slot is taken by `QA24_Sponsor`; its right slot is
 > kept free for the no-package sponsor, so the second half of the run cannot disturb the pair you
 > verified in Part 2. `QA24_Member_A`'s two slots hold the Team accounts (zero points, so they add
@@ -603,16 +624,16 @@ column.
 
 | Part | Checks | What it does | Why here |
 |---|---|---|---|
-| **1** | QA24-07, QA24-08 (+ seed and arm) | Turns on the streams, stamps Package A's points, seeds the Team Harvest queue and arms the General Harvest board while the tree is empty | Points are stamped **at activation**, and both harvest baselines freeze anything already complete — preparing them after the tree exists makes the money unpayable |
+| **1** | QA24-07, QA24-08 (+ launch verification) | Turns on the streams, stamps Package A's points, and **verifies** the queue seed and board arm at N₀ = 0 that the installer already wrote | Points are stamped **at activation**, and both Harvest baselines freeze anything already complete — the install-time launch is what keeps them empty |
 | **2** | QA24-02, QA24-15, QA24-16, QA24-17 | Creates the anchor account, the left/right pair, and verifies the pair award | The pair is the most order-sensitive money in the run |
-| **3** | QA24-01, QA24-03, QA24-04 | Adds the standard members, the refused codes and member C | These supply the Harvest queue positions and the referral levels |
+| **3** | QA24-01, QA24-03, QA24-04 | Adds the standard members, the refused codes and member C | These supply the referral levels; C's approval also writes queue position #3 |
 | **4** | QA24-09, QA24-10, QA24-11, QA24-13, QA24-14 | Verifies the referral ladder and the admin ledger | The awards were written by Part 3; verify before late activations add rows |
-| **5** | QA24-19 … QA24-26 | Verifies Team Harvest and the General Harvest board | The awards were written as the tree grew in Part 3; this part reads them, it does not create them |
-| **6** | QA24-05, QA24-12, QA24-06, QA24-18 | Registers and rejects D, then activates D; the no-package skip; the zero-point control | Registering D adds a Harvest position, so it runs after the totals |
+| **5** | QA24-19 | Reads the queue at three positions and confirms **nothing has paid yet** | Under the paid gate no block is full until D is approved |
+| **6** | QA24-05, QA24-12, QA24-20…26, QA24-06, QA24-18 | Registers and rejects D, approves D (**which fills position #4 and settles both Harvest streams**), then reads the awards; the no-package skip; the zero-point control | QA24-12 is the qualification trigger, so the Harvest payout reads follow it |
 | **7** | QA24-27, QA24-28, QA24-29 | Reconcile, tie out, restore and clean up | Always last |
 
-**Time guide:** Part 1 15 min · Part 2 45 min · Part 3 60 min · Part 4 40 min · Part 5 45 min ·
-Part 6 30 min · Part 7 15 min.
+**Time guide:** Part 1 15 min · Part 2 45 min · Part 3 60 min · Part 4 40 min · Part 5 5 min ·
+Part 6 50 min · Part 7 15 min.
 
 ---
 
@@ -622,7 +643,7 @@ Part 6 30 min · Part 7 15 min.
 
 | | |
 |---|---|
-| **What it proves** | The streams can be switched on and the gates lowered in the admin settings, values survive a save, and you have a record to restore at the end. |
+| **What it proves** | The streams can be switched on and the gate lowered in the admin settings, values survive a save, and you have a record to restore at the end. |
 | **Before** | You are signed in as `admin` on a development copy. |
 | **Where** | System → Settings → **Commissions** tab (`/admin/settings#settings-commissions`) |
 | **Evidence** | `QA24-07-settings-before.png`, `QA24-07-settings-after.png` |
@@ -649,6 +670,10 @@ Part 6 30 min · Part 7 15 min.
    | Levels that pay (General Harvest card) | **1** |
    | Package binary enabled (switch) | **leave off for now** — QA24-08 turns it on |
 
+   Set the gate to **1**. The value counts **direct active buyers** — direct members with an
+   approved package — not registered accounts. A free account never counts, and neither does a
+   staff account.
+
 4. Click **Save settings**. Reload the page.
 5. Screenshot the card with your values, then fill in the table.
 
@@ -674,51 +699,57 @@ Part 6 30 min · Part 7 15 min.
 | Package binary enabled | off | off now, on in QA24-08 | ☑ |
 
 > **Two limits you cannot cross.** *Unilevel depth* accepts only **2–10** (so 4 is valid, 1 is not).
-> *Direct members needed to qualify* accepts **1–10** (1 is the minimum this run needs).
+> *Direct members needed to qualify* accepts **1–10** (1 is the minimum this run needs). The
+> gate's default is **3**; this run lowers it to **1** so a three-position queue can pay.
 
 **If it fails** — a value refuses to save with a validation message: read it, correct the value, try
 again; if it still refuses, that is a **Fail**. If your "before" notes are incomplete, stop and take a
 fresh backup rather than guessing later.
 
-### Before QA24-08 — seed the queue and arm the board (do this now)
+### Before QA24-08 — verify the launch (do this now)
 
-Both harvest streams freeze a **baseline** the first time they are prepared, and anything already
-complete at that instant is recorded but **never paid**. So both must be prepared while the tree is
-still empty — before you register anybody.
+Both Harvest streams freeze a **baseline** the first time they are prepared, and anything already
+complete at that instant is recorded but **never paid**. The install is what prepares them on a
+fresh schema: `bin\db_install.php` seeds the queue and arms the General Harvest board at **N₀ = 0**
+with the stream still off, in one transaction (Phase 26 QA26-12). Nothing is left for you to run
+before the first registration.
 
-1. Sign in as the **superadmin** — not the admin account — and open Settings → **Commissions** → the
-   **Harvest go-live** card (`/admin/settings#harvest-go-live`). The development copy's superadmin is
-   `superadmin` / `Super@123`; a schema installed with `bin\db_install.php` uses the superadmin
-   password chosen at install time. Only a superadmin can use the buttons.
+1. Sign in as **superadmin** and open Settings → **Commissions** → **Harvest go-live**
+   (`/admin/settings#harvest-go-live`).
+2. Read the **Team Harvest queue** half: state **Seeded**, baseline marker set (the install time),
+   gate at the seed **1 direct member(s)**, positions recorded **0**, stream **on**; the card says
+   *The queue is already seeded. Pressing Seed the queue again only reports this state; nothing is
+   written.*
+3. Read the **General Harvest board** half: **Armed**, baseline N₀ **0**, armed at the install time,
+   settled to **0 position(s)**, queue **0 position(s)**, stream **off**.
+4. Press each button once more. The card answers `Harvest is already seeded … and armed (N0 = 0 …).`
+   followed by `Nothing was changed.` — that is the idempotence proof, with the install's baseline
+   time in the gaps. Screenshot both halves and the repeat banner (`qa24-harvest-seed.png`,
+   `qa24-general-arm.png`, `qa24-harvest-repeat.png`).
+5. Settings → **Commissions** → **General Harvest** card: switch **Enable the General Harvest
+   bonus** **on** and save. From now on every qualification settles the board as the queue grows.
 
-2. In the **Team Harvest queue** half, read the dry run. On this empty tree it should say **0**
-   positions assigned, **0** members hold the gate and `baseline: 0 level(s), ₱0.00`. Type `SEED` and
-   press **Seed the queue**. Expect a banner beginning `Queue seeded: 0 position(s) added …` and the
-   state badge **Seeded**. (If the gate reads 3, go back to QA24-07 and set **Direct members needed to
-   qualify** to 1, then reload this card.)
+**If you installed by importing `database/install.sql` directly** (not `bin\db_install.php`), the
+board row is seeded **unarmed** (`baseline_n`, `armed_at`, `armed_by` NULL). In that case use the
+same card as the launch: **Seed the queue** (typed `SEED`), then **Arm the board** (typed `ARM`),
+then switch the stream on. The terminal fallback stays documented as the repair path: the seed
+job takes `--rebuild` (`--rebuild --apply`) and `--force`; the arm job has no `--force` — it
+accepts only `--dry-run`, `--json` and `--quiet`, and a second arm is refused once the board is
+armed.
 
-3. With **Enable the General Harvest bonus** still **off**, read the **General Harvest board** dry run:
-   `N₀ = 0`, no baseline row, `₱0.00` excluded. Type `ARM` and press **Arm the board**. Expect
-   `N0 = 0, 0 baseline row(s)`. The card **refuses to arm while the stream is on**, which is why the
-   switch waits.
+**Verify before moving on** (phpMyAdmin):
 
-4. Press each button once more. The card answers `Harvest is already seeded … and armed … Nothing
-   was changed.` — that is the idempotence proof. Screenshot the two states and the repeat banner
-   (`qa24-harvest-seed.png`, `qa24-general-arm.png`, `qa24-harvest-repeat.png`).
+```sql
+SELECT baseline_n, armed_at, settled_n FROM general_harvest_board WHERE id = 1;
+SELECT COUNT(*) FROM harvest_queue;
+SELECT value FROM settings WHERE key_name = 'team_harvest_ledger_since';
+```
 
-5. Settings → **Commissions** → **General Harvest** card: switch **Enable the General Harvest bonus**
-   **on** and save. From now on, each qualification settles the board as the queue grows.
+`baseline_n = 0`, `armed_at` set, `settled_n = 0`, queue **0**, seed marker a date-time.
 
-6. **Terminal fallback (only if the card is unavailable).** In `C:\laragon\www\ecowealth\system`, run
-   `php bin\harvest_queue_seed.php` and expect `inserted: 0 position(s)` plus a `baseline:` line, then
-   `php bin\general_harvest_arm.php` and expect `N0 = 0` with zero rows. Keep the outputs as
-   `qa24-harvest-seed.txt` and `qa24-general-arm.txt`. The CLI remains the repair path
-   (`--rebuild`, `--force`); the buttons deliberately do not offer those options.
-
-> **Why here, not later.** If you seed after the tree exists, every level that is already complete is
-> written as `baseline` and is never credited (D-07). If you arm at six positions, position #1's block
-> is already full and becomes a `baseline` row too — the ₱2,000 never pays. Both are correct
-> behaviour; both ruin the walkthrough if the order is wrong.
+> **Why here, not later.** If you seed after the tree exists, every level already complete is written
+> as `baseline` and is never credited (D-07). If you arm at three positions, position #1's block is
+> already full and becomes a `baseline` row too — the ₱2,000 never pays.
 
 ### QA24-08 — Give Package A binary points and turn the stream on
 
@@ -935,7 +966,7 @@ either pill opens the other tab's rows, or a Source filter is present: **Fail**.
 
 | | |
 |---|---|
-| **What it proves** | The free front door works, a standard member can be placed in the binary tree without points, and the Harvest gate is about *directs*, not packages. |
+| **What it proves** | The free front door works, a standard member can be placed in the binary tree without points, and the Harvest gate counts *paid* direct active buyers, not free registrations. |
 | **Before** | `QA24_Sponsor` and `QA24_Member_A` exist (QA24-02). |
 | **Where** | `/register` in Window B (signed out) |
 | **Evidence** | `QA24-01-register-standard.png`, `QA24-01-team-tree.png` |
@@ -1046,6 +1077,13 @@ expiry through the form — the date field refuses it by design.
   - `QA24_Member_B` **₱500** direct,
   - `QA24_Member_A` **₱100** indirect level 2,
   - `QA24_Sponsor` **₱50** indirect level 3.
+- The approval is `QA24_Member_B`'s **first paid direct**, so B takes Harvest queue position
+  **#3**: row #3 is `QA24_Member_B`, `directs_at_qualification` **1**, `source` **`activation`**,
+  and its `qualified_at` is the approval instant. `QA24_Member_C` holds **no** row of its own —
+  a pending account is not a buyer, and C qualifies only when D is approved in QA24-12, where C
+  takes **#4**.
+- Neither stream pays yet: Sponsor has **2 of 3** Team Harvest teammates (A and B), and the
+  General Harvest board stands at **N = 3** — node 0 fills at **N = 4**.
 - The row now has **no Approve or Reject control**: the request is **Approved** and has left
   *Awaiting review*, which is the expected state — do not look for a second **Approve** button.
   The server still refuses a repeat approval with *This activation has already been completed.
@@ -1197,13 +1235,16 @@ as the member named in each check (Window B) and as admin (Window A).
 
 ---
 
-## 13. Part 5 — Harvest
+## 13. Part 5 — The Harvest gate
+
+Under the paid gate nothing has paid yet. The queue holds three positions and no block is full;
+the award reads follow **QA24-12**, the approval that creates position #4 and settles both streams.
 
 ### QA24-19 — The queue: who qualified, and in what order
 
 | | |
 |---|---|
-| **What it proves** | Qualification happens on a registration, one row per member, with contiguous positions and a direct count recorded at that moment. |
+| **What it proves** | Qualification happens on a package approval, one row per member, with contiguous positions and the paid-direct count recorded at that moment. |
 | **Before** | Parts 2–4 passed. |
 | **Where** | phpMyAdmin (`harvest_queue`, `settings`); System → Settings → Commissions (the **Seeded** status strip) |
 | **Evidence** | `QA24-19-harvest-queue.png` |
@@ -1230,25 +1271,23 @@ as the member named in each check (Window B) and as admin (Window A).
 
 **You should see**
 
-- **Six** rows, in this order: `QA24_Sponsor` (1), `QA24_Member_A` (2), `QA24_Team_1` (3),
-  `QA24_Team_2` (4), `QA24_Team_3` (5), `QA24_Member_B` (6).
-- Positions are 1…6 with no gaps; each `directs_at_qualification` is at least 1; `source` is
-  `registration` — a `seed` row means the queue was reconstructed after the tree existed (see below).
+- **Three** rows, in this order: `QA24_Sponsor` (1), `QA24_Member_A` (2), `QA24_Member_B` (3).
+- Positions are 1…3 with no gaps; each `directs_at_qualification` is **1**; `source` is
+  **`activation`** — a `seed` row means the queue was reconstructed, and `registration` is the
+  retired rule (no live row writes it).
 - The setting query returns a date-time **earlier** than the first row's `qualified_at`: the queue
   was live before `QA24_Sponsor` qualified, which is the Part 1 order.
+- No `QA24_Team_*`, `…a`, `NoPkg_*` or `Zero*` row exists.
 
-> **Why six, and why B is last.** Any member with at least one direct qualifies, and qualification
-> happens when that direct *registers*. `QA24_Sponsor` qualified when A joined, A when B joined,
-> and the three Team members when their `a` child joined. `QA24_Member_B` only qualified when
-> `QA24_Member_C` registered (QA24-04), which happens after the Team accounts — hence position 6.
-> The count and the order are both correct; neither is a defect. `QA24_Member_C` joins the queue
-> later, in QA24-05 (when D registers).
+> **Why three.** Sponsor qualified when A's package was approved, A when B's was, B when C's was.
+> The Team accounts are free and never qualify. `QA24_Member_C` joins as **#4** only when D is
+> approved in QA24-12 — which is why the payout checks follow that approval.
 
-**If it fails** — no rows at all: the queue was never seeded, so nothing watched the Part 3
-registrations. **Do not seed it now.** A seed at this point reconstructs the members the tree already
+**If it fails** — no rows at all: the queue was never seeded, so nothing watched the package
+approvals that fill it. **Do not seed it now.** A seed at this point reconstructs the members the tree already
 holds and writes a fresh `team_harvest_ledger_since`; every level already complete at that instant is
-recorded as `baseline` and never paid (D-06/D-07), so QA24-20, QA24-23 and QA24-24 could only fail,
-and the queue would show `source = seed` rather than `registration`. That is the ordering error the
+recorded as `baseline` and never paid (D-06/D-07), so the QA24-20…26 reads could only fail, and the
+queue would show `source = seed` rather than `activation`. That is the ordering error the
 "Before QA24-08" block warns about: mark this check **Blocked**, save the query output, restore the
 pre-run backup (or run `php bin\db_reset.php --force --confirm=<database>`), and start again from
 that block with the tree still empty.
@@ -1258,12 +1297,105 @@ than the first `qualified_at`: the queue was reconstructed after the tree was bu
 ordering failure with the same finish — **Blocked**, restore, restart; do not record it as Pass. A gap
 in positions (1,2,4) is a **Fail**.
 
+---
+
+## 14. Part 6 — The late activations and the Harvest payouts
+
+QA24-05 registers and rejects D, and QA24-12 approves the package; that approval fills queue
+position #4 and settles both Harvest streams, so the seven payout reads (QA24-20…26) follow it here
+and §16's totals are recorded after them. QA24-06 and QA24-18 then add members **after** those
+totals. Do not re-run the earlier checks afterwards: the queue and the board will have moved.
+
+### QA24-05 — A rejected proof returns the member to pending
+
+| | |
+|---|---|
+| **What it proves** | A rejection refuses a missing or too-short reason before it changes anything, then explains itself, moves no money, and leaves the member able to try again. |
+| **Before** | QA24-04 passed. (The totals are recorded after QA24-26; D's **approval**, not the registration, is what adds position #4.) |
+| **Where** | `/membership` (member) → Commerce → Activations (admin) |
+| **Evidence** | `QA24-05-admin-reject.png` |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
+
+**Steps**
+
+1. **Window B:** register `QA24_Member_D` with **Activate later**, sponsor `QA24_Member_C`, binary
+   upline blank, side **Left**. Submit a payment proof for Package A as in QA24-04.
+2. **Window A:** Commerce → **Activations**. D's row is **Awaiting review**. Press **Reject**, leave
+   the reason box empty and confirm. The box refuses to send it: *Enter rejection reason (at most
+   160 characters).* Press **Keep reviewing** to close it.
+3. Press **Reject** again, type `no` (two characters) and confirm. The queue reloads with *Enter a
+   short reason (at least 3 characters) so the member knows what to fix.* — and D is still
+   **Awaiting review**, with its Approve and Reject controls.
+4. Press **Reject** once more, type a real reason (for example "Blurred receipt") and confirm.
+
+**You should see**
+
+- Steps 2 and 3 changed nothing: D stayed **Awaiting review** and no rejection was recorded.
+- D's request is now **Rejected** with your reason; `QA24_Member_D` is still **Pending** with no
+  package.
+- D's **Activation history** shows the rejected row and the reason.
+- No wallet debit and **no commission** was paid by the rejection (compare C's awards, which are
+  unchanged).
+- The empty reason was refused by the confirmation box, and the two-character reason was refused by
+  the server naming its minimum length.
+- The member can open a **new** request (you will do that in QA24-12).
+
+> **No side effect.** A registration is not a purchase and a rejection is not an approval: the queue
+> stays at **3**, no position is created and nothing settles. C qualifies only when D's package is
+> **approved** in QA24-12.
+
+### QA24-12 — Activation 4 pays all four configured levels
+
+| | |
+|---|---|
+| **What it proves** | The ladder walks exactly to its configured depth (4) and no further: D's fourth upline is a member with a package, so level 4 pays; the company root would be level 5 and is never reached. |
+| **Before** | QA24-05 rejected D; D is still pending. |
+| **Where** | `/membership` (D) → Commerce → Activations → Finance → Commissions |
+| **Evidence** | `QA24-12-admin-ledger-skipped.png`, `QA24-12-levels.png` |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
+
+**Steps**
+
+1. **Window B:** sign in as `QA24_Member_D` → **Membership** → submit a **new** payment proof for
+   Package A (new reference, new receipt).
+2. **Window A:** Commerce → **Activations** → **Approve** D.
+3. Finance → **Commissions** → filter **Source = `QA24_Member_D`**.
+4. Filter **Status = Skipped**, then read `admin`'s wallet.
+
+**You should see**
+
+- **Four credited rows** for source `QA24_Member_D`, with no skipped row:
+  level 1 `QA24_Member_C` **₱500**, level 2 `QA24_Member_B` **₱100**, level 3 `QA24_Member_A`
+  **₱50**, level 4 `QA24_Sponsor` **₱40**.
+- No row at level 5 — `admin` (D's fifth upline) is beyond the configured depth, so nothing is even
+  evaluated there.
+- Compare with QA24-11: C's chain is one link shorter, which is why C's level 4 was `admin` and was
+  skipped. Both behaviours are correct.
+
+**Harvest side effect — both streams pay now.** Approving D is C's first paid direct, so C takes
+position **#4**. That fills Sponsor's Team Harvest level 1 (A, B, C = 3 teammates) and General
+Harvest node 0 (positions 2, 3, 4), and the app settles both in the same instant:
+
+- `team_harvest_awards`: **one** credited row, `QA24_Sponsor`, level 1, ₱1,000.00, ledger id set;
+- `general_harvest_awards`: **one** credited row, sequence 0, `QA24_Sponsor`, level 1, ₱2,000.00,
+  ledger id set;
+- Sponsor's withdrawable balance rises by **₱3,040.00** in total — **₱40** from D's level-4
+  referral plus **₱1,000 + ₱2,000** from the two Harvest awards — in three separate ledger lines.
+
+Reopen `/earnings?ledger=team_harvest` and `/earnings?ledger=general_harvest` as `QA24_Sponsor`:
+Team Harvest level 1 reads **Level 1: 3 of 3 slots · ₱1,000.00 · Paid**, and the General Harvest
+card reads **Queue at 4 · Level 1 (#2–#4) 3 of 3 ₱2,000.00 Paid**. The detailed reads are
+QA24-20…26, immediately below.
+
+> **Nothing was settled by QA24-05.** The rejection created no purchase and no position. This
+> approval is the trigger for both Harvest awards.
+
 ### QA24-20 — Team Harvest level 1 pays each member whose block fills
 
 | | |
 |---|---|
-| **What it proves** | A queued member is paid once, when enough qualified members appear after them, into the withdrawable wallet. More than one member can complete level 1 in the same run. |
-| **Before** | QA24-19 shows the queue. The rows were written by the Part 3 registrations, when each member's block filled. |
+| **What it proves** | A queued member is paid once, when enough qualified members appear after them, into the withdrawable wallet; this run fills one member's block. |
+| **Before** | QA24-12 approved D; C is position #4. |
 | **Where** | phpMyAdmin (`team_harvest_awards`); Money → E-wallet as `QA24_Sponsor`, then `QA24_Member_A` |
 | **Evidence** | `QA24-20-team-harvest-award.png`, `QA24-20-team-harvest-wallet.png` |
 | **Result** | ☑ Pass ☐ Fail ☐ Blocked |
@@ -1286,13 +1418,13 @@ in positions (1,2,4) is a **Fail**.
 - Exactly **one** award: `QA24_Sponsor`, level 1, `threshold_n = 3`, `n_at_award = 3`,
   **₱1,000.00**, status `credited`, with a ledger id.
 - One **Team Harvest bonus** credit of ₱1,000; withdrawable up by ₱1,000.
-- No award for A, B, C, the Team accounts or the `…a` accounts.
+- No award for A, B, C, D, the Team accounts, the NoPkg accounts or the Zero controls.
+- A's counter stays at **2 of 3** (B and C) — no award, which is correct.
 
-> **Why only the Sponsor.** The count is over *sponsor-lineage* descendants that qualified after
-> you, not over the binary tree. Sponsor is the sponsor of A, Team_1, Team_2 and Team_3, so its
-> counter reaches 3 first (at Team_2) and pays once. `QA24_Member_A` sponsors only B (and, through
-> B, C and D), so its counter stays below 3 in this walkthrough — no award, which is correct.
-> Binary placement does not feed this stream.
+> **Why only the Sponsor.** Sponsor's teammates are A, B and C; the third (C) is created by D's
+> approval. A sponsors only B, and through B, C and D; D never qualifies (no directs), so A stays at
+> two. The count runs over *sponsor-lineage* descendants that qualified after you, not over the
+> binary tree, so binary placement does not feed this stream.
 
 ### QA24-21 — The member Team Harvest statement
 
@@ -1312,11 +1444,18 @@ in positions (1,2,4) is a **Fail**.
 
 **You should see**
 
-- Position **#1**, with *You qualified for position #1 when you registered your 1st direct member.*
-  and the gate **1 direct**.
-- Level 1 **Paid ₱1,000**; level 2 **In progress** (2 of 9 slots filled, the queue needs 12); levels
-  3–10 empty.
-- The CSV matches the screen; the stats cards do not change when you switch source filters.
+- Position **#1**; the sentence *You qualified for position #1 when your first direct member's
+  package was approved.* — the *first* is the gate's **1**, and the qualified card prints no
+  separate gate line.
+- The matrix footer is *The package is the entry gate. Once you qualify, no purchase — yours or your
+  teammates' — fills a slot.*; the exclusions line is *Only members who qualify after you count.
+  Direct members who are not qualified do not count.*
+- Level 1 **Paid ₱1,000**; level 2 **In progress (0 of 9 slots filled, 12 teammates needed)**;
+  levels 3–10 render with their amounts and *In progress*, none with a paid row.
+- The CSV matches the screen — one row, level 1, 3 teammates, threshold 3, ₱1,000.00, Paid. Filtering
+  the level history leaves the stats cards at **Earned ₱1,000.00** and **Levels paid 1**.
+- The tab does **not** say *does not depend on any purchase* (that is General Harvest's card); its
+  own line is *The Team Harvest bonus depends only on who qualified, and when.*
 
 ### QA24-22 — The admin Team Harvest ledger
 
@@ -1336,9 +1475,9 @@ in positions (1,2,4) is a **Fail**.
 **You should see**
 
 - One credited row: `QA24_Sponsor`, level 1, ₱1,000.00.
-- Tiles: **Credited ₱1,000.00**, **Awards 1**, **Recipients 1**, **Before go-live ₱0.00**,
-  **Open liability ₱0.00** — levels 2–10 read **not paid — above the run's configured depth of 1**,
-  so nothing is due on them.
+- Tiles: **Credited ₱1,000.00**, **This month ₱1,000.00**, **Awards 1**, **Recipients 1**,
+  **Before go-live ₱0.00**, **Open liability ₱0.00** — levels 2–10 read **not paid — above the
+  run's configured depth of 1**, so nothing is due on them.
 - The export matches the screen and an audit row `team_harvest.export` exists.
 
 ### QA24-23 — Confirm the board's baseline and its first settled position
@@ -1346,7 +1485,7 @@ in positions (1,2,4) is a **Fail**.
 | | |
 |---|---|
 | **What it proves** | The board was armed at N₀ = 0 before the tree existed, so it settled position #1 as the queue grew — and it settled no position twice. |
-| **Before** | The arm was run in the "Before QA24-08" block; QA24-19 shows six positions. |
+| **Before** | The launch was verified in the "Before QA24-08" block; QA24-12 brought the queue to 4. |
 | **Where** | Finance → Commissions → **general_harvest** tab; phpMyAdmin |
 | **Evidence** | `QA24-23-general-harvest-board.png` |
 | **Result** | ☑ Pass ☐ Fail ☐ Blocked |
@@ -1366,20 +1505,20 @@ in positions (1,2,4) is a **Fail**.
 
 **You should see**
 
-- `baseline_n = 0`, `armed_at` set, `settled_n` = the queue length (**6**).
-- Queue `n = max_id` = **6** (no gaps).
-- `awards = 1`, `paid = 2000.00` — position #1 (`QA24_Sponsor`) only.
-- Position #2 (`QA24_Member_A`) is **not** complete at N = 6: its block needs the queue to reach 7,
-  which happens in Part 6.
+- `baseline_n = 0`, `armed_at` set, `settled_n` = the queue length (**4**).
+- Queue `n = max_id` = **4** (no gaps).
+- `awards = 1`, `paid = 2000.00` — node 0 (`QA24_Sponsor`) only.
+- Node 1 (`QA24_Member_A`) is **not** complete at N = 4: its block is positions 5–7 and needs
+  N = 7.
 
-> **The "N ≥ 4" rule.** Position #1's level-1 block needs the queue to reach 4; position #2 needs 7;
-> each later position needs three more. So at N = 6 exactly one award exists — and when Part 6
-> lifts N to 7 (D's registration), position #2 pays too (that is the +₱2,000 note in QA24-05 and
-> §16). N reaches 8 when the no-package sponsor qualifies in QA24-06, which completes no further block.
+> **The "N ≥ 4" rule.** Node 0's level-1 block needs the queue to reach 4; node 1 needs 7; each
+> later node three more. N reaches 4 at QA24-12 and never reaches 5 in this run, so exactly one award
+> exists.
 
-**If it fails** — `baseline_n` is 6 rather than 0: the board was armed after the tree was built, so
-position #1 was frozen as *baseline* and can never pay. That is the ordering error described in the
-"Before QA24-08" block; restore the backup and start again (there is no supported un-arm in the app).
+**If it fails** — `baseline_n` is 3 or 4 rather than 0: the board was armed after the tree was built,
+so the positions already complete were frozen as *baseline* and can never pay. That is the ordering
+error described in the "Before QA24-08" block; restore the backup and start again (there is no
+supported un-arm in the app).
 
 ### QA24-24 — The General Harvest credit lands in the wallet
 
@@ -1413,9 +1552,9 @@ position #1 was frozen as *baseline* and can never pay. That is the ordering err
 **You should see**
 
 - One award: sequence 0 (queue position #1), `QA24_Sponsor`, level 1, **₱2,000.00**, credited.
-  (By the end of Part 6 a second award exists for position #2 — see §16.)
-- `total` = **2000.00** at this point.
+- `total` = **2000.00**.
 - One **General Harvest bonus** credit of ₱2,000; withdrawable up by ₱2,000.
+- There is **no second award**: node 1 needs N = 7 and the run ends at 4.
 
 ### QA24-25 — The progress view: the admin level table and the member's next block
 
@@ -1439,8 +1578,9 @@ position #1 was frozen as *baseline* and can never pay. That is the ordering err
   paid, state **Pays**, one block waiting at **N = 7**.
 - Levels 2–10: their configured amounts and next completion (**level 2: N = 13**), with no paid row,
   no blank state, and the depth marker **not paying — above the configured depth of 1**.
-- The member card reads **Position #1 · queue at 6**, and **Your next block** says
-  *Level 2 — block #5–#13: 2 of 9 filled*, needing the queue to reach **13**.
+- The member card reads **Position #1**, with the badge **Queue at 4**, and **Your next block**
+  says *Level 2 · block #5–#13 · 0 of 9 filled*, with *9 more qualified members needed. When the
+  queue reaches 13, level 2 completes and pays ₱4,000.00.*
 
 ### QA24-26 — The admin General Harvest ledger
 
@@ -1464,90 +1604,12 @@ position #1 was frozen as *baseline* and can never pay. That is the ordering err
   **Open liability ₱0.00** at the current queue length.
 - Export matches; `general_harvest.export` appears in the audit log.
 
----
-
-## 14. Part 6 — The late activations
-
-These four checks deliberately add members **after** the totals. Do not re-run the earlier checks
-afterwards: the queue and the board will have moved.
-
-### QA24-05 — A rejected proof returns the member to pending
-
-| | |
-|---|---|
-| **What it proves** | A rejection refuses a missing or too-short reason before it changes anything, then explains itself, moves no money, and leaves the member able to try again. |
-| **Before** | QA24-04 passed, Part 5 finished and its totals recorded (registering D adds a Harvest position) |
-| **Where** | `/membership` (member) → Commerce → Activations (admin) |
-| **Evidence** | `QA24-05-admin-reject.png` |
-| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
-
-**Steps**
-
-1. **Window B:** register `QA24_Member_D` with **Activate later**, sponsor `QA24_Member_C`, binary
-   upline blank, side **Left**. Submit a payment proof for Package A as in QA24-04.
-2. **Window A:** Commerce → **Activations**. D's row is **Awaiting review**. Press **Reject**, leave
-   the reason box empty and confirm. The box refuses to send it: *Enter rejection reason (at most
-   160 characters).* Press **Keep reviewing** to close it.
-3. Press **Reject** again, type `no` (two characters) and confirm. The queue reloads with *Enter a
-   short reason (at least 3 characters) so the member knows what to fix.* — and D is still
-   **Awaiting review**, with its Approve and Reject controls.
-4. Press **Reject** once more, type a real reason (for example "Blurred receipt") and confirm.
-
-**You should see**
-
-- Steps 2 and 3 changed nothing: D stayed **Awaiting review** and no rejection was recorded.
-- D's request is now **Rejected** with your reason; `QA24_Member_D` is still **Pending** with no
-  package.
-- D's **Activation history** shows the rejected row and the reason.
-- No wallet debit and **no commission** was paid by the rejection (compare C's awards, which are
-  unchanged).
-- The empty reason was refused by the confirmation box, and the two-character reason was refused by
-  the server naming its minimum length.
-- The member can open a **new** request (you will do that in QA24-12).
-
-> **Expected side effect.** Registering D gives `QA24_Member_C` its first direct, so C now qualifies:
-> the queue grows to 7 and the General Harvest board pays position #2 (`QA24_Member_A`)
-> **₱2,000**. Record it with this check's evidence; it is correct, not a duplicate. The rejection
-> itself pays nothing.
-
-### QA24-12 — Activation 4 pays all four configured levels
-
-| | |
-|---|---|
-| **What it proves** | The ladder walks exactly to its configured depth (4) and no further: D's fourth upline is a member with a package, so level 4 pays; the company root would be level 5 and is never reached. |
-| **Before** | QA24-05 rejected D; D is still pending. Part 5 is finished and the totals recorded. |
-| **Where** | `/membership` (D) → Commerce → Activations → Finance → Commissions |
-| **Evidence** | `QA24-12-admin-ledger-skipped.png`, `QA24-12-levels.png` |
-| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
-
-**Steps**
-
-1. **Window B:** sign in as `QA24_Member_D` → **Membership** → submit a **new** payment proof for
-   Package A (new reference, new receipt).
-2. **Window A:** Commerce → **Activations** → **Approve** D.
-3. Finance → **Commissions** → filter **Source = `QA24_Member_D`**.
-4. Filter **Status = Skipped**, then read `admin`'s wallet.
-
-**You should see**
-
-- **Four credited rows** for source `QA24_Member_D`, with no skipped row:
-  level 1 `QA24_Member_C` **₱500**, level 2 `QA24_Member_B` **₱100**, level 3 `QA24_Member_A`
-  **₱50**, level 4 `QA24_Sponsor` **₱40**.
-- No row at level 5 — `admin` (D's fifth upline) is beyond the configured depth, so nothing is even
-  evaluated there.
-- Compare with QA24-11: C's chain is one link shorter, which is why C's level 4 was `admin` and was
-  skipped. Both behaviours are correct.
-
-> **Already settled.** C qualified when D *registered* (QA24-05), so the General Harvest payment to
-> position #2 belongs to that check's evidence. Approving D now only adds the referral rows above.
-> The level-4 amount is **₱40**, not ₱50 — the seeded ladder is 500 / 100 / 50 / 40 / 30 …
-
 ### QA24-06 — A sponsor without a package is skipped, never paid
 
 | | |
 |---|---|
 | **What it proves** | "Active with a package" is the eligibility rule: a sponsor with no package is recorded as skipped and its wallet does not move. |
-| **Before** | Part 5 finished. `admin`'s right binary slot is free. |
+| **Before** | QA24-26 finished and §16's totals recorded. `admin`'s right binary slot is free. |
 | **Where** | `/register` (Window B) → Commerce → Codes → Finance → Commissions |
 | **Evidence** | `QA24-06-admin-ledger-skipped.png` |
 | **Result** | ☑ Pass ☐ Fail ☐ Blocked |
@@ -1575,6 +1637,9 @@ afterwards: the queue and the board will have moved.
 - `QA24_NoPkg_Sponsor`'s wallet and total credited are **unchanged** (₱0).
 - One **credited** row for `QA24_Sponsor` at level 2 (₱100) — the ladder correctly pays the next
   eligible upline; this is expected.
+- `QA24_NoPkg_Sponsor` is a **free** account, so it never qualifies even though `QA24_NoPkg_Member`
+  is paid; `QA24_NoPkg_Member` has no directs. The queue stays at **4** and no Harvest award is
+  added. (v3.23's *N reaches 8* is retired.)
 - `QA24_Sponsor`'s binary pair count is **still 1** (this activation is outside its legs, by design).
 
 **If it fails** — `QA24_NoPkg_Sponsor`'s wallet moved, or either skipped row says credited: **Fail**,
@@ -1656,6 +1721,8 @@ that is money released to an ineligible member.
 - Each of the three activations has `binary_points = 0`, `binary_total = 0.00`, and no volume/award
   rows — step 6's query returns its three rows with `award_rows = 0` and `volume_rows = 0`, whatever
   table-wide counts the copy has by then.
+- The three Zero activations add no queue position — none has a direct — so N stays at **4** and no
+  Harvest award is written. The referral and binary assertions above are unchanged.
 - The referral ladder still paid its normal amounts for each activation. Each of the three pays two
   rows: level 1 `QA24_Sponsor` **₱500.00 credited**, and level 2 `admin` **₱100.00 skipped**
   (*recipient has no package*), with no wallet entry. Counted with the rest of the run, that is three
@@ -1705,8 +1772,8 @@ that is money released to an ineligible member.
 **If it fails** — copy the whole output to the evidence file and **stop**: a reconciliation mismatch
 is a blocker, not something to work around.
 
-> **Run of 1 December 2026 on `ecowealth_sneat` — Pass.** The first run failed only on
-> `[ladder_frozen]` and is kept in `QA24-27-reconcile.txt` at exit **1**; the second run, after
+> **Run of 1 December 2026 (v3.23, pre-Phase-26 rule) on `ecowealth_sneat` — Pass.**
+> The first run failed only on `[ladder_frozen]` and is kept in `QA24-27-reconcile.txt` at exit **1**; the second run, after
 > migration `028` and the audited ladder adoption, exits **0** for both commands with *All good*,
 > and every ledger figure is unchanged (14 credited = ₱4,040, General Harvest ₱4,000 with the
 > closed form agreeing, Product binary ₱100). The repair was the documented one, not a data edit:
@@ -1715,6 +1782,15 @@ is a blocker, not something to work around.
 > changed only `enabled: false -> true` (the pre-fix save that re-stamped ten identical amounts) —
 > then wrote `general_harvest.ladder.adopt` #7144. The failed run's resolution note (business reset
 > or fresh copy) is kept there as the state it described, and is superseded by this run.
+
+> **Run of 5–6 December 2026 on `ecowealth_sneat_qa24h` (v3.24) — Pass.** `QA24-27-reconcile.txt`
+> holds both commands, run with `ECO_DB_NAME=ecowealth_sneat_qa24h`. The plain run prints every
+> section's OK line and ends *All good — wallets, commissions, transfers, payouts, repeat-purchase,
+> royalty, team-harvest, general-harvest and product-binary awards reconcile.* at exit **0**, with no
+> mismatch and no `[ladder_frozen]` line; the `--json` run is `"ok": true` with empty `mismatches`
+> and `violations`. Commissions **14 credited (₱4,040.00)** and **9 skipped**; Team Harvest
+> **1 (₱1,000.00)**; General Harvest **1 (₱2,000.00)**; Product binary **1 (₱100.00)** — the QA24-16
+> package pair.
 
 ### QA24-28 — Every credited award has a ledger line; skipped ones do not
 
@@ -1729,7 +1805,8 @@ is a blocker, not something to work around.
 **Steps**
 
 1. Award-to-ledger join. By this check the run holds **14 credited** commission rows totalling
-   **₱4,040** and **9 skipped** rows — 4 from Part 5, 2 from QA24-06 and the 3 QA24-18 adds — so the
+   **₱4,040** and
+   **9 skipped** rows — 4 from the referral ladder, 2 from QA24-06 and the 3 QA24-18 adds — so the
    join returns **23 rows** in all:
 
    ```sql
@@ -1758,20 +1835,28 @@ is a blocker, not something to work around.
 **You should see**
 
 - Step 1 returns **23** rows — **14 credited** totalling **₱4,040** and **9 skipped** (4 from
-  Part 5, 2 from QA24-06, 3 from QA24-18).
+  the referral ladder, 2 from QA24-06, 3 from QA24-18).
 - Every **credited** row has a `ledger_id` and `ledger_amount` equal to `amount`.
 - Every **skipped** row has `ledger_id` empty and `ledger_amount` empty.
 - `awards = ledger` in step 2 — **₱4,040 = ₱4,040**.
 - Step 3's figures match the awards you recorded: team **₱1,000** (one award), general
-  **₱4,000** (two awards — position #1 and position #2), pairs **₱100**.
+  **₱2,000** (one award — position #1), pairs **₱100**.
 
-> **Run of 1 December 2026 on `ecowealth_sneat` — Pass.** `QA24-28-tieout.txt` holds the three
-> documented queries and their output. Step 1 returns **23 rows** — **14 credited** totalling
-> **₱4,040.00** and **9 skipped** — with every credited row naming a ledger line of the same amount
+> **Run of 1 December 2026 (v3.23, pre-Phase-26 rule) on `ecowealth_sneat` — Pass.**
+> `QA24-28-tieout.txt` holds the three documented queries and their output. Step 1 returns **23 rows** —
+> **14 credited** totalling **₱4,040.00** and **9 skipped** — with every credited row naming a ledger line of the same amount
 > and every skipped row naming none; step 2 reads **₱4,040.00 = ₱4,040.00**; step 3 reads Team
 > Harvest **₱1,000.00**, General Harvest **₱4,000.00** and the package pair **₱100.00**. The
 > row-level assertions behind the steps agree: 14 commission ledger rows, 0 credited rows without a
 > ledger, 0 skipped rows with one, 0 amount mismatches, and 0 commission movements without an award.
+
+> **Run of 5–6 December 2026 on `ecowealth_sneat_qa24h` (v3.24) — Pass.** `QA24-28-tieout.txt` holds
+> the three documented queries and their output. Step 1 returns **23 rows** — **14 credited**
+> totalling **₱4,040.00** and **9 skipped** — with every credited row naming a ledger line of the
+> same amount and every skipped row naming none; step 2 reads **₱4,040.00 = ₱4,040.00**; step 3 reads
+> Team Harvest **₱1,000.00** (one award), General Harvest **₱2,000.00** (one award, position #1) and
+> the package pair **₱100.00**. The row-level assertions agree: 0 credited rows without a ledger, 0
+> skipped rows with one, 0 amount mismatches, and 0 commission movements without an award.
 
 ### QA24-29 — Restore the settings and remove the QA data
 
@@ -1790,14 +1875,21 @@ is a blocker, not something to work around.
 2. Catalogue → Packages → Package A: set `binary_enabled = 0`, `binary_points = 0`, save.
 3. phpMyAdmin. **The plain `DELETE FROM users` does not work after a package-binary run.**
    `binary_volume.award_id` is `ON DELETE RESTRICT`, so MySQL refuses with error 1451
-   (`Cannot delete or update a parent row … fk_bv_award`). Delete the volume rows first, then the
-   accounts:
+   (`Cannot delete or update a parent row … fk_bv_award`). `harvest_queue.user_id` is
+   `ON DELETE RESTRICT` too (`fk_hq_user`, Phase 26 §7.3), so a queued member cannot be deleted
+   either; remove the run's positions first — their awards cascade with the members anyway. Delete
+   the volume rows, then the positions, then the accounts:
 
    ```sql
    DELETE bv FROM binary_volume bv
      JOIN binary_awards ba ON ba.id = bv.award_id
      JOIN users u ON u.id = ba.user_id
     WHERE u.username LIKE 'QA24\_%';
+
+   DELETE q FROM harvest_queue q
+     JOIN users u ON u.id = q.user_id
+    WHERE u.username LIKE 'QA24\_%';
+
    DELETE FROM users WHERE username LIKE 'QA24\_%';
    ```
 
@@ -1846,11 +1938,13 @@ is a blocker, not something to work around.
    Whether the demo members are still there depends on step 5: the backup restore keeps them, the
    business reset removes them with every other member.
 
-5. Return the General Harvest board to unarmed. The deletes above remove the awards, but
-   `general_harvest_board` is a **singleton**: it is not a child of `users`, so the member delete
-   cannot cascade it, and it stays armed (`baseline_n = 0`, `settled_n` above 0). That is what makes
-   the next `wallet_reconcile.php` fail `board_bounds`. Do **not** edit the board by hand. Use the
-   supported business reset. Besides returning the board, the reset clears the Team Harvest seed
+5. Return the General Harvest board to unarmed. The member delete cascades the awards
+   (`fk_gha_user` is `ON DELETE CASCADE`), so `general_harvest_awards` is already **0** here — the
+   one ₱2,000 row belongs to QA24-24 and QA24-28, not to this step. `general_harvest_board`, though,
+   is a **singleton**: it is not a child of `users`, so the member delete cannot cascade it, and it
+   stays armed (`baseline_n = 0`, `settled_n` **4** — the queue's length before the reset). That is
+   what makes the next `wallet_reconcile.php` fail `board_bounds`. Do **not** edit the board by
+   hand. Use the supported business reset. Besides returning the board, the reset clears the Team Harvest seed
    marker (`team_harvest_ledger_since`) in its settings-metadata step — the hidden value that made
    the queue live in Part 1 and that no settings control shows:
 
@@ -1905,7 +1999,7 @@ of a foreign key, report the constraint name instead of disabling checks. The kn
 acceptable finish. Step 5's business reset is the supported exception to the delete rule above: it
 removes every member and business row by design.
 
-> **Run of 1 December 2026 on `ecowealth_sneat` — Pass.** The four evidence files hold the whole
+> **Run of 1 December 2026 (v3.23, pre-Phase-26 rule) on `ecowealth_sneat` — Pass.** The four evidence files hold the whole
 > step. `QA24-29-settings-restored.png` is the Commissions, Team Harvest, General Harvest and
 > Package binary cards read after the restore: unilevel depth **10**, direct and indirect **on**,
 > Team Harvest **off** at gate **3** with **10** levels and *Not seeded*, General Harvest **off**
@@ -1927,46 +2021,68 @@ removes every member and business row by design.
 > exits **0** with *Reset complete and verified* and `AUTO_INCREMENT counters 26 counter(s) at 1`.
 > Both attempts are in `QA24-29-reset.txt`; the tick rests on the clean re-run.
 
+> **Run of 5–6 December 2026 on `ecowealth_sneat_qa24h` (v3.24) — Pass.** The evidence files hold the
+> whole step. The settings restore matches `01-qa24-07-settings.txt`'s BEFORE block — unilevel depth
+> **10**, direct and indirect **on**, Team Harvest **off** at gate **3** with **10** levels, General
+> Harvest **off** at **10** levels, Package binary **off** — and Package A reads
+> `binary_enabled = 0`, `binary_points = 0`. The deletes removed **16** QA24 accounts, the **five**
+> run codes by value (`4W5C-GTNE-JW3D`, `75P5-L9CZ-V6LB`, `E4WA-3QE7-GE4J`, `DQPS-J8ZC-RCEJ`,
+> `R7W7-25RB-WPYN`), the **4** `harvest_queue` rows and the **2** `binary_volume` rows the join
+> returned — the queue before the accounts because `fk_hq_user` is `ON DELETE RESTRICT`.
+> `QA24-29-users-after-delete.png` is the step-4 state: `admin` and `superadmin` present, `QA24\_%`
+> counts **0**. `QA24-29-reset.txt` shows the board back to **NULL / NULL / NULL / 0**,
+> `general_harvest_awards` empty and `team_harvest_ledger_since` empty, with both reconcile runs at
+> exit **0** and no mismatch.
+
 ---
 
 ## 16. The totals to expect
 
-Record these at the end of **Part 5**, before the late activations. Amounts are commission credited
-to the member, not company revenue.
+Record these **after QA24-26, before QA24-06** — the stable cut is still before the no-package and
+zero-point controls, but after D's approval. Amounts are credited to the member, not company
+revenue.
 
 | Member | Direct | Indirect | Binary pair | Team Harvest | General Harvest | **Total** |
 |---|---|---|---|---|---|---|
-| `QA24_Sponsor` | ₱500 | ₱150 | ₱100 | ₱1,000 | ₱2,000 | **₱3,750** |
-| `QA24_Member_A` | ₱500 | ₱100 | — | — | — | **₱600** |
-| `QA24_Member_B` | ₱500 | — | — | — | — | **₱500** |
-| `QA24_Member_C` | — | — | — | — | — | **₱0** |
+| `QA24_Sponsor` | ₱500 | ₱190 | ₱100 | ₱1,000 | ₱2,000 | **₱3,790** |
+| `QA24_Member_A` | ₱500 | ₱150 | — | — | — | **₱650** |
+| `QA24_Member_B` | ₱500 | ₱100 | — | — | — | **₱600** |
+| `QA24_Member_C` | ₱500 | — | — | — | — | **₱500** |
 | `admin` | skipped | — | skipped | — | — | **₱0** |
 
-| Stream | Rows at end of Part 5 | Money |
+| Stream | Rows | Money |
 |---|---|---|
-| Direct referral | 3 (A→Sponsor, B→A, C→B) | ₱1,500 |
-| Indirect referral (credited) | 3 (B→Sponsor 100, C→A 100, C→Sponsor 50) | ₱250 |
-| Skipped rows (no money) | 4, all to `admin`: ₱500 direct (Sponsor's activation), ₱100 L2 (A), ₱50 L3 (B), ₱40 L4 (C) | ₱690 not paid |
+| Direct referral | 4 (A, B, C, D) | ₱2,000 |
+| Indirect referral (credited) | 6 (B→Sponsor 100, C→A 100, C→Sponsor 50, D→B 100, D→A 50, D→Sponsor 40) | ₱440 |
+| Skipped rows (no money) | 4, all to `admin` (Sponsor's ₱500, A's ₱100, B's ₱50, C's ₱40) | ₱690 not paid |
 | Binary package (pair) | 1 | ₱100 |
 | Team Harvest | 1 (Sponsor) | ₱1,000 |
 | General Harvest | 1 | ₱2,000 |
-| **Total paid to members** | | **₱4,850** |
+| **Total paid to members** | | **₱5,540** |
+
+> **Note:** v3.23's stream table said 3 credited indirect rows because it stopped before D. With
+> D's approval there are **6**: B→Sponsor ₱100, C→A ₱100, C→Sponsor ₱50, D→B ₱100, D→A ₱50,
+> D→Sponsor ₱40 — **₱440**. Together with the 4 direct rows that is 10 commission rows; QA24-06
+> (1) and QA24-18 (3) bring the run to QA24-28's **14 credited**.
 
 The member totals above are the ones to sign off; the late rows are listed in the next table.
 
-### What the late activations add (Part 6)
+### What the post-cut controls add (Part 6)
 
-Part 6 is not totalled: it exists to prove skips and zero-point behaviour, and each step names what
-it should produce. If you want to keep score:
+The two controls that follow the cut are not part of it: they exist to prove skips and zero-point
+behaviour, and each step names what it should produce. If you want to keep score:
 
 | After | New rows | Money |
 |---|---|---|
-| QA24-05 (D registers) side effect | C qualifies (queue reaches 7) → the General Harvest board pays position #2 (`QA24_Member_A`) | +₱2,000 to A |
-| QA24-12 (D activates) | C ₱500 direct, B ₱100 L2, A ₱50 L3, Sponsor ₱40 L4 — no skipped row | +₱690 to members |
 | QA24-06 (no-package sponsor) | NoPkg_Sponsor skipped ₱500, Sponsor ₱100 L2, admin ₱50 L3 skipped | +₱100 to Sponsor |
 | QA24-18 (zero points) | Zero1–3 each pay Sponsor ₱500 direct, and admin ₱100 L2 is skipped; no volume, no pair | +₱1,500 to Sponsor |
 
-This is why the sign-off records the **Part 5** totals: they are the stable, reproducible numbers.
+This is why the sign-off records the **after-QA24-26** totals: they are the stable, reproducible
+numbers.
+
+| Cut | `QA24_Sponsor` | `QA24_Member_A` | `QA24_Member_B` | `QA24_Member_C` | **Total** |
+|---|---|---|---|---|---|
+| End of run (after QA24-18) | **₱5,390** | **₱650** | **₱600** | **₱500** | **₱7,140** |
 
 ---
 
@@ -2031,7 +2147,7 @@ SELECT a.id, u.username, a.status, a.binary_points, a.binary_total, a.binary_pro
 | "This side is already taken" | Leftover data from an earlier attempt | Use the free side the form shows, and note the deviation |
 | A member stays **Pending** after a code | The code was not validated, or the mode was Standard | Re-register with **Registration code** and press Validate first |
 | Pair award missing | One side has no points (activation before QA24-08) | Restore the backup and restart from Part 1 |
-| Queue is empty, or the rows say `source = seed` | The queue was not seeded before the registrations | **Blocked**: do not seed now; restore the backup and restart from the "Before QA24-08" block |
+| Queue is empty, or the rows say `source = seed` | The queue was not seeded before the approvals | **Blocked**: do not seed now; restore the backup and restart from the "Before QA24-08" block |
 | Board refuses to arm | Board not seeded/armed | `php bin\general_harvest_arm.php`, then re-check |
 | Reconcile reports a mismatch | A real defect, or a manual edit | Stop; save the output; report as Blocker |
 | A proof will not upload | File too big or wrong type | Use a small PNG (< 2 MB) |
