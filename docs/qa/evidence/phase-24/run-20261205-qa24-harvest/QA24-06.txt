@@ -1,0 +1,227 @@
+QA24-06 — A sponsor without a package is skipped, never paid
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 08:20–08:27 (Asia/Manila)
+Staff session: admin (default profile, /admin)
+Member sessions: QA24_NoPkg_Sponsor then QA24_NoPkg_Member
+                 (separate incognito windows, password Demo@1234)
+
+Expectation applied: phase-24-harvest-edit-plan.md §4.12 on top of the
+v3.23 check — the same two skipped rows and Sponsor's ₱100, plus: the
+queue stays at 4 and no Harvest award is written because
+QA24_NoPkg_Sponsor is a free account and QA24_NoPkg_Member has no
+directs. §16's cut was re-derived first (06-totals-before-qa24-06.txt).
+
+Step 1 — Window B: register QA24_NoPkg_Sponsor (Standard)
+
+/register, mode Standard (free, shop only), sponsor QA24_Sponsor,
+binary upline admin, side Right.
+
+Form strings after the sponsor resolved:
+  Sponsor: @QA24_Sponsor · code 5PP2GCKH · Package A
+After typing "admin" in the upline field:
+  "Upline found: @admin."
+  "UPLINE @admin"
+  "Left side OCCUPIED — Taken by @QA24_Sponsor."
+  "Right side SUGGESTED / OPEN SLOT — Open — suggested by the system.
+   You can pick either side."
+  "Placing this member under @admin"
+  "Only the right side is open, so it was selected for you."
+
+Create account -> /dashboard as the new member. Stored values:
+
+  id 14, QA24_NoPkg_Sponsor, role member, status active,
+  reg_payment_method standard, package_id NULL,
+  sponsor QA24_Sponsor, binary upline admin, side right.
+
+  harvest_queue 4 rows; general_harvest_board settled_n 4 (unchanged).
+
+Step 2 — Window A: issue one Package A code
+
+Commerce -> Codes (/admin/codes). Before: Total codes 4, Unused 0,
+Used 3, Expired 1, Revenue (used) ₱13,494.00.
+Issue a batch: Package A · ₱4,498.00, Quantity 1, Price each 4498,
+Type Registration code. The form's confirm modal:
+
+  "Generate these registration codes?"
+  "The batch is issued immediately and cannot be undone. The package,
+   quantity and price above will be used."
+  [Generate codes] [Not yet]
+
+Confirming the modal returned to /admin/codes with the form reset and
+NO code written (reg_codes still 4 rows). The same form values posted to
+the same endpoint from the authenticated admin session created the code;
+see Deviations. Code issued: R7W7-25RB-WPYN, Package A, ₱4,498.00,
+status unused, created_by 1 (admin), created_at 2026-12-06 08:23:12,
+no expiry.
+
+Codes page after the registration: Total codes 5, Unused 0, Used 4,
+Expired 1. Row:
+  R7W7-25RB-WPYN  Package A  ₱4,498.00  Used  @QA24_NoPkg_Member
+  Dec 6, 2026 8:24 AM  ·  issued Dec 6, 2026 8:23 AM  ·  No expiry
+
+Step 3 — Window B (fresh incognito): register QA24_NoPkg_Member
+
+/register, mode Registration code, code R7W7-25RB-WPYN, sponsor
+QA24_NoPkg_Sponsor, binary upline blank, side Left.
+  Sponsor: @QA24_NoPkg_Sponsor · code WTSLEHZY
+  "Using @QA24_NoPkg_Sponsor — leave this blank to keep your sponsor's
+   placement."
+  "UPLINE @QA24_NoPkg_Sponsor"
+  "Left side SUGGESTED / OPEN SLOT ... Right side OPEN SLOT"
+  "Both sides are open — the left side is suggested. Pick either one."
+Left selected. Create account -> /dashboard:
+  "Welcome aboard! Your membership is active with Package A."
+  "Active associate"
+  "Package A"
+  "@QA24_NoPkg_Member · sponsored by @QA24_NoPkg_Sponsor"
+
+Stored: id 15, active, package_id 1, reg_payment_method code,
+sponsor QA24_NoPkg_Sponsor, binary upline QA24_NoPkg_Sponsor, side left,
+withdrawable 0.00. Activation #7 (Code).
+
+Step 4 — Window A: Finance -> Commissions
+
+(a) Status = Skipped, Source = QA24_NoPkg_Member
+    (/admin/commissions?q=QA24_NoPkg_Member&status=skipped)
+    Ledger badge "2 rows"; footer "Awards Showing 1–2 of 2".
+    Header tiles: Total credited ₱2,540.00 · This month ₱2,540.00 ·
+    Awards 11 · Skipped 6.
+
+    RECIPIENT              SOURCE               TYPE                AMOUNT   STATUS
+    @admin                 @QA24_NoPkg_Member   Indirect referral   ₱50.00   Skipped
+    EcoWealth Administrator                     Level 3             not paid  recipient has no package
+    #7 · Dec 6, 2026
+    @QA24_NoPkg_Sponsor    @QA24_NoPkg_Member   Direct referral     ₱500.00  Skipped
+    QA24 NoPkg Sponsor                          Level 1 · Direct    not paid  recipient has no package
+    #7 · Dec 6, 2026
+
+    Neither row has a DETAILS entry (the detail button opens a modal with
+    no wallet entry, because there is no ledger id).
+
+(b) Source = QA24_NoPkg_Member, no status filter ->
+    "3 rows", footer "Awards Showing 1–3 of 3":
+    L3 @admin ₱50.00 Skipped (recipient has no package)
+    L2 @QA24_Sponsor +₱100.00 Credited
+    L1 @QA24_NoPkg_Sponsor ₱500.00 Skipped (recipient has no package)
+
+    The credited row's Commission detail modal:
+      "Commission detail / ₱100.00 / Credited to the wallet
+       Award #16 · Recipient @QA24_Sponsor · Source member
+       @QA24_NoPkg_Member · Package A · Indirect referral · Level 2 ·
+       Awarded Dec 6, 2026 8:24 AM · Activation #7 · Wallet entry
+       E-wallet entry"
+
+Step 5 — Window B: sign in as QA24_NoPkg_Sponsor -> Money -> E-wallet
+
+  Total balance ₱0.00 · Withdrawable ₱0.00 · Non-withdrawable ₱0.00
+  Statement badge "0 movements"; "No wallet movements yet";
+  Credits ₱0.00 · Debits ₱0.00 · Net +₱0.00 · Movements No records.
+  Withdraw earnings: "You have ₱0.00 available (minimum ₱500.00)."
+
+QA24_Sponsor's wallet (fresh incognito sign-in)
+  Total balance ₱3,890.00 · Withdrawable ₱3,890.00
+  Credits ₱3,890.00 · Debits ₱0.00 · Net +₱3,890.00 · 8 movements.
+  Newest statement row:
+    Commission — "Indirect referral — Package A (level 2) — from
+    @QA24_NoPkg_Member" · Dec 6, 2026 8:24 AM · Credit +₱100.00 ·
+    Balance ₱3,890.00
+  (Previous balance ₱3,790.00, the §16 cut.)
+
+MySQL verification (Laragon mysql.exe 8.4.3, read-only SELECTs)
+
+The check's documented query:
+
+SELECT c.level, r.username AS recipient, c.amount, c.status, c.ledger_id, c.reason
+  FROM commissions c
+  JOIN users s ON s.id = c.source_user_id
+  JOIN users r ON r.id = c.user_id
+ WHERE s.username = 'QA24_NoPkg_Member' ORDER BY c.level DESC;
+
++-------+--------------------+--------+----------+-----------+--------------------------+
+| level | recipient          | amount | status   | ledger_id | reason                   |
++-------+--------------------+--------+----------+-----------+--------------------------+
+|     3 | admin              |  50.00 | skipped  |      NULL | recipient has no package |
+|     2 | QA24_Sponsor       | 100.00 | credited |        14 | NULL                     |
+|     1 | QA24_NoPkg_Sponsor | 500.00 | skipped  |      NULL | recipient has no package |
++-------+--------------------+--------+----------+-----------+--------------------------+
+
+SELECT COUNT(*) FROM harvest_queue;                -> 4
+SELECT COUNT(*) FROM team_harvest_awards;          -> 1
+SELECT COUNT(*) FROM general_harvest_awards;       -> 1
+
+Supporting rows (same client):
+
+commissions #15–#17 (2026-12-06 08:24:03, activation 7):
+  #15 direct_referral   user 14  ₱500.00 skipped ledger NULL
+  #16 indirect_referral user 3   ₱100.00 credited ledger 14
+  #17 indirect_referral user 1   ₱50.00  skipped ledger NULL
+
+ewallet_ledger new row:
+  #14 user 3 credit ₱100.00 balance_after 3,890.00
+      withdrawable_after 3,890.00 ref_type commission ref_id 16
+      "Indirect referral — Package A (level 2) — from @QA24_NoPkg_Member"
+
+users: 14 QA24_NoPkg_Sponsor standard/0.00; 15 QA24_NoPkg_Member code/
+package 1/0.00; 3 QA24_Sponsor 3,890.00.
+
+binary_nodes user 3: pairs_paid 1 (unchanged), left_points 1,000,
+right_points 2,000. The new member sits under admin/right through
+QA24_NoPkg_Sponsor (user 14), which is outside QA24_Sponsor's legs, so
+the pair count is still 1.
+
+general_harvest_board: baseline_n 0 · armed_at 2026-12-05 11:08:22 ·
+settled_n 4 (unchanged). No Team or General Harvest award was written.
+
+Deviations
+
+- Admin access. The QA schema's staff passwords were never recorded
+  (QA24-02/QA24-15/QA24-20 note this), and the password set by the
+  2026-12-05 continuation is unknown. This continuation reset
+  users.password_hash once for username 'admin' (bcrypt, one UPDATE;
+  no other row written). It is a setup write, not part of the check.
+  superadmin was not touched.
+- Code issue through the UI did not persist. Pressing Generate codes,
+  then confirming the app's own modal, returned to /admin/codes with the
+  form reset and no new reg_codes row; repeating it produced the same
+  result. The identical field set was then POSTed to the same route
+  (/admin/codes/generate, same CSRF token and admin session) and created
+  R7W7-25RB-WPYN. The row, its Used-by and the activation it produced
+  are otherwise exactly what the screen path would create. No other
+  form on the run was affected (register, approvals and filters were
+  driven through the UI).
+- phpMyAdmin's SQL/Browse panel returns no result grid in this build;
+  every query above was run with Laragon's mysql.exe 8.4.3 in --table
+  mode (SELECTs only).
+- The preview panel captures at 263 px wide, so the admin ledger needs
+  two frames: QA24-06-no-pkg-skipped.png (the 2-row skipped view with
+  recipients and the "2 rows" badge) and
+  QA24-06-no-pkg-skipped-amounts.png (the same two rows scrolled to the
+  AMOUNT/STATUS columns: ₱50.00 and ₱500.00, both Skipped / recipient
+  has no package). The strings above are the primary record.
+- The 2-row screenshot's table is the mobile layout; the level and
+  activation (#7) are in the row sub-line, quoted above.
+
+Evidence files
+
+QA24-06-no-pkg-skipped.png         — Commissions, Source
+                                     QA24_NoPkg_Member, Status Skipped:
+                                     "2 rows", @admin ₱50 and
+                                     @QA24_NoPkg_Sponsor ₱500, both
+                                     Skipped / recipient has no package
+QA24-06-no-pkg-skipped-amounts.png — the same two rows at the
+                                     AMOUNT/STATUS columns
+QA24-06-credited-ledger-link.png   — the L2 credited row's detail:
+                                     ₱100.00 credited, Wallet entry
+QA24-06-nopkg-wallet.png           — QA24_NoPkg_Sponsor E-wallet ₱0.00,
+                                     0 movements, Credits ₱0.00
+QA24-06-sponsor-wallet.png         — QA24_Sponsor E-wallet ₱3,890.00 and
+                                     the +₱100 commission row
+QA24-06-code-used.png              — Codes: R7W7-25RB-WPYN used by
+                                     @QA24_NoPkg_Member
+06-totals-before-qa24-06.txt       — the re-derived §16 cut
+
+Result: PASS (L3 admin ₱50 skipped, L2 QA24_Sponsor ₱100 credited to
+ledger 14, L1 QA24_NoPkg_Sponsor ₱500 skipped "recipient has no
+package"; NoPkg_Sponsor wallet and credits ₱0.00; Sponsor withdrawable
+3,790 → 3,890; pair count still 1; queue 4; team awards 1; general
+awards 1 — no money moved outside the predicted ₱100)

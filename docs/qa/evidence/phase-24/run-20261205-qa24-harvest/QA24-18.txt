@@ -1,0 +1,184 @@
+QA24-18 — Negative control: zero points or a disabled package stamps zeros
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 08:29–08:35 (Asia/Manila)
+Staff session: admin
+Member sessions: QA24_Zero1, QA24_Zero2, QA24_Zero3 (Demo@1234,
+                one incognito window each; every registration signs in)
+
+Expectation applied: v3.23 QA24-18 plus phase-24-harvest-edit-plan.md
+§4.13 — the same three zero-point activations, and no queue position:
+N stays 4 and no Team or General Harvest award is written.
+
+Step 0 — register the three pending members (Activate later)
+
+Sponsor QA24_Sponsor, binary upline blank for all three, no side chosen.
+The form sweeps the tree and names the next open slot; Create account
+was pressed without selecting a side. Screen strings:
+
+  QA24_Zero1 — "Both sides under @QA24_Sponsor are full. The next open
+                slot is under @QA24_Member_B on the right — it will be
+                used automatically."
+                "Placing this member under @QA24_Member_B" / Right side
+  QA24_Zero2 — "Placing this member under @QA24_Team_2" / Right side
+  QA24_Zero3 — "Placing this member under @QA24_Member_C" / Right side
+
+The doc's guess for Zero3 was QA24_Zero1; this copy put it under
+QA24_Member_C (path LRLR). Recorded as a deviation; the check only
+needs the three placed, and all three are pending with no package.
+
+Stored placements:
+
+  #16 QA24_Zero1  pending  sponsor QA24_Sponsor  upline QA24_Member_B  right  LRR
+  #17 QA24_Zero2  pending  sponsor QA24_Sponsor  upline QA24_Team_2    right  LLRR
+  #18 QA24_Zero3  pending  sponsor QA24_Sponsor  upline QA24_Member_C  right  LRLR
+
+Each dashboard: "Welcome! Your account is pending. Activate it from
+Membership when you are ready." · "Pending activation".
+harvest_queue 4, board settled_n 4, activations 7 — unchanged.
+
+Step 1 — one payment proof each
+
+Membership → Payment proof → GCash → Package A → reference → 1×1 PNG
+receipt → Submit for review (the QA24-04 steps 2–3 flow, once per
+member). References QA24-Z1, QA24-Z2, QA24-Z3.
+
+  Each page after submit:
+    "Your payment proof is with the review team. You will become active
+     as soon as it is approved."
+    "Activation in progress. Your pending review request for Package A
+     (₱4,498.00) was created Dec 6, 2026 8:31 AM."
+  Activation history: #8, #9, #10 · GCash · ₱4,498.00 · Pending review.
+
+Window A — Commerce → Activations:
+  "3 awaiting review" · Awaiting review 3 (₱13,494.00 claimed) ·
+  Approved 6 · Rejected 1 · All requests 10.
+  Rows @QA24_Zero3 #10 Ref QA24-Z3, @QA24_Zero2 #9, @QA24_Zero1 #8,
+  each ₱4,498.00 · Pending review with Approve / Reject.
+
+Step 2 — points 0, flag on; approve Zero1
+
+UPDATE packages SET binary_points = 0 WHERE slug = 'package-a';
+SELECT -> package-a | binary_enabled 1 | binary_points 0
+
+Approve #8. Confirm modal: "Approve this activation? / The member
+becomes active with Package A and the commission hook runs once."
+Approved 2026-12-06 08:33:26.
+
+  activations #8: binary_points 0, binary_total 0.00,
+                  binary_processed_at 2026-12-06 08:33:26
+  commissions: #18 QA24_Sponsor ₱500.00 credited ledger 15;
+               #19 admin ₱100.00 skipped (recipient has no package)
+
+Step 3 — binary flag 0; approve Zero2
+
+UPDATE packages SET binary_enabled = 0 WHERE slug = 'package-a';
+SELECT -> package-a | binary_enabled 0 | binary_points 0
+Approve #9, approved 08:33:45.
+
+  activations #9: binary_points 0, binary_total 0.00,
+                  binary_processed_at 2026-12-06 08:33:45
+  commissions: #20 QA24_Sponsor ₱500.00 credited ledger 16;
+               #21 admin ₱100.00 skipped
+
+Step 4 — global package-binary switch 0; approve Zero3
+
+UPDATE settings SET value='0' WHERE key_name='package_binary_enabled';
+SELECT -> package_binary_enabled 0
+Approve #10, approved 08:34:01.
+
+  activations #10: binary_points 0, binary_total 0.00,
+                   binary_processed_at 2026-12-06 08:34:01
+  commissions: #22 QA24_Sponsor ₱500.00 credited ledger 17;
+               #23 admin ₱100.00 skipped
+
+Step 5 — restore the QA values
+
+UPDATE packages SET binary_enabled = 1, binary_points = 1000
+ WHERE slug = 'package-a';
+UPDATE settings SET value='1' WHERE key_name='package_binary_enabled';
+
+  package-a | binary_enabled 1 | binary_points 1000
+  package_binary_enabled 1
+
+Step 6 — the three activations wrote no volume and no award
+
+SELECT a.id, u.username, a.binary_points, a.binary_total,
+       (SELECT COUNT(*) FROM binary_awards ba WHERE ba.activation_id = a.id) AS award_rows,
+       (SELECT COUNT(*) FROM binary_volume bv WHERE bv.activation_id = a.id) AS volume_rows
+  FROM activations a
+  JOIN users u ON u.id = a.user_id
+ WHERE u.username IN ('QA24_Zero1', 'QA24_Zero2', 'QA24_Zero3')
+ ORDER BY a.id;
+
++------+------------+---------------+--------------+------------+-------------+
+| id   | username   | binary_points | binary_total | award_rows | volume_rows |
++------+------------+---------------+--------------+------------+-------------+
+|    8 | QA24_Zero1 |             0 |         0.00 |          0 |           0 |
+|    9 | QA24_Zero2 |             0 |         0.00 |          0 |           0 |
+|   10 | QA24_Zero3 |             0 |         0.00 |          0 |           0 |
++------+------------+---------------+--------------+------------+-------------+
+
+Activations screen (Approved tab, search QA24_Zero):
+  "0 awaiting review" · Approved 9 · ₱40,482.00 activated · All 10.
+  Each row: "Approved / Package binary: 0 pts · ₱0.00 · Dec 6, 2026 /
+  by @admin".
+Member audit (QA24_Zero1, member.activate 08:33):
+  {"amount": 4498, "binary": {"nodes": 0, "pairs": 0, "amount": 0,
+   "awards": [], "points": 0, "reason": "no eligible points", ...}}
+
+Harvest and run totals after the three approvals
+
+  SELECT COUNT(*) FROM harvest_queue;                 -> 4
+  general_harvest_board settled_n                     -> 4
+  SELECT COUNT(*) FROM team_harvest_awards;           -> 1
+  SELECT COUNT(*) FROM general_harvest_awards;        -> 1
+
+  commissions credited: 14 rows / ₱4,040.00
+  commissions skipped:   9 rows / ₱1,540.00 (was 4 / ₱690.00)
+  QA24_Sponsor withdrawable: ₱5,390.00 (3,890 + 3 × ₱500)
+  QA24_Zero1–3 withdrawable: ₱0.00 each
+  binary_nodes user 3: pairs_paid 1 (unchanged)
+
+The three activations paid exactly the three referral rows the check
+predicts — +₱1,500 credited and three ₱100 skips — and wrote no binary
+volume, no pair and no Harvest award.
+
+Deviations
+
+- Staff access: the admin password was reset once for this continuation
+  (see QA24-06); no other staff row changed.
+- Step 2's points edit was made with the check's own SQL, as written
+  (the admin package screen refuses points 0 while the flag is on). The
+  flag and the global switch were also set with SQL, matching the QA
+  values; step 5 restored all three through SQL and the SELECTs above
+  confirm package-a 1/1000 and package_binary_enabled 1.
+- Approve on the narrow panel: a plain preview click on Approve showed
+  no confirmation and approved nothing. The row's own form button
+  `.click()` opened the app's confirm modal and its "Approve
+  activation" button submitted; the activation, its binary stamp and
+  its two commission rows are the ones recorded. Same pattern on all
+  three.
+- Receipts are 1×1 PNG files (70 bytes) assembled in the page and
+  attached to the form's file input; the panel has no file picker.
+- phpMyAdmin's result grid is unavailable; all queries were run with
+  Laragon's mysql.exe 8.4.3 (SELECTs and the documented UPDATEs only).
+- The evidence panel captures 263 px wide and the table sits below the
+  fold, so the top cards, tabs and filter card were hidden in the DOM
+  for the shot (rendering only, no data change) and two frames carry the
+  proof: QA24-18-binary-zeros.png (AMOUNT/STATUS columns: three
+  Approved rows, "Package binary: 0 pts · ₱0.00") and
+  QA24-18-binary-zeros-members.png (the same three rows by member).
+  A full-page capture of the same table was not possible at this width.
+
+Evidence files
+
+QA24-18-binary-zeros.png         — Approved tab, search QA24_Zero:
+                                   three rows Approved, each
+                                   "Package binary: 0 pts · ₱0.00"
+QA24-18-binary-zeros-members.png — the same rows by member (#10 Zero3,
+                                   #9 Zero2, #8 Zero1)
+
+Result: PASS (all three binary_points 0, binary_total 0.00, 0 award
+rows, 0 volume rows; each paid Sponsor ₱500 credited and skipped admin
+₱100; package and switches restored; queue 4, board 4, team awards 1,
+general awards 1 — no Harvest money and no pair)

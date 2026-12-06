@@ -1,0 +1,122 @@
+Phase 24 confirmation run — §16 stable cut, re-derived
+Schema: ecowealth_sneat_qa24h
+Cut:    after QA24-26, before QA24-06 (plan D4)
+Read:   2026-12-06 08:27 (Asia/Manila), read-only SELECTs
+Tool:   C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin/mysql.exe -u root
+        (phpMyAdmin's SQL panel returns no result grid in this build)
+
+Nothing was written. Every statement below is a SELECT.
+
+1. Per-member totals from ewallet_ledger, by ref_type (QA24_% users, credits)
+
+SELECT u.username, l.ref_type, COUNT(*) AS n, SUM(l.amount) AS total
+  FROM ewallet_ledger l JOIN users u ON u.id = l.user_id
+ WHERE u.username LIKE 'QA24\_%' AND l.type = 'credit'
+ GROUP BY u.username, l.ref_type ORDER BY u.username, l.ref_type;
+
++---------------+-----------------+---+---------+
+| username      | ref_type        | n | total   |
++---------------+-----------------+---+---------+
+| QA24_Member_A | commission      | 3 |  650.00 |
+| QA24_Member_B | commission      | 2 |  600.00 |
+| QA24_Member_C | commission      | 1 |  500.00 |
+| QA24_Sponsor  | commission      | 4 |  690.00 |
+| QA24_Sponsor  | team_harvest    | 1 | 1000.00 |
+| QA24_Sponsor  | general_harvest | 1 | 2000.00 |
+| QA24_Sponsor  | binary          | 1 |  100.00 |
++---------------+-----------------+---+---------+
+
+2. Per-member credit total (the §16 row total)
+
+SELECT u.username, SUM(l.amount) AS credits, COUNT(*) AS n
+  FROM ewallet_ledger l JOIN users u ON u.id = l.user_id
+ WHERE u.username LIKE 'QA24\_%' AND l.type = 'credit'
+ GROUP BY u.username;
+
++---------------+---------+---+
+| username      | credits | n |
++---------------+---------+---+
+| QA24_Sponsor  | 3790.00 | 7 |
+| QA24_Member_A |  650.00 | 3 |
+| QA24_Member_B |  600.00 | 2 |
+| QA24_Member_C |  500.00 | 1 |
++---------------+---------+---+
+
+Sponsor composition: referral 690 + binary pair 100 + Team Harvest
+1,000 + General Harvest 2,000 = 3,790. All four QA24 members together:
+3,790 + 650 + 600 + 500 = 5,540.
+
+3. Harvest queue and board
+
+SELECT COUNT(*) AS queue_count FROM harvest_queue;          -> 4
+SELECT * FROM general_harvest_board;
+
++----+------------+---------------------+----------+...+-----------+
+| id | baseline_n | armed_at            | armed_by |   | settled_n |
++----+------------+---------------------+----------+...+-----------+
+|  1 |          0 | 2026-12-05 11:08:22 |     NULL |   |         4 |
++----+------------+---------------------+----------+...+-----------+
+
+(ladder_hash b9db032cd58d21d0f8e2f60010660f42db9b9851ce0ae69460fce19bc100eb71,
+ updated_at 2026-12-05 19:03:35)
+
+4. Harvest award counts and money
+
+SELECT (SELECT COUNT(*) FROM team_harvest_awards)    AS team_rows,
+       (SELECT COALESCE(SUM(amount),0) FROM team_harvest_awards) AS team_sum,
+       (SELECT COUNT(*) FROM general_harvest_awards) AS general_rows,
+       (SELECT COALESCE(SUM(amount),0) FROM general_harvest_awards) AS general_sum;
+
++-----------+----------+--------------+-------------+
+| team_rows | team_sum | general_rows | general_sum |
++-----------+----------+--------------+-------------+
+|         1 |  1000.00 |            1 |     2000.00 |
++-----------+----------+--------------+-------------+
+
+5. Commission counts and money
+
+SELECT status, COUNT(*) AS n, SUM(amount) AS total FROM commissions GROUP BY status;
+
++----------+----+---------+
+| status   | n  | total   |
++----------+----+---------+
+| credited | 10 | 2440.00 |
+| skipped  |  4 |  690.00 |
++----------+----+---------+
+
+SELECT c.type, c.status, COUNT(*) AS n, SUM(c.amount) AS total
+  FROM commissions c GROUP BY c.type, c.status;
+
++-------------------+----------+---+---------+
+| type              | status   | n | total   |
++-------------------+----------+---+---------+
+| direct_referral   | skipped  | 1 |  500.00 |
+| direct_referral   | credited | 4 | 2000.00 |
+| indirect_referral | skipped  | 3 |  190.00 |
+| indirect_referral | credited | 6 |  440.00 |
++-------------------+----------+---+---------+
+
+Reconciliation to the requested cut
+
+| Item                         | Expected        | Re-derived      |
+|------------------------------|-----------------|-----------------|
+| Sponsor total                | 3,790           | 3,790.00        |
+|   referral                   | 690             | 690.00          |
+|   pair                       | 100             | 100.00          |
+|   Team Harvest               | 1,000           | 1,000.00        |
+|   General Harvest            | 2,000           | 2,000.00        |
+| Member A total               | 650             | 650.00          |
+| Member B total               | 600             | 600.00          |
+| Member C total               | 500             | 500.00          |
+| Total paid to members        | 5,540           | 5,540.00        |
+| harvest_queue rows           | 4               | 4               |
+| general_harvest_board settled| 4               | 4               |
+| team_harvest_awards          | 1 / 1,000       | 1 / 1,000.00    |
+| general_harvest_awards       | 1 / 2,000       | 1 / 2,000.00    |
+| commissions credited         | 10 / 2,440      | 10 / 2,440.00   |
+| commissions skipped          | 4               | 4 (690.00)      |
+
+Result: MATCH — every figure in phase-24-harvest-edit-plan.md §3.3
+"After QA24-26" and §16 is reproduced exactly on ecowealth_sneat_qa24h.
+This is the baseline QA24-06 (and QA24-18) must extend without changing
+the queue, the board's settled_n, or either Harvest award table.

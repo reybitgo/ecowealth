@@ -1,0 +1,193 @@
+QA24-29 — Restore the settings and remove the QA data
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 08:39–08:45 (Asia/Manila)
+Staff session: admin
+Tool: Laragon mysql.exe 8.4.3 for the SELECT/DELETE statements;
+      php bin/db_reset.php and php bin/wallet_reconcile.php with
+      ECO_DB_NAME=ecowealth_sneat_qa24h
+
+Expectation applied: v3.23 QA24-29 with phase-24-harvest-edit-plan.md
+§4.16 — delete binary_volume → harvest_queue → users, the five run
+codes by value, board settled_n 4 before the reset, reset returns the
+board to unarmed and clears team_harvest_ledger_since, reconcile exits 0.
+
+Step 1 — restore every QA24-07 value
+
+Settings → Commissions forms saved (the four cards), then reloaded and
+checked in MySQL:
+
+  commission_direct_enabled        1   (unchanged)
+  commission_indirect_enabled      1   (unchanged)
+  commission_indirect_max_levels   10  (was 4)
+  team_harvest_enabled             0   (was 1)
+  team_harvest_qualify_directs     3   (was 1)
+  team_harvest_max_levels          10  (was 1)
+  general_harvest_enabled          0   (was 1)
+  general_harvest_max_levels       10  (was 1)
+  package_binary_enabled           0   (was 1)
+
+These are exactly 01-qa24-07-settings.txt's BEFORE block.
+Screens:
+  QA24-29-commissions-restored.png — "Unilevel depth (levels) 10",
+    Direct referral bonus on, Indirect referral (unilevel) on
+  QA24-29-team-harvest-restored.png — "Levels 1–10 · 3×10 matrix",
+    "Not seeded — no position has been assigned."
+  QA24-29-general-harvest-restored.png — "One board · levels 1–10",
+    "Not armed — no baseline has been recorded."
+  QA24-29-settings-restored.png — Package binary card, "Off — nothing
+    pays", switch off
+
+Step 2 — Package A binary off and zero
+
+Catalogue → Packages → Package A, Package binary switch off and Points
+per activation 0, Save. Stored:
+
+  package-a | binary_enabled 0 | binary_points 0
+
+Step 3 — delete the run's rows and codes
+
+The code list first (must be five, no more):
+
+SELECT code, status, created_at FROM reg_codes
+ WHERE code IN ('4W5C-GTNE-JW3D','75P5-L9CZ-V6LB','E4WA-3QE7-GE4J',
+                'DQPS-J8ZC-RCEJ','R7W7-25RB-WPYN');
+
++----------------+---------+---------------------+
+| code           | status  | created_at          |
++----------------+---------+---------------------+
+| 4W5C-GTNE-JW3D | used    | 2026-12-05 11:55:49 |
+| 75P5-L9CZ-V6LB | used    | 2026-12-05 11:56:05 |
+| E4WA-3QE7-GE4J | used    | 2026-12-05 11:56:17 |
+| DQPS-J8ZC-RCEJ | expired | 2026-12-05 12:48:36 |
+| R7W7-25RB-WPYN | used    | 2026-12-06 08:23:12 |
++----------------+---------+---------------------+
+
+Deletes, in the documented order (never disabling FK checks):
+
+  binary_volume joined to QA24 awards          -> ROW_COUNT 2
+  harvest_queue joined to QA24 users           -> ROW_COUNT 4
+  users WHERE username LIKE 'QA24\_%'          -> ROW_COUNT 16
+  reg_codes WHERE code IN (the five above)     -> ROW_COUNT 5
+
+harvest_queue.user_id is ON DELETE RESTRICT (fk_hq_user), hence the
+queue delete before users; binary_volume.award_id is ON DELETE RESTRICT
+(fk_bv_award), hence the volume delete first.
+
+After the deletes:
+
+  SELECT username, role, member_status
+    FROM users WHERE username IN ('admin','superadmin') ORDER BY id;
+  +------------+------------+---------------+
+  | username   | role       | member_status |
+  +------------+------------+---------------+
+  | admin      | admin      | active        |
+  | superadmin | superadmin | active        |
+  +------------+------------+---------------+
+
+  QA24\_% users 0 · reg_codes 0 · harvest_queue 0 · team_harvest_awards
+  0 · general_harvest_awards 0 · binary_awards 0 · activations 0.
+
+Step 4 — the staff accounts are untouched: both rows above, and admin
+still signs in after the reset (302 to /dashboard).
+
+Step 5 — the supported business reset
+
+  ECO_DB_NAME=ecowealth_sneat_qa24h php bin/db_reset.php --dry-run
+    rows: 0 members · 2 staff · 0 orders · 0 ledger · 0 codes
+    catalogue 7 products / 2 packages (kept) · codes 0 · demo no
+    "Dry run complete — nothing was written." EXIT 0
+
+  ECO_DB_NAME=ecowealth_sneat_qa24h php bin/db_reset.php --force \
+      --confirm=ecowealth_sneat_qa24h
+
+  Reset
+     OK lock / preflight / counts
+     OK product_binary      Product binary points, awards and nodes   1 deleted
+     OK general_harvest_board  Return the board to unarmed            1 rows
+     OK members             Member accounts                           0 deleted
+     OK staff               Reset the staff accounts                  2 rows
+     OK live / settings / audit / auto_increment / uploads / verify
+     SKIP catalogue (kept), audit_clear (kept), demo, codes_generate
+
+  Verification
+     OK Member accounts               0 member row(s) (expected 0)
+     OK Business rows                 0 rows across 30 tables (all zero)
+     OK Staff accounts                2 staff, balances zero, package/sponsor null, active
+     OK Catalogue                     7 products, 2 packages, 18 levels, 10 contents
+     OK Registration codes            0 code row(s) (expected 0)
+     OK Audit trail                   1 system.db_reset row (expected 1)
+     OK Wallet / Commission / Transfer / Payout / Repeat-purchase /
+        Royalty / Team Harvest / General Harvest reconciliation clean
+     OK Product binary points         BinaryService::reconcile clean
+     OK Live revisions                18 of 18 standard surfaces
+     OK AUTO_INCREMENT counters       26 counter(s) at 1
+
+  Reset complete and verified.  EXIT 0
+
+Post-reset state:
+
+  SELECT baseline_n, armed_at, armed_by, settled_n FROM general_harvest_board;
+  +------------+----------+----------+-----------+
+  | baseline_n | armed_at | armed_by | settled_n |
+  +------------+----------+----------+-----------+
+  |       NULL | NULL     |     NULL |         0 |
+  +------------+----------+----------+-----------+
+
+  general_harvest_awards 0 · team_harvest_awards 0
+  team_harvest_ledger_since = "" (empty)
+  settings: indirect depth 10, team off / gate 3 / levels 10,
+            general off / levels 10, package_binary_enabled 0
+  package-a: binary_enabled 0, binary_points 0
+  users: admin (admin, active) and superadmin (superadmin, active) only
+
+Step 6 — reconcile once more
+
+  ECO_DB_NAME=ecowealth_sneat_qa24h php bin/wallet_reconcile.php
+  Wallets / Commissions / Transfers / Payouts / Repeat-purchase /
+  Royalty OK; Team Harvest 0 queued, 0 awards with warnings
+  [unseeded] and [stream_off]; General Harvest 0 awards with warnings
+  [unarmed] and [disabled]; Product binary 0 awards.
+  "All good — wallets, commissions, transfers, payouts, repeat-purchase,
+   royalty, team-harvest, general-harvest and product-binary awards
+   reconcile."  EXIT 0
+
+The four warnings are the expected post-reset state (queue not seeded,
+streams off, board unarmed), not mismatches.
+
+Deviations
+
+- Settings and Package A were saved by submitting each card's own form
+  (all fields, real CSRF and session) rather than by clicking Save on the
+  narrow panel, whose trusted click did not submit the codes/approval
+  forms earlier in this run. The page reload and the SQL values above are
+  the verification.
+- phpMyAdmin's SQL result grid is unavailable in this build; the SELECTs
+  and DELETEs above were run with Laragon's mysql.exe 8.4.3. The
+  screenshots come from the app, not phpMyAdmin: the Members screen
+  (0 members, "No records", Team Harvest "Not seeded", General Harvest
+  "Not armed") stands in for the phpMyAdmin user query, which is quoted
+  above.
+- The reset's own output shows one product_binary row deleted (the last
+  node left after the member delete) and six orphaned upload files
+  removed; both are part of the supported reset, not QA data.
+- The admin password reset for this continuation (QA24-06) survives the
+  reset: admin still signs in.
+
+Evidence files
+
+QA24-29-commissions-restored.png    — Commissions card: depth 10, both
+                                      switches on
+QA24-29-team-harvest-restored.png   — Team Harvest: levels 1–10, not
+                                      seeded
+QA24-29-general-harvest-restored.png— General Harvest: levels 1–10,
+                                      not armed
+QA24-29-settings-restored.png       — Package binary: off
+QA24-29-users-after-delete.png      — Members 0 / Active 0 / Pending 0 /
+                                      With a package 0, directory "No
+                                      records", queue not seeded, board
+                                      not armed
+
+Result: PASS (settings and Package A back to the QA24-07 before values;
+16 QA24 users, 5 run codes, 4 queue rows and 2 volume rows removed;
+staff intact; board NULL/NULL/NULL/0 with the seed marker empty;
+26 counters at 1; both reconcile runs exit 0 with no mismatch)

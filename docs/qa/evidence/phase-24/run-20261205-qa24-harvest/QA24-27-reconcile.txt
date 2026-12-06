@@ -1,0 +1,204 @@
+QA24-27 — Wallet reconciliation is clean
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 08:36–08:37 (Asia/Manila)
+Working directory: C:\laragon\www\ecowealth\system
+Commands run with ECO_DB_NAME=ecowealth_sneat_qa24h
+
+Expectation applied: v3.23 QA24-27 with phase-24-harvest-edit-plan.md
+§4.14 — General Harvest now ₱2,000 (one award, the new rule), Team
+Harvest ₱1,000, commissions 14 credited / ₱4,040, Product binary ₱100.
+
+  ECO_DB_NAME=ecowealth_sneat_qa24h php bin/wallet_reconcile.php
+  ECO_DB_NAME=ecowealth_sneat_qa24h php bin/wallet_reconcile.php --json
+
+----- 1. Plain run -----
+
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat_qa24h (127.0.0.1)
+  accounts checked:  18
+  accounts with ledger: 4
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   14 (4,040.00)
+  skipped awards:    9
+  ledger total:      4,040.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  4
+  credited awards:   1 (1,000.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 1,000.00
+  counter drift:     0 row(s) · 0 below the baseline
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   1 (2,000.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 2,000.00
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   1 (100.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     100.00 (pending + credited)
+  binary ledger:     100.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase,
+royalty, team-harvest, general-harvest and product-binary awards
+reconcile.
+
+EXIT CODE: 0
+Mismatch lines: none.
+
+Every section printed its own OK line — Wallets, Commissions, Transfers,
+Payouts, Repeat-purchase, Royalty, Team Harvest, General Harvest,
+Product binary. The Product binary section covers both binary sources
+(no Package binary section exists in the command); its 1 award /
+₱100.00 is QA24-16's package pair, as the plan's §4.14 note says. There
+is no [ladder_frozen] line: the ladder digest matches the board's arm.
+
+----- 2. JSON run -----
+
+{
+    "database": "ecowealth_sneat_qa24h",
+    "ok": true,
+    "checked": 18,
+    "ledger_users": 4,
+    "mismatches": [],
+    "violations": [],
+    "commissions": {
+        "ok": true,
+        "credited_rows": 14,
+        "skipped_rows": 9,
+        "credited_total": 4040,
+        "ledger_total": 4040,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    },
+    "transfers":  { "ok": true, "checked": 0, "orphans": 0, "mismatches": [] },
+    "payouts":    { "ok": true, "checked": 0, "orphans": 0, "held": 0, "mismatches": [] },
+    "unilevel":   { "ok": true, "credited_rows": 0, "skipped_rows": 0, "voided_rows": 0,
+                    "pending_rows": 0, "cancelled_rows": 0, "credited_total": 0,
+                    "pending_total": 0, "cancelled_total": 0, "awarded_total": 0,
+                    "ever_credited_total": 0, "ledger_total": 0, "reversal_total": 0,
+                    "legacy_total": 0, "legacy_rows": 0, "stuck_pending": 0,
+                    "mismatches": [] },
+    "royalty":    { "ok": true, "periods": 0, "paid_periods": 0, "evaluated_periods": 0,
+                    "skipped_periods": 0, "award_rows": 0, "paid_rows": 0,
+                    "pending_rows": 0, "skipped_rows": 0, "paid_total": 0,
+                    "pending_total": 0, "award_total": 0, "ledger_total": 0,
+                    "legacy_rows": 0, "legacy_total": 0, "cycle_members": 0,
+                    "mismatches": [], "warnings": [] },
+    "team_harvest": {
+        "ok": true,
+        "awards": 1,
+        "credited_rows": 1,
+        "credited_total": 1000,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 1,
+        "ledger_total": 1000,
+        "queued": 4,
+        "drift": 0,
+        "violations": 0,
+        "mismatches": [],
+        "warnings": []
+    },
+    "general_harvest": {
+        "ok": true,
+        "checks": {
+            "ledger_vs_wallet":        { "ok": true, "detail": "credited awards and wallet credits both total ₱2,000.00" },
+            "ledger_vs_closed_form":   { "ok": true, "detail": "credited awards total ₱2,000.00 equals boardTotal(settled_n) − boardTotal(baseline_n)" },
+            "baseline_vs_closed_form": { "ok": true, "detail": "baseline rows total ₱0.00 equals boardTotal(baseline_n)" },
+            "baseline_no_ledger_id":   { "ok": true, "detail": "every baseline row has ledger_id NULL" },
+            "credit_link":             { "ok": true, "detail": "every credited award carries its wallet movement" },
+            "orphan_credit":           { "ok": true, "detail": "every general_harvest credit names an award" },
+            "per_level_prefix":        { "ok": true, "detail": "every level is a contiguous prefix matching settled_n" },
+            "queue_gapless":           { "ok": true, "detail": "the queue is gapless" },
+            "board_bounds":            { "ok": true, "detail": "baseline_n ≤ settled_n ≤ N" },
+            "ladder_ok":               { "ok": true, "detail": "the ladder has ten priced rows and matches the amounts the board armed with" }
+        },
+        "credited_rows": 1,
+        "credited_total": 2000,
+        "baseline_rows": 0,
+        "baseline_total": 0,
+        "ledger_rows": 1,
+        "ledger_total": 2000,
+        "mismatches": [],
+        "warnings": []
+    },
+    "binary": {
+        "ok": true,
+        "credited_rows": 1,
+        "voided_rows": 0,
+        "pending_rows": 0,
+        "cancelled_rows": 0,
+        "credited_total": 100,
+        "pending_total": 0,
+        "cancelled_total": 0,
+        "voided_total": 0,
+        "ever_credited_total": 100,
+        "ledger_total": 100,
+        "reversal_total": 0,
+        "legacy_total": 0,
+        "legacy_rows": 0,
+        "mismatches": []
+    }
+}
+
+EXIT CODE: 0
+"ok": true, "mismatches": [], "violations": [] everywhere.
+
+What this confirms
+
+- Wallets 18 checked / 4 with ledger; every wallet equals its ledger on
+  both buckets.
+- Commissions: 14 credited (₱4,040.00) and 9 skipped; ledger ₱4,040.00.
+- Team Harvest: 4 queued, 1 credited (₱1,000.00), 0 baseline,
+  ledger ₱1,000.00, no counter drift.
+- General Harvest: 1 credited (₱2,000.00), 0 baseline, ledger
+  ₱2,000.00; the closed form agrees and `ladder_ok` is true (no
+  `ladder_frozen`).
+- Product binary: 1 credited (₱100.00) — the package pair — ledger
+  ₱100.00.
+
+Result: PASS (plain and --json both exit 0 with *All good*; no mismatch
+or warning lines; General Harvest ₱2,000.00 as the plan's §4.14
+expects)

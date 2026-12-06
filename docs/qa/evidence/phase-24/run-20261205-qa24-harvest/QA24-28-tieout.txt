@@ -1,0 +1,114 @@
+QA24-28 — Every credited award has a ledger line; skipped ones do not
+Schema: ecowealth_sneat_qa24h
+Executed: 2026-12-06 08:37–08:38 (Asia/Manila)
+Tool: Laragon mysql.exe 8.4.3, --table, read-only SELECTs
+      (phpMyAdmin's result grid is unavailable in this build)
+
+Expectation applied: v3.23 QA24-28 with phase-24-harvest-edit-plan.md
+§4.15 — step 1's 23 rows / 14 credited / ₱4,040 / 9 skipped unchanged;
+step 3 reads team ₱1,000 (one award), general ₱2,000 (one award),
+pairs ₱100.
+
+Step 1 — award-to-ledger join
+
+SELECT c.id, u.username, c.amount, c.status, c.ledger_id, l.amount AS ledger_amount
+  FROM commissions c
+  JOIN users u ON u.id = c.user_id
+  LEFT JOIN ewallet_ledger l ON l.id = c.ledger_id
+ ORDER BY c.id;
+
++----+--------------------+--------+----------+-----------+---------------+
+| id | username           | amount | status   | ledger_id | ledger_amount |
++----+--------------------+--------+----------+-----------+---------------+
+|  1 | admin              | 500.00 | skipped  |      NULL |          NULL |
+|  2 | QA24_Sponsor       | 500.00 | credited |         1 |        500.00 |
+|  3 | admin              | 100.00 | skipped  |      NULL |          NULL |
+|  4 | QA24_Member_A      | 500.00 | credited |         2 |        500.00 |
+|  5 | QA24_Sponsor       | 100.00 | credited |         3 |        100.00 |
+|  6 | admin              |  50.00 | skipped  |      NULL |          NULL |
+|  7 | QA24_Member_B      | 500.00 | credited |         5 |        500.00 |
+|  8 | QA24_Member_A      | 100.00 | credited |         6 |        100.00 |
+|  9 | QA24_Sponsor       |  50.00 | credited |         7 |         50.00 |
+| 10 | admin              |  40.00 | skipped  |      NULL |          NULL |
+| 11 | QA24_Member_C      | 500.00 | credited |         8 |        500.00 |
+| 12 | QA24_Member_B      | 100.00 | credited |         9 |        100.00 |
+| 13 | QA24_Member_A      |  50.00 | credited |        10 |         50.00 |
+| 14 | QA24_Sponsor       |  40.00 | credited |        11 |         40.00 |
+| 15 | QA24_NoPkg_Sponsor | 500.00 | skipped  |      NULL |          NULL |
+| 16 | QA24_Sponsor       | 100.00 | credited |        14 |        100.00 |
+| 17 | admin              |  50.00 | skipped  |      NULL |          NULL |
+| 18 | QA24_Sponsor       | 500.00 | credited |        15 |        500.00 |
+| 19 | admin              | 100.00 | skipped  |      NULL |          NULL |
+| 20 | QA24_Sponsor       | 500.00 | credited |        16 |        500.00 |
+| 21 | admin              | 100.00 | skipped  |      NULL |          NULL |
+| 22 | QA24_Sponsor       | 500.00 | credited |        17 |        500.00 |
+| 23 | admin              | 100.00 | skipped  |      NULL |          NULL |
++----+--------------------+--------+----------+-----------+---------------+
+
+23 rows: 14 credited (rows 2, 4, 5, 7, 8, 9, 11, 12, 13, 14, 16, 18,
+20, 22) and 9 skipped (1, 3, 6, 10, 15, 17, 19, 21, 23).
+Every credited row has a ledger_id and a ledger_amount equal to its
+amount. Every skipped row has ledger_id NULL and ledger_amount NULL.
+
+Step 2 — sum comparison
+
+SELECT (SELECT COALESCE(SUM(amount),0) FROM commissions WHERE status = 'credited') AS awards,
+       (SELECT COALESCE(SUM(amount),0) FROM ewallet_ledger WHERE ref_type = 'commission') AS ledger;
+
++---------+---------+
+| awards  | ledger  |
++---------+---------+
+| 4040.00 | 4040.00 |
++---------+---------+
+
+Step 3 — the other streams
+
+SELECT (SELECT COALESCE(SUM(amount),0) FROM team_harvest_awards)   AS team_awards,
+       (SELECT COALESCE(SUM(amount),0) FROM general_harvest_awards) AS general_awards,
+       (SELECT COALESCE(SUM(amount),0) FROM binary_awards WHERE status = 'credited') AS pairs;
+
++-------------+----------------+--------+
+| team_awards | general_awards | pairs  |
++-------------+----------------+--------+
+|     1000.00 |        2000.00 | 100.00 |
++-------------+----------------+--------+
+
+Team Harvest ₱1,000.00 = one award; General Harvest ₱2,000.00 = one
+award (position #1); pairs ₱100.00 = QA24-16's package pair.
+
+Row-level assertions behind the steps
+
+SELECT
+  (SELECT COUNT(*) FROM commissions c WHERE c.status='credited' AND c.ledger_id IS NULL) AS credited_without_ledger,
+  (SELECT COUNT(*) FROM commissions c WHERE c.status='skipped' AND c.ledger_id IS NOT NULL) AS skipped_with_ledger,
+  (SELECT COUNT(*) FROM commissions c JOIN ewallet_ledger l ON l.id=c.ledger_id WHERE c.status='credited' AND l.amount<>c.amount) AS amount_mismatch,
+  (SELECT COUNT(*) FROM ewallet_ledger l WHERE l.ref_type='commission' AND NOT EXISTS (SELECT 1 FROM commissions c WHERE c.ledger_id=l.id)) AS ledger_without_award;
+
++-------------------------+---------------------+-----------------+----------------------+
+| credited_without_ledger | skipped_with_ledger | amount_mismatch | ledger_without_award |
++-------------------------+---------------------+-----------------+----------------------+
+|                       0 |                   0 |               0 |                    0 |
++-------------------------+---------------------+-----------------+----------------------+
+
+Row counts by status and type (supporting)
+
+  credited: 10 rows / ₱2,440.00 before QA24-06 and QA24-18
+  after both: 14 rows / ₱4,040.00
+    direct_referral credited    4 / ₱2,000.00
+    indirect_referral credited  6 / ₱440.00
+    plus QA24-06 ₱100 + QA24-18 3 × ₱500 = ₱1,600
+  skipped: 9 rows
+    4 Part 5 (`admin` 500 + 100 + 50 + 40)
+    2 QA24-06 (NoPkg_Sponsor 500, admin 50)
+    3 QA24-18 (`admin` 100 each)
+
+Deviations
+
+- Queries ran through Laragon's mysql.exe 8.4.3; phpMyAdmin returns no
+  result grid in this build. No statement wrote anything.
+
+Result: PASS (23 rows; 14 credited totalling ₱4,040.00 and 9 skipped;
+every credited row names a ledger line of the same amount, every
+skipped row names none; awards = ledger ₱4,040.00; step 3 team
+₱1,000.00, general ₱2,000.00, pairs ₱100.00; 0 orphans and 0
+mismatches)
