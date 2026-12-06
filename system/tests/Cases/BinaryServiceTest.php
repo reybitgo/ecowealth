@@ -615,6 +615,125 @@ return [
      *  Legacy line (P22D-T52)
      *  ---------------------------------------------------------- */
 
+    /* ----------------------------------------------------------
+     *  Product-binary lifetime caches (F1, docs/qa/
+     *  product-commission-remediation.md §4.4)
+     *  ---------------------------------------------------------- */
+
+    'P22D-T73 product orders maintain the credited caches; a pair never reduces them' => function () use ($buildFixtureTree, $createProduct, $preset, $createOrder, $createOrderItem): void {
+        $tree = $buildFixtureTree();
+        $preset();
+
+        /* Catalogue-shaped: P.V. above 0, repeat-purchase off, product
+         * binary on. */
+        $product = $createProduct('F1 Product', 'F1PROD', 1000.00, 1000.00, 1);
+
+        $credited = static function (int $userId, string $column): int {
+            $stmt = db()->prepare('SELECT ' . $column . ' FROM binary_nodes WHERE user_id = ?');
+            $stmt->execute([$userId]);
+
+            return (int) $stmt->fetchColumn();
+        };
+
+        $place = static function (string $position) use ($tree, $product, $createOrder, $createOrderItem): void {
+            $order = $createOrder((int) $tree['buyerA']['id'], 'paid', $position);
+            $createOrderItem((int) $order['id'], (int) $product['id'], 1, 1000, 1000);
+            (new BinaryService())->onOrderPaid((int) $order['id']);
+        };
+
+        /* One left order: the buyer's own row plus one team row per
+         * ancestor, each on the side that ancestor sees the buyer. */
+        $place('left');
+
+        assert_same(1000, $credited((int) $tree['buyerA']['id'], 'left_credited'), 'buyerA');
+        foreach (['c', 'b', 'a', 'boss'] as $ancestor) {
+            assert_same(1000, $credited((int) $tree[$ancestor]['id'], 'left_credited'), $ancestor);
+        }
+        /* The company root is never paid, but it still carries the team
+         * volume on the side the fixture hangs from. */
+        assert_same(1000, $credited((int) $tree['admin']['id'], 'right_credited'), 'admin');
+
+        $audit = (new BinaryService())->audit();
+        assert_same(true, $audit['ok'], 'after one left order: ' . json_encode(array_slice($audit['drifts'], 0, 5)));
+
+        /* A second left order accumulates the lifetime figure. */
+        $place('left');
+
+        assert_same(2000, $credited((int) $tree['buyerA']['id'], 'left_credited'), 'buyerA after 2');
+        foreach (['c', 'b', 'a', 'boss'] as $ancestor) {
+            assert_same(2000, $credited((int) $tree[$ancestor]['id'], 'left_credited'), $ancestor . ' after 2');
+        }
+
+        $audit = (new BinaryService())->audit();
+        assert_same(true, $audit['ok'], 'after two left orders: ' . json_encode(array_slice($audit['drifts'], 0, 5)));
+
+        /* A right order completes a pair at the buyer's node: the
+         * spendable balances are consumed, the lifetime caches are not. */
+        $place('right');
+
+        $node = BinaryNode::forUser((int) $tree['buyerA']['id']);
+        assert_same(1000, (int) $node['left_points'], 'left_points after the pair');
+        assert_same(0, (int) $node['right_points'], 'right_points after the pair');
+        assert_same(1, (int) $node['pairs_paid'], 'pairs_paid');
+        assert_same(2000, (int) $node['points_matched'], 'points_matched');
+
+        assert_same(2000, $credited((int) $tree['buyerA']['id'], 'left_credited'), 'buyerA left_credited after the pair');
+        assert_same(1000, $credited((int) $tree['buyerA']['id'], 'right_credited'), 'buyerA right_credited after the pair');
+        assert_same(3000, $credited((int) $tree['c']['id'], 'left_credited'), 'c left_credited after three orders');
+        assert_same(3000, $credited((int) $tree['admin']['id'], 'right_credited'), 'admin right_credited after three orders');
+
+        $audit = (new BinaryService())->audit();
+        assert_same(true, $audit['ok'], 'after the pair: ' . json_encode(array_slice($audit['drifts'], 0, 5)));
+    },
+
+    'P22D-T74 auditFix repairs a corrupted credited cache and touches nothing else' => function () use ($buildFixtureTree, $createProduct, $preset, $createOrder, $createOrderItem): void {
+        $tree = $buildFixtureTree();
+        $preset();
+
+        $product = $createProduct('F1 Fix Product', 'F1FIX', 1000.00, 1000.00, 1);
+
+        $order = $createOrder((int) $tree['buyerA']['id'], 'paid', 'left');
+        $createOrderItem((int) $order['id'], (int) $product['id'], 1, 1000, 1000);
+        (new BinaryService())->onOrderPaid((int) $order['id']);
+
+        $volumeBefore = (int) db()->query('SELECT COUNT(*) FROM binary_volume')->fetchColumn();
+        $ledgerBefore = (int) db()->query('SELECT COUNT(*) FROM ewallet_ledger')->fetchColumn();
+
+        /* Corrupt the lifetime cache only. */
+        db()->prepare('UPDATE binary_nodes SET left_credited = 999999 WHERE user_id = ?')
+            ->execute([(int) $tree['buyerA']['id']]);
+
+        $audit = (new BinaryService())->audit();
+        assert_same(false, $audit['ok']);
+
+        $named = false;
+        foreach ($audit['drifts'] as $drift) {
+            if ((int) ($drift['user_id'] ?? 0) === (int) $tree['buyerA']['id']
+                && (string) ($drift['kind'] ?? '') === 'left_credited') {
+                $named = true;
+                assert_same(999999 - 1000, (int) $drift['delta']);
+            }
+        }
+        assert_true($named, 'expected a left_credited drift naming buyerA');
+
+        $fix = (new BinaryService())->auditFix();
+        assert_same(true, $fix['ok']);
+
+        $stmt = db()->prepare('SELECT left_credited FROM binary_nodes WHERE user_id = ?');
+        $stmt->execute([(int) $tree['buyerA']['id']]);
+        assert_same(1000, (int) $stmt->fetchColumn());
+        assert_same(true, (new BinaryService())->audit()['ok']);
+
+        /* Cache-only: volume rows, wallet ledger rows and the award are
+         * untouched. */
+        assert_same($volumeBefore, (int) db()->query('SELECT COUNT(*) FROM binary_volume')->fetchColumn());
+        assert_same($ledgerBefore, (int) db()->query('SELECT COUNT(*) FROM ewallet_ledger')->fetchColumn());
+
+        $awards = BinaryAward::forOrder((int) $order['id']);
+        assert_count(1, $awards);
+        assert_same('pending', (string) $awards[0]['status']);
+    },
+
     'P22D-T52 a legacy line (points_total = 0) contributes no points' => function () use ($buildFixtureTree, $createOrder, $createOrderItem, $createProduct): void {
         $tree = $buildFixtureTree();
 
@@ -806,7 +925,12 @@ return [
 
         /* The probe's own execute is included in the difference; it is
          * constant overhead, not a per-level query (plan §16.6, §18.3). */
-        assert_true($count <= 30, 'order hook used ' . $count . ' statements, expected ≤ 30 (no per-level query)');
+        /* F1 (docs/qa/product-commission-remediation.md): the hook runs one
+         * additional set-based statement to keep left_credited /
+         * right_credited equal to the ledger (INV-3), so the constant budget
+         * is 31. It is scoped to the chain's node ids — still no per-level
+         * query, and still constant in the chain depth. */
+        assert_true($count <= 31, 'order hook used ' . $count . ' statements, expected ≤ 31 (no per-level query)');
     },
 
     /* ----------------------------------------------------------

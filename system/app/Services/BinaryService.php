@@ -385,6 +385,14 @@ final class BinaryService
         $pairTotal  = round($totalPairAmount, 2);
         $total      = round($selfTotal + $pairTotal, 2);
 
+        /* Lifetime credit caches (INV-3): the volume rows and the pair
+         * consumption rows above are now final, so bring the two cached
+         * columns back in line with the ledger for this whole chain.
+         * Absolute, inside the caller's transaction: a retry repairs
+         * rather than double-counts, and a pair (negative, kind 'pair')
+         * never reduces lifetime credited volume. */
+        $this->syncCreditedCaches($ids, $this->pdo);
+
         $this->stamp($orderId, $points, $selfTotal, $pairTotal, $total);
 
         $this->touch($orderId, $buyerId, $awards);
@@ -3319,5 +3327,53 @@ final class BinaryService
         );
 
         return mb_substr($note, 0, 255);
+    }
+
+    /**
+     * Re-synchronise the lifetime `left_credited` / `right_credited`
+     * caches for a node set from the append-only ledger (INV-3).
+     *
+     * Absolute, never incremental: it repairs an existing drift as well
+     * as maintaining the value, and it is safe to retry. Only positive
+     * `own`/`team` volume counts — pair-consumption rows are negative and
+     * `kind = 'pair'`, so they must not reduce lifetime credited volume
+     * (`left_points` / `right_points` are the spendable balances and are
+     * reduced by settleNode() instead).
+     *
+     * The package path maintains these two columns itself
+     * (PackageBinaryService::onActivation()), which is why this is called
+     * from the order path only: doing it from applyVolume() would
+     * double-count package volume.
+     *
+     * @param list<int> $ids nodes already locked by the caller
+     */
+    private function syncCreditedCaches(array $ids, PDO $pdo): void
+    {
+        $ids = array_values(array_filter(
+            array_unique(array_map('intval', $ids)),
+            static fn (int $id): bool => $id > 0
+        ));
+
+        if ($ids === []) {
+            return;
+        }
+
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+
+        $pdo->prepare(
+            "UPDATE binary_nodes n
+               LEFT JOIN (
+                 SELECT node_user_id,
+                     COALESCE(SUM(CASE WHEN side = 'left'  AND kind IN ('own','team') AND points > 0 THEN points ELSE 0 END), 0) AS left_credited,
+                     COALESCE(SUM(CASE WHEN side = 'right' AND kind IN ('own','team') AND points > 0 THEN points ELSE 0 END), 0) AS right_credited
+                   FROM binary_volume
+                  WHERE node_user_id IN (" . $marks . ")
+                  GROUP BY node_user_id
+                ) v ON v.node_user_id = n.user_id
+              SET n.left_credited  = COALESCE(v.left_credited, 0),
+                  n.right_credited = COALESCE(v.right_credited, 0),
+                  n.updated_at     = NOW()
+            WHERE n.user_id IN (" . $marks . ')'
+        )->execute(array_merge($ids, $ids));
     }
 }
