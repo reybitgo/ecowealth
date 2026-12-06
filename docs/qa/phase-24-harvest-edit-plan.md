@@ -1,10 +1,10 @@
-# Phase 24 QA — planned edit: General and Team Harvest (v3.24)
+# Phase 24 QA — applied edit: General and Team Harvest (v3.24)
 
-**Plan date:** 2026-12-05. **Target:** [`phase-24-package-commissions.md`](phase-24-package-commissions.md),
-currently **v3.23** (closed 29/29; run of 2026-11-23, reconciliation 2026-12-01).
-**Status:** planned, not applied. The document edits below are written to be applied **after** the
-confirmation run in §6, so every quoted screen string and every figure in this plan is a derived
-expectation, not yet evidence.
+**Plan date:** 2026-12-05. **Applied:** 2026-12-06 in `49dbef9`. **Target:** [`phase-24-package-commissions.md`](phase-24-package-commissions.md),
+now **v3.24**; the 1 December boxes are labelled as the v3.23 record.
+**Status:** applied. The §6 confirmation run was executed on 5–6 December and is committed in
+`b1a6528` (`docs/qa/evidence/phase-24/run-20261205-qa24-harvest/`); every §3 figure and §5 capture
+matched, so no plan correction was needed.
 
 > **Rule for the editor.** Any string marked **⟨capture⟩** must be copied verbatim from the
 > confirmation run's screenshot or query output. Do not invent a sentence, a label, a badge or a
@@ -54,7 +54,9 @@ stay: it is the proof that D's activation is still late.
 
 ---
 
-## 3. Derived run state (to be confirmed)
+## 3. Confirmed run state
+
+Confirmed by the 5–6 December run (`b1a6528`); no figure below changed.
 
 Gate **1**, Team Harvest depth **1**, General Harvest depth **1**, both streams configured before the
 first activation.
@@ -522,12 +524,12 @@ Capture verbatim, then paste into the doc:
 
 ---
 
-## 6. Confirmation run (before applying v3.24)
+## 6. Confirmation run (completed 2026-12-06)
 
 **Schema:** `ecowealth_sneat_qa24h` — empty and utf8mb4 before the install (the setup below creates
 it), then install with `bin\db_install.php` and choose a password (the installer refuses
 `Admin@123`).
-**Evidence:** `docs/qa/evidence/phase-24/run-20261205-qa24-harvest/`.
+**Evidence:** `docs/qa/evidence/phase-24/run-20261205-qa24-harvest/` — run on `ecowealth_sneat_qa24h`, committed in `b1a6528`; no §3 figure differed.
 
 **Setup — do this first, or the install stalls:**
 
@@ -594,7 +596,7 @@ walkthrough to match a run that disagrees with the code's stated rule without fi
 
 ## 7. Verification checklist for the edit
 
-Apply the edits, then:
+Applied in `49dbef9`; all seven were run:
 
 1. `grep -n "six\|N = 6\|two awards\|₱4,000\|4,000.00" docs/qa/phase-24-package-commissions.md`
    — every surviving hit is either a historical run note (label it) or a miss.
@@ -639,9 +641,9 @@ Apply the edits, then:
 
 ## 10. Done when
 
-- [ ] Confirmation run complete; every §3 figure confirmed or the plan corrected.
-- [ ] All edits in §4 applied; version **v3.24**; correction items 30–34 present.
-- [ ] §7's greps clean (or every remaining hit is a labelled historical note).
-- [ ] Cold read of Parts 5–6 + §16 passes.
-- [ ] QA24-13's ₱650, QA24-14's tiles, QA24-28's 14/₱4,040/9 unchanged.
-- [ ] Evidence folder named in the doc; the 1 December boxes labelled as the v3.23 run.
+- [x] Confirmation run complete; every §3 figure confirmed or the plan corrected. — `b1a6528`; no corrections.
+- [x] All edits in §4 applied; version **v3.24**; correction items 30–34 present. — `49dbef9`.
+- [x] §7's greps clean (or every remaining hit is a labelled historical note). — G3 clean; G1/G2 hits are the labelled 1 Dec box, literal counts, and captured copy.
+- [x] Cold read of Parts 5–6 + §16 passes. — plus 19 figure / 12 capture checks.
+- [x] QA24-13's ₱650, QA24-14's tiles, QA24-28's 14/₱4,040/9 unchanged. — confirmed.
+- [x] Evidence folder named in the doc; the 1 December boxes labelled as the v3.23 run. — confirmed.
