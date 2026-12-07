@@ -61,8 +61,9 @@ would not change them. They are not environments to repair.
 ### 1.3 The production deploy (not possible from this machine)
 
 `docs/deploy.md` §14 is the update procedure for the Hostinger site. There are no host, SSH or panel
-credentials in this workspace, so the deploy itself was **not** performed. The sequence, once access
-exists, is exactly the runbook's:
+credentials in this workspace, so the deploy itself was **not** performed. The same tree was exercised
+through the running app on localhost instead — see §4 — which proves the surface but not the host. The
+sequence, once access exists, is exactly the runbook's:
 
 ```bash
 # 1. deploy the branch (code first — the repair only holds if the next order writes the cache)
@@ -135,8 +136,12 @@ These are the live values on `ecowealth_sneat` today (`Admin → Settings → Co
 | Manager quota | 1,000,000 | rates | 5% group · 10% personal |
 | Director quota | 5,000,000 | rates | 10% group · 15% personal |
 
-Confirm each of these, and in particular the **production** `royalty_ledger_since` (the dev value is
-not a production decision; do not backdate unless historical volume is meant to pay).
+Confirm each of these. `royalty_ledger_since` is deliberately **not** an admin input — the settings page
+has no field for it, and three tests (`SettingsPageTest`, `AdminSettingsLiveTest`, `RoyaltyConfigurationTest`)
+assert that it never becomes one. The install and migration 023 seed it to the install instant, so the
+first payable month is the month after install and nothing before it can pay. The production check is
+therefore not "set it" but "install, then confirm with `--doctor` that the baseline is the install date
+and not a backdate".
 
 ### 2.5 The monthly job
 
@@ -163,7 +168,7 @@ to `system/storage/logs/royalty_month_close-YYYY-MM.log`.
 | Rank thresholds (10 / 10 / 10 / 10) | ☐ |
 | Quotas (₱500,000 · ₱1,000,000 · ₱5,000,000) | ☐ |
 | Group / personal rates (3·5 · 5·10 · 10·15) | ☐ |
-| Production `royalty_ledger_since` = ________________ | ☐ |
+| Post-install `--doctor` baseline is the install date (no backdate) | ☐ |
 | Monthly job at 00:30 on the 1st (Asia/Manila) | ☐ |
 | No closed production month exists yet | ☐ |
 
@@ -209,9 +214,33 @@ product-commission path is not signed.
 
 ---
 
-## 4. Remaining sequence
+## 4. Localhost deploy simulation (Laragon, 7 December 2026)
+
+The production host was not touched, so the same behaviour was exercised through the running app on
+`http://localhost/ecowealth/system/` — the same working tree that carries `77567a6` and the same
+`ecowealth_sneat` schema the CLI checks above ran against.
+
+| Check | Result |
+|---|---|
+| App serves | `/` → 302 to sign-in; `/login` → 200, title *Sign in \| EcoWealth* |
+| Administrator sign-in | `admin` signs in; dashboard renders with the flash *Welcome back, admin* |
+| Dashboard reflects the data | 3 paid orders · ₱2,400.00; commissions ₱2,440.00 / 10 awards; product binary **10,000 pts placed**, ₱0.00 paid (the four pending awards); repeat bonus ₱0.00 (nine pending, hold not elapsed); royalty ₱0.00 (no closed month) |
+| Product edit — a real catalogue product (`#1 Coffee`) | *Pricing & stock* shows the P.V. field; *Unilevel repeat-purchase bonus Levels 1–10* renders **10** ladder inputs; *Product binary points* renders with the live presets |
+| Product edit — the configured QA fixture (`#2398`) | P.V. **250.00**, ladder 5/5/5/3/3/2/2/2/1/1 = **29%**, both switches checked; the card computes **250 points per unit** and **Self bonus ₱12.50/unit** from the stored P.V. |
+| Global *Repeat-purchase bonus* card | 7 controls: `unilevel_enabled` on, `unilevel_requires_active_upline` on, threshold 500.50, hold 7, release on, reversal on, depth 10 |
+| Global *Product binary* card | 9 controls: `binary_enabled` on, self 5.000%, pair 1,000 pts, pair 10.000%, daily cap 20, hold 7, requires-active on, release on, reversal on |
+| *Royalty bonus* card | renders all **15** editable controls with the values in §2.4; no `royalty_ledger_since` field, by design |
+| No data was changed by the page checks | `#1 Coffee` still P.V. 0.00 / both switches off; `#2398` unchanged; the three product orders and the audit stay as they were |
+
+What this does **not** replace: a real deployment. It proves the shipped tree renders and persists the
+configuration correctly, not that the Hostinger host is reachable, that its `config.local.php` is right,
+or that its cron account can write `storage/`.
+
+---
+
+## 5. Remaining sequence
 
 1. Business supplies the §3 values; an admin configures them (runbook §5.2) and a test order is verified.
 2. Someone with host access deploys the branch and runs the §1.3 repair once per environment.
-3. The owner signs §2.6 with the production `royalty_ledger_since` and the cron in place.
+3. The owner signs §2.6 after the install-time baseline is confirmed with `--doctor` and the cron is in place.
 4. Only then is the product-commission path signed in `docs/qa/sign-off-sheet.md`.
