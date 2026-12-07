@@ -323,7 +323,9 @@ return [
         }
 
         assert_false(in_array('product_unilevel_levels', DatabaseInstaller::TRANSACTIONAL_TABLES, true));
-        assert_same(['ewallet_ledger', 'reg_codes'], DatabaseInstaller::DEMO_TABLES, 'the demo seed writes no bonus row');
+        /* 26G's demo seed also writes the members' approval rows, so the zero
+         * pack must skip `activations` too — it is not a bonus row. */
+        assert_same(['ewallet_ledger', 'reg_codes', 'activations'], DatabaseInstaller::DEMO_TABLES, 'the demo seed writes no bonus row');
 
         /* The reset allow-list is exactly the schema's table list. */
         $schemaTables = test_table_list(test_pdo(['db' => DB_NAME]));

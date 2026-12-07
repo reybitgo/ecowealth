@@ -87,6 +87,12 @@ $buildFoundation = static function () use (&$foundation, $buildStart, $migration
      * package binary columns on packages/activations and the source/activation
      * columns on binary_awards/binary_volume. */
     test_run_sql_file($pdo, $migrationDir . '027_package_binary.sql');
+    /* Phase 26 appends 028–030: the parity comparison reads the current
+     * schema.sql, which now carries the board's ladder_hash, the queue's
+     * 'activation' source and the restricted harvest_queue user FK. */
+    test_run_sql_file($pdo, $migrationDir . '028_general_harvest_ladder_hash.sql');
+    test_run_sql_file($pdo, $migrationDir . '029_general_harvest_activation.sql');
+    test_run_sql_file($pdo, $migrationDir . '030_harvest_queue_restrict.sql');
     $foundation = $pdo;
 
     return $pdo;
@@ -321,10 +327,12 @@ return [
             array_column($pdo->query('SHOW COLUMNS FROM team_harvest_levels')->fetchAll(), 'Field')
         );
 
-        /* Foreign keys as migration 024 wrote them: the queue cascades.
-         * Phase 26G's migration 030 changes `fk_hq_user` to RESTRICT; that
-         * final state is asserted by HarvestQueueGuardTest (26G, DOC-01).
-         * The ladder has no user reference at all (it is catalogue). */
+        /* Foreign keys at the end of the chain. Phase 26G's migration 030
+         * re-created `fk_hq_user` as RESTRICT (the parity comparison below
+         * needs it), so the queue no longer cascades; HarvestQueueGuardTest
+         * (26G, DOC-01) still roots that rule on the shipped schema. The
+         * awards keep their cascade, and the ladder references no account
+         * at all (it is catalogue). */
         $foreign = test_foreign_key_list($pdo);
 
         $byName = static function (string $table, string $name) use ($foreign): ?array {
@@ -337,7 +345,7 @@ return [
             return null;
         };
 
-        assert_same('CASCADE', $byName('harvest_queue', 'fk_hq_user')['delete_rule'], '024 itself still cascades; 030 changes it');
+        assert_same('RESTRICT', $byName('harvest_queue', 'fk_hq_user')['delete_rule'], '030 makes the queue FK RESTRICT');
         assert_same('users', $byName('harvest_queue', 'fk_hq_user')['referenced_table']);
         assert_same('CASCADE', $byName('team_harvest_awards', 'fk_tha_user')['delete_rule']);
         assert_same('users', $byName('team_harvest_awards', 'fk_tha_user')['referenced_table']);

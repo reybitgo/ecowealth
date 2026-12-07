@@ -91,6 +91,12 @@ $buildFoundation = static function () use (&$foundation, $buildStart, $migration
      * package binary columns on packages/activations and the source/activation
      * columns on binary_awards/binary_volume. */
     test_run_sql_file($pdo, $migrationDir . '027_package_binary.sql');
+    /* Phase 26 appends 028–030 for the same reason: a fresh install now carries
+     * the board's ladder_hash, the queue's 'activation' source and the
+     * restricted harvest_queue user FK. */
+    test_run_sql_file($pdo, $migrationDir . '028_general_harvest_ladder_hash.sql');
+    test_run_sql_file($pdo, $migrationDir . '029_general_harvest_activation.sql');
+    test_run_sql_file($pdo, $migrationDir . '030_harvest_queue_restrict.sql');
     $foundation = $pdo;
 
     return $pdo;

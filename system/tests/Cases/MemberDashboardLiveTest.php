@@ -212,9 +212,12 @@ return [
          * no history means nothing to say yet (20F's tile rule). */
         assert_same('', $payload['fragments']['dashboard-team-harvest'], 'no Team Harvest tile for a brand-new member');
 
-        /* The General Harvest tile needs a board position; a brand-new
-         * member holds none, and the gate is the Team Harvest tile's. */
-        assert_same('', $payload['fragments']['dashboard-general-harvest'], 'no General Harvest tile without a position');
+        /* 26H: without a board position the tile explains the gate instead
+         * of hiding — a "Not queued yet" card with no position and no amount
+         * (plan §10; QA26-22 and QA27-M1 S19 both read this card). */
+        $generalHarvest = $payload['fragments']['dashboard-general-harvest'];
+        assert_contains('Not queued yet', $generalHarvest, 'the not-yet-queued card renders');
+        assert_not_contains('Position #', $generalHarvest, 'no position before one exists');
 
         $header = $payload['fragments']['dashboard-header'];
         assert_contains('data-live-region="dashboard-header"', $header);
@@ -680,14 +683,16 @@ return [
         assert_contains('data-live-region="dashboard-general-harvest"', $html);
         assert_contains(money(6000.0), $html);
 
-        /* A member who holds no position has nothing to say here: the
-         * qualification gate is the Team Harvest tile's. */
+        /* A member who holds no position sees 26H's gate card, not a
+         * position: the qualification gate stays the Team Harvest tile's. */
         $fresh = $account('mdj_gh_fresh');
 
         test_signed_in_as(test_user('mdj_gh_fresh'));
 
         $empty = $controller->feedPayload(11, '"x"', $controller->dashboardContext($fresh));
 
-        assert_same('', $empty['fragments']['dashboard-general-harvest'], 'hidden without a position');
+        $notQueued = $empty['fragments']['dashboard-general-harvest'];
+        assert_contains('Not queued yet', $notQueued, 'the not-yet-queued card renders');
+        assert_not_contains('Position #', $notQueued, 'no position before one exists');
     },
 ];

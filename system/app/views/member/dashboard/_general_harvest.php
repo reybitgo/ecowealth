@@ -17,9 +17,12 @@ declare(strict_types=1);
  * here (Rule 2, Rule 7, P21F-T13/T14). The tile states the position, the
  * queue size and the next block's exact threshold — never a date (Rule 5).
  *
- * Visibility: the tile renders only for a member who holds a position. The
- * qualification gate is Phase 20's, and the Team Harvest tile already
- * states it; this stream does not own a second gate.
+ * Visibility: the tile always renders. A member who holds a position sees
+ * the position, the queue and the next block; one who does not sees 26H's
+ * "Not queued yet" card, which explains the gate without stating a
+ * position or an amount. The qualification gate itself stays Phase 20's,
+ * and the Team Harvest tile states it; this stream does not own a second
+ * gate.
  *
  * @var array<string, mixed>|null $general_harvest GeneralHarvestService::statusFor()
  */

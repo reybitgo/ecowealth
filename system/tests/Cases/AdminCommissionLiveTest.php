@@ -1680,13 +1680,13 @@ return [
             'live'        => Live::meta('admin.members:' . (int) $member['id'], 'page'),
         ]);
 
-        assert_contains('Product points', $html, 'product points label renders');
-        assert_contains('Package points', $html, 'package points label renders');
-        assert_contains('Product pairs', $html, 'product pairs label renders');
-        assert_contains('Package pairs', $html, 'package pairs label renders');
-        assert_contains('Product earned', $html, 'product earned label renders');
-        assert_contains('Package earned', $html, 'package earned label renders');
-        assert_contains('Package qualification', $html, 'qualification badge renders');
+        /* The panel ships as one split table — a row per source, a column each
+         * for points, pairs and earned — not as six labelled tiles. */
+        assert_contains('Product vs package', $html, 'the split table renders');
+        assert_contains('<th scope="row" class="fw-normal">Product</th>', $html, 'product row renders');
+        assert_contains('<th scope="row" class="fw-normal">Package</th>', $html, 'package row renders');
+        assert_contains('<th scope="col" class="text-end">Earned</th>', $html, 'the earned column renders');
+        assert_contains('Blocked pairs', $html, 'the blocked-pairs card renders');
     },
 
     /* ----------------------------------------------------------
