@@ -1,0 +1,88 @@
+EcoWealth — royalty paid on a TEAM purchase (downline order), scratch schema
+Captured: 2026-12-07 13:18:13 +0800
+Schema: ecowealth_sneat_tool_a_test · fixture: 3 members, purchase by the DOWNLINE member
+Expected: Supervisor group volume 500 (team) + personal 0 → 3% × 500 = ₱15.00
+
+== 1. evaluate only ==
+EcoWealth Royalty month close
+  database:  ecowealth_sneat_tool_a_test (127.0.0.1)
+  enabled:   yes
+  payments:  on
+  closed:    0 — evaluated only; payment was not run (--evaluate-only)
+  periods:   2026-11
+  awards:    1 written · 0 skipped
+  paid:      0 award(s) · ₱0.00
+  duration:  145ms
+  log:       C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log
+
+== 2. pay only ==
+EcoWealth Royalty month close
+  database:  ecowealth_sneat_tool_a_test (127.0.0.1)
+  enabled:   yes
+  payments:  on
+  closed:    1
+  periods:   2026-11
+  awards:    0 written · 0 skipped
+  paid:      1 award(s) · ₱15.00
+  duration:  135ms
+  log:       C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log
+
+== 3. state after payment ==
+{
+    "period": [
+        {
+            "period": "2026-11",
+            "status": "paid",
+            "award_count": 1,
+            "paid_count": 1,
+            "award_total": "15.00",
+            "paid_total": "15.00"
+        }
+    ],
+    "award": [
+        {
+            "username": "QA_RTY_SUP",
+            "rank_level": 2,
+            "group_volume": "500.00",
+            "personal_volume": "0.00",
+            "quota": "500.00",
+            "amount": "15.00",
+            "status": "paid"
+        }
+    ],
+    "ledger": [
+        {
+            "username": "QA_RTY_SUP",
+            "amount": "15.00",
+            "ref_type": "royalty",
+            "note": "Royalty bonus — 2026-11 — Supervisor"
+        }
+    ],
+    "wallet": [
+        {
+            "username": "QA_RTY_SUP",
+            "withdrawable_balance": "15.00"
+        },
+        {
+            "username": "QA_RTY_LEADER",
+            "withdrawable_balance": "0.00"
+        },
+        {
+            "username": "QA_RTY_MEMBER",
+            "withdrawable_balance": "0.00"
+        }
+    ]
+}
+
+== 4. replay --pay-only (expect refusal) ==
+EcoWealth Royalty month close
+  refused: --pay-only needs an evaluated month; 2026-11 is paid.
+  nothing was written.
+replay_exit=1
+
+== 5. wallet reconcile ==
+  binary ledger:     0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.

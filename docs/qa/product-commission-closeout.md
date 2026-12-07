@@ -238,7 +238,56 @@ or that its cron account can write `storage/`.
 
 ---
 
-## 5. Remaining sequence
+## 5. Product-income release simulation (7 December 2026)
+
+The three paid product orders were **delivered** and the real release job was run, so the held awards
+moved from `pending` to credited wallet money. This is a drill on `ecowealth_sneat`: the orders carry
+an 8-day-old `delivered_at` so the 7-day hold is satisfied, and the fulfilment events
+(pack → ready → ship) were skipped deliberately.
+
+```text
+php bin/unilevel_release.php --dry-run   → 3 orders · 9 unilevel awards · 4 binary awards
+php bin/unilevel_release.php             → exit 0 · 3 orders · 9 + 4 awards · ₱500.00 · 0 errors
+```
+
+| Stream | Awards | Amount | Ledger rows |
+|---|---:|---:|---:|
+| Repeat-purchase (unilevel) | 9 | ₱300.00 | 9 · ₱300.00 |
+| Product binary | 4 | ₱200.00 | 4 · ₱200.00 |
+
+Wallets before → after: DEMO_Sponsor ₱1,682 → **₱1,782**, DEMO_A ₱650 → **₱750**, DEMO_B ₱600 →
+**₱700**, DEMO_C ₱100 → **₱300**. `wallet_reconcile` exits 0 across all nine sections and
+`binary_audit --check` still reports **0 drift**.
+
+Seen from the members' own screens (S-Login):
+
+- **DEMO_B** — E-wallet total ₱700.00; *Earnings → Repeat-purchase* reads **Total credited ₱100.00 ·
+  3 awards · in your wallet**, pending ₱0.00, Level 1 total ₱100.00.
+- **DEMO_C** — E-wallet total ₱300.00; *Earnings → Product binary* reads **Total credited ₱200.00 ·
+  4 awards · in your wallet**, split Self ₱100.00 (3 orders) and Pairs ₱100.00 (1 pair, 1,000 pts a side).
+- DEMO_C's own repeat-purchase stays ₱0.00, correctly: the buyer's uplines earn that stream.
+
+The orders remain `delivered` and the awards remain credited on `ecowealth_sneat`; this is the
+demonstration state, not a scratch schema.
+
+### 5.1 Royalty on a team purchase (scratch)
+
+Royalty still cannot be closed on `ecowealth_sneat` (no completed month, no qualifying rank), so it
+was run on the disposable schema with the purchase made by the **downline** member — the Supervisor's
+group volume therefore comes from a team purchase, personal volume is 0:
+
+```text
+QA_RTY_SUP · rank Supervisor · group 500.00 · personal 0.00 · quota 500.00
+           3% × 500 + 5% × 0 = ₱15.00
+```
+
+Dry run predicted ₱15.00, `--evaluate-only` wrote it pending, `--pay-only` credited ₱15.00 to the
+wallet with one `royalty` ledger row, the replay was refused (exit 1), and `wallet_reconcile` stayed
+clean. Transcript: [`evidence/product-commission/royalty-team-purchase.txt`](evidence/product-commission/royalty-team-purchase.txt).
+
+---
+
+## 6. Remaining sequence
 
 1. Business supplies the §3 values; an admin configures them (runbook §5.2) and a test order is verified.
 2. Someone with host access deploys the branch and runs the §1.3 repair once per environment.
