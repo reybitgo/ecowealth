@@ -1,0 +1,182 @@
+EcoWealth — F3 Royalty close drill on a disposable scratch schema
+Captured: 2026-12-07 (Asia/Manila)
+Schema: ecowealth_sneat_tool_a_test (rebuilt from database/schema.sql + seeds/001_settings.sql)
+Fixture: runbook docs/qa/product-commission-remediation.md §6.4.B
+  three members (QA_RTY_SUP / _LEADER / _MEMBER), one paid ₱500 order in 2026-11
+  quota 500 · 3% group + 5% personal → expected award ₱40.00
+
+== 1. dry run (--dry-run --json) ==
+{
+    "ok": true,
+    "trigger": "cli",
+    "dry_run": true,
+    "periods": [
+        "2026-11"
+    ],
+    "closed": 0,
+    "award": 1,
+    "paid": 1,
+    "amount": 40,
+    "skipped": 0,
+    "status": "evaluated",
+    "paused": false,
+    "results": [
+        {
+            "period": "2026-11",
+            "as_of": "2026-12-01 00:00:00",
+            "enabled": true,
+            "eligible": 1,
+            "paid_members": 1,
+            "skipped": 0,
+            "award_total": 40,
+            "paid_total": 0,
+            "pending": 1,
+            "pending_total": 40,
+            "rank_counts": {
+                "member": 1,
+                "leader": 1,
+                "supervisor": 1,
+                "manager": 0,
+                "director": 0
+            },
+            "awards": [
+                {
+                    "period": "2026-11",
+                    "user_id": 1,
+                    "rank_level": 2,
+                    "directs": 1,
+                    "downline_rank_count": 1,
+                    "team_size": 2,
+                    "group_volume": "500.00",
+                    "personal_volume": "500.00",
+                    "quota": "500.00",
+                    "group_pct": "3.000",
+                    "personal_pct": "5.000",
+                    "amount": "40.00",
+                    "status": "pending",
+                    "reason": null
+                }
+            ],
+            "header": null,
+            "status": "evaluated"
+        }
+    ],
+    "duration_ms": 75,
+    "log": "C:\\laragon\\www\\ecowealth\\system/storage\\logs\\royalty_month_close-2026-12.log",
+    "operations": {
+        "open": "2026-12",
+        "baseline": "2026-11",
+        "last_final": null,
+        "last_paid": null,
+        "pending": [
+            "2026-11"
+        ],
+        "evaluated": [],
+        "next": {
+            "period": "2026-11",
+            "action": "close"
+        },
+        "switches": {
+            "earn": true,
+            "pay": true
+        },
+        "last_close_at": null,
+        "counts": {
+            "periods": 0,
+            "awards": 0,
+            "pending_rows": 0,
+            "pending_total": 0,
+            "paid_all_time": 0
+        }
+    },
+    "exit_code": 0
+}
+
+== 2. evaluate only ==
+EcoWealth Royalty month close
+  database:  ecowealth_sneat_tool_a_test (127.0.0.1)
+  enabled:   yes
+  payments:  on
+  closed:    0 — evaluated only; payment was not run (--evaluate-only)
+  periods:   2026-11
+  awards:    1 written · 0 skipped
+  paid:      0 award(s) · ₱0.00
+  duration:  113ms
+  log:       C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log
+
+   observed after evaluate: royalty_periods = 2026-11 / evaluated / 1 award / 0 paid /
+   award_total 40.00 / paid_total 0.00; award pending; no royalty ledger row; wallet 0.00.
+
+== 3. pay only ==
+EcoWealth Royalty month close
+  database:  ecowealth_sneat_tool_a_test (127.0.0.1)
+  enabled:   yes
+  payments:  on
+  closed:    1
+  periods:   2026-11
+  awards:    0 written · 0 skipped
+  paid:      1 award(s) · ₱40.00
+  duration:  170ms
+  log:       C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log
+
+== 4. state after payment ==
+{
+    "periods": [
+        {
+            "period": "2026-11",
+            "status": "paid",
+            "award_count": 1,
+            "paid_count": 1,
+            "award_total": "40.00",
+            "paid_total": "40.00"
+        }
+    ],
+    "awards": [
+        {
+            "username": "QA_RTY_SUP",
+            "rank_level": 2,
+            "group_volume": "500.00",
+            "personal_volume": "500.00",
+            "quota": "500.00",
+            "group_pct": "3.000",
+            "personal_pct": "5.000",
+            "amount": "40.00",
+            "status": "paid"
+        }
+    ],
+    "ledger": [
+        {
+            "username": "QA_RTY_SUP",
+            "amount": "40.00",
+            "ref_type": "royalty",
+            "ref_id": 1,
+            "note": "Royalty bonus — 2026-11 — Supervisor"
+        }
+    ],
+    "wallet": {
+        "username": "QA_RTY_SUP",
+        "withdrawable_balance": "40.00"
+    }
+}
+
+== 5. replay: --pay-only on a paid month (expect exit 1) ==
+EcoWealth Royalty month close
+  refused: --pay-only needs an evaluated month; 2026-11 is paid.
+  nothing was written.
+
+== 6. replay: plain close on a paid month (expect exit 0, nothing written) ==
+EcoWealth Royalty month close
+  period:   2026-11
+  result:   already final (Paid) — a closed month is never rewritten.
+  paid:     1 award(s) · ₱40.00
+  nothing was written.
+
+== 7. wallet reconcile ==
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  binary ledger:     0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.

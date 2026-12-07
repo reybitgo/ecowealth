@@ -1,0 +1,217 @@
+# Product commission — F1 / F2 / F3 closeout
+
+**Date:** 7 December 2026 (Asia/Manila)
+**Branch:** `p27-sweep` at `77567a6`, pushed to `origin/p27-sweep`
+**Runbook:** [`product-commission-remediation.md`](product-commission-remediation.md)
+**Evidence:** [`evidence/product-commission/f3-close-drill.txt`](evidence/product-commission/f3-close-drill.txt)
+
+This page records what was executed for the three work items in the runbook's §3, what was proven on
+this machine, and the two things that cannot be proven here: a production deployment (no host access)
+and the commercial catalogue decisions (business owner).
+
+| ID | Item | State after this pass |
+|---|---|---|
+| **F1** | Product-binary lifetime-volume cache | **Code closed and shipped to the branch.** Repair verified on every local schema that carries product-binary volume. Production deploy still needs host access. |
+| **F2** | Real catalogue products (P.V., ladders, switches) | **Blocked on the business.** The exact per-product decisions are listed in §4; nothing else can be built without them. |
+| **F3** | Royalty policy, completed-month close, monthly job | **Mechanically proven** (doctor, suite, ₱40.00 manual close). Awaiting the owner's approval of the values in §3.3 and the schedule in §3.4. |
+
+---
+
+## 1. F1 — code, repair and what "deploy" still means
+
+### 1.1 Shipped
+
+| What | Where |
+|---|---|
+| Absolute recompute of `left_credited` / `right_credited` on the product-order path (`syncCreditedCaches()`, called from `onOrderPaid()` before `stamp()`) | commit `95b1faf` |
+| Product-stream regressions `F1-T1` / `F1-T2` (left side accumulates; a consumed pair leaves the lifetime totals intact) | `tests/Cases/BinaryServiceTest.php` |
+| Statement budget for `P22D-T71` raised 30 → 31 to cover the extra statement | same file |
+| Full suite | **1958 / 1958, exit 0** |
+
+The branch is pushed (`5f63b33..77567a6`). No production host was touched from this machine.
+
+### 1.2 Repair run — every local schema checked
+
+`bin/binary_audit.php --check` was run against every `ecowealth*` schema on this MySQL server. Only
+one carries product-binary volume:
+
+| Schema | Volume rows | Nodes | Orders with points | Audit |
+|---|---:|---:|---:|---|
+| `ecowealth_sneat` (dev) | 17 | 6 | 3 | **clean — 0 drift, 0 warning** |
+| `ecowealth_sneat_qa24h` | 0 | 0 | 0 | n/a |
+| `ecowealth_sneat_qa26` / `_qa27` / `_test` | 0 | 6 | 0 | n/a |
+| `ecowealth_sneat_tool_a_test` | 0 | 0 | 0 | fixture residue: `root_count` |
+| `ecowealth_sneat_tool_b_test` | 0 | 0 | 3 | fixture residue: `stamped_no_volume` ×3, `root_count` |
+| `ecowealth_sneat_install_*` / `_migration_test` | no `binary_volume` table | — | — | n/a |
+
+The dev repair was executed as the runbook prescribes:
+
+```text
+php bin/binary_audit.php --fix     → fixed: 0 node(s); drift: 0 remaining; exit 0
+php bin/binary_audit.php --check   → drift count 0; warning count 0; exit 0
+php bin/wallet_reconcile.php       → all nine sections OK; exit 0
+```
+
+It repaired nothing because the six drifts recorded in runbook §2.2 were already repaired during the
+F1 verification pass; the command confirms the cache is still consistent. The two `tool_*` schemas
+are old QA fixtures with **no** volume rows — their `stamped_no_volume` / `root_count` findings are
+fixture residue, not product-binary drift, and `--fix` (which only re-syncs the two credited caches)
+would not change them. They are not environments to repair.
+
+### 1.3 The production deploy (not possible from this machine)
+
+`docs/deploy.md` §14 is the update procedure for the Hostinger site. There are no host, SSH or panel
+credentials in this workspace, so the deploy itself was **not** performed. The sequence, once access
+exists, is exactly the runbook's:
+
+```bash
+# 1. deploy the branch (code first — the repair only holds if the next order writes the cache)
+# 2. on each environment that already has product-binary volume:
+php bin/binary_audit.php --check      # record the drift count before
+php bin/binary_audit.php --fix        # cache-only; never touches volume, awards or wallets
+php bin/binary_audit.php --check      # must exit 0
+php bin/wallet_reconcile.php          # must exit 0
+# 3. optional but recommended on a real environment: place one paid order on a configured product
+#    and re-run --check (runbook §5.4)
+```
+
+Take the database backup the runbook requires before step 2. `--fix` changes only
+`binary_nodes.left_credited` / `right_credited` and `updated_at`.
+
+---
+
+## 2. F3 — what was proven mechanically
+
+### 2.1 Doctor (read-only, dev)
+
+`php bin/royalty_month_close.php --doctor` — **green**, exit 0:
+
+```text
+clocks         agree (0s)
+tables         royalty_periods, royalty_awards present
+settings       16/16 present; ladder valid
+ledger since   2026-11-15 08:18:55 → first payable 2026-12
+enabled        royalty_enabled=1 · royalty_pay_enabled=1
+pending        none (nothing to close — the ledger baseline (2026-12) is after last month (2026-11))
+counts         5 member(s) · 0 award row(s) · 0 period(s)
+wallet         Royalty reconcile clean · 0 paid row(s) · ₱0.00
+```
+
+### 2.2 Automated proof of the close
+
+`php tests/run.php RoyaltyCloseJob` — **8 / 8, exit 0** (dry run, evaluate, pay, catch-up, current and
+future refusal, lock, log).
+
+### 2.3 Manual close on a completed month (`ecowealth_sneat_tool_a_test`)
+
+Executed exactly as runbook §6.4.B on a disposable schema rebuilt from `schema.sql` + the settings
+seed. Full transcript: [`evidence/product-commission/f3-close-drill.txt`](evidence/product-commission/f3-close-drill.txt).
+
+| Step | Expected | Actual |
+|---|---|---|
+| Dry run `--period=2026-11 --dry-run --json` | 1 award, ₱40.00, ranks member 1 / leader 1 / supervisor 1, nothing written | exactly that; `royalty_periods` and `royalty_awards` stayed 0 |
+| `--evaluate-only` | 1 award written, ₱0.00 paid, wallet 0.00 | period `2026-11` evaluated, award ₱40.00 `pending`, no ledger row |
+| `--pay-only` | 1 award · ₱40.00 | period `paid`, award `paid`, one `royalty` ledger row (ref_id = award id), wallet ₱40.00 |
+| `--pay-only` again | refused, exit 1, nothing written | `--pay-only needs an evaluated month; 2026-11 is paid.` |
+| Plain close again | already final, exit 0, nothing written | `already final (Paid) — a closed month is never rewritten.` |
+| `wallet_reconcile.php` | exit 0 | **all nine sections OK** |
+
+The arithmetic matches the documented one: group 500 × 3% + personal 500 × 5% = 15 + 25 = **₱40.00**.
+
+**The development database was not closed.** `ecowealth_sneat` still has `royalty_periods = 0`,
+`royalty_awards = 0`, and the fixture rows live only in `ecowealth_sneat_tool_a_test`.
+
+### 2.4 F3 policy values the owner is approving
+
+These are the live values on `ecowealth_sneat` today (`Admin → Settings → Commissions → Royalty bonus`):
+
+| Setting | Value | Setting | Value |
+|---|---|---|---|
+| `royalty_enabled` | 1 | `royalty_pay_enabled` | 1 |
+| `royalty_ledger_since` | 2026-11-15 08:18:55 → first payable **2026-12** | | |
+| `royalty_leader_directs` | 10 | `royalty_supervisor_leaders` | 10 |
+| `royalty_manager_supervisors` | 10 | `royalty_director_managers` | 10 |
+| Supervisor quota | 500,000 | rates | 3% group · 5% personal |
+| Manager quota | 1,000,000 | rates | 5% group · 10% personal |
+| Director quota | 5,000,000 | rates | 10% group · 15% personal |
+
+Confirm each of these, and in particular the **production** `royalty_ledger_since` (the dev value is
+not a production decision; do not backdate unless historical volume is meant to pay).
+
+### 2.5 The monthly job
+
+The close runs on the 1st at 00:30 Asia/Manila, after the 00:15 unilevel close.
+
+```cron
+30 0 1 * * /usr/bin/php /path/system/bin/royalty_month_close.php --max-batches=20
+```
+
+Windows equivalent (`docs/cron.md` §5):
+
+```powershell
+schtasks /Create /F /SC MONTHLY /D 1 /ST 00:30 /TN "EcoWealth - royalty month close" ^
+  /TR "\"C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.exe\" \"C:\laragon\www\ecowealth\system\bin\royalty_month_close.php\" --max-batches=20"
+```
+
+After go-live, `php bin/royalty_month_close.php --doctor` is the one-command check, and the run appends
+to `system/storage/logs/royalty_month_close-YYYY-MM.log`.
+
+### 2.6 F3 sign-off
+
+| Decision | Approve |
+|---|---|
+| Rank thresholds (10 / 10 / 10 / 10) | ☐ |
+| Quotas (₱500,000 · ₱1,000,000 · ₱5,000,000) | ☐ |
+| Group / personal rates (3·5 · 5·10 · 10·15) | ☐ |
+| Production `royalty_ledger_since` = ________________ | ☐ |
+| Monthly job at 00:30 on the 1st (Asia/Manila) | ☐ |
+| No closed production month exists yet | ☐ |
+
+Approved by: ______________________  Date: ____________  Role: ______________________
+
+---
+
+## 3. F2 — what the business must decide
+
+The catalogue on `ecowealth_sneat` is unchanged: only the QA fixture earns.
+
+| id | Product | Price | P.V. | Repeat ladder | Product binary | Ladder total |
+|---:|---|---:|---:|---|---|---:|
+| 1 | Coffee | 300.00 | 0.00 | off | off | 0% |
+| 2 | Immune Booster | 500.00 | 0.00 | off | off | 0% |
+| 3 | Spirulina | 400.00 | 0.00 | off | off | 0% |
+| 4 | Serpentina | 400.00 | 0.00 | off | off | 0% |
+| 5 | Kojic Soap | 120.00 | 0.00 | off | off | 0% |
+| 6 | Stone Buster | 600.00 | 0.00 | off | off | 0% |
+| 50 | Colonics Session | 1,500.00 | 0.00 | off | off | 0% |
+| 262 | QA Sample Product | 149.00 | 0.00 | off | off | 0% |
+| 943 | EcoWealth Coffee | 300.00 | 0.00 | off | off | 0% |
+| 944 | EcoWealth Immune Spice | 450.00 | 0.00 | off | off | 0% |
+| 2398 | QA Repeat Product *(QA fixture)* | 300.00 | 250.00 | on | on | 29% |
+
+For **each** product the business wants to earn, three answers are needed:
+
+1. **P.V.** — the point value per unit (0 means the product never places binary points and cannot use a
+   P.V. bonus base).
+2. **Repeat-purchase** — on/off, the bonus base (`Auto` / `P.V.` / `Retail price`), and the ten level
+   rates (levels 1–10, each 0–100, total ≤ 100%, at least one positive level).
+3. **Product binary** — on/off (requires P.V. > 0).
+
+The QA ladder (5/5/5/3/3/2/2/2/1/1 = 29%) must **not** be copied to the catalogue; it is a fixture.
+`QA Repeat Product` stays an isolated QA row.
+
+Once the values exist, runbook §5.3's validation queries must return no rows for
+`binary_enabled = 1 AND pv <= 0` and for all-zero or over-100% ladders, and one paid order on a real
+product must produce the expected repeat and binary rows with `binary_audit --check` still at exit 0.
+
+**This cannot be resolved by code or QA.** Until these values are supplied, F2 stays open and the
+product-commission path is not signed.
+
+---
+
+## 4. Remaining sequence
+
+1. Business supplies the §3 values; an admin configures them (runbook §5.2) and a test order is verified.
+2. Someone with host access deploys the branch and runs the §1.3 repair once per environment.
+3. The owner signs §2.6 with the production `royalty_ledger_since` and the cron in place.
+4. Only then is the product-commission path signed in `docs/qa/sign-off-sheet.md`.
