@@ -143,16 +143,16 @@ person reading the screen* on a network whose every credit is expected.
 Tick every line before you begin. If a line is false, fix it first; otherwise a later check will fail
 for a reason that has nothing to do with Team Harvest.
 
-- [ ] The application is running at `http://localhost/ecowealth/system/` (Laragon → **Start All** if it
+- [x] The application is running at `http://localhost/ecowealth/system/` (Laragon → **Start All** if it
       does not load).
-- [ ] I can sign in as an administrator (and, if the General Harvest launch asks, as a superadmin).
-- [ ] I am on a **test copy**, not the live site.
-- [ ] I have confirmed the database is disposable, or I have a verified backup.
-- [ ] I have **200–260 minutes** for the reset, fixture and required checks.
-- [ ] I have a text editor (Notepad is fine) for the seven codes and the settings I record in S3.
-- [ ] I have the evidence folder `docs/qa/evidence/team-harvest-confirmation/` (S1 creates it).
-- [ ] I have read the warning block above, and I accept that S1 deletes this copy's business data.
-- [ ] I have no real customer data or real money on this copy.
+- [x] I can sign in as an administrator (and, if the General Harvest launch asks, as a superadmin).
+- [x] I am on a **test copy**, not the live site.
+- [x] I have confirmed the database is disposable, or I have a verified backup.
+- [x] I have **200–260 minutes** for the reset, fixture and required checks.
+- [x] I have a text editor (Notepad is fine) for the seven codes and the settings I record in S3.
+- [x] I have the evidence folder `docs/qa/evidence/team-harvest-confirmation/` (S1 creates it).
+- [x] I have read the warning block above, and I accept that S1 deletes this copy's business data.
+- [x] I have no real customer data or real money on this copy.
 
 > The development seed passwords are usually `Admin@123` for the administrator and `Demo@1234` for the
 > demo members. If they have been changed on your copy, ask the owner. Nothing else in the walkthrough
