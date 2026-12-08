@@ -244,15 +244,15 @@ so that one code registration per member creates every paid award exactly once, 
 can appear. The only other rows are the four expected **skipped** admin rows.
 
 ```text
-Sponsor tree (who introduced whom)          Binary chain (placement only; all Left)
-admin (staff, never paid)                   admin
-└── THC_R                                    └── THC_R
-    ├── THC_A                                    └── THC_A
-    │   └── THC_D                                    └── THC_B
-    ├── THC_B                                        └── THC_C
-    │   └── THC_E                                        └── THC_D
-    └── THC_C                                            └── THC_E
-        └── THC_F                                            └── THC_F
+Sponsor tree (who introduced whom)
+admin (staff, never paid)
+└── THC_R
+    ├── THC_A
+    │   └── THC_D
+    ├── THC_B
+    │   └── THC_E
+    └── THC_C
+        └── THC_F
 ```
 
 **Why this is the minimum with the gate at 1**
@@ -270,21 +270,17 @@ admin (staff, never paid)                   admin
 
 **The seven registrations, in this order**
 
-| # | Username | Code | Sponsor | Binary upline | Side | What this registration does |
-|---|---|---|---|---|---|---|
-| 1 | `THC_R` | `3KDB-PX7V-LYLC` | *blank* (→ admin) | *blank* (→ admin) | Left | R is active. No queue position yet: R needs A. |
-| 2 | `THC_A` | `BTEA-KHE9-L5FT` | `THC_R` | *blank* (→ R) | Left | R gets direct L1. R's paid directs = 1 → **R enters queue #1**. |
-| 3 | `THC_B` | `V4GK-URT3-GNBB` | `THC_R` | `THC_A` | Left | R gets direct L1. B is not qualified yet; no new position. |
-| 4 | `THC_C` | `QBHT-A2WT-DWFW` | `THC_R` | `THC_B` | Left | R gets direct L1. C is not qualified yet; no new position. |
-| 5 | `THC_D` | `VYY5-BLW2-DT6E` | `THC_A` | `THC_C` | Left | A gets direct L1; R gets indirect L2. A is qualified → **queue #2**. |
-| 6 | `THC_E` | `6SNZ-A8ZN-5KPJ` | `THC_B` | `THC_D` | Left | B gets direct L1; R gets indirect L2. B is qualified → **queue #3**. |
-| 7 | `THC_F` | `9WES-7F9Z-8W3Y` | `THC_C` | `THC_E` | Left | C gets direct L1; R gets indirect L2. C is qualified → **queue #4**. R's Team L1 and General L1 pay now. |
+| # | Username | Code | Sponsor | What this registration does |
+|---|---|---|---|---|
+| 1 | `THC_R` | `3KDB-PX7V-LYLC` | *blank* (→ admin) | R is active. No queue position yet: R needs A. |
+| 2 | `THC_A` | `BTEA-KHE9-L5FT` | `THC_R` | R gets direct L1. R's paid directs = 1 → **R enters queue #1**. |
+| 3 | `THC_B` | `V4GK-URT3-GNBB` | `THC_R` | R gets direct L1. B is not qualified yet; no new position. |
+| 4 | `THC_C` | `QBHT-A2WT-DWFW` | `THC_R` | R gets direct L1. C is not qualified yet; no new position. |
+| 5 | `THC_D` | `VYY5-BLW2-DT6E` | `THC_A` | A gets direct L1; R gets indirect L2. A is qualified → **queue #2**. |
+| 6 | `THC_E` | `6SNZ-A8ZN-5KPJ` | `THC_B` | B gets direct L1; R gets indirect L2. B is qualified → **queue #3**. |
+| 7 | `THC_F` | `9WES-7F9Z-8W3Y` | `THC_C` | C gets direct L1; R gets indirect L2. C is qualified → **queue #4**. R's Team L1 and General L1 pay now. |
 
-- *Blank* sponsor for R means the company/admin. *Blank* binary upline means "use my sponsor's
-  placement"; for R that is admin, for A it is R.
-- Every member chooses the **Left** side. The binary chain has a free left slot at each step, so no
-  "side is already taken" refusal. The sponsor tree and the binary chain are different on purpose;
-  Package Binary is off, so placement pays nothing.
+- *Blank* sponsor for R means the company/admin.
 - The seven codes come from S1's reset (Package A). A code is single-use and **activates the package
   immediately**; there is no activation-approval step.
 
@@ -614,8 +610,7 @@ configuration.
 2. Open Window B (Incognito), **signed out**, at `/register`.
 3. For each row 1–7 in §1.6, in order:
    - Choose **Registration code**, paste the row's code, press **Validate**, and confirm **Package A**.
-   - Fill **Sponsor**, **Your upline in the binary tree** and **Side** exactly as the row says. Leave a
-     cell marked *blank* empty.
+   - Fill **Sponsor** exactly as the row says; leave it empty for `THC_R` (the company/admin).
    - Username, a unique email (`thc.r@example.test`, …), password `Demo@1234`, tick the terms, and press
      **Create account**.
    - Confirm the dashboard says the account is **Active** with **Package A**.
@@ -647,11 +642,11 @@ configuration.
 differs, **stop**: S5 is **Blocked/Fail**, the fixture is dirty, and the later Team Harvest checks cannot
 be trusted. Capture the difference and reset (S1) rather than adding a member or editing a row.
 
-**If a registration is refused:** fix the field (usually a taken side or a wrong sponsor) and try again.
-A refused registration usually does not consume the code; if the code now reads **Used**, issue one
-replacement Package A code from **Commerce → Codes** and write it in the table. Do not skip the row.
-**If a member was created with the wrong sponsor or binary upline:** there is no tree edit; reset and
-rebuild from S1. Do not add an eighth member to compensate.
+**If a registration is refused:** fix the field (usually a wrong sponsor) and try again. A refused
+registration usually does not consume the code; if the code now reads **Used**, issue one replacement
+Package A code from **Commerce → Codes** and write it in the table. Do not skip the row.
+**If a member was created with the wrong sponsor:** there is no tree edit; reset and rebuild from S1.
+Do not add an eighth member to compensate.
 
 **You are ready when:** 7 members, 4 queued, 11 paid awards, 4 skipped rows, R ₱4,800, A/B/C ₱500, D/E/F
 ₱0, and the Team/General states above. Only then continue.
@@ -1906,7 +1901,7 @@ configuration, and a run with S5 dirty is not clean evidence, even if all 23 che
 | T11 | `/reset.php` is a 404 or asks for the database name | This is not a development copy, or the reset console is disabled | **Stop.** Do not hand-delete rows and do not use a production reset; ask the owner for a disposable development copy |
 | T12 | The reset report is green but members or awards remain | The reset targeted another database, or the report is from an earlier run | Re-read the target database and the counts; reset again on the right copy. Do not start S4 until **members 0 / awards 0** |
 | T13 | A registration code is rejected | The code is for another package, already used, or mistyped | Check the code and **Package A**; the refused registration does not consume the code. If it is genuinely bad, issue one replacement from **Commerce → Codes** |
-| T14 | A member was registered with the wrong sponsor or binary upline | The tree cannot be edited member-by-member | **Reset and rebuild from S1.** Do not add an eighth member to compensate |
+| T14 | A member was registered with the wrong sponsor | The sponsor tree cannot be edited member-by-member | **Reset and rebuild from S1.** Do not add an eighth member to compensate |
 | T15 | The queue has fewer than 4 positions, or R's wallet is not ₱4,800 | The fixture order, a sponsor, or an amount is wrong | **Stop S5.** Capture the member list, queue and wallet; reset and rebuild. Do not continue with the 23 checks |
 | T16 | S4's General card still says **unarmed** | The launch was refused (often not superadmin), or the switch was already on and no off→on save happened | Read the refusal; turn the switch off, save, then on, save as superadmin. If it still refuses, S4 is **Blocked** |
 
@@ -2120,18 +2115,18 @@ the tree are there.
 
 ### E.1 Registrations, in this order
 
-| # | Code (write it) | Username | Sponsor | Binary upline | Side |
-|---|---|---|---|---|---|
-| 1 | | `THC_R` | *blank* (→ admin) | *blank* (→ admin) | Left |
-| 2 | | `THC_A` | `THC_R` | *blank* (→ R) | Left |
-| 3 | | `THC_B` | `THC_R` | `THC_A` | Left |
-| 4 | | `THC_C` | `THC_R` | `THC_B` | Left |
-| 5 | | `THC_D` | `THC_A` | `THC_C` | Left |
-| 6 | | `THC_E` | `THC_B` | `THC_D` | Left |
-| 7 | | `THC_F` | `THC_C` | `THC_E` | Left |
+| # | Code (write it) | Username | Sponsor |
+|---|---|---|---|
+| 1 | | `THC_R` | *blank* (→ admin) |
+| 2 | | `THC_A` | `THC_R` |
+| 3 | | `THC_B` | `THC_R` |
+| 4 | | `THC_C` | `THC_R` |
+| 5 | | `THC_D` | `THC_A` |
+| 6 | | `THC_E` | `THC_B` |
+| 7 | | `THC_F` | `THC_C` |
 
-Password for every account: `Demo@1234`. Email: anything unique that looks like an address. Every side
-is **Left**. Sign out after each registration.
+Password for every account: `Demo@1234`. Email: anything unique that looks like an address. Sign out
+after each registration.
 
 ### E.2 The awards this fixture must produce
 
