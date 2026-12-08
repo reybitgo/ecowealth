@@ -98,13 +98,17 @@ $gateWord = $ordinal($gate);
                         When your <?= e($gateWord) ?> direct member's package is approved, you enter the queue and your matrix
                         starts filling with members who qualify after you.
                       </p>
+                      <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-1">
+                        <span class="small text-body-secondary">Direct members</span>
+                        <strong class="small"><?= $paidDirects ?> / <?= $gate ?> paid</strong>
+                      </div>
                       <div
                         class="progress commission-progress mb-3"
                         role="progressbar"
                         aria-valuenow="<?= $gatePct ?>"
                         aria-valuemin="0"
                         aria-valuemax="100"
-                        aria-label="Direct members toward the Team Harvest gate"
+                        aria-label="Direct members with a paid package toward the Team Harvest gate"
                       >
                         <div class="progress-bar bg-primary" style="width: <?= $gatePct ?>%"></div>
                       </div>
