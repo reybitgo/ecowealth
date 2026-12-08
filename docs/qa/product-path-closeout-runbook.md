@@ -1,8 +1,8 @@
 # Product path closeout runbook — F2 catalogue, F3 Royalty, and the forced-month simulation
 
 **Status:** **OPEN** — this is the execution plan that closes it, not a sign-off.
-**Date:** 7 December 2026 (Asia/Manila)
-**Branch:** `p27-sweep` at `5d424bc`
+**Date:** 8 December 2026 (Asia/Manila)
+**Branch:** `p27-sweep` at `054940c` (this runbook); the F1 code fix is `95b1faf`
 **Scope:** the product-purchase path — repeat-purchase (unilevel), Product binary (Self Bonus and pairs), the monthly Royalty close, release/escrow, and the configuration and cleanup around them.
 **Companions:**
 
@@ -20,7 +20,7 @@ This runbook does not replace the 24 browser checks. It supplies the missing pre
 
 The package path is clear because its decisions are concrete: a package has a price, a direct bonus, an indirect ladder, and binary points; QA24-08 sets them before the first activation. The product path has the same shape but two missing pieces:
 
-1. **F2 — nobody has decided which real products earn, at what P.V., with which ten-level ladder, and whether each product places binary points.** The seeded catalogue is deliberately inert: every product has `pv = 0`, both product switches off, and no ladder. Turning on the global switches does not change that.
+1. **F2 — nobody has decided which real products earn, at what P.V., with which ten-level ladder, and whether each product places binary points.** The **seeded** catalogue is deliberately inert: every seeded product has `pv = 0`, both product switches off, and no ladder. Turning on the global switches does not change that. On the dev copy, 10 of 11 products are still in that state; the eleventh is **`#2398`, the QA fixture behind the drill transcripts** (P.V. 250, `5/5/5/3/3/2/2/2/1/1`, both switches on). It is drill residue, not a launch decision — do not count it as F2.
 2. **F3 — the Royalty policy has not been approved, and the close has not been run against the approved policy on a disposable copy.** The engine has been proven with a lowered test ladder (₱500 volume; ₱40.00; rank counts member 1 / leader 1 / supervisor 1). This pass adds a policy-faithful simulation on a completed month, using the reference 10/10/10/10 ladder and a ₱500,000 self-purchase, which pays exactly **₱40,000.00**.
 
 The **code** is broadly wired. The **commercial configuration, the production deploy, and the sign-off evidence** are not. “Clear once and for all” means every item below has a named owner, a recorded value, a reproducible transcript, and a pass/fail result — not another exploratory test.
@@ -40,9 +40,11 @@ The **code** is broadly wired. The **commercial configuration, the production de
 | **PP-09** | Current-month preview | QA | `preview(current)` computes the same arithmetic and writes no period, award or ledger row |
 | **PP-10** | Cleanup and reconcile | QA | QA data removed without FK 1451; reset verifier, `wallet_reconcile`, `binary_audit`, Royalty doctor all clean |
 | **PP-11** | Evidence pack | QA | Transcripts, CSVs, screenshots and signatures are indexed under `docs/qa/evidence/product-commission/` |
-| **PP-12** | Status flip | Owner | This document, the remediation doc and the QA index say CLOSED; stale test counts are corrected |
+| **PP-12** | Production deploy | Developer / operator | The branch is deployed to the target host; `binary_audit --check` and `wallet_reconcile` exit 0 there |
+| **PP-13** | First live Royalty close | Operator / QA | The first completed month at or after `royalty_ledger_since` closes on the target; awards equal the approved ladder; `--doctor` green the next morning; reconcile exits 0 |
+| **PP-14** | Status flip | Owner | This document, the remediation doc and the QA index say CLOSED; stale test counts are corrected |
 
-**Do not mark PP-12 done because the code is green.** It is done only when PP-01 through PP-11 are signed.
+**Do not mark PP-14 done because the code is green.** It is done only when PP-01 through PP-13 are signed. PP-12 and PP-13 are post-deploy gates: on a workstation with no host access they stay BLOCKED, and the status stays OPEN.
 
 ---
 
@@ -120,7 +122,7 @@ The test suite reserves **`ecowealth_sneat_tool_a_test`** and **`ecowealth_sneat
 ecowealth_sneat_qa_product_path
 ```
 
-The app user `ecowealth` has `CREATE` on `*.*` but not automatic table rights on a newly created schema. Create the schema and grant it once (phpMyAdmin as root, or the MySQL root account):
+The app user `ecowealth` holds global `CREATE` (so it can create the schema and its tables) but not the DML rights — `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `INDEX`, `DROP`, `REFERENCES` — on a schema it has not been granted. Create the schema and grant it once (phpMyAdmin as root, or the MySQL root account):
 
 ```sql
 CREATE DATABASE IF NOT EXISTS ecowealth_sneat_qa_product_path
@@ -131,6 +133,8 @@ GRANT ALL PRIVILEGES ON ecowealth_sneat_qa_product_path.*
 
 FLUSH PRIVILEGES;
 ```
+
+On the machine this runbook was written on, `ecowealth_sneat_qa_product_path` already exists with that grant: the step is already done, and re-running the `GRANT` is harmless.
 
 Do **not** point `app/config.local.php` at this schema. Use `ECO_DB_NAME` for one-off CLI commands; it wins over `DB_NAME` in `app/config.php`.
 
@@ -423,6 +427,8 @@ Semantics to confirm in the signature:
 
 The settings form enforces: integer thresholds, centavo quotas, three-decimal rates, non-decreasing quotas/rates by rank, group + personal ≤ 100%, at least one positive rate when enabled.
 
+**Sign-off basis for Royalty.** The policy-faithful simulation in §5.4 proves the approved ladder, the rank derivation, the volume arithmetic and the one-time payment. It does **not** prove that production pays on schedule: sign the policy and the computation on the simulation, and sign *income is live* only after the first real close on the target host and a green `--doctor` the next morning (PP-13).
+
 ### 5.2 Doctor first
 
 ```powershell
@@ -648,7 +654,9 @@ echo "order: $amount (self purchase by PP_RTY_TOP)\n";
 echo "expected: group=" . number_format($amount, 2, '.', '') . " personal=" . number_format($amount, 2, '.', '') . " award=" . number_format($awardCents / 100, 2, '.', '') . "\n";
 ```
 
-The script **rebuilds** the dedicated schema from `schema.sql` + `seed 001_settings.sql`, so the numbers it proves are the **reference** policy in §5.1. It only sets the two master switches and the ledger baseline for the drill. The paid order and its line are backdated to the fixture month in `paid_at`, `created_at` and `updated_at`, so no fixture row sits in the current month.
+The script **rebuilds** the dedicated schema from `schema.sql` + `seed 001_settings.sql`, so the numbers it proves are the **reference** policy in §5.1. It only sets the two master switches and the ledger baseline for the drill. Re-run the fixture before every close: the schema is disposable and may carry orders from an earlier attempt (the dev copy currently holds an undocumented `PP-RTY-2026-12` order), and only a rebuild guarantees the month you close contains exactly the fixture rows.
+
+The paid order and its line are backdated to the fixture month in `paid_at`, `created_at` and `updated_at`, so no fixture row sits in the current month.
 
 **If the owner approves different values, do not run this unchanged.** Apply the approved 16 settings to the scratch schema immediately after the seed (add `UPDATE settings SET value = … WHERE key_name = …` statements to the fixture, or pass an approved-settings SQL file and `exec()` it right after the seed). The generator reads thresholds, quota and rates from the scratch schema, so the tree size and the printed expected award follow the approved policy automatically. Record which values were used in the evidence file; a reference-policy transcript does not prove an approved policy that differs from it.
 
@@ -748,7 +756,7 @@ personal = 0.00
 award    = 3% × 500,000 = 15,000.00
 ```
 
-Use a second scratch schema or a second completed period. Do not reuse the already-paid period. This variant catches a bug where personal volume is accidentally included in group volume or vice versa.
+Use a **second scratch schema** with its own fixture run — not a second period. With the baseline at `2026-11-01`, the only earlier completed month is `2026-10`, and closing it would mean backdating `royalty_ledger_since` past the approved baseline, which §5.1 forbids. Do not reuse the already-paid period. This variant catches a bug where personal volume is accidentally included in group volume or vice versa.
 
 ### 5.5 Why not change the clock or force the current month?
 
@@ -780,7 +788,7 @@ After the policy and baseline are approved:
 - `royalty_pay_enabled=1` only when payment is approved; `0` evaluates the month and leaves the awards pending.
 - Run `php bin/royalty_month_close.php --doctor` after go-live.
 - Monitor `system/storage/logs/royalty_month_close-YYYY-MM.log`, `royalty_periods`, `royalty_awards`, and `wallet_reconcile`.
-- The first live close is the first completed month at or after `royalty_ledger_since`. Do not backdate the baseline without a written decision.
+- The first live close is the first completed month at or after `royalty_ledger_since`. Do not backdate the baseline without a written decision. That close is **PP-13**: archive its transcript before anyone signs royalty income as live.
 
 ---
 
@@ -869,6 +877,8 @@ Create `docs/qa/evidence/product-commission/closeout-YYYYMMDD/` and index it:
 | `10-reconcile.txt` | `wallet_reconcile`, `binary_audit --check` |
 | `11-cleanup.txt` | reset/cleanup output and post-cleanup health |
 | `12-full-suite.txt` | actual full-suite total and exit code |
+| `13-deploy.txt` | deploy receipt, target host, `binary_audit --check` after the deploy |
+| `14-first-live-close.txt` | the first real close: period, awards, ledger, wallet, and `--doctor` the next morning |
 
 Sign-off table:
 
@@ -882,6 +892,8 @@ Sign-off table:
 | Royalty policy simulation |  |  |  |  |
 | Cleanup/reconcile |  |  |  |  |
 | F1 production audit |  |  |  |  |
+| Production deploy (PP-12) |  |  |  |  |
+| First live Royalty close (PP-13) |  |  |  |  |
 
 Only after all rows pass:
 
