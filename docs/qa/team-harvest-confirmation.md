@@ -843,7 +843,7 @@ editing the database.
 | **Why it matters** | This is the administrator's receipt. If the receipt is vague, an operator cannot tell a save from a no-op; if a no-op claims success, the next person believes a change exists that does not. |
 | **Where** | Same card → **Save settings** → the flash banner at the top of the page |
 | **Evidence** | `THC-A4_saved.png`, `THC-A4_no_changes.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -883,7 +883,7 @@ stores another) finding. Capture the banner **and** the reloaded card in one scr
 | **Why it matters** | The strip is the operator's first answer to "why is nobody being paid?". It must never say the stream is live when the queue is unseeded or the switch is off, and it must name the next action. |
 | **Where** | Top of the **Team Harvest bonus** card |
 | **Evidence** | `THC-A5_status.png`, plus the matching member/admin warning |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1823,8 +1823,8 @@ check whose failure breaks the plan's integrity.
 | A1 | The ladder matches the published plan | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-A1_ladder.png` | 10/10 rows exact. The pack's quoted Before go-live footer belongs to the E3 level card; the A1 card footer reads **A level pays once, when its block is full; saving never moves a member's position.** |
 | A2 | The gate and depth knobs say paid package / not paid above depth | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-A2_knobs.png` | Switch, gate **1** (suffix **members**) and depth **10** (suffix **levels**) all exact; gate/paid-package and above-depth hints match; both inputs bounded 1–10. No writes. |
 | A3 | Over-ceiling and all-zero ladders are refused; stored ladder unchanged | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-A3_over_ceiling.png`, `THC-A3_all_zero.png`, `THC-A3_after_reload.png` | Levels 1–2 at `9999999.99` gave the live total and red error **₱25,091,999.98** with no save; the enabled all-zero ladder was refused on the switch with the exact message. Both times the **Saved ladder** kept its stored amounts, the reload confirmed it, and the card was restored to the test ladder and saved clean. |
-| A4 | Save receipt names the change; no-op says **No changes to save.** | No | ☐ Pass ☐ Fail ☐ Blocked | | |
-| A5 | The status strip matches the real stream/queue state | No | ☐ Pass ☐ Fail ☐ Blocked | | |
+| A4 | Save receipt names the change; no-op says **No changes to save.** | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-A4_saved.png`, `THC-A4_no_changes.png` | Level 1 `1,000.00` → `1,001.00` saved with the exact green receipt **Team Harvest bonus: the Team Harvest ladder saved.**; the reload showed `1,001.00` and the total **₱5,095,001.00**, and a second +₱1.00 save showed `1,002.00` / **₱5,095,002.00** with the stored ladder matching. The no-op save replied **No changes to save.** in a blue banner. The banner was visible at the top without scrolling, dismissible with its close button, and closing it left the save intact. Restored Level 1 to **₱1,000.00** (total back to **₱5,095,000.00**). |
+| A5 | The status strip matches the real stream/queue state | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-A5_status.png`, `THC-A5_member.png`, `THC-A5_admin_panel.png` | Strip: **Seeded, switch on — nothing is waiting.** — *4 positions recorded since 2026-12-08 19:53:54 and every completed level has been evaluated.* `role="status"`, no close button. `THC_R`'s Team Harvest tab had **no warning** and read **Harvest position #1**, 3 teammates, ₱1,000.00 earned; the admin panel showed the same with **no warning**, Position #1, 1 level paid ₱1,000.00 and Before go-live ₱0.00. No contradiction. |
 | B1 | The unqualified statement shows the gate, not an empty matrix | No | ☐ Pass ☐ Fail ☐ Blocked | | |
 | B2 | The admin panel shows the same gate and labels both populations | No | ☐ Pass ☐ Fail ☐ Blocked | | |
 | B3 | The dashboard repeats the gate and has no claim button | No | ☐ Pass ☐ Fail ☐ Blocked | | |
