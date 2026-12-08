@@ -7,6 +7,8 @@
 
 This is a working remediation document, not a phase sign-off. It records what already works, what must be fixed or configured, and how to exercise the monthly Royalty close without touching production or waiting for the calendar.
 
+> **Successor execution runbook (7 December 2026):** [`product-path-closeout-runbook.md`](product-path-closeout-runbook.md) turns the remaining F2/F3 work into a signable schedule — the four-layer gate matrix, the catalogue decision sheet, the policy-faithful forced-month Royalty simulation (₱40,000.00 on the reference ladder), cleanup, and the evidence pack. This page remains the history and the original §6.4.B drill; its status stays **OPEN — do not sign off** until the successor's PP-01…PP-12 pass.
+
 ---
 
 ## 1. Verdict

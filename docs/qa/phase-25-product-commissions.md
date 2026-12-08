@@ -20,6 +20,13 @@ You never change code and you never "fix" data.
 | **Time** | 2½–3½ hours, including setup. Do not split it across days: the walkthrough depends on the order. |
 | **Evidence folder** | `docs/qa/evidence/phase-25/` |
 
+> **Preconditions (7 December 2026).** This walkthrough assumes a product that is actually configured
+> to earn. The per-product decision sheet, the four-layer gate matrix, the order arithmetic, and the
+> policy-faithful Royalty drill are in
+> [`product-path-closeout-runbook.md`](product-path-closeout-runbook.md). Apply F2/F3 before using this
+> script as launch evidence; a fixture such as `QA Repeat Product` does not prove that the real
+> catalogue earns.
+
 > **What "fully paid" means in this document.** A commission is **earned** the moment an order
 > becomes **paid** (e-wallet immediately, manual payment only after an admin verifies the proof).
 > It is **not withdrawable** yet: the award is written as **pending** and is credited to the wallet

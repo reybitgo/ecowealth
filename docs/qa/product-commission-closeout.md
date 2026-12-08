@@ -5,6 +5,8 @@
 **Runbook:** [`product-commission-remediation.md`](product-commission-remediation.md)
 **Evidence:** [`evidence/product-commission/f3-close-drill.txt`](evidence/product-commission/f3-close-drill.txt)
 
+> **Policy-faithful sequel (7 December 2026):** [`product-path-closeout-runbook.md`](product-path-closeout-runbook.md) §5 repeats the close on the reference 10/10/10/10 ladder and pays **₱40,000.00** on a ₱500,000 completed-month fixture; the transcript is [`evidence/product-commission/f3-policy-simulation.txt`](evidence/product-commission/f3-policy-simulation.txt). This page stays the historical record of the lowered-ladder drill; the product path remains **OPEN** until F2/F3 are signed.
+
 This page records what was executed for the three work items in the runbook's §3, what was proven on
 this machine, and the two things that cannot be proven here: a production deployment (no host access)
 and the commercial catalogue decisions (business owner).
@@ -13,7 +15,7 @@ and the commercial catalogue decisions (business owner).
 |---|---|---|
 | **F1** | Product-binary lifetime-volume cache | **Code closed and shipped to the branch.** Repair verified on every local schema that carries product-binary volume. Production deploy still needs host access. |
 | **F2** | Real catalogue products (P.V., ladders, switches) | **Blocked on the business.** The exact per-product decisions are listed in §4; nothing else can be built without them. |
-| **F3** | Royalty policy, completed-month close, monthly job | **Mechanically proven** (doctor, suite, ₱40.00 manual close). Awaiting the owner's approval of the values in §3.3 and the schedule in §3.4. |
+| **F3** | Royalty policy, completed-month close, monthly job | **Mechanically proven** (doctor, suite, ₱40.00 lowered-ladder close, ₱40,000.00 policy-faithful simulation). Awaiting the owner's approval of the values in §3.3 and the schedule in §3.4. |
 
 ---
 

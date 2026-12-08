@@ -146,6 +146,10 @@ Cases: 1336   Passed: 1336   Failed: 0
 All good.
 ```
 
+> **The `1,336` figure is a historical snapshot.** On 7 December 2026 at `5d424bc` the full suite is
+> **1,958 / 1,958, exit 0**. Record the total your machine actually prints; never inherit a number.
+> See [`product-path-closeout-runbook.md`](product-path-closeout-runbook.md) §3.2.
+
 Then, with the app running (Laragon → Start All), run the HTTP smoke test:
 
 ```powershell
@@ -702,6 +706,7 @@ docs/qa/
 ├── phase-23-package-binary.md           ← manual checks for Phase 23 (sections A–F, in progress)
 ├── phase-24-package-commissions.md    ← manual checks for Phase 24 (29 checks, v3; executed 2026-11-23)
 ├── phase-24-run-report.md             ← how that execution went (timeline, messages, findings, limits)
+├── product-path-closeout-runbook.md   ← F2/F3 product-path closeout, forced-month Royalty drill, evidence pack (OPEN)
 ├── phase-26-general-harvest.md        ← Phase 26 launch and guard checks QA26-01…24 (sections A–E)
 ├── phase-26-manual-qa-beginner.md    ← the same 24 checks written for a first-time, independent tester
 ├── phase-27-team-harvest.md          ← Phase 27 Team Harvest copy-pass checks QA27-01…23 (sections A–E)
