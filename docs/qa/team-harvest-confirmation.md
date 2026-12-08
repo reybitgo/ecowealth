@@ -272,13 +272,13 @@ admin (staff, never paid)                   admin
 
 | # | Username | Code | Sponsor | Binary upline | Side | What this registration does |
 |---|---|---|---|---|---|---|
-| 1 | `THC_R` | code 1 | *blank* (→ admin) | *blank* (→ admin) | Left | R is active. No queue position yet: R needs A. |
-| 2 | `THC_A` | code 2 | `THC_R` | *blank* (→ R) | Left | R gets direct L1. R's paid directs = 1 → **R enters queue #1**. |
-| 3 | `THC_B` | code 3 | `THC_R` | `THC_A` | Left | R gets direct L1. B is not qualified yet; no new position. |
-| 4 | `THC_C` | code 4 | `THC_R` | `THC_B` | Left | R gets direct L1. C is not qualified yet; no new position. |
-| 5 | `THC_D` | code 5 | `THC_A` | `THC_C` | Left | A gets direct L1; R gets indirect L2. A is qualified → **queue #2**. |
-| 6 | `THC_E` | code 6 | `THC_B` | `THC_D` | Left | B gets direct L1; R gets indirect L2. B is qualified → **queue #3**. |
-| 7 | `THC_F` | code 7 | `THC_C` | `THC_E` | Left | C gets direct L1; R gets indirect L2. C is qualified → **queue #4**. R's Team L1 and General L1 pay now. |
+| 1 | `THC_R` | `3KDB-PX7V-LYLC` | *blank* (→ admin) | *blank* (→ admin) | Left | R is active. No queue position yet: R needs A. |
+| 2 | `THC_A` | `BTEA-KHE9-L5FT` | `THC_R` | *blank* (→ R) | Left | R gets direct L1. R's paid directs = 1 → **R enters queue #1**. |
+| 3 | `THC_B` | `V4GK-URT3-GNBB` | `THC_R` | `THC_A` | Left | R gets direct L1. B is not qualified yet; no new position. |
+| 4 | `THC_C` | `QBHT-A2WT-DWFW` | `THC_R` | `THC_B` | Left | R gets direct L1. C is not qualified yet; no new position. |
+| 5 | `THC_D` | `VYY5-BLW2-DT6E` | `THC_A` | `THC_C` | Left | A gets direct L1; R gets indirect L2. A is qualified → **queue #2**. |
+| 6 | `THC_E` | `6SNZ-A8ZN-5KPJ` | `THC_B` | `THC_D` | Left | B gets direct L1; R gets indirect L2. B is qualified → **queue #3**. |
+| 7 | `THC_F` | `9WES-7F9Z-8W3Y` | `THC_C` | `THC_E` | Left | C gets direct L1; R gets indirect L2. C is qualified → **queue #4**. R's Team L1 and General L1 pay now. |
 
 - *Blank* sponsor for R means the company/admin. *Blank* binary upline means "use my sponsor's
   placement"; for R that is admin, for A it is R.
@@ -462,15 +462,15 @@ amounts and keeps the depth at 10, so A1 and D1 still see the full 3×10 matrix.
 
 | Stream | Settings card | Switch label | Value now |
 |---|---|---|---|
-| **Direct Referral** | Commissions | **Direct referral bonus** | |
-| **Indirect Referral** | Commissions | **Indirect referral (unilevel)** | |
-| **Product Unilevel** | Repeat-purchase bonus | **Repeat-purchase bonus enabled** | |
-| **Royalty** | Royalty bonus | **Enable the Royalty bonus** | |
-| **Royalty payment** | Royalty bonus | **Pay Royalty awards** | |
-| **Product Binary** | Product binary | **Product binary enabled** | |
-| **Package Binary** | Package binary | **Package binary enabled** | |
-| **General Harvest** | General Harvest bonus | **Enable the General Harvest bonus** | |
-| **Team Harvest** | Team Harvest bonus | **Enable the Team Harvest bonus** | |
+| **Direct Referral** | Commissions | **Direct referral bonus** | **On** |
+| **Indirect Referral** | Commissions | **Indirect referral (unilevel)** | **On** |
+| **Product Unilevel** | Repeat-purchase bonus | **Repeat-purchase bonus enabled** | **Off** |
+| **Royalty** | Royalty bonus | **Enable the Royalty bonus** | **Off** |
+| **Royalty payment** | Royalty bonus | **Pay Royalty awards** | **Off** |
+| **Product Binary** | Product binary | **Product binary enabled** | **Off** |
+| **Package Binary** | Package binary | **Package binary enabled** | **Off** |
+| **General Harvest** | General Harvest bonus | **Enable the General Harvest bonus** | **On** |
+| **Team Harvest** | Team Harvest bonus | **Enable the Team Harvest bonus** | **On** |
 
 The eight stream rows are the mix. **Pay Royalty awards** is a payment control, not a ninth stream:
 it can pay an award that was already evaluated, so S4 turns it off if it is on.
@@ -479,10 +479,10 @@ it can pay an award that was already evaluated, so S4 turns it off if it is on.
 
 | Item | What to write | Your value |
 |---|---|---|
-| `team_harvest_qualify_directs` | **Direct members needed to qualify** (current value; S4 sets `1`) | |
-| `team_harvest_max_levels` | **Levels that pay** (current value; S4 keeps `10`) | |
-| The ten amounts | Level 1 … Level 10, exactly as the inputs show | |
-| The full ladder total | The badge beside **full ladder · ceiling ₱25,000,000.00** | |
+| `team_harvest_qualify_directs` | **Direct members needed to qualify** (current value; S4 sets `1`) | **1** |
+| `team_harvest_max_levels` | **Levels that pay** (current value; S4 keeps `10`) | **10** |
+| The ten amounts | Level 1 … Level 10, exactly as the inputs show | **₱1,000.00, ₱2,000.00, ₱4,000.00, ₱6,000.00, ₱12,000.00, ₱50,000.00, ₱120,000.00, ₱200,000.00, ₱1,200,000.00, ₱3,500,000.00** |
+| The full ladder total | The badge beside **full ladder · ceiling ₱25,000,000.00** | **₱5,095,000.00** |
 
 3. In the **Commissions** card, write down **Unilevel depth (levels)** (current value; S4 sets `2`). In
    the **General Harvest bonus** card, write down **Levels that pay** and **Level 1** (current values).
@@ -1857,9 +1857,9 @@ check whose failure breaks the plan's integrity.
 
 | Gate | Check | Result | Evidence |
 |---|---|---|---|
-| S1 | The reset report is zeroed; 7 Package A codes; board unarmed | ☐ Yes ☐ No ☐ Blocked | `THC-S1_reset.png`, `THC-S1_codes.png` |
-| S4 | The mix and profile match: four streams on/off, gate 1, indirect 2, Team/General depth 10, L1 amounts | ☐ Yes ☐ No ☐ Blocked | `THC-S4_*.png`, `THC-S4_package_a.png` |
-| S4 | General Harvest: launched (seeded + armed at N₀ 0) / refused | ☐ | `THC-S4_general_harvest.png` |
+| S1 | The reset report is zeroed; 7 Package A codes; board unarmed | ☑ Yes ☐ No ☐ Blocked | `THC-S1_reset.png` (includes the seven codes) |
+| S4 | The mix and profile match: four streams on/off, gate 1, indirect 2, Team/General depth 10, L1 amounts | ☑ Yes ☐ No ☐ Blocked | `THC-S4_admin_settings.png`, `THC-S4_package_a.png` |
+| S4 | General Harvest: launched (seeded + armed at N₀ 0) / refused | ☑ Seeded + armed at N₀ 0 | `THC-S4_admin_settings.png` |
 | S5 | 7 members, 4 queued, 11 paid + 4 skipped; R ₱4,800, A/B/C ₱500 | ☐ Yes ☐ No ☐ Blocked | `THC-S5_*.png` |
 
 **Run summary**
@@ -1871,8 +1871,8 @@ check whose failure breaks the plan's integrity.
 | Members / queued (S5) | **7 / 4** |
 | Fixture paid / skipped (S5) | **11 / 4** |
 | `THC_R` wallet (S5) | **₱4,800.00** |
-| Stream mix applied (S4) | Yes / No / Blocked |
-| General Harvest during S4 | No / Seeded + armed / Refused |
+| Stream mix applied (S4) | **Yes** |
+| General Harvest during S4 | **Seeded + armed at N₀ 0** |
 | Team Harvest switch at the start / end | |
 | Gate and depth at the start / end | **1 / 10 · __ / __** |
 | Copy reset at the end (§11) | Yes / No — marked dirty |
