@@ -30,7 +30,7 @@ and the commercial catalogue decisions (business owner).
 | Absolute recompute of `left_credited` / `right_credited` on the product-order path (`syncCreditedCaches()`, called from `onOrderPaid()` before `stamp()`) | commit `95b1faf` |
 | Product-stream regressions `F1-T1` / `F1-T2` (left side accumulates; a consumed pair leaves the lifetime totals intact) | `tests/Cases/BinaryServiceTest.php` |
 | Statement budget for `P22D-T71` raised 30 → 31 to cover the extra statement | same file |
-| Full suite | **1958 / 1958, exit 0** |
+| Full suite | **1,958 / 1,958, exit 0** on 7 December 2026 (`5d424bc`) and 8 December 2026 (`8da0769`) |
 
 The branch is pushed (`5f63b33..77567a6`). No production host was touched from this machine.
 

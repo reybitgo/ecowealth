@@ -194,7 +194,7 @@ $env:ECO_DB_NAME = 'ecowealth_sneat_qa_product_path'
    php tests\run.php
    ```
 
-   On this copy the full suite is **1958 / 1958, exit 0** at `5d424bc`. The `1,336` figure in `docs/qa/README.md` and the `1,392` figure in `sign-off-sheet.md` are stale. Record the actual total on the QA machine; do not inherit any of the three numbers.
+   On this copy the full suite is **1,958 / 1,958, exit 0** at `8da0769` (8 December 2026), the same total recorded at `5d424bc` on 7 December 2026. The `1,336` and `1,392` figures are historical. Record the actual total on the QA machine; do not inherit any number.
 
 ### 3.3 Install-path traps
 
@@ -1001,9 +1001,9 @@ These are real comments or documents in the tree that contradict the implementat
 | `system/public/register.php` | “No binary placement: the form collects a sponsor only” | the form collects `binary_upline` and `binary_position` |
 | `system/database/schema.sql` | “there is no binary tree” | `binary_nodes`, `binary_volume` and `binary_awards` exist and are used |
 | `system/app/Services/DatabaseResetService.php` | “six” / “seven” reconciliations | nine service reconciliations plus invariants |
-| `docs/qa/README.md` | “1,336 cases” as the expected output | A historical snapshot, now annotated with the 1,958 total at `5d424bc`; re-record on the QA machine |
-| `docs/qa/sign-off-sheet.md` | “current full suite is 1,392” | The 1,392 figure is the Phase 21C snapshot, now annotated with the 1,958 total; re-record, do not inherit |
-| `docs/qa/product-commission-closeout.md` | 1,958 cases | correct as of this run; still re-record on the QA machine |
+| `docs/qa/README.md` | “1,336 cases” as the expected output | A historical snapshot, now annotated with the 1,958 total at `5d424bc` and `8da0769`; re-record on the QA machine |
+| `docs/qa/sign-off-sheet.md` | “current full suite is 1,392” | The 1,392 figure is the Phase 21C snapshot, now annotated with the 1,958 totals at `5d424bc` and `8da0769`; re-record, do not inherit |
+| `docs/qa/product-commission-closeout.md` | 1,958 cases | correct at `5d424bc` and `8da0769`; still re-record on the QA machine |
 
 ---
 

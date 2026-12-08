@@ -1,0 +1,14 @@
+EcoWealth — full PHP suite
+Captured: 2026-12-08 10:59:56 +0800
+Command: unset ECO_DB_NAME && php tests/run.php
+Branch: p27-sweep at 8da0769
+PHP: PHP 8.3.16 (cli) (built: Jan 14 2025 20:10:08) (ZTS Visual C++ 2019 x64)
+
+  PASS  P5-T7 the admin wallet page carries the CSRF top-up form and history
+  PASS  P5-T7 the top-up form echoes field errors and the submitted value
+
+----------------------------------------------------------------
+Cases: 1958   Passed: 1958   Failed: 0
+All good.
+
+exit=0

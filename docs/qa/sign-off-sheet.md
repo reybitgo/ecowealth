@@ -7,9 +7,9 @@ still open in each phase of `docs/phase-log.md`.
 **Status of this pass (2026-11-16):** Phases 1–14 are recorded as **passed** — **200 / 200**
 manual checks, **0 failed, 0 blocked** — with green automated gates (**560 → 669** PHP cases and
 **143 → 173** smoke checks as Phases 11–14 landed; the suite was **1,392 / 1,392** PHP
-cases and **268 / 268** smoke checks after the Phase 21C baseline gate — a historical snapshot. On
-7 December 2026 at `5d424bc` the full suite is **1,958 / 1,958**; record the total your machine
-actually prints). The Phase 13 queue was rechecked after the
+cases and **268 / 268** smoke checks after the Phase 21C baseline gate — a historical snapshot. The
+full suite was **1,958 / 1,958** on 7 December 2026 at `5d424bc` and again on 8 December 2026 at
+`8da0769`; record the total your machine actually prints). The Phase 13 queue was rechecked after the
 approval / rejection confirmation-modal change: both decisions ask first, and a rejection reason is
 typed in the modal. Phase 14 adds the super-login contract: a URL-token member session, its banner,
 Exit/TTL and the impersonation audit. Phase 15 adds the reports desk, the eight settings cards, the

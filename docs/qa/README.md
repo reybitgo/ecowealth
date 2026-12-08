@@ -146,8 +146,9 @@ Cases: 1336   Passed: 1336   Failed: 0
 All good.
 ```
 
-> **The `1,336` figure is a historical snapshot.** On 7 December 2026 at `5d424bc` the full suite is
-> **1,958 / 1,958, exit 0**. Record the total your machine actually prints; never inherit a number.
+> **The `1,336` figure is a historical snapshot.** The full suite was **1,958 / 1,958, exit 0** on
+> 7 December 2026 at `5d424bc` and again on 8 December 2026 at `8da0769`. Record the total your
+> machine actually prints; never inherit a number.
 > See [`product-path-closeout-runbook.md`](product-path-closeout-runbook.md) §3.2.
 
 Then, with the app running (Laragon → Start All), run the HTTP smoke test:
