@@ -697,7 +697,7 @@ receipt says afterwards.
 | **Why it matters** | If the card's arithmetic is wrong, every downstream screen can be internally consistent and still pay the wrong plan. This is the root confirmation. |
 | **Where** | Admin → **Settings** → **Commissions** → **Team Harvest bonus** (`/admin/settings#settings-commissions-team-harvest`) |
 | **Evidence** | `THC-A1_ladder.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -749,7 +749,7 @@ wrong slot count, threshold or cumulative means the downstream matrix cannot be 
 | **Why it matters** | These are the two numbers an operator can change that alter eligibility and payout depth. The labels and hints must say what the plan says: a **paid package** opens the gate, and a level above the depth still completes but does not pay. |
 | **Where** | Same card, the switch and the two inputs above the ten amounts |
 | **Evidence** | `THC-A2_knobs.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1820,8 +1820,8 @@ check whose failure breaks the plan's integrity.
 
 | ID | Check | Critical? | Result | Evidence file | Notes |
 |---|---|:---:|---|---|---|
-| A1 | The ladder matches the published plan | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
-| A2 | The gate and depth knobs say paid package / not paid above depth | No | ☐ Pass ☐ Fail ☐ Blocked | | |
+| A1 | The ladder matches the published plan | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-A1_ladder.png` | 10/10 rows exact. The pack's quoted Before go-live footer belongs to the E3 level card; the A1 card footer reads **A level pays once, when its block is full; saving never moves a member's position.** |
+| A2 | The gate and depth knobs say paid package / not paid above depth | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-A2_knobs.png` | Switch, gate **1** (suffix **members**) and depth **10** (suffix **levels**) all exact; gate/paid-package and above-depth hints match; both inputs bounded 1–10. No writes. |
 | A3 | Over-ceiling and all-zero ladders are refused; stored ladder unchanged | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | A4 | Save receipt names the change; no-op says **No changes to save.** | No | ☐ Pass ☐ Fail ☐ Blocked | | |
 | A5 | The status strip matches the real stream/queue state | No | ☐ Pass ☐ Fail ☐ Blocked | | |
