@@ -758,6 +758,29 @@ award    = 3% × 500,000 = 15,000.00
 
 Use a **second scratch schema** with its own fixture run — not a second period. With the baseline at `2026-11-01`, the only earlier completed month is `2026-10`, and closing it would mean backdating `royalty_ledger_since` past the approved baseline, which §5.1 forbids. Do not reuse the already-paid period. This variant catches a bug where personal volume is accidentally included in group volume or vice versa.
 
+#### 5.4.6 Practical catalogue variant (provisional values, 8 December 2026)
+
+When the business values are not yet available, the practical demo profile makes the per-product
+decisions observable without touching the approved Royalty ladder: three seeded catalogue products
+with different decisions (ladder + binary on, ladder on + binary off, both off), four October orders
+for the P.V. ladder/binary arithmetic, and one November order for Royalty volume. The real monthly
+trigger is then run with no `--period`, exactly as cron does.
+
+```text
+ECO_DB_NAME=ecowealth_sneat_qa_product_path \
+  php docs/qa/evidence/product-commission/run/practical-product-royalty-demo.php build
+php bin/royalty_month_close.php
+```
+
+Result: ₱384.00 unilevel, ₱200.00 binary, and a ₱40,000.00 Royalty award on ₱500,000 group and
+personal volume; the period is `paid`, the replay is refused, and `wallet_reconcile`/`--doctor` stay
+green. Transcript: [`evidence/product-commission/f3-practical-products-forced-close.txt`](evidence/product-commission/f3-practical-products-forced-close.txt).
+
+The script **rebuilds** `ecowealth_sneat_qa_product_path`; the §5.4 policy transcript remains the
+record of that earlier close. These are demo values, not the F2 decision: do not copy them to the
+live catalogue, and do not treat this transcript as F3 sign-off. It proves the forced trigger and
+the computation, not the production schedule.
+
 ### 5.5 Why not change the clock or force the current month?
 
 There is no supported `--force-current` switch. Do not:

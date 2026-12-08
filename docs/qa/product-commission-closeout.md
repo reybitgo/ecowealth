@@ -6,6 +6,8 @@
 **Evidence:** [`evidence/product-commission/f3-close-drill.txt`](evidence/product-commission/f3-close-drill.txt)
 
 > **Policy-faithful sequel (7 December 2026):** [`product-path-closeout-runbook.md`](product-path-closeout-runbook.md) §5 repeats the close on the reference 10/10/10/10 ladder and pays **₱40,000.00** on a ₱500,000 completed-month fixture; the transcript is [`evidence/product-commission/f3-policy-simulation.txt`](evidence/product-commission/f3-policy-simulation.txt). This page stays the historical record of the lowered-ladder drill; the product path remains **OPEN** until F2/F3 are signed.
+>
+> **Practical-catalogue sequel (8 December 2026):** §5.2 below repeats the forced close with provisional product settings so the per-product P.V. ladder and binary decisions are observable. It does not close F2.
 
 This page records what was executed for the three work items in the runbook's §3, what was proven on
 this machine, and the two things that cannot be proven here: a production deployment (no host access)
@@ -286,6 +288,52 @@ QA_RTY_SUP · rank Supervisor · group 500.00 · personal 0.00 · quota 500.00
 Dry run predicted ₱15.00, `--evaluate-only` wrote it pending, `--pay-only` credited ₱15.00 to the
 wallet with one `royalty` ledger row, the replay was refused (exit 1), and `wallet_reconcile` stayed
 clean. Transcript: [`evidence/product-commission/royalty-team-purchase.txt`](evidence/product-commission/royalty-team-purchase.txt).
+
+### 5.2 Practical catalogue → forced monthly close (8 December 2026)
+
+F2 has no business values yet, so this run deliberately uses **provisional practical** product
+settings to make the per-product P.V. ladder and binary switches observable, then forces the real
+monthly trigger on a completed month. It does **not** replace F2 and does **not** sign income live.
+
+| Product | Price | P.V. | Base | Ladder (L1–L10) | Total | Binary |
+|---|---:|---:|---|---|---:|---|
+| `EW-COFFEE` | 300.00 | 200.00 | `pv` | 10/5/4/3/2/2/1/1/1/1 | 30% | on |
+| `EW-IMMUNE` | 500.00 | 400.00 | `pv` | 8/4/4/3/2/1/1/0/0/0 | 23% | off |
+| `EW-SPIRULINA` | 400.00 | 0.00 | `auto` | off | 0% | off |
+
+Four October orders (before the Royalty baseline) produced:
+
+| Order | Product | Base / points | Unilevel | Binary |
+|---|---|---:|---:|---:|
+| `PPD-0001` | 2 × IMMUNE | ₱800 base | ₱184.00 across 7 levels | ₱0 (binary off) |
+| `PPD-0002` | 5 × COFFEE | ₱1,000 base / 1,000 pts | ₱100.00 | ₱50.00 self |
+| `PPD-0003` | 5 × COFFEE | ₱1,000 base / 1,000 pts | ₱100.00 | ₱50.00 self + ₱100.00 pair at the top |
+| `PPD-0004` | 3 × SPIRULINA | — | ₱0 (ladder off) | ₱0 (binary off) |
+
+The real release job credited **9 unilevel awards · ₱384.00** and **3 binary awards · ₱200.00**;
+`wallet_reconcile` exited 0 and `binary_audit --check` reported **0 drift**.
+
+The November order (1,000 × IMMUNE, ₱500,000, binary off) gave the top a Supervisor rank with
+group = personal = ₱500,000. With the **reference** Royalty ladder unchanged, the real monthly
+trigger was run exactly as cron does — no `--period`:
+
+```text
+php bin/royalty_month_close.php
+closed: 1 · period 2026-11 · 1 award written · 0 skipped · paid ₱40,000.00
+```
+
+`3% × 500,000 + 5% × 500,000 = ₱40,000.00`; the top wallet ended at **₱40,308.00** (including
+₱308.00 of unilevel/binary credits). The period is `paid`, the award is `paid`, and the ledger note
+is `Royalty bonus — 2026-11 — Supervisor`. Replay was refused (exit 1), the current month was
+refused, `2026-10` was refused as before the baseline (so the October volume stayed unpaid), and
+`wallet_reconcile` plus `--doctor` stayed green.
+
+This proves the trigger and the computation on a forced completed month; it still does not prove
+the production schedule. F2 remains open and PP-13 is still the first real close on the target host.
+The schema `ecowealth_sneat_qa_product_path` was rebuilt for this run (the §5.1 policy transcript
+remains the record of the earlier close). Reproduce it with `ECO_DB_NAME=ecowealth_sneat_qa_product_path`
+and [`run/practical-product-royalty-demo.php`](evidence/product-commission/run/practical-product-royalty-demo.php);
+full transcript: [`f3-practical-products-forced-close.txt`](evidence/product-commission/f3-practical-products-forced-close.txt).
 
 ---
 

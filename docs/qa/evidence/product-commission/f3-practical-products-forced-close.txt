@@ -1,0 +1,536 @@
+EcoWealth — practical product settings + forced Royalty close
+Captured: 2026-12-08 09:26:43 +0800
+Schema: ecowealth_sneat_qa_product_path (dedicated disposable QA schema; rebuilt by the script)
+App: C:\laragon\www\ecowealth\system
+Branch: p27-sweep at 9b9fa02
+
+Why this run exists: F2 has no business values yet and the first real Royalty
+month would be 2026-12 -> paid 2027-01. This run uses PROVISIONAL practical
+product values (not the F2 decision) so the per-product P.V. ladder and binary
+switches produce observable money, then forces the real monthly close for a
+completed month (2026-11) instead of waiting for January.
+
+Policy: the seeded/reference Royalty ladder is unchanged (10/10/10/10;
+Supervisor quota 500,000; 3% group + 5% personal). On the scratch copy only
+royalty_ledger_since was set to 2026-11-01 so 2026-11 is the first payable month.
+
+Demo catalogue (PROVISIONAL):
+  EW-COFFEE    price 300.00  P.V. 200  base pv  ladder 10/5/4/3/2/2/1/1/1/1 (30%)  binary ON
+  EW-IMMUNE    price 500.00  P.V. 400  base pv  ladder 8/4/4/3/2/1/1/0/0/0 (23%)   binary OFF
+  EW-SPIRULINA price 400.00  P.V.   0  ladder off                                  binary OFF
+
+October orders (ladder/binary demos; before the Royalty baseline):
+  PPD-0001  PP_U05     2 x IMMUNE    total 1,000  base 800  -> 7 unilevel levels = 184
+  PPD-0002  PP_L01     5 x COFFEE    total 1,500  base 1,000 -> unilevel 100; self 50
+  PPD-0003  PP_L06     5 x COFFEE    total 1,500  base 1,000 -> unilevel 100; self 50; top pair 100
+  PPD-0004  PP_L02_M01 3 x SPIRULINA total 1,200  -> 0 (both product switches off)
+November order (Royalty volume):
+  PPD-0005  PP_TOP     1000 x IMMUNE total 500,000  binary OFF -> Royalty group/personal 500,000
+
+Expected: unilevel 384.00; binary 200.00; Royalty 3% x 500,000 + 5% x 500,000 = 40,000.00
+
+== 0. build scratch (schema.sql + seeds 001-003) ==
+scratch ready: ecowealth_sneat_qa_product_path
+products (practical demo values, NOT the F2 decision):
+  EW-COFFEE    price=  300.00 pv= 200.00 base=pv    unilevel=on binary=on ladder=10/5/4/3/2/2/1/1/1/1
+  EW-IMMUNE    price=  500.00 pv= 400.00 base=pv    unilevel=on binary=off ladder=8/4/4/3/2/1/1/0/0/0
+  EW-SPIRULINA price=  400.00 pv=   0.00 base=auto  unilevel=off binary=off ladder=off
+tree: top=1 leaders=10 members=100 chain=5 total=116
+orders:
+  PPD-0001 PP_U05     2 x EW-IMMUNE paid=2026-10-10 10:00:00 delivered=2026-10-11 10:00:00 total=1000.00 base=800.00 points=0 unilevel=184.00 binary=0.00
+  PPD-0002 PP_L01     5 x EW-COFFEE paid=2026-10-12 10:00:00 delivered=2026-10-13 10:00:00 total=1500.00 base=1000.00 points=1000 unilevel=100.00 binary=50.00
+  PPD-0003 PP_L06     5 x EW-COFFEE paid=2026-10-13 10:00:00 delivered=2026-10-14 10:00:00 total=1500.00 base=1000.00 points=1000 unilevel=100.00 binary=150.00
+  PPD-0004 PP_L02_M01 3 x EW-SPIRULINA paid=2026-10-14 10:00:00 delivered=2026-10-15 10:00:00 total=1200.00 base=1200.00 points=0 unilevel=0.00 binary=0.00
+  PPD-0005 PP_TOP     1000 x EW-IMMUNE paid=2026-11-15 12:00:00 delivered=2026-11-16 12:00:00 total=500000.00 base=400000.00 points=0 unilevel=0.00 binary=0.00
+pending awards: unilevel=384.00 binary=200.00
+royalty window: 2026-11 only; baseline 2026-11-01; October volume is before the baseline and must stay unpaid.
+expected royalty: group=500000.00 personal=500000.00 quota=500000.00 award=40000.00
+next: run the real release job, then the real monthly close (no --period).
+exit=0
+
+== 1. persisted rows before release ==
+database: ecowealth_sneat_qa_product_path
+
+products:
+  #1 EW-COFFEE      price=  300.00 pv= 200.00 base=pv    unilevel=on binary=on ladder_total=30.000%
+  #2 EW-IMMUNE      price=  500.00 pv= 400.00 base=pv    unilevel=on binary=off ladder_total=23.000%
+  #3 EW-SPIRULINA   price=  400.00 pv=   0.00 base=auto  unilevel=off binary=off ladder_total=0.000%
+
+users: member=116 admin=1 superadmin=1
+
+orders:
+  PPD-0001  PP_U05     status=delivered total=  1000.00 unilevel=  184.00 points=     0 self=    0.00 pair=    0.00 binary=    0.00 paid=2026-10-10 10:00:00 delivered=2026-10-11 10:00:00
+  PPD-0002  PP_L01     status=delivered total=  1500.00 unilevel=  100.00 points=  1000 self=   50.00 pair=    0.00 binary=   50.00 paid=2026-10-12 10:00:00 delivered=2026-10-13 10:00:00
+  PPD-0003  PP_L06     status=delivered total=  1500.00 unilevel=  100.00 points=  1000 self=   50.00 pair=  100.00 binary=  150.00 paid=2026-10-13 10:00:00 delivered=2026-10-14 10:00:00
+  PPD-0004  PP_L02_M01 status=delivered total=  1200.00 unilevel=    0.00 points=     0 self=    0.00 pair=    0.00 binary=    0.00 paid=2026-10-14 10:00:00 delivered=2026-10-15 10:00:00
+  PPD-0005  PP_TOP     status=delivered total=500000.00 unilevel=    0.00 points=     0 self=    0.00 pair=    0.00 binary=    0.00 paid=2026-11-15 12:00:00 delivered=2026-11-16 12:00:00
+
+unilevel awards:
+  PPD-0001  level=1  PP_U04     base=  800.00 rate= 8.000% amount=   64.00 status=pending
+  PPD-0001  level=2  PP_U03     base=  800.00 rate= 4.000% amount=   32.00 status=pending
+  PPD-0001  level=3  PP_U02     base=  800.00 rate= 4.000% amount=   32.00 status=pending
+  PPD-0001  level=4  PP_U01     base=  800.00 rate= 3.000% amount=   24.00 status=pending
+  PPD-0001  level=5  PP_L01_M01 base=  800.00 rate= 2.000% amount=   16.00 status=pending
+  PPD-0001  level=6  PP_L01     base=  800.00 rate= 1.000% amount=    8.00 status=pending
+  PPD-0001  level=7  PP_TOP     base=  800.00 rate= 1.000% amount=    8.00 status=pending
+  PPD-0002  level=1  PP_TOP     base= 1000.00 rate=10.000% amount=  100.00 status=pending
+  PPD-0003  level=1  PP_TOP     base= 1000.00 rate=10.000% amount=  100.00 status=pending
+
+binary awards:
+  PPD-0002  self   PP_L01     points=1000   pair_count=0 amount=   50.00 status=pending
+  PPD-0003  self   PP_L06     points=1000   pair_count=0 amount=   50.00 status=pending
+  PPD-0003  pair   PP_TOP     points=2000   pair_count=1 amount=  100.00 status=pending
+
+wallets:
+
+royalty periods:
+  (none)
+
+royalty awards:
+
+royalty ledger:
+exit=0
+
+== 2. release dry run ==
+EcoWealth repeat-purchase release (dry run — nothing is changed)
+  database:  ecowealth_sneat_qa_product_path (127.0.0.1)
+  enabled:   yes
+  hold days: 7
+  pending:   9 award(s) · ₱384.00
+  candidates: 3 → orders 1, 2, 3
+    order PPD-0001 (#1) → award #1 · PP_TOP · level 7 · ₱8.00
+    order PPD-0001 (#1) → award #2 · PP_L01 · level 6 · ₱8.00
+    order PPD-0001 (#1) → award #3 · PP_L01_M01 · level 5 · ₱16.00
+    order PPD-0001 (#1) → award #4 · PP_U01 · level 4 · ₱24.00
+    order PPD-0001 (#1) → award #5 · PP_U02 · level 3 · ₱32.00
+    order PPD-0001 (#1) → award #6 · PP_U03 · level 2 · ₱32.00
+    order PPD-0001 (#1) → award #7 · PP_U04 · level 1 · ₱64.00
+    order PPD-0002 (#2) → award #8 · PP_TOP · level 1 · ₱100.00
+    order PPD-0003 (#3) → award #9 · PP_TOP · level 1 · ₱100.00
+EcoWealth product-binary release (dry run — nothing is changed)
+  database:  ecowealth_sneat_qa_product_path (127.0.0.1)
+  enabled:   yes
+  hold days: 7
+  pending:   3 award(s) · ₱200.00
+  candidates: 2 → orders 2, 3
+    order PPD-0002 (#2) → award #1 · PP_L01 · self · ₱50.00
+    order PPD-0003 (#3) → award #3 · PP_TOP · pair · ₱100.00
+    order PPD-0003 (#3) → award #2 · PP_L06 · self · ₱50.00
+exit=0
+
+== 3. release (real) ==
+EcoWealth repeat-purchase release
+  database:   ecowealth_sneat_qa_product_path (127.0.0.1)
+  trigger:    cli
+  hold days:  7
+  candidates: 3
+  released:   3 order(s) · 9 award(s) · ₱384.00
+  skipped:    0
+  errors:     0
+  ids:        1, 2, 3
+  duration:   395ms
+  log:        C:\laragon\www\ecowealth\system/storage\logs\unilevel_release-2026-12.log
+EcoWealth product-binary release
+  database:   ecowealth_sneat_qa_product_path (127.0.0.1)
+  trigger:    cli
+  hold days:  7
+  candidates: 2
+  released:   2 order(s) · 3 award(s) · ₱200.00
+  skipped:    0
+  errors:     0
+  ids:        2, 3
+  duration:   504ms
+  log:        C:\laragon\www\ecowealth\system/storage\logs\unilevel_release-2026-12.log
+exit=0
+
+== 4. reconciliation after release ==
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat_qa_product_path (127.0.0.1)
+  accounts checked:  118
+  accounts with ledger: 8
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   0 (0.00)
+  skipped awards:    0
+  ledger total:      0.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   9 (384.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     384.00 (pending + credited)
+  unilevel ledger:   384.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  0
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 0.00
+  counter drift:     0 row(s) · 0 below the baseline
+  warning:           [unseeded] the queue is not seeded; nothing can be evaluated until bin/harvest_queue_seed.php runs
+  warning:           [stream_off] the Team Harvest bonus is switched off (team_harvest_enabled = 0)
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 0.00
+  warning:           [unarmed] the board is unarmed; nothing can pay until bin/general_harvest_arm.php runs
+  warning:           [disabled] the stream is switched off (general_harvest_enabled = 0); the queue still records positions
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   3 (200.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     200.00 (pending + credited)
+  binary ledger:     200.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.
+exit=0
+
+== 5. binary audit after release ==
+EcoWealth product-binary points audit — checked
+  php             8.3.16 (cli)
+  timezone        Asia/Manila · 2026-12-08 09:27:23 +08:00
+  database        ecowealth_sneat_qa_product_path @ 127.0.0.1
+  db now          2026-12-08 09:27:23
+  ok              yes
+  drift count     0
+  warning count   0
+  node            all
+  limit           200
+  exit:      0
+  duration:  172ms
+exit=0
+
+== 6. Royalty doctor, before the close ==
+EcoWealth Royalty month close — doctor
+       php            8.3.16 (cli)
+       mysql          8.4.3 (session +08:00)
+       clocks         agree (0s)
+       db_now         2026-12-08 09:27:24 (session +08:00)
+       timezone       Asia/Manila · +08:00 (MySQL session +08:00)
+       tables         royalty_periods, royalty_awards present
+       settings       16/16 present; ladder valid
+       ledger since   2026-11-01 00:00:00 → first payable 2026-11
+       enabled        royalty_enabled=1 · royalty_pay_enabled=1
+       last paid      none yet
+       last final     none yet
+  WARN pending        2026-11 (1)
+       evaluated      none
+       paid awards    every paid month has no pending award
+       counts         116 member(s) · 0 award row(s) · 0 period(s)
+       lock           free · C:\laragon\www\ecowealth\system/storage\locks\royalty_month_close.lock
+       log            C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log (writable)
+       wallet         Royalty reconcile clean · 0 paid row(s) · ₱0.00
+       cron key       not set (loopback only)
+       storage        C:\laragon\www\ecowealth\system/storage
+
+Warnings (1):
+  - 1 completed month(s) have no Royalty period yet; the next run closes them
+
+The doctor is green.
+exit=0
+
+== 7. Royalty dry run, no --period (the cron form) ==
+{
+    "ok": true,
+    "trigger": "cli",
+    "dry_run": true,
+    "periods": [
+        "2026-11"
+    ],
+    "closed": 0,
+    "award": 1,
+    "paid": 1,
+    "amount": 40000,
+    "skipped": 0,
+    "status": "evaluated",
+    "paused": false,
+    "results": [
+        {
+            "period": "2026-11",
+            "as_of": "2026-12-01 00:00:00",
+            "enabled": true,
+            "eligible": 1,
+            "paid_members": 1,
+            "skipped": 0,
+            "award_total": 40000,
+            "paid_total": 0,
+            "pending": 1,
+            "pending_total": 40000,
+            "rank_counts": {
+                "member": 105,
+                "leader": 10,
+                "supervisor": 1,
+                "manager": 0,
+                "director": 0
+            },
+            "awards": [
+                {
+                    "period": "2026-11",
+                    "user_id": 3,
+                    "rank_level": 2,
+                    "directs": 10,
+                    "downline_rank_count": 10,
+                    "team_size": 115,
+                    "group_volume": "500000.00",
+                    "personal_volume": "500000.00",
+                    "quota": "500000.00",
+                    "group_pct": "3.000",
+                    "personal_pct": "5.000",
+                    "amount": "40000.00",
+                    "status": "pending",
+                    "reason": null
+                }
+            ],
+            "header": null,
+            "status": "evaluated"
+        }
+    ],
+    "duration_ms": 61,
+    "log": "C:\\laragon\\www\\ecowealth\\system/storage\\logs\\royalty_month_close-2026-12.log",
+    "operations": {
+        "open": "2026-12",
+        "baseline": "2026-11",
+        "last_final": null,
+        "last_paid": null,
+        "pending": [
+            "2026-11"
+        ],
+        "evaluated": [],
+        "next": {
+            "period": "2026-11",
+            "action": "close"
+        },
+        "switches": {
+            "earn": true,
+            "pay": true
+        },
+        "last_close_at": null,
+        "counts": {
+            "periods": 0,
+            "awards": 0,
+            "pending_rows": 0,
+            "pending_total": 0,
+            "paid_all_time": 0
+        }
+    },
+    "exit_code": 0
+}
+exit=0
+
+== 8. FORCED MONTHLY TRIGGER: real close, no --period ==
+EcoWealth Royalty month close
+  database:  ecowealth_sneat_qa_product_path (127.0.0.1)
+  enabled:   yes
+  payments:  on
+  closed:    1
+  periods:   2026-11
+  awards:    1 written · 0 skipped
+  paid:      1 award(s) · ₱40,000.00
+  duration:  249ms
+  log:       C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log
+exit=0
+
+== 9. persisted rows after the close ==
+database: ecowealth_sneat_qa_product_path
+
+products:
+  #1 EW-COFFEE      price=  300.00 pv= 200.00 base=pv    unilevel=on binary=on ladder_total=30.000%
+  #2 EW-IMMUNE      price=  500.00 pv= 400.00 base=pv    unilevel=on binary=off ladder_total=23.000%
+  #3 EW-SPIRULINA   price=  400.00 pv=   0.00 base=auto  unilevel=off binary=off ladder_total=0.000%
+
+users: member=116 admin=1 superadmin=1
+
+orders:
+  PPD-0001  PP_U05     status=delivered total=  1000.00 unilevel=  184.00 points=     0 self=    0.00 pair=    0.00 binary=    0.00 paid=2026-10-10 10:00:00 delivered=2026-10-11 10:00:00
+  PPD-0002  PP_L01     status=delivered total=  1500.00 unilevel=  100.00 points=  1000 self=   50.00 pair=    0.00 binary=   50.00 paid=2026-10-12 10:00:00 delivered=2026-10-13 10:00:00
+  PPD-0003  PP_L06     status=delivered total=  1500.00 unilevel=  100.00 points=  1000 self=   50.00 pair=  100.00 binary=  150.00 paid=2026-10-13 10:00:00 delivered=2026-10-14 10:00:00
+  PPD-0004  PP_L02_M01 status=delivered total=  1200.00 unilevel=    0.00 points=     0 self=    0.00 pair=    0.00 binary=    0.00 paid=2026-10-14 10:00:00 delivered=2026-10-15 10:00:00
+  PPD-0005  PP_TOP     status=delivered total=500000.00 unilevel=    0.00 points=     0 self=    0.00 pair=    0.00 binary=    0.00 paid=2026-11-15 12:00:00 delivered=2026-11-16 12:00:00
+
+unilevel awards:
+  PPD-0001  level=1  PP_U04     base=  800.00 rate= 8.000% amount=   64.00 status=credited
+  PPD-0001  level=2  PP_U03     base=  800.00 rate= 4.000% amount=   32.00 status=credited
+  PPD-0001  level=3  PP_U02     base=  800.00 rate= 4.000% amount=   32.00 status=credited
+  PPD-0001  level=4  PP_U01     base=  800.00 rate= 3.000% amount=   24.00 status=credited
+  PPD-0001  level=5  PP_L01_M01 base=  800.00 rate= 2.000% amount=   16.00 status=credited
+  PPD-0001  level=6  PP_L01     base=  800.00 rate= 1.000% amount=    8.00 status=credited
+  PPD-0001  level=7  PP_TOP     base=  800.00 rate= 1.000% amount=    8.00 status=credited
+  PPD-0002  level=1  PP_TOP     base= 1000.00 rate=10.000% amount=  100.00 status=credited
+  PPD-0003  level=1  PP_TOP     base= 1000.00 rate=10.000% amount=  100.00 status=credited
+
+binary awards:
+  PPD-0002  self   PP_L01     points=1000   pair_count=0 amount=   50.00 status=credited
+  PPD-0003  self   PP_L06     points=1000   pair_count=0 amount=   50.00 status=credited
+  PPD-0003  pair   PP_TOP     points=2000   pair_count=1 amount=  100.00 status=credited
+
+wallets:
+  PP_TOP     total= 40308.00 withdrawable= 40308.00
+  PP_L01     total=    58.00 withdrawable=    58.00
+  PP_L06     total=    50.00 withdrawable=    50.00
+  PP_L01_M01 total=    16.00 withdrawable=    16.00
+  PP_U01     total=    24.00 withdrawable=    24.00
+  PP_U02     total=    32.00 withdrawable=    32.00
+  PP_U03     total=    32.00 withdrawable=    32.00
+  PP_U04     total=    64.00 withdrawable=    64.00
+
+royalty periods:
+  2026-11 status=paid      awards=1 paid=1 award_total=40000.00 paid_total=40000.00
+
+royalty awards:
+  2026-11 PP_TOP     rank=2 group=500000.00 personal=500000.00 quota=500000.00 rates=3.000/5.000 amount=40000.00 status=paid
+
+royalty ledger:
+  PP_TOP     amount= 40000.00 ref_id=1 note=Royalty bonus — 2026-11 — Supervisor
+exit=0
+
+== 10. reconciliation after the close ==
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat_qa_product_path (127.0.0.1)
+  accounts checked:  118
+  accounts with ledger: 8
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   0 (0.00)
+  skipped awards:    0
+  ledger total:      0.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   9 (384.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     384.00 (pending + credited)
+  unilevel ledger:   384.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           1 (paid 1 · evaluated 0 · skipped 0)
+  paid awards:       1 (40,000.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    40,000.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  0
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 0.00
+  counter drift:     0 row(s) · 0 below the baseline
+  warning:           [unseeded] the queue is not seeded; nothing can be evaluated until bin/harvest_queue_seed.php runs
+  warning:           [stream_off] the Team Harvest bonus is switched off (team_harvest_enabled = 0)
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 0.00
+  warning:           [unarmed] the board is unarmed; nothing can pay until bin/general_harvest_arm.php runs
+  warning:           [disabled] the stream is switched off (general_harvest_enabled = 0); the queue still records positions
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   3 (200.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     200.00 (pending + credited)
+  binary ledger:     200.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest and product-binary awards reconcile.
+exit=0
+
+== 11. finality and period guards ==
+EcoWealth Royalty month close
+  refused: --pay-only needs an evaluated month; 2026-11 is paid.
+  nothing was written.
+pay-only replay exit=1
+EcoWealth Royalty month close
+  period:   2026-11
+  result:   already final (Paid) — a closed month is never rewritten.
+  paid:     1 award(s) · ₱40,000.00
+  nothing was written.
+already-final exit=0
+EcoWealth Royalty month close
+  refused: The period 2026-12 has not finished yet (the current month is 2026-12); only a completed month can be closed.
+  nothing was written.
+current-month exit=1
+EcoWealth Royalty month close
+  refused: The period 2026-10 is before the Royalty ledger baseline (2026-11); months before the baseline are never paid (plan D-15).
+  nothing was written.
+pre-baseline exit=1
+
+== 12. doctor after the close ==
+EcoWealth Royalty month close — doctor
+       php            8.3.16 (cli)
+       mysql          8.4.3 (session +08:00)
+       clocks         agree (0s)
+       db_now         2026-12-08 09:27:27 (session +08:00)
+       timezone       Asia/Manila · +08:00 (MySQL session +08:00)
+       tables         royalty_periods, royalty_awards present
+       settings       16/16 present; ladder valid
+       ledger since   2026-11-01 00:00:00 → first payable 2026-11
+       enabled        royalty_enabled=1 · royalty_pay_enabled=1
+       last paid      2026-11 (paid 2026-12-08 09:27:25)
+       last final     2026-11 — Paid (evaluated 2026-12-08 09:27:24)
+       pending        none (nothing to close — 2026-11 is already final)
+       evaluated      none
+       paid awards    every paid month has no pending award
+       counts         116 member(s) · 1 award row(s) · 1 period(s)
+       lock           free · C:\laragon\www\ecowealth\system/storage\locks\royalty_month_close.lock
+       log            C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log (writable)
+       wallet         Royalty reconcile clean · 1 paid row(s) · ₱40,000.00
+       cron key       not set (loopback only)
+       storage        C:\laragon\www\ecowealth\system/storage
+
+The doctor is green.
+exit=0
