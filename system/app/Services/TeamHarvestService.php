@@ -442,7 +442,7 @@ final class TeamHarvestService
         $seeded     = $this->seeded();
         $baseline   = $this->baseline();
         $row        = $userId > 0 ? $this->queue->row($userId) : null;
-        $decided    = $userId > 0 ? TeamHarvestAward::levelMap($userId, $this->pdo) : [];
+        $decided    = $userId > 0 ? TeamHarvestAward::decidedAmounts($userId, $this->pdo) : [];
         $n          = $row === null ? 0 : (int) $row['teammates'];
         $baselineN  = $row === null ? 0 : (int) $row['baseline_n'];
         $paidCents  = 0;
@@ -459,17 +459,21 @@ final class TeamHarvestService
             $amount    = round((float) ($amounts[$level] ?? 0), 2);
             $filled    = max(0, min($slots, $n - $start));
             $complete  = $n >= $threshold;
-            $status    = (string) ($decided[$level] ?? '');
+            $status    = (string) ($decided[$level]['status'] ?? '');
+            /* Paid and baselined levels total the amount stored on the award,
+             * not today's ladder: raising or lowering a level's setting must
+             * never rewrite money already paid (plan §9 Rule 5, G1). */
+            $paidAt    = (float) ($decided[$level]['amount'] ?? 0);
             $state     = self::LEVEL_IN_PROGRESS;
 
             if ($status === TeamHarvestAward::STATUS_CREDITED) {
                 $state = self::LEVEL_PAID;
                 $paidLevels++;
-                $paidCents += self::cents($amount);
+                $paidCents += self::cents($paidAt);
             } elseif ($status === TeamHarvestAward::STATUS_BASELINE) {
                 $state = self::LEVEL_BASELINE;
                 $baseLevels++;
-                $baseCents += self::cents($amount);
+                $baseCents += self::cents($paidAt);
             } elseif ($complete && $level > $maxLevels) {
                 $state = self::LEVEL_BEYOND_DEPTH;
             } elseif ($complete && self::cents($amount) <= 0) {

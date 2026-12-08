@@ -138,6 +138,40 @@ final class TeamHarvestAward
     }
 
     /**
+     * One member's decided levels with the money each was **paid at** —
+     * `level => ['status' => …, 'amount' => …]`, one query.
+     *
+     * The member's Earned and the admin panel's Paid tile total these stored
+     * amounts, never the current ladder: a paid award keeps the amount it was
+     * paid at when a level's setting changes (plan §9 Rule 5, G1).
+     *
+     * @return array<int, array{status:string, amount:float}>
+     */
+    public static function decidedAmounts(int $userId, ?PDO $pdo = null): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        $pdo  = $pdo ?? db();
+        $stmt = $pdo->prepare(
+            'SELECT level, status, amount FROM team_harvest_awards WHERE user_id = ? ORDER BY level'
+        );
+        $stmt->execute([$userId]);
+
+        $map = [];
+
+        foreach ($stmt->fetchAll() as $row) {
+            $map[(int) $row['level']] = [
+                'status' => (string) $row['status'],
+                'amount' => round((float) $row['amount'], 2),
+            ];
+        }
+
+        return $map;
+    }
+
+    /**
      * Several members' decided levels in ONE query: the batch read of
      * §14.9 (≤ 3 queries per member + 1 per award becomes a handful for
      * a whole evaluation batch).
