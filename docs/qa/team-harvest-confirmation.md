@@ -1071,7 +1071,7 @@ order and that one position reads the same everywhere.
 | **Why it matters** | An empty queue is not a bug; an unexplained empty queue is. An operator must know whether to seed, to wait for the first qualified member, or to read the table. |
 | **Where** | Admin → **Members** → the **Team Harvest queue** card |
 | **Evidence** | `THC-C1_queue_state.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1106,7 +1106,7 @@ an **Open liability** figure presented as paid money is a **Major** defect.
 | **Why it matters** | If a position can change, every teammate count and every level below it is wrong. This is the integrity anchor of the whole stream. |
 | **Where** | Same queue card; the **Harvest** column; the `?harvest=yes\|no` filter |
 | **Evidence** | `THC-C2_positions.png`, `THC-C2_filter_yes.png`, `THC-C2_filter_no.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1147,7 +1147,7 @@ a queue row whose **Harvest** column disagrees is **Critical**. Capture the whol
 | **Why it matters** | The member, the admin and the genealogy must never disagree about where someone stands. This is the agreement confirmation that prevents "the system moved me" disputes. |
 | **Where** | (1) `/admin/members` queue row; (2) `/admin/members/{id}` **Team Harvest** panel; (3) `/earnings?ledger=team_harvest`; (4) `/dashboard`; (5) `/genealogy` |
 | **Evidence** | `THC-C3_position_queue.png`, `THC-C3_position_admin.png`, `THC-C3_position_member.png`, `THC-C3_position_dashboard.png`, `THC-C3_position_genealogy.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1829,9 +1829,9 @@ check whose failure breaks the plan's integrity.
 | B2 | The admin panel shows the same gate and labels both populations | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-B2_admin_gate.png` | Badge **Not qualified**, **No queue position, no matrix.**, **Not qualified: 0 of 1 direct active buyers.**, tile **Direct members 0 · 0 paid**, **Queue position —**, no award table. Same 0 of 1 as B1. |
 | B3 | The dashboard repeats the gate and has no claim button | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-B3_dashboard_gate.png` | Tile **Team Harvest**, badge **Not qualified yet**, same gate sentence **0 of 1**, and the bar now prints **Direct members 0 / 1 paid** with aria-label **Direct members with a paid package toward the Team Harvest gate** — the same label and accessible name as B1; button **How the bonus works** linking to `/earnings?ledger=team_harvest`, no claim/join/activate form, footer exact. The earlier unlabelled bar was closed during this run. |
 | B4 | The FAQ says a paid package, and repeat purchases fill no slot | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-B4_faq.png` | **How do I qualify?** → *You and 1 of your direct members pay for a package — an account that has not paid does not count.*; **Who counts as my teammate?** → *A member below you, in any generation, who qualified after you.*; **Does buying anything help?** → *Buying a package is what opens your gate. Repeat purchases do not fill a level.* The other three answers agree with the matrix and promise no date; the FAQ is absent from the default earnings tab. |
-| C1 | The queue card explains every state and names the next action | No | ☐ Pass ☐ Fail ☐ Blocked | | |
-| C2 | Positions are unique, ordered and unchanged on reload | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
-| C3 | One position reads the same on five screens | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
+| C1 | The queue card explains every state and names the next action | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-C1_queue_state.png` | Populated state: badge **Seeded · Dec 8, 2026 7:53 PM**, intro and footer exact, tiles **Queued 4**, **Next position #5**, **Deepest team 3 teammates**, **Open liability · not yet paid ₱0.00**, line **1 level paid (₱1,000.00) · 0 recorded before go-live (₱0.00 — never paid) · 0 levels across 0 members would be evaluated as complete now.**; the only action is **Open the ledger**. **Minor note:** the pack expects **1 level complete now**, but the line counts *open* (not yet paid) levels and the only completed level is already paid, so **0** is correct; the intro also reads **1 direct active buyers** (plural) at gate 1. |
+| C2 | Positions are unique, ordered and unchanged on reload | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-C2_positions.png`, `THC-C2_filter_yes.png`, `THC-C2_filter_no.png` | Queue rows **#1 THC_R, #2 THC_A, #3 THC_B, #4 THC_C** — unique, strictly ascending, no gaps — with **Next position #5**; a reload returned the same four rows. The directory's **Harvest** column agrees row for row (#1–#4) and shows **—** for D/E/F; **In the Harvest** shows **Showing 1–4 of 4**, **Not qualified** shows **Showing 1–3 of 3**; footer **Showing the first 4 of 4 positions.** |
+| C3 | One position reads the same on five screens | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-C3_position_queue.png`, `THC-C3_position_admin.png`, `THC-C3_position_member.png`, `THC-C3_position_dashboard.png`, `THC-C3_position_genealogy.png` | All five read **#1**: queue row **#1 @THC_R**; admin panel **Position #1** · **Qualified Dec 8, 2026 9:07 PM · when their first direct member's package was approved**; earnings stat tile **#1** plus badge **Harvest position #1** and the same approval sentence; dashboard badge **Harvest position #1**; genealogy header **Harvest #1**. **Minor note:** the Team-chain self row (**THC_R · you**) prints no Harvest chip — the header badge carries #1 — and the team-by-level rows read **Harvest —** for the unqualified D/E/F, so the pack's "own row" sub-item has no equivalent element; no number conflicts. |
 | D1 | All ten levels and the plan's arithmetic are on the member's matrix | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | D2 | Every level state is honest and used correctly | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | D3 | Next level, percentage and counters agree with the matrix | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
