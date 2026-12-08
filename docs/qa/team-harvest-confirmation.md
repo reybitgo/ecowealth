@@ -1484,7 +1484,7 @@ screens, and the member's file must contain only that member.
 | **Why it matters** | A report that disagrees with the ledger creates two versions of the truth; an accountant will pick the wrong one. |
 | **Where** | Admin → **Reports** (`/admin/reports`) → the **Team Harvest bonus** block |
 | **Evidence** | `THC-F1_report.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1521,7 +1521,7 @@ and the ledger tiles.
 | **Why it matters** | Exports leave the building. An admin CSV that silently drops rows, or a member CSV that includes someone else's level, is a data-leak and a reconciliation defect. |
 | **Where** | Admin ledger → **Export**; member statement → the Team Harvest CSV link |
 | **Evidence** | `THC-F2_admin.csv`, `THC-F2_member.csv`, `THC-F2_scoped.csv` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1839,8 +1839,8 @@ check whose failure breaks the plan's integrity.
 | E1 | Credited, Before go-live and Open liability are separate and labelled | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-E1_tiles.png` | Six tiles with their hints: **Credited ₱1,000.00** (*1 paid level in the wallets*), **This month ₱1,000.00** (*Credited since the first of the month*), **Awards 1**, **Recipients 1**, **Before go-live ₱0.00** (*0 levels recorded, never paid*), **Open liability ₱0.00** (*0 levels across 0 members — not yet paid*); badges **Seeded · Dec 8, 2026 7:53 PM**, **Paying**, **1 row**. Filtering the ledger to Level 1 left every tile unchanged. **Minor note:** the page title reads **Team Harvest bonus** (the pack quotes **Team Harvest ledger**, which is the ledger card's own heading). The tiles sit three across at 1440px, so every figure stays on one line at full size. |
 | E2 | A paid level traces to exactly one wallet movement, to the centavo | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-E2_paid_row.png`, `THC-E2_wallet.png` | Ledger row **Dec 8, 2026 9:54 PM · @THC_R · #1 · Level 1 · 3 teammates · threshold 3 · +₱1,000.00 · Paid · wallet #10**. Its wallet page shows **Team Harvest bonus** / *Team Harvest level 1 bonus* / **+₱1,000.00** credited into the withdrawable balance, balance after **₱2,800.00**, wallet **Withdrawable ₱4,800.00** — the Team credit enters it once. The member's level row carries the same level, amount and **Paid** badge with the same wallet link, and **Earned ₱1,000.00** counts it once. No Before go-live row exists on this fixture to test the no-link rule. |
 | E3 | One row per level; the level card explains every state and totals | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-E3_level_card.png` | **Level distribution** with the exact subtitle and **Levels that pay: 10** badge; ten rows with Teammates needed / Block size / Amount / Paid awards / Paid total / Before go-live / State; **Level 1: 1 paid award, ₱1,000.00, Pays**; Levels 2–10 zero and **Pays**; footer exact. Filtering the ledger to **Level 1** left the card unchanged (1 / ₱1,000.00), and the filtered table showed exactly one row worth **+₱1,000.00**, matching the card's paid total. |
-| F1 | The report block agrees with the ledger for its window | No | ☐ Pass ☐ Fail ☐ Blocked | | |
-| F2 | The exports match the screens; the member file is scoped | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
+| F1 | The report block agrees with the ledger for its window | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-F1_report.png` | Window **Nov 10 – Dec 9, 2026**. **Team Harvest bonus** holds the same ten-level ladder as E3 (**Level 1** ₱1,000.00 / 3 … **Level 10** ₱3,500,000.00 / 88,572), **₱1,000.00** credited across **1 award and 1 recipient**, **Awards 1**, **Recipients 1**, **Before go-live ₱0.00** in its own column (*0 recorded, never paid*), **This month ₱1,000.00**, **All time ₱1,000.00**, **Open liability ₱0.00**; the queue reads **4 positions · next #5** with the four rows; **By month — December 2026: 1 decision, 1 paid award, ₱1,000.00, 0 before go-live**, summing to credited. Credited equals the ledger because the window covers the run; the block is read-only (Ledger and Queue links only). |
+| F2 | The exports match the screens; the member file is scoped | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-F2_admin.csv`, `THC-F2_member.csv`, `THC-F2_scoped.csv` | Admin file **`team-harvest-ledger_2026-12-09.csv`**: header **Award id, Credited at, Member, Position, Level, Teammates (n), Threshold, Amount, Status, Wallet reference**, exactly **1 data row** (`1, 2026-12-08 21:54:53, THC_R, 1, 1, 3, 3, 1000.00, Paid, 10`) — the ledger's **1 row** badge, and the Paid row names wallet **10**. Member file **`team-harvest-statement_2026-12-09.csv`**: header **Date, Level, Teammates at award, Threshold, Amount, Status**, **1 row** with level 1 and **1000.00** — the statement's own row. Re-downloading the same URL with **`&user_id=1413`** gave a byte-identical file (`cmp` clean). Signed in as **THC_D**, the same export is header only (**0 data rows**). Neither file carries a password, token, admin note or id beyond the documented columns. The export date in the filename is the server's **2026-12-09**, one day past the award's local timestamp. |
 | G1 | Saving the ladder moves no position and no money | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | G2 | Off pauses without losing position or progress | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | H1 | The seed requires a typed word and reports what it did | Optional | ☐ Pass ☐ Fail ☐ Blocked | | |
