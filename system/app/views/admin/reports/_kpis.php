@@ -94,7 +94,7 @@ $cards = [
 ?>
               <div class="row g-6 mb-6 report-section" id="report-overview" data-live-region="report-kpis">
 <?php foreach ($cards as $card): ?>
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 col-xl-4">
                   <?= View::partial('stat_card', $card) ?>
                 </div>
 <?php endforeach; ?>
