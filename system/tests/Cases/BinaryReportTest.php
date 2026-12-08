@@ -288,6 +288,10 @@ return [
     ): void {
         $buyerA = $member('r22e_t14_buyer_a');
 
+        /* Binary officially on: the reports desk shows its sections. */
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+
         $adminId();
 
         $p1 = $product('Coffee', 'COFFEE14', 250.00, 1);
@@ -332,6 +336,9 @@ return [
         $from, $to, $day1, $adminId, $member, $product, $order, $orderItem, $award, $volume
     ): void {
         $buyerA = $member('r22e_t14d_buyer_a');
+
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
 
         $adminId();
 

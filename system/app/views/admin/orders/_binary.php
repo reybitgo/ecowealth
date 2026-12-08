@@ -23,6 +23,11 @@ declare(strict_types=1);
 
 $order = $ctx['order'];
 
+/* Binary officially off: the product-binary card is hidden with it. */
+if (!BinaryService::enabled()) {
+    return;
+}
+
 /* The controller builds this once for the page and its feed; a caller
  * that renders the card standalone (tests, a future print view) gets
  * the same shape derived here. */

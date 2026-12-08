@@ -85,7 +85,7 @@ final class MembershipController
          * package must place themselves in the tree first. The package list
          * must be read before this loop, or the gate silently stays closed. */
         $placementNeeded = false;
-        if (BinaryNode::forUser($userId) === null) {
+        if (BinaryPlacementService::hasEnabledStream() && BinaryNode::forUser($userId) === null) {
             foreach ($packages as $package) {
                 if ((int) ($package['binary_enabled'] ?? 0) === 1) {
                     $placementNeeded = true;
@@ -316,7 +316,10 @@ final class MembershipController
          * POST data rides in the same request and is executed inside the
          * activation transaction, before complete(). */
         $packageId = (int) ($input['package_id'] ?? 0);
-        if (BinaryNode::forUser($userId) === null && $packageId > 0 && Package::binaryEnabled($packageId)) {
+        if (BinaryPlacementService::hasEnabledStream()
+            && BinaryNode::forUser($userId) === null
+            && $packageId > 0
+            && Package::binaryEnabled($packageId)) {
             $input['binary_placement'] = [
                 'upline' => Request::string('binary_upline'),
                 'side'   => strtolower(Request::string('binary_position')),

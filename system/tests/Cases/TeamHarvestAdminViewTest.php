@@ -332,16 +332,32 @@ return [
         assert_contains('href="' . url('admin/commissions?ledger=royalty') . '"', $html);
         assert_contains('href="' . url('admin/commissions?ledger=team_harvest') . '"', $html);
 
-        /* Exactly seven pills: the binary ledger is split into the
-         * Product binary and Package binary tabs. */
+        /* Binary officially off: five pills. The binary ledgers are
+         * hidden with the feature. */
         assert_same(
             1,
             preg_match('/<ul class="nav nav-pills view-tabs"[^>]*>(.*?)<\/ul>/s', $html, $tabs)
         );
-        assert_same(7, preg_match_all('/class="nav-link/s', $tabs[1]));
+        assert_same(5, preg_match_all('/class="nav-link/s', $tabs[1]));
 
-        assert_contains('href="' . url('admin/commissions?ledger=product_binary') . '"', $html);
-        assert_contains('href="' . url('admin/commissions?ledger=binary') . '"', $html);
+        assert_not_contains('href="' . url('admin/commissions?ledger=product_binary') . '"', $html);
+        assert_not_contains('href="' . url('admin/commissions?ledger=binary') . '"', $html);
+
+        /* Switch both streams on and the two binary ledgers return. */
+        setting_set('binary_enabled', '1');
+        setting_set('package_binary_enabled', '1');
+        setting_cache_clear();
+
+        $binaryHtml = $ledgerPage(['ledger' => 'package'])['html'];
+
+        assert_contains('href="' . url('admin/commissions?ledger=product_binary') . '"', $binaryHtml);
+        assert_contains('href="' . url('admin/commissions?ledger=binary') . '"', $binaryHtml);
+
+        assert_same(
+            1,
+            preg_match('/<ul class="nav nav-pills view-tabs"[^>]*>(.*?)<\/ul>/s', $binaryHtml, $binaryTabs)
+        );
+        assert_same(7, preg_match_all('/class="nav-link/s', $binaryTabs[1]));
     },
 
     /* ==========================================================

@@ -23,6 +23,7 @@ $userId = (int) ($node['id'] ?? 0);
 $isYou  = (bool) ($node['is_you'] ?? false);
 $username = (string) ($node['username'] ?? '');
 $referral = (string) ($node['referral_code'] ?? '');
+$show_register = BinaryPlacementService::hasEnabledStream();
 ?>
 <div class="binary-tree-actions d-flex align-items-center gap-1">
     <?php foreach (['left', 'right'] as $side): ?>
@@ -30,7 +31,7 @@ $referral = (string) ($node['referral_code'] ?? '');
         $slot = isset($slots[$side]) ? (array) $slots[$side] : ['free' => true, 'user' => null];
         $free = (bool) ($slot['free'] ?? true);
     ?>
-    <?php if ($free): ?>
+    <?php if ($free && $show_register): ?>
     <a
         href="<?= url('register?sponsor=' . rawurlencode($username) . '&binary_position=' . $side . '&return=genealogy') ?>"
         class="btn btn-sm btn-label-secondary binary-tree-slot-add"

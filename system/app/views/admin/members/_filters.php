@@ -23,7 +23,8 @@ $status     = (string) $filters['status'];
 $package    = (string) $filters['package'];
 $harvest    = (string) ($filters['harvest'] ?? '');
 $board      = (string) ($filters['board'] ?? '');
-$placement  = (string) ($filters['placement'] ?? '');
+$showPlacement = BinaryPlacementService::hasEnabledStream();
+$placement  = $showPlacement ? (string) ($filters['placement'] ?? '') : '';
 $hasFilters = $query !== '' || $status !== '' || $package !== '' || $harvest !== '' || $board !== '' || $placement !== '';
 ?>
                 <div
@@ -81,6 +82,7 @@ $hasFilters = $query !== '' || $status !== '' || $package !== '' || $harvest !==
                         <option value="none" <?= $board === 'none' ? 'selected' : '' ?>>No paid level</option>
                       </select>
                     </div>
+<?php if ($showPlacement): ?>
                     <div class="filter-field">
                       <label class="form-label" for="member-filter-placement">Binary placement</label>
                       <select class="form-select" id="member-filter-placement" name="placement">
@@ -89,6 +91,7 @@ $hasFilters = $query !== '' || $status !== '' || $package !== '' || $harvest !==
                         <option value="no-node" <?= $placement === 'no-node' ? 'selected' : '' ?>>No binary node</option>
                       </select>
                     </div>
+<?php endif; ?>
                     <div class="filter-actions">
                       <button type="submit" class="btn btn-primary">Filter</button>
 <?php if ($hasFilters): ?>

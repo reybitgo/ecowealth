@@ -68,10 +68,28 @@ $live = $live ?? [
 ];
 
 $exportTypes    = $export_types ?? ReportService::EXPORTS;
+
+/* Binary officially off: the stream's export entries are hidden with its
+ * report sections. A stream that is on keeps its own export. */
+$exportTypes = array_filter(
+    $exportTypes,
+    static fn (string $type): bool => match ($type) {
+        'binary'         => BinaryService::enabled(),
+        'package_binary' => PackageBinaryService::enabled(),
+        default          => true,
+    },
+    ARRAY_FILTER_USE_KEY
+);
+
 $exportUrl      = $export_url ?? url('admin/reports/export');
 $query          = '?from=' . rawurlencode((string) $range['from']) . '&to=' . rawurlencode((string) $range['to']);
 $defaultRange   = ReportService::range(null, null);
 $hasCustomRange = $range['from'] !== $defaultRange['from'] || $range['to'] !== $defaultRange['to'];
+
+/* Binary officially off: the stream's report sections and nav anchor are
+ * hidden with the feature (the admin settings switches stay). */
+$showProductBinary = BinaryService::enabled();
+$showPackageBinary = PackageBinaryService::enabled();
 ?>
 
             <div
@@ -270,6 +288,7 @@ $hasCustomRange = $range['from'] !== $defaultRange['from'] || $range['to'] !== $
                 </div>
               </div>
 
+<?php if ($showProductBinary): ?>
               <div class="row g-6 mb-6 report-section" id="report-binary">
                 <div class="col-12 col-xl-4">
 <?= View::capture('admin/reports/_binary', [
@@ -299,7 +318,9 @@ $hasCustomRange = $range['from'] !== $defaultRange['from'] || $range['to'] !== $
 ]) ?>
                 </div>
               </div>
+<?php endif; ?>
 
+<?php if ($showPackageBinary): ?>
               <div class="row g-6 mb-6">
                 <div class="col-12 col-xl-6">
 <?= View::capture('admin/reports/_binary_packages', [
@@ -314,6 +335,7 @@ $hasCustomRange = $range['from'] !== $defaultRange['from'] || $range['to'] !== $
 ]) ?>
                 </div>
               </div>
+<?php endif; ?>
 
 <?= View::capture('admin/reports/_codes', ['codes' => $codes]) ?>
             </div>

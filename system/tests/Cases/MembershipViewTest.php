@@ -209,6 +209,10 @@ return [
     },
 
     'P9-T18 the register form renders the binary placement block' => function () use ($renderRegister): void {
+        /* The card is offered only while a binary stream is on. */
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+
         $html = $renderRegister();
 
         assert_contains('name="binary_upline"', $html);
@@ -217,6 +221,29 @@ return [
         assert_contains('value="right"', $html);
         assert_contains('required', $html);
         assert_contains('Your upline in the binary tree', $html);
+    },
+
+    'the register form hides the binary placement block while both binary streams are off' => function () use ($renderRegister): void {
+        setting_set('binary_enabled', '0');
+        setting_set('package_binary_enabled', '0');
+        setting_cache_clear();
+
+        $html = $renderRegister();
+
+        assert_not_contains('data-binary-placement', $html);
+        assert_not_contains('Binary placement', $html);
+        assert_not_contains('name="binary_upline"', $html);
+        assert_not_contains('name="binary_position"', $html);
+
+        /* Either stream alone turns the card back on. */
+        setting_set('package_binary_enabled', '1');
+        setting_cache_clear();
+        assert_contains('data-binary-placement', $renderRegister(), 'Package binary on is enough');
+
+        setting_set('package_binary_enabled', '0');
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+        assert_contains('data-binary-placement', $renderRegister(), 'Product binary on is enough');
     },
 
     /* ---------- Membership page (P9-T9 … T11) --------------------- */
@@ -683,6 +710,11 @@ return [
         ]);
 
         $activations = Activation::forUser((int) $maria['id']);
+
+        /* Binary officially on: the detail page carries its placement
+         * panel; with both streams off the panel is hidden. */
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
 
         $wallet   = new WalletService();
         $sponsors = new SponsorService();

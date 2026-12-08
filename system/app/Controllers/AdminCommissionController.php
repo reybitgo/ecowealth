@@ -100,7 +100,7 @@ final class AdminCommissionController
     /** The tab named by `?ledger=`; anything but the three known tabs is the package tab. */
     public static function tab(): string
     {
-        return match (strtolower(trim(Request::string('ledger')))) {
+        $tab = match (strtolower(trim(Request::string('ledger')))) {
             self::TAB_REPEAT       => self::TAB_REPEAT,
             self::TAB_ROYALTY      => self::TAB_ROYALTY,
             self::TAB_TEAM_HARVEST => self::TAB_TEAM_HARVEST,
@@ -109,6 +109,17 @@ final class AdminCommissionController
             self::TAB_BINARY       => self::TAB_BINARY,
             default                => self::TAB_PACKAGE,
         };
+
+        /* A binary ledger tab is a destination only while binary is
+         * officially on (either stream). With both streams off, a
+         * bookmarked URL falls back to the package ledger instead of
+         * showing binary rows. */
+        if (in_array($tab, [self::TAB_PRODUCT_BINARY, self::TAB_BINARY], true)
+            && !BinaryPlacementService::hasEnabledStream()) {
+            return self::TAB_PACKAGE;
+        }
+
+        return $tab;
     }
 
     /**

@@ -13,15 +13,15 @@ declare(strict_types=1);
  *
  * The pills use the shared `.view-tabs` pattern (app.css) like every other
  * view switcher: pills above the content, one link active with
- * `aria-current="page"`. The binary pill is offered only when placement
- * is on (the binary_nodes table exists); without it there is no tree to
- * open, and the binary page would only say so.
+ * `aria-current="page"`. The binary pill is offered only while a binary
+ * stream is on (Product binary or Package binary); with both off the
+ * feature is hidden everywhere and there is no tree to open.
  *
  * @var bool $is_binary  whether the binary view is the one on screen
  */
 
 $is_binary   = (bool) ($is_binary ?? false);
-$show_binary = BinaryPlacementService::isEnabled();
+$show_binary = BinaryPlacementService::hasEnabledStream();
 
 /* A single "Sponsor tree" pill would advertise a switch that is not there:
  * without the placement table there is no second view to open. */

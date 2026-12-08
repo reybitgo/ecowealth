@@ -16,7 +16,10 @@ declare(strict_types=1);
  * @var bool                       $binary_enabled  whether the binary placement block renders
  */
 
-$binary_enabled = BinaryPlacementService::isEnabled();
+/* Offered only while a binary stream is on: with Product binary and
+ * Package binary both off, no placement can ever pay, so the card is not
+ * shown and the signup skips placement (RegistrationService mirrors this). */
+$binary_enabled = BinaryPlacementService::hasEnabledStream();
 
 /* The binary upline defaults to the sponsor (prefilled or typed). A
  * posted value survives a field error via old(). */

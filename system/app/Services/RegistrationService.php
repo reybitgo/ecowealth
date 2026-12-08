@@ -188,12 +188,15 @@ final class RegistrationService
                 $userId = (int) $this->pdo->lastInsertId();
 
                 /* --- Binary placement (Phase 22C) ---
-                 * Placement is structural: it is on whenever binary_nodes
-                 * exists. The upline defaults to the sponsor's node, or to
-                 * the company root when the sponsor is staff. The position
-                 * is always required. A failed placement rolls the whole
-                 * signup back — no user, no node. */
-                if ($this->placement->isEnabled()) {
+                 * Placement is structural, but it is written only while a
+                 * binary stream is on: with Product binary and Package
+                 * binary both off the signup skips every binary step, just
+                 * as the form hides the placement card. The upline defaults
+                 * to the sponsor's node, or to the company root when the
+                 * sponsor is staff. The position is always required. A
+                 * failed placement rolls the whole signup back — no user,
+                 * no node. */
+                if (BinaryPlacementService::hasEnabledStream()) {
                     $this->placeBinaryNode($userId, $binaryUpline, $binaryPosition, $registrar, $sponsor);
                 }
 

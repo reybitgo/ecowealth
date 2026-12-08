@@ -117,7 +117,7 @@ final class RegistrationController
         }
 
         $placement = new BinaryPlacementService();
-        $slots     = $placement->isEnabled()
+        $slots     = BinaryPlacementService::hasEnabledStream()
             ? $placement->freeSlotsInSubtree((int) $sponsor['id'], 20)
             : [];
 
@@ -155,7 +155,7 @@ final class RegistrationController
         $sponsors       = new SponsorService();
         $placement      = new BinaryPlacementService();
 
-        if (!$placement->isEnabled()) {
+        if (!BinaryPlacementService::hasEnabledStream()) {
             json_response([
                 'ok'      => true,
                 'valid'   => false,

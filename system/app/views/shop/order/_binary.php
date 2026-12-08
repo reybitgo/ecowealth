@@ -11,6 +11,11 @@ declare(strict_types=1);
  * @var array<string, mixed> $order
  */
 
+/* Binary officially off: no product-binary card is shown anywhere. */
+if (!BinaryPlacementService::hasEnabledStream()) {
+    return;
+}
+
 $processed = ($order['binary_processed_at'] ?? null) !== null;
 $paid      = Order::isPaid($order);
 $points    = (int) ($order['binary_points'] ?? 0);

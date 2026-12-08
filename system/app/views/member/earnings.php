@@ -123,6 +123,13 @@ $live = $live ?? [
 ];
 
 $tab          = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'binary'], true) ? (string) $tab : 'package';
+
+/* Binary officially off: never render the binary statement, even from a
+ * bookmarked ?ledger=binary URL. */
+if ($tab === 'binary' && !BinaryPlacementService::hasEnabledStream()) {
+    $tab = 'package';
+}
+
 $isRepeat     = $tab === 'repeat';
 $isRoyalty    = $tab === 'royalty';
 $isTeam       = $tab === 'team_harvest';
@@ -323,7 +330,7 @@ $moreStatements = [
     ['value' => 'team_harvest', 'url' => $team_harvest_url, 'tab' => 'team_harvest', 'label' => 'Team Harvest', 'icon' => 'bx-trophy'],
     ['value' => 'general_harvest', 'url' => $general_harvest_url, 'tab' => 'general_harvest', 'label' => 'General Harvest', 'icon' => 'bx-grid-alt'],
 ];
-if (BinaryService::enabled()) {
+if (BinaryPlacementService::hasEnabledStream()) {
     $moreStatements[] = ['value' => 'binary', 'url' => $binary_url, 'tab' => 'binary', 'label' => 'Product binary', 'icon' => 'bx-git-branch'];
 }
 $activeMore = null;

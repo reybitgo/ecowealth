@@ -585,6 +585,11 @@ return [
         $unplaced = $makeMember('mgl_binary_unplaced_' . bin2hex(random_bytes(3)));
         test_signed_in_as($unplaced);
 
+        /* Binary officially on: the binary page is a destination. With
+         * both streams off a direct link falls back to the sponsor tree. */
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+
         assert_null(BinaryNode::forUser((int) $unplaced['id']), 'the fixture member holds no binary node');
 
         $_GET['view'] = 'binary';
@@ -610,6 +615,9 @@ return [
     'a company-tree root of 0 resolves to the company root for an admin' => function () use ($makeMember): void {
         $admin = $makeMember('mgl_binary_admin_' . bin2hex(random_bytes(3)), 'admin');
         test_signed_in_as($admin);
+
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
 
         $root = BinaryNode::root();
         assert_not_null($root, 'the company root exists');

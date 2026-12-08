@@ -122,7 +122,7 @@ $live = $live ?? [
  * for activations that have been processed. Read-only — PackageBinaryService
  * only reads. */
 $binaryCards = [];
-foreach ($activations as $activation) {
+foreach (PackageBinaryService::enabled() ? $activations : [] as $activation) {
     if ((string) ($activation['binary_processed_at'] ?? '') !== '' || (int) ($activation['binary_points'] ?? 0) > 0) {
         $binary = (new PackageBinaryService())->totalsFor((int) $activation['id']);
         if ($binary['points'] > 0 || $binary['pairs'] > 0 || $binary['amount'] > 0.0) {

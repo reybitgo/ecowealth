@@ -137,7 +137,7 @@ final class EarningsController
             self::TAB_ROYALTY      => self::TAB_ROYALTY,
             self::TAB_TEAM_HARVEST => self::TAB_TEAM_HARVEST,
             self::TAB_GENERAL_HARVEST => self::TAB_GENERAL_HARVEST,
-            self::TAB_BINARY         => BinaryService::enabled() ? self::TAB_BINARY : self::TAB_PACKAGE,
+            self::TAB_BINARY         => BinaryPlacementService::hasEnabledStream() ? self::TAB_BINARY : self::TAB_PACKAGE,
             default                => self::TAB_PACKAGE,
         };
     }

@@ -36,6 +36,11 @@ declare(strict_types=1);
  * state from the member's package.
  */
 
+/* Binary officially off: the panel is hidden with the feature. */
+if (!BinaryPlacementService::hasEnabledStream()) {
+    return;
+}
+
 if (!$binary['has_node']): ?>
                   <div class="card" data-live-region="member-binary">
                     <div class="card-header"><h5 class="card-title mb-0">Product binary</h5></div>

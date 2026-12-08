@@ -96,7 +96,11 @@ final class AdminMemberController
             'package'  => Request::string('package'),
             'harvest'  => Request::string('harvest'),
             'board'    => Request::string('board'),
-            'placement'=> Request::string('placement'),
+            /* Binary officially off: the placement filter is hidden and
+             * ignored, so a bookmarked URL cannot filter invisibly. */
+            'placement'=> BinaryPlacementService::hasEnabledStream()
+                ? Request::string('placement')
+                : '',
         ]);
 
         $pager = Paginator::fromTableRequest(Member::countAdmin($filters));
@@ -744,7 +748,7 @@ final class AdminMemberController
         $hasNode = false;
         $slots = [];
 
-        if (BinaryPlacementService::isEnabled()) {
+        if (BinaryPlacementService::hasEnabledStream()) {
             $node = BinaryNode::forUser($userId);
             $hasNode = $node !== null;
 
@@ -792,7 +796,7 @@ final class AdminMemberController
         $pairsToday = 0;
         $dailyCap = (int) setting_int('binary_daily_pair_cap', 20);
 
-        if (BinaryPlacementService::isEnabled()) {
+        if (BinaryPlacementService::hasEnabledStream()) {
             $node = BinaryNode::forUser($userId);
             $hasNode = $node !== null;
 

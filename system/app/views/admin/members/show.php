@@ -55,6 +55,7 @@ $status = (string) ($member['member_status'] ?? '');
 
 $status_label = $status_label ?? member_type_label($status, $member['package_id'] !== null);
 
+$show_binary   = BinaryPlacementService::hasEnabledStream();
 $is_suspended  = $is_suspended ?? ($status === 'suspended');
 $referral_link = $referral_link ?? ($member['referral_code'] === null
     ? ''
@@ -137,6 +138,7 @@ $referral_link = $referral_link ?? ($member['referral_code'] === null
                 </div>
               </div>
 
+<?php if ($show_binary): ?>
               <div class="row g-6 mb-6">
                 <!-- Product binary — its own full-width row: the split and
                      detail tables need more than the side rail's 354 px. -->
@@ -157,6 +159,7 @@ $referral_link = $referral_link ?? ($member['referral_code'] === null
 ]) ?>
                 </div>
               </div>
+<?php endif; ?>
 
               <div class="row g-6">
                 <!-- Activations -->

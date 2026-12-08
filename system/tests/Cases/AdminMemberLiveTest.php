@@ -91,6 +91,10 @@ return [
         $admin   = test_user('mlv_feed_admin', 'admin');
         $hostile = test_user('mlv_<b>x</b>');
 
+        /* Binary officially on: the placement filter is part of the form. */
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+
         (new WalletService())->credit((int) $hostile['id'], '88.50', 'topup', 8201, 'Welcome', false);
 
         test_signed_in_as($admin);
@@ -554,6 +558,11 @@ return [
         $admin  = test_user('p22e_t13_admin', 'admin');
         $member = test_user('p22e_t13_member_' . bin2hex(random_bytes(3)));
 
+        /* Binary officially on: the member panel explains the not-placed
+         * state. With both streams off the whole panel is hidden. */
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+
         /* No binary node is created for this member. */
 
         test_signed_in_as($admin);
@@ -594,6 +603,9 @@ return [
     'P22E-T18 placement=floating lists the floating members and links to the console' => function (): void {
         $admin  = test_user('p22e_t18_admin', 'admin');
         $member = test_user('p22e_t18_member_' . bin2hex(random_bytes(3)));
+
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
 
         BinaryNode::ensureRoot();
         $root  = BinaryNode::root();

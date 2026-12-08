@@ -1093,7 +1093,7 @@ return [
         test_signed_in_as(null);
     },
 
-    'P22E-T11 an order paid with the stream off shows no points were placed' => function () use ($makeMember, $makeProduct, $placeOrder): void {
+    'P22E-T11 an order paid with binary off hides the binary card' => function () use ($makeMember, $makeProduct, $placeOrder): void {
         /* binary_enabled stays at its default 0. */
         setting_set('binary_enabled', '0');
 
@@ -1116,7 +1116,8 @@ return [
         $controller = new AdminOrderController();
         $card       = $controller->detailFeedPayload(3, '"x"', $controller->orderContext($order))['fragments']['order-binary'];
 
-        assert_contains('No points were placed: the stream was off when this order was paid', $card);
+        assert_same('', trim($card), 'the whole product-binary card is hidden while both streams are off');
+        assert_not_contains('Product binary', $card);
         assert_not_contains('1000 pts', $card);
 
         test_signed_in_as(null);

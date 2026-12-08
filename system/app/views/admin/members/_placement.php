@@ -17,6 +17,11 @@ declare(strict_types=1);
  * @var int                 $member_id
  */
 
+/* Binary officially off: the placement panel is hidden with the feature. */
+if (!BinaryPlacementService::hasEnabledStream()) {
+    return;
+}
+
 if (!$binary_placement['has_node']): ?>
                   <div class="card mb-6" data-live-region="member-placement">
                     <div class="card-header"><h5 class="card-title mb-0">Binary placement</h5></div>

@@ -32,6 +32,14 @@ $demoUser = static function (string $username): ?array {
 
 /** Render a view and return its HTML (same pattern as MembershipViewTest). */
 $renderView = static function (string $layout, string $template, array $data = []): string {
+    /* Binary is offered only while a stream is on. These tests render the
+     * binary tree directly, so turn the Product stream on for that render;
+     * the per-case transaction rolls it back afterwards. */
+    if ($template === 'member/genealogy' && (string) ($data['view'] ?? '') === 'binary') {
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+    }
+
     ob_start();
     try {
         View::page($layout, $template, $data);
@@ -45,6 +53,14 @@ $renderView = static function (string $layout, string $template, array $data = [
 /** Look up the admin account. */
 $adminUser = static function () use ($demoUser): ?array {
     return $demoUser('admin');
+};
+
+/* The seeds ship both binary streams off, and placement is offered only
+ * while one of them is on. Placement cases switch the Product binary on
+ * for themselves; the per-case transaction rolls it back afterwards. */
+$enableBinary = static function (): void {
+    setting_set('binary_enabled', '1');
+    setting_cache_clear();
 };
 
 /** Find the deepest node in a tree array (iterative DFS). */
@@ -575,11 +591,12 @@ return [
 
     /* ---------- UX-07: discoverable view switcher ---------- */
 
-    'UX-07 sponsor genealogy shows the view switcher and links to the binary tree' => function () use ($demoUser, $renderView): void {
+    'UX-07 sponsor genealogy shows the view switcher and links to the binary tree' => function () use ($demoUser, $renderView, $enableBinary): void {
         $juan = $demoUser('juan');
         assert_not_null($juan);
 
         test_signed_in_as($juan);
+        $enableBinary();
 
         $sponsors = new SponsorService();
         $team     = $sponsors->downline((int) $juan['id']);
@@ -660,11 +677,12 @@ return [
 
     /* ---------- UX-28: one page header and control chrome ---------- */
 
-    'UX-28 both genealogy views share one page header and control chrome' => function () use ($demoUser, $renderView): void {
+    'UX-28 both genealogy views share one page header and control chrome' => function () use ($demoUser, $renderView, $enableBinary): void {
         $juan = $demoUser('juan');
         assert_not_null($juan);
 
         test_signed_in_as($juan);
+        $enableBinary();
         $juanId = (int) $juan['id'];
 
         $sponsors = new SponsorService();
@@ -1058,7 +1076,8 @@ return [
         assert_contains('value="ewallet"', $html);
     },
 
-    'P22G-T16 post the modal for a free slot creates and places the member' => function () use ($demoUser): void {
+    'P22G-T16 post the modal for a free slot creates and places the member' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $peter = $demoUser('peter');
         assert_not_null($peter);
         $peterId = (int) $peter['id'];
@@ -1094,7 +1113,8 @@ return [
         assert_same('placed', (string) ($node['state'] ?? ''));
     },
 
-    'P22G-T17 slot taken → register() refuses, no user, no node' => function () use ($demoUser): void {
+    'P22G-T17 slot taken → register() refuses, no user, no node' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $peter = $demoUser('peter');
         assert_not_null($peter);
         $peterId = (int) $peter['id'];
@@ -1156,7 +1176,8 @@ return [
         assert_null(BinaryNode::slotChild($peterId, 'right', db()), 'peter/right is still free');
     },
 
-    'P22C-T19 typed upline/side creates one user and one node' => function () use ($demoUser): void {
+    'P22C-T19 typed upline/side creates one user and one node' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $peter = $demoUser('peter');
         assert_not_null($peter);
         $peterId = (int) $peter['id'];
@@ -1197,7 +1218,8 @@ return [
         assert_same($beforeNodes + 1, (int) db()->query('SELECT COUNT(*) FROM binary_nodes')->fetchColumn());
     },
 
-    'P22C-T22 taken slot refuses registration, creates no user or node' => function () use ($demoUser): void {
+    'P22C-T22 taken slot refuses registration, creates no user or node' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $peter = $demoUser('peter');
         assert_not_null($peter);
         $peterId = (int) $peter['id'];
@@ -1283,6 +1305,61 @@ return [
         );
     },
 
+    'registration skips placement while both streams are off and resumes with either stream on' => function () use ($demoUser): void {
+        $peter = $demoUser('peter');
+        assert_not_null($peter);
+        $peterId = (int) $peter['id'];
+
+        /* Seeds ship both streams off, and the form hides the card — a
+         * posted placement is ignored rather than silently written. */
+        setting_set('binary_enabled', '0');
+        setting_set('package_binary_enabled', '0');
+        setting_cache_clear();
+
+        $skipped = (new RegistrationService())->register([
+            'mode'             => 'standard',
+            'username'         => 'offplace_' . bin2hex(random_bytes(2)),
+            'email'            => 'offplace_' . bin2hex(random_bytes(2)) . '@test.local',
+            'full_name'        => 'Off Placement',
+            'phone'            => '',
+            'password'         => 'Member@123',
+            'password_confirm' => 'Member@123',
+            'sponsor'          => 'peter',
+            'package_id'       => '',
+            'reg_code'         => '',
+            'terms'            => '1',
+            'binary_upline'    => 'peter',
+            'binary_position'  => 'left',
+        ]);
+
+        assert_null(BinaryNode::forUser((int) ($skipped['user_id'] ?? 0)), 'no node is written while both streams are off');
+
+        /* Package binary alone is enough: placement is offered again. */
+        setting_set('package_binary_enabled', '1');
+        setting_cache_clear();
+
+        $placed = (new RegistrationService())->register([
+            'mode'             => 'standard',
+            'username'         => 'onplace_' . bin2hex(random_bytes(2)),
+            'email'            => 'onplace_' . bin2hex(random_bytes(2)) . '@test.local',
+            'full_name'        => 'On Placement',
+            'phone'            => '',
+            'password'         => 'Member@123',
+            'password_confirm' => 'Member@123',
+            'sponsor'          => 'peter',
+            'package_id'       => '',
+            'reg_code'         => '',
+            'terms'            => '1',
+            'binary_upline'    => 'peter',
+            'binary_position'  => 'left',
+        ]);
+
+        $node = BinaryNode::forUser((int) ($placed['user_id'] ?? 0));
+        assert_not_null($node, 'an enabled Package binary restores placement');
+        assert_same($peterId, (int) ($node['upline_id'] ?? 0));
+        assert_same('left', (string) ($node['side'] ?? ''));
+    },
+
     'P22G-T19 the invite link carries ref, upline and side' => function () use ($demoUser, $renderView): void {
         $peter = $demoUser('peter');
         assert_not_null($peter);
@@ -1313,7 +1390,8 @@ return [
 
     /* ---------- Auto placement: a full default upline sweeps the tree ---------- */
 
-    'P22C-T24 a full default upline sweeps breadth-first, left to right' => function () use ($demoUser): void {
+    'P22C-T24 a full default upline sweeps breadth-first, left to right' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $juan  = $demoUser('juan');
         $maria = $demoUser('maria');
         $david = $demoUser('david');
@@ -1356,7 +1434,8 @@ return [
         assert_same((int) $juan['id'], (int) ($result['sponsor_id'] ?? 0), 'the sponsor link is unchanged');
     },
 
-    'P22C-T25 a sponsor-typed full upline still auto-places into the sweep' => function () use ($demoUser): void {
+    'P22C-T25 a sponsor-typed full upline still auto-places into the sweep' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $juan  = $demoUser('juan');
         $david = $demoUser('david');
         assert_not_null($juan);
@@ -1387,7 +1466,8 @@ return [
         assert_same('left', (string) ($node['side'] ?? ''));
     },
 
-    'P22C-T27 a signed-in registrar auto-places under their full node' => function () use ($demoUser): void {
+    'P22C-T27 a signed-in registrar auto-places under their full node' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $juan  = $demoUser('juan');
         $david = $demoUser('david');
         assert_not_null($juan);
@@ -1429,7 +1509,8 @@ return [
         assert_same((int) $juan['id'], (int) ($result['sponsor_id'] ?? 0));
     },
 
-    'P22C-T26 an explicitly chosen full upline is refused, no spillover' => function () use ($demoUser): void {
+    'P22C-T26 an explicitly chosen full upline is refused, no spillover' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $maria = $demoUser('maria');
         assert_not_null($maria);
 
@@ -1508,7 +1589,8 @@ return [
         assert_same($before + 1, $after, 'creating an award bumps the binary live surface');
     },
 
-    'P22G-T24 a placement change bumps the binary live surface' => function () use ($demoUser): void {
+    'P22G-T24 a placement change bumps the binary live surface' => function () use ($demoUser, $enableBinary): void {
+        $enableBinary();
         $peter = $demoUser('peter');
         assert_not_null($peter);
         $peterId = (int) $peter['id'];

@@ -323,6 +323,8 @@ return [
         $member = test_user('mmlv_unplaced_' . bin2hex(random_bytes(3)));
 
         db()->prepare('UPDATE packages SET binary_enabled = 1 WHERE id = ?')->execute([$id]);
+        setting_set('package_binary_enabled', '1');
+        setting_cache_clear();
 
         try {
             $context = (new MembershipController())->membershipContext(Member::find((int) $member['id']));

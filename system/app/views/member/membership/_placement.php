@@ -12,7 +12,7 @@ declare(strict_types=1);
  * @var bool $placement_needed
  */
 ?>
-<?php if ($placement_needed): ?>
+<?php if ($placement_needed && BinaryPlacementService::hasEnabledStream()): ?>
               <div class="card mb-6">
                 <div class="card-header">
                   <h5 class="card-title mb-0"><i class="icon-base bx bx-shield-quarter me-1"></i> Binary placement</h5>

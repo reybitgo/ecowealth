@@ -38,6 +38,7 @@ $reportSections = [
                 <span class="section-nav-label">On this page</span>
                 <ul class="nav section-nav-list reports-tab-list gap-1 flex-nowrap" role="list">
 <?php foreach ($reportSections as $section): ?>
+<?php if ($section['id'] === 'report-binary' && !BinaryPlacementService::hasEnabledStream()) { continue; } ?>
                   <li class="nav-item" role="listitem">
                     <a
                       class="nav-link text-nowrap"

@@ -63,12 +63,25 @@ final class GenealogyController
         $userId  = (int) $user['id'];
         $isAdmin = is_admin($user);
 
+        /* Binary officially off (both streams disabled): the whole binary
+         * surface — page, feeds and view tab — is hidden. A direct link
+         * falls back to the sponsor tree in the same request. */
+        $binaryView = Request::string('view') === 'binary';
+
+        if ($binaryView && !BinaryPlacementService::hasEnabledStream()) {
+            if (Live::isFeedRequest() || Request::string('format') === 'json') {
+                Live::jsonError('Binary is not available.', 404);
+            }
+
+            $binaryView = false;
+        }
+
         /* Phase 22G-S5: live feed for the binary tree — an open tree
          * refreshes its points and placement without a reload. The
          * ?format=json branch (above) is the direct endpoint; this
          * branch serves X-Live: 1 polling from app-live.js. */
         if (Live::isFeedRequest()) {
-            if (Request::string('view') === 'binary') {
+            if ($binaryView) {
                 try {
                     $payload = $this->binaryJson($userId, $isAdmin);
                     Live::json($payload['etag'], $payload);
@@ -87,7 +100,7 @@ final class GenealogyController
 
         /* Phase 22G: binary tree JSON feed — same route, ?view=binary&format=json.
          * The sponsor view is never affected by this branch. */
-        if (Request::string('view') === 'binary' && Request::string('format') === 'json') {
+        if ($binaryView && Request::string('format') === 'json') {
             try {
                 $payload = $this->binaryJson($userId, $isAdmin);
                 Live::json($payload['etag'], $payload);
@@ -102,7 +115,7 @@ final class GenealogyController
 
         /* Phase 22G-S2: binary tree page — server-rendered first paint + no-JS list.
          * The sponsor view is never affected by this branch. */
-        if (Request::string('view') === 'binary') {
+        if ($binaryView) {
             $requestedRoot = Request::query('root', null);
             $rootId        = $requestedRoot === null ? $userId : (int) $requestedRoot;
             $depth         = max(1, min(BinaryTreeService::MAX_DEPTH, (int) Request::query('depth', BinaryTreeService::DEFAULT_DEPTH)));
@@ -323,7 +336,7 @@ final class GenealogyController
             'referral_link'  => absolute_url('register?ref=' . rawurlencode((string) ($member['referral_code'] ?? ''))),
             /* Phase 22C: the member's binary node facts for the page header.
              * Null when the member has not been placed in the tree yet. */
-            'binary_node'    => BinaryPlacementService::isEnabled()
+            'binary_node'    => BinaryPlacementService::hasEnabledStream()
                 ? BinaryNode::forUser($userId)
                 : null,
         ];

@@ -58,6 +58,12 @@ $binary_company_root        = $binary_company_root ?? 0;
 $binary_unavailable         = $binary_unavailable ?? '';
 $binary_unavailable_message = $binary_unavailable_message ?? '';
 
+/* Binary officially off: the binary view is not a destination, even when
+ * a caller renders this template directly. */
+if ($view === 'binary' && !BinaryPlacementService::hasEnabledStream()) {
+    $view = null;
+}
+
 $live = $live ?? [
     'surface'  => Live::genealogySurface((int) ($member['id'] ?? 0)),
     'enabled'  => false,

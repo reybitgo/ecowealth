@@ -38,6 +38,12 @@ return [
     'P15 the reports page renders every report and its export menu' => function () use ($renderReports): void {
         test_signed_in_as(test_user('rpt_admin', 'admin'));
 
+        /* Binary officially on: its sections and export entries are part
+         * of the reports desk; both are hidden when both streams are off. */
+        setting_set('binary_enabled', '1');
+        setting_set('package_binary_enabled', '1');
+        setting_cache_clear();
+
         $_GET = [];
         $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/reports';
 
@@ -442,6 +448,10 @@ return [
 
     'UX-14 the reports page carries a section menu over every report family' => function () use ($renderReports): void {
         test_signed_in_as(test_user('ux14_rpt_admin', 'admin'));
+
+        /* Binary officially on: the Binary family is one of the ten. */
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
 
         $_GET = [];
         $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/reports';

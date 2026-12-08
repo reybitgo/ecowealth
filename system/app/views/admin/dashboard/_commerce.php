@@ -105,7 +105,7 @@ $cards = [
         'tone'  => 'info',
         'href'  => 'admin/commissions?ledger=team_harvest',
     ],
-    [
+    ...(BinaryService::enabled() ? [[
         'label' => 'Product binary (30 d)',
         'value' => money($binary['credited']),
         'hint'  => (int) $binary['count'] . ' award' . ((int) $binary['count'] === 1 ? '' : 's') . ' · '
@@ -114,7 +114,7 @@ $cards = [
         'icon'  => 'bx-link-alt',
         'tone'  => 'secondary',
         'href'  => 'admin/commissions?ledger=product_binary',
-    ],
+    ]] : []),
     [
         'label' => 'Wallet float',
         'value' => money($wallet['float']),

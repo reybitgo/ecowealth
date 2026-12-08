@@ -15,7 +15,11 @@ declare(strict_types=1);
  * clicked. This partial renders once per page with empty defaults.
  */
 
-$binary_enabled  = BinaryPlacementService::isEnabled();
+$binary_enabled  = BinaryPlacementService::hasEnabledStream();
+
+if (!$binary_enabled) {
+    return;
+}
 $free_enabled    = setting_bool('free_registration_enabled', true);
 $registrar       = auth_user();
 $packages        = PackageService::publicCards();

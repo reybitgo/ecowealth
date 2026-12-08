@@ -10,8 +10,10 @@ declare(strict_types=1);
  *  BinaryException with a machine-readable reason.
  *
  *  Placement is structural: it is on whenever the binary_nodes table
- *  exists (isEnabled()), independent of the money switch
- *  (binary_enabled). No money is written here — that is 22D.
+ *  exists (isEnabled()), independent of the money switches. The
+ *  registration surfaces offer it only while at least one binary stream
+ *  is switched on (hasEnabledStream()). No money is written here — that
+ *  is 22D.
  * ============================================================== */
 
 final class BinaryPlacementService
@@ -37,6 +39,25 @@ final class BinaryPlacementService
         }
 
         return $known;
+    }
+
+    /**
+     * Whether placement is offered right now: the tree exists and at least
+     * one binary stream is switched on.
+     *
+     * Placement is structural, but while both the Product binary
+     * (`binary_enabled`) and the Package binary (`package_binary_enabled`)
+     * are off nothing can reward a node. Registration then hides the
+     * Binary placement card and skips placement entirely, and the
+     * placement preview endpoints report it as unavailable — so a signup
+     * behaves the same way as the rest of the disabled binary system.
+     * Turning either stream back on restores the card; a member who joined
+     * while it was off can be placed from the tree by an administrator.
+     */
+    public static function hasEnabledStream(): bool
+    {
+        return self::isEnabled()
+            && (BinaryService::enabled() || PackageBinaryService::enabled());
     }
 
     public function __construct(?PDO $pdo = null)

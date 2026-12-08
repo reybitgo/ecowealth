@@ -113,6 +113,13 @@ declare(strict_types=1);
  */
 
 $tab         = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'product_binary', 'binary'], true) ? (string) $tab : 'package';
+
+/* Binary officially off: a binary tab is never rendered, even from a
+ * bookmarked ?ledger= URL. */
+if (in_array($tab, ['product_binary', 'binary'], true)
+    && !BinaryPlacementService::hasEnabledStream()) {
+    $tab = 'package';
+}
 $package_url = $package_url ?? url('admin/commissions');
 $repeat_url  = $repeat_url ?? url('admin/commissions?ledger=repeat');
 $royalty_url = $royalty_url ?? url('admin/commissions?ledger=royalty');
@@ -396,6 +403,7 @@ $headerDescription = match (true) {
                     <i class="icon-base bx bx-grid-alt me-1"></i> General Harvest bonus
                   </a>
                 </li>
+<?php if (BinaryPlacementService::hasEnabledStream()): ?>
                 <li class="nav-item" role="listitem">
                   <a
                     href="<?= e($product_binary_url) ?>"
@@ -414,6 +422,7 @@ $headerDescription = match (true) {
                     <i class="icon-base bx bx-package me-1"></i> Package binary
                   </a>
                 </li>
+<?php endif; ?>
               </ul>
 
 <?php if ($isRepeat): ?>

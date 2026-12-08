@@ -81,7 +81,7 @@ $hasFilters = (string) $filters['status'] !== ''
     $binaryPoints = (int) ($activation['binary_points'] ?? 0);
     $binaryTotal  = (float) ($activation['binary_total'] ?? 0);
     $processedAt  = (string) ($activation['binary_processed_at'] ?? '');
-    if ($processedAt !== '' || $binaryPoints > 0 || $binaryTotal > 0.0): ?>
+    if (PackageBinaryService::enabled() && ($processedAt !== '' || $binaryPoints > 0 || $binaryTotal > 0.0)): ?>
                           <div class="member-meta activation-note">
                             Package binary: <?= e(number_format($binaryPoints, 0, '.', '')) ?> pts ·
                             <?= e(money($binaryTotal)) ?> ·

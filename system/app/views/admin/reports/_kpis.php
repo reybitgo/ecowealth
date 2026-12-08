@@ -59,7 +59,7 @@ $cards = [
         'icon'  => 'bx-line-chart',
         'tone'  => 'info',
     ],
-    [
+    ...(BinaryService::enabled() ? [[
         'label' => 'Product binary',
         'value' => money($binary['credited']),
         'hint'  => $binary['count'] . ' award' . ($binary['count'] === 1 ? '' : 's')
@@ -67,7 +67,7 @@ $cards = [
             . ' · ' . number_format($binary['points_left'] + $binary['points_right']) . ' pts placed',
         'icon'  => 'bx-link-alt',
         'tone'  => 'secondary',
-    ],
+    ]] : []),
     [
         'label' => 'Wallet float',
         'value' => money($wallet['float']),
