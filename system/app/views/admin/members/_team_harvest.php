@@ -191,10 +191,10 @@ $statusTones = [
                             Every payable level is complete
 <?php else: ?>
                             Level <?= (int) $next['level'] ?> —
-                            <?= (int) $next['filled'] ?> of <?= (int) $next['slots'] ?> slots,
-                            <?= (int) $next['remaining'] ?> teammate<?= (int) $next['remaining'] === 1 ? '' : 's' ?> remaining,
+                            <?= number_format((int) $next['filled']) ?> of <?= number_format((int) $next['slots']) ?> slots,
+                            <?= number_format((int) $next['remaining']) ?> teammate<?= (int) $next['remaining'] === 1 ? '' : 's' ?> remaining,
                             <?= e(money((float) $next['amount'])) ?> when the block is full
-                            (<?= (int) $next['threshold'] ?> teammates)
+                            (<?= number_format((int) $next['threshold']) ?> teammates)
 <?php endif; ?>
                           </span>
                         </div>
@@ -228,7 +228,7 @@ $statusTones = [
                           <tr>
                             <td class="text-nowrap fw-medium">Level <?= (int) $level['level'] ?></td>
                             <td class="text-end text-nowrap">
-                              <?= (int) $level['filled'] ?> / <?= (int) $level['slots'] ?>
+                              <?= number_format((int) $level['filled']) ?> / <?= number_format((int) $level['slots']) ?>
                               <div class="small text-body-secondary"><?= number_format((int) $level['threshold']) ?> needed</div>
                             </td>
                             <td class="text-end text-nowrap"><?= (int) round((float) $level['progress']) ?>%</td>
