@@ -351,7 +351,7 @@ and rebuild (S1) rather than patching a row by hand.
 | **Why it matters** | One sentence about what would go wrong for a member or the company if this screen were wrong. |
 | **Where** | The menu path and the URL, so you can find it again. |
 | **Evidence** | The screenshot name to save. |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 Then **Do this** gives the clicks and **You should see** gives the exact labels, amounts and sentences.
 If everything in "You should see" is true, tick **Pass**. If the page works but something differs, tick
