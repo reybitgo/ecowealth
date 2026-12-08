@@ -1194,7 +1194,7 @@ an empty level is the offer.
 | **Why it matters** | This is the member's proof that the ladder they were sold is the ladder the system holds. A missing level or a wrong threshold is a plan-integrity defect, not a display issue. |
 | **Where** | `/earnings?ledger=team_harvest` → **Your Team matrix** |
 | **Evidence** | `THC-D1_matrix.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1229,7 +1229,7 @@ an amount that is blank on an empty block is **Critical**. Capture the whole tab
 | **Why it matters** | The state is what tells a member whether a level is waiting, paid, recorded-but-never-paid, or complete-but-not-paying. A wrong state is a wrong promise. |
 | **Where** | Same matrix, the **State** column; compare with the admin panel's level table |
 | **Evidence** | `THC-D2_states.png`, `THC-D2_admin_states.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1273,7 +1273,7 @@ the member and admin tables.
 | **Why it matters** | The next-level sentence is the member's daily answer to "how close am I?". A wrong "3 more needed" or a wrong amount turns the plan into a guess. |
 | **Where** | `/earnings?ledger=team_harvest` → the progress card **Your Team Harvest bonus** |
 | **Evidence** | `THC-D3_next_level.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1317,7 +1317,7 @@ matrix, or an **Earned** that includes **Before go-live** is **Critical**.
 | **Why it matters** | These five sentences are the plan's contract in plain language. If one is missing or softened, the member has been sold something the engine will not do. |
 | **Where** | Same statement: the matrix card's body/footer and the page footer |
 | **Evidence** | `THC-D4_rules.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1832,10 +1832,10 @@ check whose failure breaks the plan's integrity.
 | C1 | The queue card explains every state and names the next action | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-C1_queue_state.png` | Populated state: badge **Seeded · Dec 8, 2026 7:53 PM**, intro and footer exact, tiles **Queued 4**, **Next position #5**, **Deepest team 3 teammates**, **Open liability · not yet paid ₱0.00**, line **1 level paid (₱1,000.00) · 0 recorded before go-live (₱0.00 — never paid) · 0 levels across 0 members would be evaluated as complete now.**; the only action is **Open the ledger**. **Minor note:** the pack expects **1 level complete now**, but the line counts *open* (not yet paid) levels and the only completed level is already paid, so **0** is correct. The intro reads **1 direct active buyer** — singular at gate 1 — and keeps the plural for higher gates. |
 | C2 | Positions are unique, ordered and unchanged on reload | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-C2_positions.png`, `THC-C2_filter_yes.png`, `THC-C2_filter_no.png` | Queue rows **#1 THC_R, #2 THC_A, #3 THC_B, #4 THC_C** — unique, strictly ascending, no gaps — with **Next position #5**; a reload returned the same four rows. The directory's **Harvest** column agrees row for row (#1–#4) and shows **—** for D/E/F; **In the Harvest** shows **Showing 1–4 of 4**, **Not qualified** shows **Showing 1–3 of 3**; footer **Showing the first 4 of 4 positions.** |
 | C3 | One position reads the same on five screens | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-C3_position_queue.png`, `THC-C3_position_admin.png`, `THC-C3_position_member.png`, `THC-C3_position_dashboard.png`, `THC-C3_position_genealogy.png` | All five read **#1**: queue row **#1 @THC_R**; admin panel **Position #1** · **Qualified Dec 8, 2026 9:07 PM · when their first direct member's package was approved**; earnings stat tile **#1** plus badge **Harvest position #1** and the same approval sentence; dashboard badge **Harvest position #1**; genealogy header **Harvest #1**. **Minor note:** the Team-chain self row (**THC_R · you**) prints no Harvest chip — the header badge carries #1 — and the team-by-level rows read **Harvest —** for the unqualified D/E/F, so the pack's "own row" sub-item has no equivalent element; no number conflicts. |
-| D1 | All ten levels and the plan's arithmetic are on the member's matrix | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
-| D2 | Every level state is honest and used correctly | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
-| D3 | Next level, percentage and counters agree with the matrix | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
-| D4 | The five rule sentences appear once; no date or income is promised | No | ☐ Pass ☐ Fail ☐ Blocked | | |
+| D1 | All ten levels and the plan's arithmetic are on the member's matrix | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-D1_matrix.png` | Heading, subtitle and **3 teammates** badge exact; columns Level / Slots / Teammates needed / Amount / State / Progress; ten rows Level 1–10 with **3 of 3**, **0 of 9**, … **0 of 59,049**, thresholds **3, 12, 39, 120, 363, 1,092, 3,279, 9,840, 29,523, 88,572** and the saved amounts (**₱1,000.00** … **₱3,500,000.00**), every empty level still carrying its amount; progress reads **100.0%** / **0.0%** = filled ÷ slots. |
+| D2 | Every level state is honest and used correctly | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-D2_states.png`, `THC-D2_admin_states.png` | Member: **Level 1 Paid** (3 of 3, 100.0%), **Levels 2–10 In progress** (0 of N, 0.0%). The admin panel describes the same facts in its own words: **Paid** at 3 / 3 100%, **In progress** at 0 / N 0%, the same amounts, **Before go-live 0 · ₱0.00**, and *This member qualified after go-live, so no level was complete before the plan started paying.* No paid row that is not full, no full payable row left **In progress**, no Before go-live row. |
+| D3 | Next level, percentage and counters agree with the matrix | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-D3_next_level.png` | **Level 2**, **0 of 9 slots · 0.0%**, **9 more qualified teammates needed. When your teammates reach 12, level 2 completes and pays ₱2,000.00.**; counters **Teammates 3**, **Levels paid 1**, **Earned ₱1,000.00** — exactly the one **Paid** row's amount; the threshold 12 and ₱2,000.00 match Level 2 of the matrix. |
+| D4 | The five rule sentences appear once; no date or income is promised | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-D4_rules.png` | All five sentences appear exactly once — four on the matrix card (the *Only members…* line above the roster and the three-sentence footer) and the fifth on the progress card footer. A page-wide search found no **guarantee**, **guaranteed**, **passive**, **spillover**, **will be paid by**, **monthly payout** or **matrix scheme**. No Before go-live row; the admin panel confirms none was ever complete pre-launch; the only date is the allowed **Qualified Dec 8, 2026**, with no future payment date. |
 | E1 | Credited, Before go-live and Open liability are separate and labelled | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | E2 | A paid level traces to exactly one wallet movement, to the centavo | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | E3 | One row per level; the level card explains every state and totals | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
