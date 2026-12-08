@@ -927,7 +927,7 @@ This run's gate is **1**.
 | **Why it matters** | An empty ten-level table reads like "you have earned nothing yet"; the gate sentence reads like "here is the one thing still missing". The first is discouraging and ambiguous; the second is the plan. |
 | **Where** | Member → **Earnings** → **Team Harvest** (`/earnings?ledger=team_harvest`) |
 | **Evidence** | `THC-B1_gate.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -964,7 +964,7 @@ This run's gate is **1**.
 | **Why it matters** | This is where an operator answers a member's question. If the panel counts a different population than the member card, the operator will give a different answer to the same question. |
 | **Where** | Admin → **Members** → the unqualified member → the **Team Harvest** panel (`/admin/members/{id}`) |
 | **Evidence** | `THC-B2_admin_gate.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -996,7 +996,7 @@ one screenshot if possible.
 | **Why it matters** | The dashboard is the page a member opens every day. It must not argue with the earnings tab, and it must not offer a "claim" or "activate" button that does not exist in the plan. |
 | **Where** | Member → **Dashboard** (`/dashboard`), the **Team Harvest** tile |
 | **Evidence** | `THC-B3_dashboard_gate.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1031,7 +1031,7 @@ created by G2, the hidden tile is by design; record **Blocked** and recheck afte
 | **Why it matters** | New members read the FAQ before the card. Two questions decide whether they understand the plan: *how do I qualify?* and *does buying help?* |
 | **Where** | Member → **Earnings** → **Team Harvest** → **Team Harvest questions** (below the statement) |
 | **Evidence** | `THC-B4_faq.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1825,10 +1825,10 @@ check whose failure breaks the plan's integrity.
 | A3 | Over-ceiling and all-zero ladders are refused; stored ladder unchanged | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-A3_over_ceiling.png`, `THC-A3_all_zero.png`, `THC-A3_after_reload.png` | Levels 1–2 at `9999999.99` gave the live total and red error **₱25,091,999.98** with no save; the enabled all-zero ladder was refused on the switch with the exact message. Both times the **Saved ladder** kept its stored amounts, the reload confirmed it, and the card was restored to the test ladder and saved clean. |
 | A4 | Save receipt names the change; no-op says **No changes to save.** | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-A4_saved.png`, `THC-A4_no_changes.png` | Level 1 `1,000.00` → `1,001.00` saved with the exact green receipt **Team Harvest bonus: the Team Harvest ladder saved.**; the reload showed `1,001.00` and the total **₱5,095,001.00**, and a second +₱1.00 save showed `1,002.00` / **₱5,095,002.00** with the stored ladder matching. The no-op save replied **No changes to save.** in a blue banner. The banner was visible at the top without scrolling, dismissible with its close button, and closing it left the save intact. Restored Level 1 to **₱1,000.00** (total back to **₱5,095,000.00**). |
 | A5 | The status strip matches the real stream/queue state | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-A5_status.png`, `THC-A5_member.png`, `THC-A5_admin_panel.png` | Strip: **Seeded, switch on — nothing is waiting.** — *4 positions recorded since 2026-12-08 19:53:54 and every completed level has been evaluated.* `role="status"`, no close button. `THC_R`'s Team Harvest tab had **no warning** and read **Harvest position #1**, 3 teammates, ₱1,000.00 earned; the admin panel showed the same with **no warning**, Position #1, 1 level paid ₱1,000.00 and Before go-live ₱0.00. No contradiction. |
-| B1 | The unqualified statement shows the gate, not an empty matrix | No | ☐ Pass ☐ Fail ☐ Blocked | | |
-| B2 | The admin panel shows the same gate and labels both populations | No | ☐ Pass ☐ Fail ☐ Blocked | | |
-| B3 | The dashboard repeats the gate and has no claim button | No | ☐ Pass ☐ Fail ☐ Blocked | | |
-| B4 | The FAQ says a paid package, and repeat purchases fill no slot | No | ☐ Pass ☐ Fail ☐ Blocked | | |
+| B1 | The unqualified statement shows the gate, not an empty matrix | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-B1_gate.png` | `THC_D`: badge **Not qualified yet**; exact sentence **You are not qualified yet: 0 of 1 direct active buyers.** and the qualify-when sentence; gate bar **Direct members 0 / 1 paid** with aria-label **Direct members with a paid package toward the Team Harvest gate**; no matrix table, no position badge; footer exact. |
+| B2 | The admin panel shows the same gate and labels both populations | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-B2_admin_gate.png` | Badge **Not qualified**, **No queue position, no matrix.**, **Not qualified: 0 of 1 direct active buyers.**, tile **Direct members 0 · 0 paid**, **Queue position —**, no award table. Same 0 of 1 as B1. |
+| B3 | The dashboard repeats the gate and has no claim button | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-B3_dashboard_gate.png` | Tile **Team Harvest**, badge **Not qualified yet**, same gate sentence **0 of 1**, 0% bar, button **How the bonus works** linking to `/earnings?ledger=team_harvest`, no claim/join/activate form, footer exact. **Minor note:** the dashboard bar prints no **0 / 1 paid** label (the statement's does); the sentence above it carries the same count, so there is no contradiction. |
+| B4 | The FAQ says a paid package, and repeat purchases fill no slot | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-B4_faq.png` | **How do I qualify?** → *You and 1 of your direct members pay for a package — an account that has not paid does not count.*; **Who counts as my teammate?** → *A member below you, in any generation, who qualified after you.*; **Does buying anything help?** → *Buying a package is what opens your gate. Repeat purchases do not fill a level.* The other three answers agree with the matrix and promise no date; the FAQ is absent from the default earnings tab. |
 | C1 | The queue card explains every state and names the next action | No | ☐ Pass ☐ Fail ☐ Blocked | | |
 | C2 | Positions are unique, ordered and unchanged on reload | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | C3 | One position reads the same on five screens | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
