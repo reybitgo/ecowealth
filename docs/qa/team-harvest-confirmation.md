@@ -781,7 +781,7 @@ registration is a **Major** copy defect: it is the exact confusion Phase 27 exis
 | **Why it matters** | The ladder is the company's largest single liability. A slipped zero must be stopped by the card, not caught after a member is paid. Equally important is the receipt: a refusal must say what did **not** happen. |
 | **Where** | Same card: the ten amount inputs, the **Clear ten amounts** / **Load reference ladder** toolbar, and **Save settings** |
 | **Evidence** | `THC-A3_over_ceiling.png`, `THC-A3_all_zero.png`, `THC-A3_after_reload.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this — part 1, the typo guard**
 
@@ -1822,7 +1822,7 @@ check whose failure breaks the plan's integrity.
 |---|---|:---:|---|---|---|
 | A1 | The ladder matches the published plan | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-A1_ladder.png` | 10/10 rows exact. The pack's quoted Before go-live footer belongs to the E3 level card; the A1 card footer reads **A level pays once, when its block is full; saving never moves a member's position.** |
 | A2 | The gate and depth knobs say paid package / not paid above depth | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-A2_knobs.png` | Switch, gate **1** (suffix **members**) and depth **10** (suffix **levels**) all exact; gate/paid-package and above-depth hints match; both inputs bounded 1–10. No writes. |
-| A3 | Over-ceiling and all-zero ladders are refused; stored ladder unchanged | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
+| A3 | Over-ceiling and all-zero ladders are refused; stored ladder unchanged | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-A3_over_ceiling.png`, `THC-A3_all_zero.png`, `THC-A3_after_reload.png` | Levels 1–2 at `9999999.99` gave the live total and red error **₱25,091,999.98** with no save; the enabled all-zero ladder was refused on the switch with the exact message. Both times the **Saved ladder** kept its stored amounts, the reload confirmed it, and the card was restored to the test ladder and saved clean. |
 | A4 | Save receipt names the change; no-op says **No changes to save.** | No | ☐ Pass ☐ Fail ☐ Blocked | | |
 | A5 | The status strip matches the real stream/queue state | No | ☐ Pass ☐ Fail ☐ Blocked | | |
 | B1 | The unqualified statement shows the gate, not an empty matrix | No | ☐ Pass ☐ Fail ☐ Blocked | | |
