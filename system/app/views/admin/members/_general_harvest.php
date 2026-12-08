@@ -179,11 +179,11 @@ $statusTones = [
                             Every payable level is complete
 <?php else: ?>
                             Level <?= (int) $next['level'] ?> —
-                            block #<?= (int) $next['from'] ?>–#<?= (int) $next['to'] ?>,
-                            <?= (int) $next['filled'] ?> of <?= (int) $next['slots'] ?> slots,
-                            <?= (int) $next['remaining'] ?> remaining,
+                            block #<?= number_format((int) $next['from']) ?>–#<?= number_format((int) $next['to']) ?>,
+                            <?= number_format((int) $next['filled']) ?> of <?= number_format((int) $next['slots']) ?> slots,
+                            <?= number_format((int) $next['remaining']) ?> remaining,
                             <?= e(money((float) $next['amount'])) ?> when the block is full
-                            (needs the queue to reach #<?= (int) $next['needs_n'] ?>)
+                            (needs the queue to reach #<?= number_format((int) $next['needs_n']) ?>)
 <?php endif; ?>
                           </span>
                         </div>
@@ -219,11 +219,11 @@ $statusTones = [
                           <tr>
                             <td class="text-nowrap fw-medium">Level <?= (int) $level['level'] ?></td>
                             <td class="text-end text-nowrap">
-                              #<?= (int) $level['from'] ?>–#<?= (int) $level['to'] ?>
-                              <div class="small text-body-secondary"><?= $slots ?> slots</div>
+                              #<?= number_format((int) $level['from']) ?>–#<?= number_format((int) $level['to']) ?>
+                              <div class="small text-body-secondary"><?= number_format($slots) ?> slots</div>
                             </td>
                             <td class="text-end text-nowrap">
-                              <?= $filled ?> / <?= $slots ?>
+                              <?= number_format($filled) ?> / <?= number_format($slots) ?>
                               <div class="small text-body-secondary"><?= (float) $level['progress'] ?>%</div>
                             </td>
                             <td class="text-end text-nowrap"><?= e(money($amount)) ?></td>
