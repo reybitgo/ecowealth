@@ -80,15 +80,15 @@ $membersUrl = url('admin/members?harvest=yes');
                   </div>
 
                   <div class="row g-3">
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-4">
                       <div class="text-body-secondary small">Awards</div>
                       <div class="fw-semibold"><?= (int) $summary['count'] ?></div>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-4">
                       <div class="text-body-secondary small">Recipients</div>
                       <div class="fw-semibold"><?= (int) $summary['recipients'] ?></div>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-4">
                       <div class="text-body-secondary small">Before go-live</div>
                       <div class="fw-semibold">
                         <?= e(money($summary['baseline'])) ?>
@@ -97,15 +97,15 @@ $membersUrl = url('admin/members?harvest=yes');
                         </div>
                       </div>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-4">
                       <div class="text-body-secondary small">This month</div>
                       <div class="fw-semibold"><?= e(money($summary['this_month'])) ?></div>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-4">
                       <div class="text-body-secondary small">All time</div>
                       <div class="fw-semibold"><?= e(money($summary['all_time'])) ?></div>
                     </div>
-                    <div class="col-6 col-md-4 col-xl-2">
+                    <div class="col-6 col-md-4 col-xl-4">
                       <div class="text-body-secondary small">Open liability</div>
                       <div class="fw-semibold">
                         <?= e(money((float) $open['amount'])) ?>
