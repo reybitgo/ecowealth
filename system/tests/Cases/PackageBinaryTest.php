@@ -56,6 +56,29 @@ $commissionsCard = static function () use ($renderSettings): string {
     return $m[1] ?? '';
 };
 
+/** Render the admin package create form and return its HTML. */
+$renderPackageForm = static function (array $current = []) use ($packageData, $nineLevels): string {
+    ob_start();
+
+    try {
+        View::page('admin', 'admin/packages/form', [
+            'page_title'      => 'New package',
+            'current_nav'     => 'admin.packages',
+            'package'         => null,
+            'current'         => $packageData($current),
+            'levels'          => $nineLevels(),
+            'contents'        => [['product_id' => 0, 'quantity' => 1]],
+            'content_options' => [],
+            'page_css'        => [],
+            'page_js'         => [],
+        ]);
+    } finally {
+        $html = (string) ob_get_clean();
+    }
+
+    return $html;
+};
+
 $pendingMember = static function (): array {
     $name = 'pending_' . bin2hex(random_bytes(4));
     db()->prepare(
@@ -480,6 +503,33 @@ return [
         assert_not_contains('daily_cap', $html, 'no cap input');
         assert_not_contains('hold_days', $html, 'no hold input');
         assert_not_contains('binary_pair', strtolower($html), 'no per-package pair rate field');
+    },
+
+    'P23B-T15 package form hides the Package binary card while the stream is off' => function () use ($renderPackageForm): void {
+        test_signed_in_as(test_user('p23b_t15_admin', 'admin'));
+
+        setting_set('package_binary_enabled', '0');
+        setting_cache_clear();
+
+        $html = $renderPackageForm(['binary_enabled' => '1', 'binary_points' => '1000']);
+
+        assert_not_contains('Package binary enabled', $html);
+        assert_not_contains('name="binary_enabled"', $html);
+        assert_not_contains('Points per activation', $html);
+        assert_contains('Package contents', $html);
+    },
+
+    'P23B-T16 package form shows the Package binary card while the stream is on' => function () use ($renderPackageForm): void {
+        test_signed_in_as(test_user('p23b_t16_admin', 'admin'));
+
+        setting_set('package_binary_enabled', '1');
+        setting_cache_clear();
+
+        $html = $renderPackageForm(['binary_enabled' => '1', 'binary_points' => '1000']);
+
+        assert_contains('Package binary enabled', $html);
+        assert_contains('name="binary_enabled"', $html);
+        assert_contains('Points per activation', $html);
     },
 
     /* ---------- Settings card (P23B-T11) ---------- */

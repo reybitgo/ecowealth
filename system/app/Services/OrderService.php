@@ -111,6 +111,12 @@ final class OrderService
      */
     public function placeFromCart(int $userId, array $input): array
     {
+        /* Product binary off: the checkout has no position field, and a
+         * stale or crafted value must not reach validation or the order. */
+        if (!BinaryService::enabled()) {
+            $input['binary_position'] = '';
+        }
+
         $errors = self::validateCheckout($input);
 
         if ($errors !== []) {
@@ -171,6 +177,7 @@ final class OrderService
 
                 $products = $this->lockProducts($productIds);
                 $reserved = $this->reservedFor($productIds);
+                $binaryOn = BinaryService::enabled();
 
                 $lines    = [];
                 $subtotal = 0.0;
@@ -207,11 +214,14 @@ final class OrderService
 
                     /* Binary points are frozen on the line too: ROUND(pv)
                      * per unit × quantity, snapshotted at placement
-                     * (plan §14.3). */
-                    $lp = BinaryService::linePoints(
-                        ['pv' => (string) $product['pv']],
-                        $quantity
-                    );
+                     * (plan §14.3). While the Product binary stream is off
+                     * no binary work runs and the line snapshots zero. */
+                    $lp = $binaryOn
+                        ? BinaryService::linePoints(
+                            ['pv' => (string) $product['pv']],
+                            $quantity
+                        )
+                        : ['unit_points' => 0, 'points_total' => 0];
 
                     $lines[] = [
                         'product_id'   => $productId,
@@ -236,21 +246,26 @@ final class OrderService
 
                 /* Binary position: required when the cart carries points,
                  * optional otherwise. Validate before the order exists
-                 * (plan §14.6 Rule 2). */
-                $binaryPosition = trim((string) ($input['binary_position'] ?? ''));
+                 * (plan §14.6 Rule 2). With the stream off there is no
+                 * position choice and no points to place. */
+                $binaryPosition = '';
                 $orderPoints    = 0;
 
-                foreach ($lines as $line) {
-                    if ((int) ($products[(int) $line['product_id']]['binary_enabled'] ?? 0) === 1
-                        && (int) ($line['points_total'] ?? 0) > 0) {
-                        $orderPoints += (int) $line['points_total'];
-                    }
-                }
+                if ($binaryOn) {
+                    $binaryPosition = trim((string) ($input['binary_position'] ?? ''));
 
-                if ($orderPoints > 0 && $binaryPosition === '') {
-                    throw OrderException::validation([
-                        'binary_position' => 'Choose left or right for this order.',
-                    ]);
+                    foreach ($lines as $line) {
+                        if ((int) ($products[(int) $line['product_id']]['binary_enabled'] ?? 0) === 1
+                            && (int) ($line['points_total'] ?? 0) > 0) {
+                            $orderPoints += (int) $line['points_total'];
+                        }
+                    }
+
+                    if ($orderPoints > 0 && $binaryPosition === '') {
+                        throw OrderException::validation([
+                            'binary_position' => 'Choose left or right for this order.',
+                        ]);
+                    }
                 }
 
                 if ($paymentMethod === 'ewallet') {

@@ -275,7 +275,7 @@ final class AdminProductController
             'status'            => Request::string('status', 'active'),
             'unilevel_base'     => Request::string('unilevel_base', 'auto'),
             'unilevel_enabled'  => Request::post('unilevel_enabled') === '1' ? '1' : '0',
-            'binary_enabled'    => Request::post('binary_enabled') === '1' ? '1' : '0',
+            'binary_enabled'    => BinaryService::enabled() && Request::post('binary_enabled') === '1' ? '1' : '0',
         ];
 
         $levelsInput = ProductUnilevel::fromInput(

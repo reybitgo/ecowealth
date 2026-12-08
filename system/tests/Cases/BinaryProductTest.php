@@ -274,6 +274,9 @@ return [
     /* ---------- Views --------------------------------------------- */
 
     'P22B-T15 product form renders the binary card, no per-product rates' => function () use ($renderForm): void {
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+
         $html = $renderForm(null, [
             'name'           => 'New',
             'price'          => '10.00',
@@ -294,6 +297,9 @@ return [
     },
 
     'P22B-T16 product form after a validation error keeps the typed values' => function () use ($renderForm): void {
+        setting_set('binary_enabled', '1');
+        setting_cache_clear();
+
         errors_set(['binary_enabled' => 'Give the product a P.V. or turn its binary switch off.']);
         old_set(['binary_enabled' => '1', 'pv' => '0', 'name' => 'X', 'price' => '10.00', 'stock' => '1', 'status' => 'active']);
         old_payload_set(['input' => ['binary_enabled' => '1', 'pv' => '0', 'name' => 'X', 'price' => '10.00', 'stock' => '1', 'status' => 'active'], 'unilevel' => []]);
@@ -310,5 +316,24 @@ return [
         assert_contains('Give the product a P.V. or turn its binary switch off.', $html);
         assert_contains('checked', $html);
         assert_contains('value="0"', $html);
+    },
+
+    'P22B-T18 product form hides the binary card while the stream is off' => function () use ($renderForm): void {
+        setting_set('binary_enabled', '0');
+        setting_cache_clear();
+
+        $html = $renderForm(null, [
+            'name'           => 'New',
+            'price'          => '10.00',
+            'stock'          => '1',
+            'status'         => 'active',
+            'pv'             => '250.00',
+            'binary_enabled' => '1',
+        ]);
+
+        assert_not_contains('Product binary points', $html);
+        assert_not_contains('Pay product binary points', $html);
+        assert_not_contains('name="binary_enabled"', $html);
+        assert_contains('Pricing &amp; stock', $html);
     },
 ];

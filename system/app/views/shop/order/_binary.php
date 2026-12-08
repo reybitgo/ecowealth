@@ -11,8 +11,9 @@ declare(strict_types=1);
  * @var array<string, mixed> $order
  */
 
-/* Binary officially off: no product-binary card is shown anywhere. */
-if (!BinaryPlacementService::hasEnabledStream()) {
+/* Product binary off: this card is product-specific, so Package binary
+ * being on does not bring it back. */
+if (!BinaryService::enabled()) {
     return;
 }
 

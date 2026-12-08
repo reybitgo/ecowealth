@@ -187,11 +187,13 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                       </div>
                     </div>
 
+<?php if (PackageBinaryService::enabled()): ?>
                     <?= View::capture('admin/packages/_binary', [
                         'current' => $current,
                         'isEdit'  => $isEdit,
                         'id'      => $id,
                     ]) ?>
+<?php endif; ?>
 
                     <div class="card">
                       <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">

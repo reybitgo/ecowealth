@@ -135,9 +135,11 @@ $unilevel = $unilevel ?? [];
     'current'  => $current,
     'unilevel' => $unilevel,
 ]) ?>
+<?php if (BinaryService::enabled()): ?>
 <?= View::capture('admin/products/_binary', [
     'current' => $current,
 ]) ?>
+<?php endif; ?>
                   </div>
 
                   <div class="col-xl-4">

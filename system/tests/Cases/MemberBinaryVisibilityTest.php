@@ -421,6 +421,66 @@ return [
     },
 
     /* ==========================================================
+     *  P22F-T19 — stream off: checkout skips every binary step
+     *  ========================================================== */
+
+    'P22F-T19 a binary-flagged product checks out with no binary work while the stream is off' => function () use (
+        $buildFixtureTree, $createProduct, $addToCart, $setSetting
+    ): void {
+        $tree = $buildFixtureTree();
+
+        /* Product binary is off globally; the product itself stays flagged.
+         * Package binary is on, so the product-specific card must still hide. */
+        $setSetting('binary_enabled', '0');
+        $setSetting('package_binary_enabled', '1');
+        setting_cache_clear();
+
+        $p1 = $createProduct('Coffee', 'COFFEE', 300.00, 250.00);
+        $addToCart((int) $tree['buyerA']['id'], (int) $p1['id'], 4);
+
+        test_signed_in_as($tree['buyerA']);
+
+        (new WalletService())->credit((int) $tree['buyerA']['id'], '2000.00', 'commission', 1, 'Test funds');
+
+        /* A stale position is posted; it must be ignored, not validated. */
+        $placed = (new OrderService())->placeFromCart(
+            (int) $tree['buyerA']['id'],
+            [
+                'billing_name'      => 'Test',
+                'billing_phone'     => '',
+                'shipping_name'     => 'Test',
+                'shipping_phone'    => '',
+                'shipping_address'  => '123 Test Street',
+                'shipping_barangay' => '',
+                'shipping_city'     => 'Test',
+                'shipping_province' => 'Test',
+                'shipping_postal'   => '',
+                'notes_member'      => '',
+                'payment_method'    => 'ewallet',
+                'idempotency_key'   => bin2hex(random_bytes(16)),
+                'binary_position'   => 'left',
+                'terms'             => '1',
+                'save_address'      => false,
+            ]
+        );
+
+        assert_same('paid', (string) $placed['status']);
+
+        $order = Order::find((int) $placed['order_id']);
+        assert_not_null($order);
+        assert_null($order['binary_position'] ?? null, 'no position is stored while the stream is off');
+        assert_same(0, (int) ($order['binary_points'] ?? 0));
+        assert_same(0.0, round((float) ($order['binary_total'] ?? 0), 2));
+
+        $items = Order::items((int) $placed['order_id']);
+        assert_same(1, count($items));
+        assert_same(0, (int) ($items[0]['unit_points'] ?? 0), 'no binary points are snapshotted');
+        assert_same(0, (int) ($items[0]['points_total'] ?? 0));
+
+        assert_same('', trim(View::capture('shop/order/_binary', ['order' => $order])), 'the order binary card stays hidden');
+    },
+
+    /* ==========================================================
      *  P22F-T14 — checkout quote card shows per-side pairs
      *  ========================================================== */
 

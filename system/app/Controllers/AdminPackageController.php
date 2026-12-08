@@ -213,8 +213,12 @@ final class AdminPackageController
             'perks'                 => Request::string('perks'),
             'status'                => Request::string('status', 'active'),
             'indirect_enabled'      => Request::post('indirect_enabled') === '1' ? '1' : '0',
-            'binary_enabled'        => Request::post('binary_enabled') === '1' ? '1' : '0',
-            'binary_points'         => Request::string('binary_points'),
+            'binary_enabled'        => PackageBinaryService::enabled() && Request::post('binary_enabled') === '1' ? '1' : '0',
+            /* The card is hidden while the stream is off, so keep the stored
+             * points for when it is switched back on instead of wiping them. */
+            'binary_points'         => PackageBinaryService::enabled()
+                ? Request::string('binary_points')
+                : (string) ($existing['binary_points'] ?? ''),
         ];
 
         $levelsInput = is_array($_POST['levels'] ?? null) ? $_POST['levels'] : [];

@@ -107,8 +107,11 @@ final class CheckoutController
             'posted'          => old_payload(),
             'bonus_preview'   => $this->bonusPreview($state['items'] ?? []),
             'binary_preview'  => $this->binaryPreview($state['items'] ?? []),
-            'binary_position' => (string) (old_payload()['binary_position'] ?? ''),
-            'is_placed'       => BinaryNode::forUser($userId) !== null,
+            'binary_position' => BinaryService::enabled()
+                ? (string) (old_payload()['binary_position'] ?? '')
+                : '',
+            'is_placed'       => BinaryService::enabled()
+                && BinaryNode::forUser($userId) !== null,
             'stream_on'       => BinaryService::enabled(),
         ];
     }
@@ -362,7 +365,10 @@ final class CheckoutController
             'notes_member'      => Request::string('notes_member'),
             'payment_method'    => Request::string('payment_method'),
             'idempotency_key'   => Request::string('idempotency_key'),
-            'binary_position'   => Request::string('binary_position'),
+            /* Product binary off: a stale or crafted position is ignored. */
+            'binary_position'   => BinaryService::enabled()
+                ? Request::string('binary_position')
+                : '',
             'terms'             => Request::post('terms') === '1' ? '1' : '',
             'save_address'      => Request::post('save_address') === '1',
         ];
