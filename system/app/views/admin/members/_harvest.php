@@ -49,7 +49,8 @@ $baseline = $harvest['baseline'] ?? null;
                   <div>
                     <h5 class="mb-1">Team Harvest queue</h5>
                     <p class="text-body-secondary small mb-0">
-                      A member enters the queue as an active buyer with <?= $gate ?> direct active buyers.
+                      A member enters the queue as an active buyer with <?= $gate ?> direct active
+                      buyer<?= $gate === 1 ? '' : 's' ?>.
                       Positions are fixed for ever; a member's team fills with qualified members who join after them.
                     </p>
                   </div>
