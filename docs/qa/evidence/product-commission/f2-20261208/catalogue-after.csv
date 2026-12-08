@@ -1,0 +1,12 @@
+id,sku,name,price,pv,unilevel_enabled,unilevel_base,binary_enabled,status,ladder,ladder_total
+1,EW-COFFEE,Coffee,300.00,200.00,1,pv,1,active,10/5/4/3/2/2/1/1/1/1,30
+2,EW-IMMUNE,"Immune Booster",500.00,400.00,1,pv,0,active,8/4/4/3/2/1/1/0/0/0,23
+3,EW-SPIRULINA,Spirulina,400.00,0.00,0,auto,0,active,0/0/0/0/0/0/0/0/0/0,0
+4,EW-SERPENTINA,Serpentina,400.00,0.00,0,auto,0,active,0/0/0/0/0/0/0/0/0/0,0
+5,EW-KOJIC,"Kojic Soap",120.00,0.00,0,auto,0,active,0/0/0/0/0/0/0/0/0/0,0
+6,EW-STONE,"Stone Buster",600.00,0.00,0,auto,0,active,0/0/0/0/0/0/0/0/0/0,0
+50,EW-COLONICS,"Colonics Session",1500.00,0.00,0,auto,0,active,0/0/0/0/0/0/0/0/0/0,0
+262,QA-SAMPLE-01,"QA Sample Product",149.00,0.00,0,auto,0,inactive,0/0/0/0/0/0/0/0/0/0,0
+943,QA8-COFFEE,"EcoWealth Coffee",300.00,0.00,0,auto,0,inactive,0/0/0/0/0/0/0/0/0/0,0
+944,QA8-SPICE,"EcoWealth Immune Spice",450.00,0.00,0,auto,0,inactive,0/0/0/0/0/0/0/0/0/0,0
+2398,QA-REPEAT-01,"QA Repeat Product",300.00,0.00,0,auto,0,inactive,0/0/0/0/0/0/0/0/0/0,0

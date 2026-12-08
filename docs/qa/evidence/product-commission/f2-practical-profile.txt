@@ -1,0 +1,50 @@
+database: ecowealth_sneat
+mode: APPLY
+actor: admin #1
+
+EW-COFFEE      pv=200.00   base=pv   unilevel=on binary=on status=active   ladder=10/5/4/3/2/2/1/1/1/1
+EW-IMMUNE      pv=400.00   base=pv   unilevel=on binary=off status=active   ladder=8/4/4/3/2/1/1/0/0/0
+EW-SPIRULINA   pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0
+EW-SERPENTINA  pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0
+EW-KOJIC       pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0
+EW-STONE       pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0
+EW-COLONICS    pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0
+QA-SAMPLE-01   pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0
+QA8-COFFEE     pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0
+QA8-SPICE      pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0
+QA-REPEAT-01   pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0
+
+validation: clean (11 products; ladders <= 100%; binary only with P.V.)
+
+applied: 11 product(s) through Product::save()
+snapshots: C:\laragon\www\ecowealth\docs\qa\evidence\product-commission/f2-20261208/catalogue-before.csv, catalogue-after.csv
+
+validation queries (each must return no rows):
+  ladder on with no positive rate: 0 row(s)
+  binary on with no P.V.: 0 row(s)
+  ladder over 100% or a P.V. base with no P.V.: 0 row(s)
+
+catalogue after:
+  #1    EW-COFFEE      pv=200.00   base=pv   unilevel=on binary=on status=active   ladder=10/5/4/3/2/2/1/1/1/1 (30%)
+  #2    EW-IMMUNE      pv=400.00   base=pv   unilevel=on binary=off status=active   ladder=8/4/4/3/2/1/1/0/0/0 (23%)
+  #3    EW-SPIRULINA   pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #4    EW-SERPENTINA  pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #5    EW-KOJIC       pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #6    EW-STONE       pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #50   EW-COLONICS    pv=0.00     base=auto unilevel=off binary=off status=active   ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #262  QA-SAMPLE-01   pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #943  QA8-COFFEE     pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #944  QA8-SPICE      pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+  #2398 QA-REPEAT-01   pv=0.00     base=auto unilevel=off binary=off status=inactive ladder=0/0/0/0/0/0/0/0/0/0 (0%)
+
+audit rows:
+  #7262 product.binary.update    product=2398 actor=1 2026-12-08 09:36:09
+  #7261 product.unilevel.update  product=2398 actor=1 2026-12-08 09:36:09
+  #7260 product.binary.update    product=2    actor=1 2026-12-08 09:36:08
+  #7259 product.unilevel.update  product=2    actor=1 2026-12-08 09:36:08
+  #7258 product.binary.update    product=1    actor=1 2026-12-08 09:36:08
+  #7257 product.unilevel.update  product=1    actor=1 2026-12-08 09:36:08
+  #6377 product.unilevel.update  product=3044 actor=1 2026-11-16 18:33:25
+  #3722 product.unilevel.update  product=2398 actor=1 2026-11-14 13:14:15
+
+F2 applied cleanly: no validation violations.

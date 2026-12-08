@@ -1,6 +1,6 @@
 # Product path closeout runbook — F2 catalogue, F3 Royalty, and the forced-month simulation
 
-**Status:** **OPEN** — this is the execution plan that closes it, not a sign-off.
+**Status:** **OPEN** — F2 is closed (8 December 2026); PP-12/PP-13 remain blocked on target-host access and the first live close.
 **Date:** 8 December 2026 (Asia/Manila)
 **Branch:** `p27-sweep` at `054940c` (this runbook); the F1 code fix is `95b1faf`
 **Scope:** the product-purchase path — repeat-purchase (unilevel), Product binary (Self Bonus and pairs), the monthly Royalty close, release/escrow, and the configuration and cleanup around them.
@@ -21,6 +21,8 @@ This runbook does not replace the 24 browser checks. It supplies the missing pre
 The package path is clear because its decisions are concrete: a package has a price, a direct bonus, an indirect ladder, and binary points; QA24-08 sets them before the first activation. The product path has the same shape but two missing pieces:
 
 1. **F2 — nobody has decided which real products earn, at what P.V., with which ten-level ladder, and whether each product places binary points.** The **seeded** catalogue is deliberately inert: every seeded product has `pv = 0`, both product switches off, and no ladder. Turning on the global switches does not change that. On the dev copy, 10 of 11 products are still in that state; the eleventh is **`#2398`, the QA fixture behind the drill transcripts** (P.V. 250, `5/5/5/3/3/2/2/2/1/1`, both switches on). It is drill residue, not a launch decision — do not count it as F2.
+
+> **Update 8 December 2026:** F2 is applied. The practical profile is Coffee and Immune earning (different ladders/binary decisions), the other launch products explicitly non-earning, and the QA fixture rows hidden. See §4.1a and `evidence/product-commission/f2-practical-profile.txt`. The paragraph above is the historical state before that decision.
 2. **F3 — the Royalty policy has not been approved, and the close has not been run against the approved policy on a disposable copy.** The engine has been proven with a lowered test ladder (₱500 volume; ₱40.00; rank counts member 1 / leader 1 / supervisor 1). This pass adds a policy-faithful simulation on a completed month, using the reference 10/10/10/10 ladder and a ₱500,000 self-purchase, which pays exactly **₱40,000.00**.
 
 The **code** is broadly wired. The **commercial configuration, the production deploy, and the sign-off evidence** are not. “Clear once and for all” means every item below has a named owner, a recorded value, a reproducible transcript, and a pass/fail result — not another exploratory test.
@@ -45,6 +47,8 @@ The **code** is broadly wired. The **commercial configuration, the production de
 | **PP-14** | Status flip | Owner | This document, the remediation doc and the QA index say CLOSED; stale test counts are corrected |
 
 **Do not mark PP-14 done because the code is green.** It is done only when PP-01 through PP-13 are signed. PP-12 and PP-13 are post-deploy gates: on a workstation with no host access they stay BLOCKED, and the status stays OPEN.
+
+**Status on 8 December 2026:** PP-02/PP-03 (F2) are closed by §4.1a. PP-01/PP-12/PP-13 remain BLOCKED on target-host access; PP-13 is additionally calendar-gated to the first completed month at or after the baseline (December 2026 closes on 1 January 2027). Do not sign “income is live” before PP-13.
 
 ---
 
@@ -226,6 +230,35 @@ Rules the form enforces:
 ### 4.2 Approval
 
 Record the approver, date and version on the decision sheet. If no real product is approved to earn, **stop**: the product path cannot be signed off. A QA fixture is not launch evidence, and a launch with an inert catalogue will pay nothing.
+
+### 4.1a Applied decision — practical profile (8 December 2026)
+
+On the owner’s direction to use the practical settings, the following profile was applied to the live
+development catalogue. Version: `f2-practical-2026-12-08`.
+
+| SKU | Product | Price | P.V. | Base | Repeat on? | Ladder 1→10 | Total | Binary on? | Status |
+|---|---|---:|---:|---|---|---|---:|---|---|
+| `EW-COFFEE` | Coffee | 300.00 | 200.00 | `pv` | yes | 10/5/4/3/2/2/1/1/1/1 | 30% | yes | active |
+| `EW-IMMUNE` | Immune Booster | 500.00 | 400.00 | `pv` | yes | 8/4/4/3/2/1/1/0/0/0 | 23% | no | active |
+| `EW-SPIRULINA` | Spirulina | 400.00 | 0.00 | `auto` | no | — | 0% | no | active — does not earn |
+| `EW-SERPENTINA` | Serpentina | 400.00 | 0.00 | `auto` | no | — | 0% | no | active — does not earn |
+| `EW-KOJIC` | Kojic Soap | 120.00 | 0.00 | `auto` | no | — | 0% | no | active — does not earn |
+| `EW-STONE` | Stone Buster | 600.00 | 0.00 | `auto` | no | — | 0% | no | active — does not earn |
+| `EW-COLONICS` | Colonics Session | 1,500.00 | 0.00 | `auto` | no | — | 0% | no | active — does not earn |
+| `QA-SAMPLE-01` | QA Sample Product | 149.00 | 0.00 | `auto` | no | — | 0% | no | inactive — QA, not launch |
+| `QA8-COFFEE` | EcoWealth Coffee | 300.00 | 0.00 | `auto` | no | — | 0% | no | inactive — QA, not launch |
+| `QA8-SPICE` | EcoWealth Immune Spice | 450.00 | 0.00 | `auto` | no | — | 0% | no | inactive — QA, not launch |
+| `QA-REPEAT-01` | QA Repeat Product | 300.00 | 0.00 | `auto` | no | — | 0% | no | inactive — QA fixture residue |
+
+Applied through `Product::save()` / `ProductUnilevel::save()` (validation and audit included) by
+[`evidence/product-commission/run/apply-f2-practical-profile.php`](evidence/product-commission/run/apply-f2-practical-profile.php).
+The three validation queries in §4.4 returned **0 rows**; before/after catalogue CSVs are in
+`evidence/product-commission/f2-20261208/`, and the transcript is
+[`f2-practical-profile.txt`](evidence/product-commission/f2-practical-profile.txt). Audit rows
+`product.unilevel.update` / `product.binary.update` were written for the changed products.
+
+This is the practical launch decision, not a placeholder. Changing a P.V., ladder, binary switch or
+status later is a new F2 decision and must be recorded as a new version.
 
 ### 4.3 Apply it in the admin
 
@@ -907,8 +940,8 @@ Sign-off table:
 
 | Item | Name | Date | Result | Evidence |
 |---|---|---|---|---|
-| F2 catalogue decisions |  |  |  |  |
-| F2 configuration |  |  |  |  |
+| F2 catalogue decisions | Owner direction (session, 8 Dec 2026) | 2026-12-08 | Pass — practical profile `f2-practical-2026-12-08` | `f2-practical-profile.txt` |
+| F2 configuration | Admin CLI (`Product::save`) | 2026-12-08 | Pass — 11 products, 0 validation violations, audit rows written | `f2-practical-profile.txt`, `f2-20261208/*.csv` |
 | Product-order drill |  |  |  |  |
 | Release drill |  |  |  |  |
 | F3 policy |  |  |  |  |

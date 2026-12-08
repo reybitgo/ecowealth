@@ -7,7 +7,7 @@
 
 > **Policy-faithful sequel (7 December 2026):** [`product-path-closeout-runbook.md`](product-path-closeout-runbook.md) §5 repeats the close on the reference 10/10/10/10 ladder and pays **₱40,000.00** on a ₱500,000 completed-month fixture; the transcript is [`evidence/product-commission/f3-policy-simulation.txt`](evidence/product-commission/f3-policy-simulation.txt). This page stays the historical record of the lowered-ladder drill; the product path remains **OPEN** until F2/F3 are signed.
 >
-> **Practical-catalogue sequel (8 December 2026):** §5.2 below repeats the forced close with provisional product settings so the per-product P.V. ladder and binary decisions are observable. It does not close F2.
+> **Practical-catalogue sequel (8 December 2026):** §5.2 below repeats the forced close with the practical product settings so the per-product P.V. ladder and binary decisions are observable. The same profile was then applied to the live catalogue as the F2 decision (§3.1).
 
 This page records what was executed for the three work items in the runbook's §3, what was proven on
 this machine, and the two things that cannot be proven here: a production deployment (no host access)
@@ -16,7 +16,7 @@ and the commercial catalogue decisions (business owner).
 | ID | Item | State after this pass |
 |---|---|---|
 | **F1** | Product-binary lifetime-volume cache | **Code closed and shipped to the branch.** Repair verified on every local schema that carries product-binary volume. Production deploy still needs host access. |
-| **F2** | Real catalogue products (P.V., ladders, switches) | **Blocked on the business.** The exact per-product decisions are listed in §4; nothing else can be built without them. |
+| **F2** | Real catalogue products (P.V., ladders, switches) | **Closed 8 December 2026** with the practical profile: Coffee and Immune earn, the other launch products are explicitly non-earning, and QA rows are hidden. See §3.1. |
 | **F3** | Royalty policy, completed-month close, monthly job | **Mechanically proven** (doctor, suite, ₱40.00 lowered-ladder close, ₱40,000.00 policy-faithful simulation). Awaiting the owner's approval of the values in §3.3 and the schedule in §3.4. |
 
 ---
@@ -182,7 +182,7 @@ Approved by: ______________________  Date: ____________  Role: _________________
 
 ## 3. F2 — what the business must decide
 
-The catalogue on `ecowealth_sneat` is unchanged: only the QA fixture earns.
+> **Historical snapshot (7 December 2026).** The catalogue below is the state before F2 closed; see §3.1 for the applied profile.
 
 | id | Product | Price | P.V. | Repeat ladder | Product binary | Ladder total |
 |---:|---|---:|---:|---|---|---:|
@@ -213,8 +213,30 @@ Once the values exist, runbook §5.3's validation queries must return no rows fo
 `binary_enabled = 1 AND pv <= 0` and for all-zero or over-100% ladders, and one paid order on a real
 product must produce the expected repeat and binary rows with `binary_audit --check` still at exit 0.
 
-**This cannot be resolved by code or QA.** Until these values are supplied, F2 stays open and the
-product-commission path is not signed.
+**This could not be resolved by code or QA.** Until the values were supplied, F2 stayed open and the
+product-commission path was not signed.
+
+### 3.1 Applied 8 December 2026 — F2 closed
+
+The owner directed the practical settings to be used. The profile was applied to `ecowealth_sneat`
+through the product models (validation and audit included), and the three validation queries above
+returned no rows.
+
+| SKU | P.V. | Base | Ladder | Binary | Status |
+|---|---:|---|---|---:|---|
+| `EW-COFFEE` | 200.00 | `pv` | 10/5/4/3/2/2/1/1/1/1 (30%) | on | active |
+| `EW-IMMUNE` | 400.00 | `pv` | 8/4/4/3/2/1/1/0/0/0 (23%) | off | active |
+| `EW-SPIRULINA` | 0.00 | `auto` | off | off | active — does not earn |
+| `EW-SERPENTINA`, `EW-KOJIC`, `EW-STONE`, `EW-COLONICS` | 0.00 | `auto` | off | off | active — does not earn |
+| `QA-SAMPLE-01`, `QA8-COFFEE`, `QA8-SPICE`, `QA-REPEAT-01` | 0.00 | `auto` | off | off | inactive — not launch |
+
+Version `f2-practical-2026-12-08`. The apply transcript is
+[`evidence/product-commission/f2-practical-profile.txt`](evidence/product-commission/f2-practical-profile.txt);
+before/after CSVs are in `evidence/product-commission/f2-20261208/`. The changed products wrote
+`product.unilevel.update` / `product.binary.update` audit rows.
+
+F2 is closed for this build. The product path stays **OPEN** for PP-12 (deploy) and PP-13 (first live
+close); the catalogue decision is no longer the blocker.
 
 ---
 
@@ -291,9 +313,10 @@ clean. Transcript: [`evidence/product-commission/royalty-team-purchase.txt`](evi
 
 ### 5.2 Practical catalogue → forced monthly close (8 December 2026)
 
-F2 has no business values yet, so this run deliberately uses **provisional practical** product
-settings to make the per-product P.V. ladder and binary switches observable, then forces the real
-monthly trigger on a completed month. It does **not** replace F2 and does **not** sign income live.
+At the time of this run F2 had no business values, so it deliberately used the **practical** product
+settings to make the per-product P.V. ladder and binary switches observable, then forced the real
+monthly trigger on a completed month. It did **not** sign income live. The same profile was
+subsequently applied to the live catalogue as the F2 decision (§3.1).
 
 | Product | Price | P.V. | Base | Ladder (L1–L10) | Total | Binary |
 |---|---:|---:|---|---|---:|---|
@@ -339,7 +362,7 @@ full transcript: [`f3-practical-products-forced-close.txt`](evidence/product-com
 
 ## 6. Remaining sequence
 
-1. Business supplies the §3 values; an admin configures them (runbook §5.2) and a test order is verified.
+1. ~~Business supplies the §3 values; an admin configures them.~~ **Done 8 December 2026:** the practical profile is applied (§3.1). The order/release drills were exercised on scratch with the same profile; a target-host order drill remains part of PP-12.
 2. Someone with host access deploys the branch and runs the §1.3 repair once per environment.
 3. The owner signs §2.6 after the install-time baseline is confirmed with `--doctor` and the cron is in place.
 4. Only then is the product-commission path signed in `docs/qa/sign-off-sheet.md`.
