@@ -78,7 +78,7 @@ $cards = [
 ?>
               <div class="row g-6 mb-6" data-live-region="general-harvest-stats">
 <?php foreach ($cards as $card): ?>
-                <div class="col-6 col-md-4 col-xl-2">
+                <div class="col-6 col-md-4 col-xl-4">
                   <?= View::partial('stat_card', $card) ?>
                 </div>
 <?php endforeach; ?>
