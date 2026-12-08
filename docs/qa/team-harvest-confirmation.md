@@ -1368,7 +1368,7 @@ pays exactly **one Team Harvest level** to `THC_R` (₱1,000), so E2 has a real 
 | **Why it matters** | This is the finance view. If **Before go-live** leaks into **Credited**, the company reports money it never paid; if **Open liability** is read as paid, it reports money it still owes as settled. |
 | **Where** | Admin → **Commissions** → the **Team Harvest** tab (`/admin/commissions?ledger=team_harvest`) |
 | **Evidence** | `THC-E1_tiles.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1402,7 +1402,7 @@ equal the sum of the paid rows you can see, or tiles that change with the filter
 | **Why it matters** | This is the receipt the member will bring to a support conversation. The ledger row, the award and the wallet movement must be three views of one event. |
 | **Where** | Same ledger → a **Paid** row's wallet button; the member's **E-wallet** |
 | **Evidence** | `THC-E2_paid_row.png`, `THC-E2_wallet.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1439,7 +1439,7 @@ wallet movement together.
 | **Why it matters** | "A level pays once, ever" is the promise that makes the plan affordable. The level distribution card is where an operator confirms it across all ten levels. |
 | **Where** | Same ledger → **Level distribution** |
 | **Evidence** | `THC-E3_level_card.png` |
-| **Result** | ☐ Pass ☐ Fail ☐ Blocked |
+| **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 **Do this**
 
@@ -1836,9 +1836,9 @@ check whose failure breaks the plan's integrity.
 | D2 | Every level state is honest and used correctly | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-D2_states.png`, `THC-D2_admin_states.png` | Member: **Level 1 Paid** (3 of 3, 100.0%), **Levels 2–10 In progress** (0 of N, 0.0%). The admin panel describes the same facts in its own words: **Paid** at 3 / 3 100%, **In progress** at 0 / N 0%, the same amounts, **Before go-live 0 · ₱0.00**, and *This member qualified after go-live, so no level was complete before the plan started paying.* No paid row that is not full, no full payable row left **In progress**, no Before go-live row. |
 | D3 | Next level, percentage and counters agree with the matrix | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-D3_next_level.png` | **Level 2**, **0 of 9 slots · 0.0%**, **9 more qualified teammates needed. When your teammates reach 12, level 2 completes and pays ₱2,000.00.**; counters **Teammates 3**, **Levels paid 1**, **Earned ₱1,000.00** — exactly the one **Paid** row's amount; the threshold 12 and ₱2,000.00 match Level 2 of the matrix. |
 | D4 | The five rule sentences appear once; no date or income is promised | No | ☑ Pass ☐ Fail ☐ Blocked | `THC-D4_rules.png` | All five sentences appear exactly once — four on the matrix card (the *Only members…* line above the roster and the three-sentence footer) and the fifth on the progress card footer. A page-wide search found no **guarantee**, **guaranteed**, **passive**, **spillover**, **will be paid by**, **monthly payout** or **matrix scheme**. No Before go-live row; the admin panel confirms none was ever complete pre-launch; the only date is the allowed **Qualified Dec 8, 2026**, with no future payment date. |
-| E1 | Credited, Before go-live and Open liability are separate and labelled | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
-| E2 | A paid level traces to exactly one wallet movement, to the centavo | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
-| E3 | One row per level; the level card explains every state and totals | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
+| E1 | Credited, Before go-live and Open liability are separate and labelled | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-E1_tiles.png` | Six tiles with their hints: **Credited ₱1,000.00** (*1 paid level in the wallets*), **This month ₱1,000.00** (*Credited since the first of the month*), **Awards 1**, **Recipients 1**, **Before go-live ₱0.00** (*0 levels recorded, never paid*), **Open liability ₱0.00** (*0 levels across 0 members — not yet paid*); badges **Seeded · Dec 8, 2026 7:53 PM**, **Paying**, **1 row**. Filtering the ledger to Level 1 left every tile unchanged. **Minor notes:** the page title reads **Team Harvest bonus** (the pack quotes **Team Harvest ledger**, which is the ledger card's own heading), and the two ₱1,000.00 tile values wrap onto a second line at 1440px while the figure itself is correct. |
+| E2 | A paid level traces to exactly one wallet movement, to the centavo | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-E2_paid_row.png`, `THC-E2_wallet.png` | Ledger row **Dec 8, 2026 9:54 PM · @THC_R · #1 · Level 1 · 3 teammates · threshold 3 · +₱1,000.00 · Paid · wallet #10**. Its wallet page shows **Team Harvest bonus** / *Team Harvest level 1 bonus* / **+₱1,000.00** credited into the withdrawable balance, balance after **₱2,800.00**, wallet **Withdrawable ₱4,800.00** — the Team credit enters it once. The member's level row carries the same level, amount and **Paid** badge with the same wallet link, and **Earned ₱1,000.00** counts it once. No Before go-live row exists on this fixture to test the no-link rule. |
+| E3 | One row per level; the level card explains every state and totals | **Yes** | ☑ Pass ☐ Fail ☐ Blocked | `THC-E3_level_card.png` | **Level distribution** with the exact subtitle and **Levels that pay: 10** badge; ten rows with Teammates needed / Block size / Amount / Paid awards / Paid total / Before go-live / State; **Level 1: 1 paid award, ₱1,000.00, Pays**; Levels 2–10 zero and **Pays**; footer exact. Filtering the ledger to **Level 1** left the card unchanged (1 / ₱1,000.00), and the filtered table showed exactly one row worth **+₱1,000.00**, matching the card's paid total. |
 | F1 | The report block agrees with the ledger for its window | No | ☐ Pass ☐ Fail ☐ Blocked | | |
 | F2 | The exports match the screens; the member file is scoped | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
 | G1 | Saving the ladder moves no position and no money | **Yes** | ☐ Pass ☐ Fail ☐ Blocked | | |
