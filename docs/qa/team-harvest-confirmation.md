@@ -1855,7 +1855,7 @@ check whose failure breaks the plan's integrity.
 | S1 | The reset report is zeroed; 7 Package A codes; board unarmed | ☑ Yes ☐ No ☐ Blocked | `THC-S1_reset.png` (includes the seven codes) |
 | S4 | The mix and profile match: four streams on/off, gate 1, indirect 2, Team/General depth 10, L1 amounts | ☑ Yes ☐ No ☐ Blocked | `THC-S4_admin_settings.png`, `THC-S4_package_a.png` |
 | S4 | General Harvest: launched (seeded + armed at N₀ 0) / refused | ☑ Seeded + armed at N₀ 0 | `THC-S4_admin_settings.png` |
-| S5 | 7 members, 4 queued, 11 paid + 4 skipped; R ₱4,800, A/B/C ₱500 | ☐ Yes ☐ No ☐ Blocked | `THC-S5_*.png` |
+| S5 | 7 members, 4 queued, 11 paid + 4 skipped; R ₱4,800, A/B/C ₱500 | ☑ Yes ☐ No ☐ Blocked | `THC-S5_*.png` |
 
 **Run summary**
 
