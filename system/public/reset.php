@@ -751,7 +751,7 @@ function reset_render_console(array $context): void
                 <ul class="dbt-dot-list">
                     <li class="dbt-dot dbt-dot--green">settings are kept (plus <code>last_reset_at</code> / <code>last_reset_by</code>)</li>
                     <?php if ($resetCatalogue): ?>
-                        <li class="dbt-dot dbt-dot--green">the catalogue is deleted and re-seeded from 003/004</li>
+                        <li class="dbt-dot dbt-dot--green">the catalogue is deleted and re-seeded from 003/004/006 (8 landing products active, 4 starter rows inactive)</li>
                     <?php else: ?>
                         <li class="dbt-dot dbt-dot--green">the catalogue is kept as it is</li>
                     <?php endif; ?>
@@ -897,7 +897,7 @@ function reset_render_console(array $context): void
                                 <label for="f-keep_catalogue">Keep the existing catalogue</label>
                                 <small>
                                     Unchecking deletes products, packages, levels and contents, then re-seeds the
-                                    starter catalogue from <code>003_products.sql</code> + <code>004_packages.sql</code>.
+                                    default catalogue from <code>003_products.sql</code> + <code>004_packages.sql</code> + <code>006_landing_products.sql</code>. The 8 landing products are active; the 4 starter rows stay inactive for the packages.
                                 </small>
                             </div>
                         </div>

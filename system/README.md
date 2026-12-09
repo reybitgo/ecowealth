@@ -383,8 +383,10 @@ Exit codes: `0` reset + verified · `1` reset committed but verification failed 
 `2` usage/preflight · `3` aborted/refused. `--help` lists every flag.
 
 The catalogue is kept by default; `--reset-catalogue` replaces it with the real
-`seeds/003_products.sql` + `seeds/004_packages.sql` values, so a reset catalogue matches a
-fresh install by natural key (`sku`/`slug`, never by id). Registration codes are
+`seeds/003_products.sql` + `seeds/004_packages.sql` + `seeds/006_landing_products.sql`
+values, so a reset catalogue matches a fresh install by natural key (`sku`/`slug`, never
+by id). The eight landing products are the active default; the four starter rows stay
+inactive because both packages still use them. Registration codes are
 inventory: the default is `--codes=0`, the allowed range is `0–50`, and a generated batch
 is audited with a `code.generate` row. `--demo` adds the QA demo tree after the reset; it
 is refused in production and needs the two default packages.

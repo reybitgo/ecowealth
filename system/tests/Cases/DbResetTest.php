@@ -986,6 +986,19 @@ return [
             ],
             $skus
         );
+
+        $active = array_column(
+            $pdo->query("SELECT sku FROM products WHERE status = 'active' ORDER BY sku")->fetchAll(),
+            'sku'
+        );
+
+        assert_same(
+            ['EW-COLLAGEN', 'EW-EYE', 'EW-IMMUNE', 'EW-INSULIN', 'EW-PURPLE', 'EW-SPIRULINA', 'EW-STONE', 'EW-VITC'],
+            $active,
+            'the eight landing products are the active default'
+        );
+        assert_same(4, (int) $pdo->query("SELECT COUNT(*) FROM products WHERE status = 'inactive'")->fetchColumn());
+
         assert_same(0, (int) $pdo->query("SELECT COUNT(*) FROM products WHERE sku = 'EW-CUSTOM'")->fetchColumn());
         assert_same(0, (int) $pdo->query("SELECT COUNT(*) FROM packages WHERE slug = 'custom-package'")->fetchColumn());
 

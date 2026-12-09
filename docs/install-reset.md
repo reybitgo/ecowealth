@@ -1419,7 +1419,7 @@ A reset is **global**. It does not clean one member or one order; it removes eve
 4. **Begin one transaction.** Every delete, the staff reset, the optional catalogue work, the audit row, the settings writes and the live-revision bump live inside it.
 5. **Delete children before parents.** For example, order items go before orders; orders go before members; commissions go before activations. Foreign-key checks stay **on**, so a wrong order would fail loudly rather than create orphan rows.
 6. **Delete members, reset staff.** The two staff rows survive with their identity and password.
-7. **Optional catalogue reset.** If requested: delete products/packages/levels/contents, then re-run the real seed files `003_products.sql` and `004_packages.sql`.
+7. **Optional catalogue reset.** If requested: delete products/packages/levels/contents, then re-run the real seed files `003_products.sql`, `004_packages.sql` and `006_landing_products.sql`. The eight landing products are the active default; the four starter rows stay inactive for the packages.
 8. **Optional audit clear.** If requested: delete the audit log, then write the reset row.
 9. **Write the audit row, settings and live revisions.**
 10. **Commit.** If any step inside the transaction throws, the whole transaction rolls back and the report says **nothing was deleted**.
@@ -1623,7 +1623,7 @@ php bin\db_reset.php --force --confirm=ecowealth_sneat --codes=5 --json
 | CLI option | Browser control | Default | Effect |
 |---|---|---|---|
 | `--keep-catalogue` | **Keep the existing catalogue** checked | **on** | Products, packages, levels and contents survive. |
-| `--reset-catalogue` | uncheck that box | off | Delete the catalogue, then re-seed the real `003_products.sql` + `004_packages.sql`. |
+| `--reset-catalogue` | uncheck that box | off | Delete the catalogue, then re-seed the real `003_products.sql` + `004_packages.sql` + `006_landing_products.sql`. |
 | `--codes=N` | **Generate registration codes** number | `0` | Insert `N` unused registration codes for the chosen package. `N` must be 0–50. |
 | `--code-package=ID` | **Code package** select | first active package | The package the generated codes belong to. The price is copied from the package. |
 | `--demo` | **Seed the demo tree** (not in production) | off | Install the five demo members, wallets and codes after the reset. |

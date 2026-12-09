@@ -59,7 +59,7 @@ Usage: php bin/db_reset.php [options]
   --force                     Non-interactive: --confirm=<database> is mandatory.
   --confirm=NAME              The database name; the only accepted confirmation.
   --keep-catalogue            Keep products/packages (default).
-  --reset-catalogue           Delete and re-seed the starter catalogue (003/004).
+  --reset-catalogue           Delete and re-seed the default catalogue (003/004/006; 8 landing products active).
   --codes=N                   Generate 0–50 unused registration codes (default 0).
   --code-package=ID           Package bound to the generated codes (default: first active).
   --demo                      Also install the demo tree (development/QA only; never production).

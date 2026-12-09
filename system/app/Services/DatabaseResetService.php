@@ -25,7 +25,7 @@ declare(strict_types=1);
  *    • staff reset to the install state (package/sponsor/registration
  *      null, wallet and transfer counters 0.00, last login null);
  *    • the catalogue is kept unless reset_catalogue is set, in which
- *      case the real 003/004 seeds are re-run *inside* the transaction;
+ *      case the real 003/004/006 seeds are re-run *inside* the transaction;
  *    • audit is kept and one `system.db_reset` row is appended;
  *    • live revisions are bumped inside the transaction so every open
  *      page sees a change after a committed reset;
@@ -922,7 +922,7 @@ final class DatabaseResetService
                             $availability['reason'],
                             ['database' => $database, 'demo' => true],
                             'The database is reset; no demo row was written. Import the standard catalogue '
-                                . '(003/004) or run the reset again with --reset-catalogue.'
+                                . '(003/004/006) or run the reset again with --reset-catalogue.'
                         );
                     }
 
@@ -1676,7 +1676,7 @@ final class DatabaseResetService
 
         if (!empty($expect['catalogue_reset'])) {
             $catalogueOk = $catalogue['products'] > 0 && $catalogue['packages'] > 0;
-            $catalogueDetail .= ' (re-seeded from 003/004)';
+            $catalogueDetail .= ' (re-seeded from 003/004/006)';
         } elseif (is_array($expect['catalogue_before'])) {
             $before = $expect['catalogue_before'];
             $catalogueOk = $catalogue['products'] === (int) ($before['products'] ?? -1)
