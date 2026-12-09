@@ -15,6 +15,8 @@ declare(strict_types=1);
  *    guard  any | member | admin | superadmin — decides visibility
  *    phase  the build phase that ships it. Items from a later phase are
  *           hidden until that phase lands, so every visible link is live.
+ *    setting  optional settings key. The item is hidden while that
+ *           setting is off (the shop items follow `shop_enabled`).
  *    badge  optional key into $nav_badges
  *    type   'post' renders a CSRF-protected form button (sign out)
  * ============================================================== */
@@ -28,9 +30,9 @@ return [
                 'label' => 'Shopping',
                 'items' => [
                     ['key' => 'dashboard', 'label' => 'Dashboard', 'path' => 'dashboard', 'icon' => 'bx-home-smile', 'guard' => 'member', 'phase' => 1],
-                    ['key' => 'shop', 'label' => 'Shop', 'path' => 'shop', 'icon' => 'bx-store', 'guard' => 'member', 'phase' => 1],
-                    ['key' => 'cart', 'label' => 'Cart', 'path' => 'cart', 'icon' => 'bx-cart', 'guard' => 'member', 'phase' => 4, 'badge' => 'cart'],
-                    ['key' => 'orders', 'label' => 'My orders', 'path' => 'orders', 'icon' => 'bx-receipt', 'guard' => 'member', 'phase' => 6],
+                    ['key' => 'shop', 'label' => 'Shop', 'path' => 'shop', 'icon' => 'bx-store', 'guard' => 'member', 'phase' => 1, 'setting' => 'shop_enabled'],
+                    ['key' => 'cart', 'label' => 'Cart', 'path' => 'cart', 'icon' => 'bx-cart', 'guard' => 'member', 'phase' => 4, 'badge' => 'cart', 'setting' => 'shop_enabled'],
+                    ['key' => 'orders', 'label' => 'My orders', 'path' => 'orders', 'icon' => 'bx-receipt', 'guard' => 'member', 'phase' => 6, 'setting' => 'shop_enabled'],
                 ],
             ],
             [
@@ -72,10 +74,10 @@ return [
                     ['key' => 'admin.dashboard', 'label' => 'Dashboard', 'path' => 'admin', 'icon' => 'bx-home-smile', 'guard' => 'admin', 'phase' => 1],
                     /* Opens the shop inside the back-office shell, so the label
                      * says which view the administrator is getting (UX-47). */
-                    ['key' => 'admin.storefront', 'label' => 'Shop (admin view)', 'path' => 'shop', 'icon' => 'bx-store', 'guard' => 'admin', 'phase' => 1, 'target' => '_blank'],
+                    ['key' => 'admin.storefront', 'label' => 'Shop (admin view)', 'path' => 'shop', 'icon' => 'bx-store', 'guard' => 'admin', 'phase' => 1, 'target' => '_blank', 'setting' => 'shop_enabled'],
                     /* Admins may shop too (the member guard admits them), so the
                      * drawer's cart has a home in this sidebar as well. */
-                    ['key' => 'admin.cart', 'label' => 'Cart', 'path' => 'cart', 'icon' => 'bx-cart', 'guard' => 'admin', 'phase' => 4, 'badge' => 'cart'],
+                    ['key' => 'admin.cart', 'label' => 'Cart', 'path' => 'cart', 'icon' => 'bx-cart', 'guard' => 'admin', 'phase' => 4, 'badge' => 'cart', 'setting' => 'shop_enabled'],
                 ],
             ],
             [

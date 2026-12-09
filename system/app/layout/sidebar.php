@@ -34,6 +34,11 @@ $nav_menu   = nav_config()[$nav_layout] ?? ['title' => '', 'sections' => []];
             continue;
         }
 
+        /* A closed shop takes its own menu items with it. */
+        if (!nav_setting_open($item)) {
+            continue;
+        }
+
         $items[] = $item;
     }
 

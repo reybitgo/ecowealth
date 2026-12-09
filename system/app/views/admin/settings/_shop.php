@@ -30,8 +30,10 @@ $cancelChecked = $value('shop_cancel_enabled') === '1';
                         </label>
                       </div>
                       <p class="text-body-secondary small mb-0 mt-2">
-                        Closing the shop blocks new cart additions and checkouts. Uploading a payment proof and
-                        the payment review still work, so pending orders are never stranded.
+                        Closing the shop hides Shop, Cart and My orders from the member and admin menus, and
+                        blocks new cart additions and checkouts. Uploading a payment proof and the payment
+                        review still work, so pending orders are never stranded. Open the shop again to show
+                        the menu items.
                       </p>
 <?php if (has_error('shop_enabled')): ?>
                       <div class="text-danger small mt-1"><?= e(error_for('shop_enabled')) ?></div>

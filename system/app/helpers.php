@@ -1094,6 +1094,20 @@ function nav_item_live(array $item): bool
 }
 
 /**
+ * Does the setting that owns this item allow it to show?
+ *
+ * An item without a `setting` key is always allowed. Shop items carry
+ * `'setting' => 'shop_enabled'`, so closing the shop removes the
+ * storefront, the cart and the order history from the menu.
+ */
+function nav_setting_open(array $item): bool
+{
+    $key = (string) ($item['setting'] ?? '');
+
+    return $key === '' || setting_bool($key, true);
+}
+
+/**
  * Which nav item is active, derived from the current request path.
  * The longest matching path wins, so /admin/products beats /admin.
  */
@@ -1105,7 +1119,7 @@ function nav_current_key(string $layout, ?array $user = null): string
 
     foreach (nav_config()[$layout]['sections'] ?? [] as $section) {
         foreach ($section['items'] ?? [] as $item) {
-            if (!nav_can_see($item, $user)) {
+            if (!nav_can_see($item, $user) || !nav_setting_open($item)) {
                 continue;
             }
 
