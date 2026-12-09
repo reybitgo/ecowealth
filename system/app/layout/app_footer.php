@@ -1,3 +1,12 @@
+<?php
+    /* The footer follows the General settings card (site_name/site_tagline),
+     * matching the header, and falls back to the compile-time defaults on a
+     * fresh install. A blank tagline is omitted rather than printing a stray
+     * dash. */
+    $footer_site = trim((string) setting('site_name', APP_NAME));
+    $footer_site = $footer_site === '' ? APP_NAME : $footer_site;
+    $footer_tagline = trim((string) setting('site_tagline', APP_TAGLINE));
+?>
             <!-- Footer -->
             <footer class="content-footer footer bg-footer-theme">
               <div class="container-xxl">
@@ -6,7 +15,7 @@
                 >
                   <div class="mb-2 mb-md-0">
                     &#169;
-                    <?= date('Y') ?> <?= e(APP_NAME) ?> — <?= e(APP_TAGLINE) ?>.
+                    <?= date('Y') ?> <?= e($footer_site) ?><?php if ($footer_tagline !== ''): ?> — <?= e($footer_tagline) ?><?php endif; ?>.
                     <span class="text-body-secondary">All rights reserved.</span>
                   </div>
                 </div>

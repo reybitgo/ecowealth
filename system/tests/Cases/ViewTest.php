@@ -381,6 +381,33 @@ return [
         assert_not_contains('PHP ' . PHP_VERSION, $html);
     },
 
+    'View::page footer follows the General settings card' => function () use ($render): void {
+        test_signed_in_as(test_user('layout_footer_settings'));
+
+        $oldName    = (string) setting('site_name', APP_NAME);
+        $oldTagline = (string) setting('site_tagline', APP_TAGLINE);
+
+        setting_set('site_name', 'Footer Brand Probe');
+        setting_set('site_tagline', 'Footer tagline probe');
+
+        try {
+            $html = $render('member', 'profile/password');
+
+            assert_contains('Footer Brand Probe — Footer tagline probe.', $html);
+
+            /* A blank tagline is omitted, not printed as a stray dash. */
+            setting_set('site_tagline', '');
+
+            $blank = $render('member', 'profile/password');
+
+            assert_contains('Footer Brand Probe.', $blank);
+            assert_not_contains('Footer Brand Probe —', $blank);
+        } finally {
+            setting_set('site_name', $oldName);
+            setting_set('site_tagline', $oldTagline);
+        }
+    },
+
     'UX-30 the brand is spelled EcoWealth everywhere' => function (): void {
         $root  = dirname(__DIR__, 2);
         $files = glob($root . '/public/*.php') ?: [];

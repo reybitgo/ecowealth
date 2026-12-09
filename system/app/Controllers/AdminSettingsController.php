@@ -39,7 +39,7 @@ final class AdminSettingsController
             'label' => 'Tagline',
             'rule'  => 'nullable|string|max:160',
             'max'   => 160,
-            'hint'  => 'A short line under the brand on the sign-in pages.',
+            'hint'  => 'A short line after the brand in the footer. Leave blank to hide it.',
         ],
     ];
 
