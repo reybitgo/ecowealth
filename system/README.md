@@ -174,7 +174,7 @@ and the Royalty close have kill switches on the settings page.
 |---|---|
 | App URL (Laragon) | `http://localhost/ecowealth/system/` |
 | Front door | `http://localhost/ecowealth/` → repo-root `index.html` |
-| Deployment | [`docs/deploy.md`](../docs/deploy.md) — beginner guide for Hostinger / shared hosting |
+| Deployment | [`docs/deploy.md`](../docs/deploy.md) — beginner guide for Hostinger / shared hosting; [`docs/deploy-quickstart.md`](../docs/deploy-quickstart.md) — short go-live path for the packages-only launch |
 | Operations | [`docs/runbook.md`](../docs/runbook.md) — daily checks, backups/restore, incidents, go-live |
 | Admin guide | [`docs/admin-guide.md`](../docs/admin-guide.md) — page-by-page quick guide for the back office |
 | Scheduled jobs | `docs/cron.md` (expiry, auto-complete, transfer-limit reset, unilevel month close, unilevel release, royalty month close: CLI, URL, Windows launcher, Hostinger, Task Scheduler) |
@@ -805,7 +805,7 @@ page is the complete settings surface — **eight independent cards**, each with
 
 | Card | Keys |
 |---|---|
-| **General** | `site_name` (rendered in the title and header), `site_tagline`, `maintenance_mode` |
+| **General** | `site_name` (rendered in the title, header and footer), `site_tagline` (rendered in the footer), `maintenance_mode` |
 | **Shop** | `shop_enabled`, `shop_cancel_enabled` (**Enable Cancel of Order**, off by default) |
 | **Receiving accounts** | `payment_gcash_*`, `payment_maya_*`, `payment_bank_*` |
 | **Payout methods** | `min_payout`, `usdt_rate`, `service_fee_<method>`, `usdt_*_gas_fee`, `payout_<method>_enabled` |
