@@ -54,7 +54,7 @@ $note      = old('note');
                       data-fee="<?= e((string) $fee) ?>"
                       data-min="<?= e((string) $minimum) ?>"
                       data-max="<?= e((string) $maxSend) ?>"
-                      data-currency="<?= e(CURRENCY_SYMBOL) ?>"
+                      data-currency="<?= e(ECO_CURRENCY_SYMBOL) ?>"
                     >
                       <?= csrf_field() ?>
 
@@ -85,7 +85,7 @@ $note      = old('note');
                       <div class="mb-4">
                         <label class="form-label" for="transferAmount">Amount <?= required_marker() ?></label>
                         <div class="input-group has-validation">
-                          <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                          <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                           <input
                             type="number"
                             class="form-control <?= e(invalid_class('amount')) ?>"

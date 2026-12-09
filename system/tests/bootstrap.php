@@ -47,6 +47,14 @@ if (!defined('STORAGE_PATH')) {
     define('STORAGE_PATH', sys_get_temp_dir() . '/ecowealth-test-storage/');
 }
 
+/* Match the Linux production host, where PHP predefines CURRENCY_SYMBOL
+ * as an integer nl_langinfo() selector (262145). Pinning it here makes a
+ * regression back to that name fail in the suite on Windows too, where
+ * PHP does not define the constant at all. */
+if (!defined('CURRENCY_SYMBOL')) {
+    define('CURRENCY_SYMBOL', 262145);
+}
+
 /* config.php only declares constants; the rest of the app is loaded
  * after the test schema exists, so db() never touches a dropped schema. */
 require_once dirname(__DIR__) . '/app/config.php';

@@ -230,9 +230,19 @@ function required_marker(): string
         . '<span class="visually-hidden"> (required)</span>';
 }
 
-/** HTML-escape a value for safe output. */
-function e(null|string $value): string
+/**
+ * HTML-escape a value for safe output.
+ *
+ * Mixed on purpose: database values and PHP's own constants are not
+ * always strings, and a display helper must never turn a page into a
+ * 500. Arrays and objects without __toString render as an empty string.
+ */
+function e(mixed $value): string
 {
+    if (is_array($value) || (is_object($value) && !method_exists($value, '__toString'))) {
+        return '';
+    }
+
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
@@ -657,7 +667,7 @@ function money(float|int|string|null $amount, bool $withSign = false): string
         $sign = '-';
     }
 
-    return $sign . CURRENCY_SYMBOL . number_format(abs($value), 2, '.', ',');
+    return $sign . ECO_CURRENCY_SYMBOL . number_format(abs($value), 2, '.', ',');
 }
 
 /**

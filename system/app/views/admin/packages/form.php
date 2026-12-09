@@ -162,7 +162,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                                 <td>Level <?= $level ?></td>
                                 <td>
                                   <div class="input-group input-group-sm" style="max-width: 12rem">
-                                    <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                                    <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                                     <input
                                       type="number"
                                       class="form-control <?= e(invalid_class('level_' . $level)) ?>"
@@ -250,7 +250,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                         <div class="mb-4">
                           <label for="packagePrice" class="form-label">Price <?= required_marker() ?></label>
                           <div class="input-group">
-                            <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                            <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                             <input
                               type="number"
                               class="form-control <?= e(invalid_class('price')) ?>"
@@ -270,7 +270,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                         <div class="mb-4">
                           <label for="packageValue" class="form-label">Product value</label>
                           <div class="input-group">
-                            <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                            <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                             <input
                               type="number"
                               class="form-control <?= e(invalid_class('product_value')) ?>"
@@ -290,7 +290,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                         <div class="mb-4">
                           <label for="packageDirect" class="form-label">Direct referral bonus (level 1) <?= required_marker() ?></label>
                           <div class="input-group">
-                            <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                            <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                             <input
                               type="number"
                               class="form-control <?= e(invalid_class('direct_referral_bonus')) ?>"

@@ -501,7 +501,7 @@ The full checklist, with the verification queries and the backup step, is in
 | `DB_NAME` | `ecowealth_sneat` (`ecowealth_sneat_test` when `APP_ENV=test`) | Override with the `ECO_DB_NAME` environment variable |
 | `INSTALL_KEY` | empty | Key the guided installers require in production. Set a long random string in `config.local.php` (or `ECO_INSTALL_KEY`); an empty value makes `bin/db_install.php` and `public/install.php` refuse when `APP_ENV=production`. The web installer asks for the same value in its form. Never printed, stored in the database or written to `config.local.php` |
 | `DB_RESET_ENABLED` | `false` | Makes the reset console reachable when `APP_ENV=production`. It is a development/QA tool: leave this `false` on a production site (the page is a 404) and delete `public/reset.php` after use. Development/QA sees the console without setting it |
-| `CURRENCY_SYMBOL` | `₱` | Used by `money()` |
+| `ECO_CURRENCY_SYMBOL` | `₱` | Used by `money()`. Deliberately not named `CURRENCY_SYMBOL`: PHP predefines that as an integer `nl_langinfo()` selector on Linux, which used to leak into every amount |
 | `UPLOAD_MAX_BYTES` | 5 MB | Upload cap |
 
 `config.local.php` must **not** define `DB_NAME` — `APP_ENV=test` selects the test schema.

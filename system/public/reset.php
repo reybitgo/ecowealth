@@ -872,7 +872,7 @@ function reset_render_console(array $context): void
                                             <?= (string) $package['id'] === $selectedPackage ? 'selected' : '' ?>
                                         >
                                             <?= reset_e((string) $package['name']) ?>
-                                            — <?= reset_e(CURRENCY_SYMBOL . number_format((float) $package['price'], 2)) ?>
+                                            — <?= reset_e(ECO_CURRENCY_SYMBOL . number_format((float) $package['price'], 2)) ?>
                                             <?= (string) $package['status'] === 'active' ? '' : ' (inactive)' ?>
                                         </option>
                                     <?php endforeach; ?>

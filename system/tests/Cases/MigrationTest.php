@@ -43,6 +43,7 @@ $migrations    = [
     $migrationDir . '028_general_harvest_ladder_hash.sql',
     $migrationDir . '029_general_harvest_activation.sql',
     $migrationDir . '030_harvest_queue_restrict.sql',
+    $migrationDir . '031_product_landing_fields.sql',
 ];
 $fixtureFile   = __DIR__ . '/../fixtures/legacy_phase0_schema.sql';
 

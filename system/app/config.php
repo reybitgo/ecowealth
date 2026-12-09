@@ -62,8 +62,18 @@ defined('APP_TAGLINE') || define('APP_TAGLINE', 'Membership, shop and e-wallet')
 /* PHP display timezone (Asia/Manila) */
 defined('APP_TIMEZONE') || define('APP_TIMEZONE', 'Asia/Manila');
 
-/* ---------- Money ---------- */
-defined('CURRENCY_SYMBOL') || define('CURRENCY_SYMBOL', '₱');
+/* ---------- Money ------------------------------------------------------------
+ * The display symbol MUST NOT be called CURRENCY_SYMBOL: PHP defines that
+ * name itself on Linux as an integer nl_langinfo() selector (262145 on the
+ * host where this bug appeared). `defined() || define()` therefore kept the
+ * integer, prefixing every amount with "262145" and throwing a TypeError in
+ * e(CURRENCY_SYMBOL) under strict_types.
+ *
+ * The value is written as a Unicode escape so it survives any transfer or
+ * re-encoding of this file. config.local.php may still override the new
+ * constant when a deployment needs a different symbol.
+ */
+defined('ECO_CURRENCY_SYMBOL') || define('ECO_CURRENCY_SYMBOL', "\u{20B1}");
 defined('CURRENCY_CODE') || define('CURRENCY_CODE', 'PHP');
 
 /* ---------- Feature switches ----------

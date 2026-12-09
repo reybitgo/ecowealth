@@ -183,7 +183,7 @@ $unilevel = $unilevel ?? [];
                         <div class="mb-4">
                           <label for="productPrice" class="form-label">Price <?= required_marker() ?></label>
                           <div class="input-group">
-                            <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                            <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                             <input
                               type="number"
                               class="form-control <?= e(invalid_class('price')) ?>"
@@ -203,7 +203,7 @@ $unilevel = $unilevel ?? [];
                         <div class="mb-4">
                           <label for="productPv" class="form-label">Point value (P.V.)</label>
                           <div class="input-group">
-                            <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                            <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                             <input
                               type="number"
                               class="form-control <?= e(invalid_class('pv')) ?>"

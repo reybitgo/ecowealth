@@ -38,7 +38,7 @@ declare(strict_types=1);
                         <div class="mb-4">
                           <label class="form-label" for="topup-amount">Amount <?= required_marker() ?></label>
                           <div class="input-group">
-                            <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                            <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                             <input
                               type="number"
                               step="0.01"

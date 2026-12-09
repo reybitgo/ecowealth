@@ -236,7 +236,7 @@ $waiting = (int) ($teamStatus['pending_levels'] ?? 0);
                                      data-reference="<?= e((string) ($teamPreset[$level] ?? '')) ?>"
                                      data-team-harvest-saved="<?= e(number_format((float) ($row['amount'] ?? 0), 2, '.', '')) ?>"
                                      aria-label="Level <?= $level ?> amount" />
-                              <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                              <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                             </div>
 <?php if (has_error($fieldKey)): ?>
                             <div class="invalid-feedback d-block"><?= e(error_for($fieldKey)) ?></div>

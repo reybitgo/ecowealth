@@ -95,7 +95,7 @@ $amount = old('amount');
                       data-min="<?= e((string) $min) ?>"
                       data-max="<?= e((string) $maxAmount) ?>"
                       data-usdt-rate="<?= e((string) $usdtRate) ?>"
-                      data-currency="<?= e(CURRENCY_SYMBOL) ?>"
+                      data-currency="<?= e(ECO_CURRENCY_SYMBOL) ?>"
                     >
                       <?= csrf_field() ?>
 
@@ -109,7 +109,7 @@ $amount = old('amount');
                       <div class="mb-4">
                         <label class="form-label" for="payoutAmount">Amount <?= required_marker() ?></label>
                         <div class="input-group has-validation">
-                          <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+                          <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                           <input
                             type="number"
                             class="form-control <?= e(invalid_class('amount')) ?>"

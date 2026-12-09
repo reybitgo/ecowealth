@@ -346,7 +346,7 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
                data-general-harvest-saved="<?= e(number_format((float) ($row['amount'] ?? 0), 2, '.', '')) ?>"
                <?= $armed ? 'disabled' : '' ?>
                aria-label="Level <?= $level ?> amount" />
-        <span class="input-group-text"><?= e(CURRENCY_SYMBOL) ?></span>
+        <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
       </div>
 <?php if (has_error($fieldKey)): ?>
       <div class="invalid-feedback d-block"><?= e(error_for($fieldKey)) ?></div>

@@ -86,7 +86,7 @@ $pairs      = $pairPoints > 0 ? (int) floor($points / $pairPoints) : 0;
                           <div class="col-md-5">
                             <label class="form-label" for="packageBinaryPoints">Points per activation <?= required_marker() ?></label>
                             <div class="input-group input-group-sm" style="max-width: 11rem">
-                              <span class="input-group-text"><?= e(CURRENCY_SYMBOL ?? '₱') ?></span>
+                              <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                               <input
                                 type="number"
                                 class="form-control <?= e(invalid_class('binary_points')) ?>"
