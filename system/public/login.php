@@ -77,8 +77,8 @@ require __DIR__ . '/../app/layout/auth_header.php';
                   <i class="icon-base bx bx-error fs-4"></i>
                   <span>Too many failed attempts. Please wait 15 minutes before trying again.</span>
                 </div>
-              <?php elseif (APP_DEBUG): ?>
-                <?php /* Development helper only — never rendered for a deployed (APP_ENV=production) build. */ ?>
+              <?php elseif (APP_DEBUG && APP_ENV === 'development'): ?>
+                <?php /* Development helper only — rendered in the development environment alone, so a deployed (production) site never shows it, even if APP_DEBUG is forced on. */ ?>
                 <div class="alert alert-info d-flex align-items-start gap-2 mb-6" role="alert">
                   <i class="icon-base bx bx-info-circle fs-4"></i>
                   <div>

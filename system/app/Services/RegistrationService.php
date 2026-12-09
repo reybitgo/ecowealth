@@ -378,7 +378,7 @@ final class RegistrationService
         }
 
         if (empty($input['terms'])) {
-            $errors['terms'] = 'You must agree to the privacy policy & terms.';
+            $errors['terms'] = 'You must agree to the privacy policy and terms.';
         }
 
         /* Binary placement is structural, but the side's presence is checked

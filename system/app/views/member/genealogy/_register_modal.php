@@ -284,7 +284,7 @@ if (!array_key_exists($mode, $modes)) { $mode = array_key_first($modes) ?: 'code
                 required
               />
               <label class="form-check-label" for="binaryModalTerms">
-                I agree to the <a href="javascript:;">privacy policy &amp; terms</a> <?= required_marker() ?>
+                I agree to the privacy policy and terms <?= required_marker() ?>
               </label>
               <?= $feedback('terms') ?>
             </div>

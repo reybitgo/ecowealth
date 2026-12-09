@@ -598,7 +598,7 @@ $feedback = static function (string $field, string $attributes = ''): string {
             required
           />
           <label class="form-check-label" for="terms-conditions">
-            I agree to the <a href="javascript:;">privacy policy &amp; terms</a> <?= required_marker() ?>
+            I agree to the privacy policy and terms <?= required_marker() ?>
           </label>
           <?= $feedback('terms') ?>
         </div>

@@ -673,9 +673,9 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             <h2>A real foundation, built on real products.</h2>
             <p>
               For EcoWealth, the story begins with wellness-oriented products
-              and the people they serve. The growth platform is being designed
-              to connect product understanding, genuine customer relationships,
-              repeat activity and responsible team development.
+              and the people they serve. The platform connects product
+              understanding, genuine customer relationships, repeat activity and
+              responsible team development.
             </p>
           </div>
           <div class="foundation-grid">
@@ -825,8 +825,9 @@ $landing_media = static function (?string $path) use ($landing_app): string {
                 <h3>Wellness products at the centre of the model.</h3>
               </div>
               <p>
-                A focused range of coffee blends, capsule supplements and daily
-                eye care — introduced through clear information, honest
+                A focused range taken from the current EcoWealth catalogue:
+                coffee blends, capsule supplements and daily eye care. Each
+                product is introduced through clear information, honest
                 conversations and ongoing customer relationships.
               </p>
             </div>
@@ -873,9 +874,9 @@ $landing_media = static function (?string $path) use ($landing_app): string {
               <h2>One community.<br />Five dimensions of progress.</h2>
             </div>
             <p class="section-intro" data-reveal data-delay="1">
-              The developing platform brings several mechanisms together under
-              one sponsor network and one community, while tracking different
-              forms of participation, qualification and progression.
+              The platform brings several mechanisms together under one sponsor
+              network and one community, while tracking different forms of
+              participation, qualification and progression.
             </p>
           </div>
           <div class="ecosystem-grid">
@@ -1012,9 +1013,9 @@ $landing_media = static function (?string $path) use ($landing_app): string {
               <strong>One sponsor network, several distinct mechanisms.</strong
               >The model covers General Harvest, Team Harvest, Royalty,
               Unilevel and Indirect Referral separately. Their qualification
-              triggers and calculations are not interchangeable. The production
-              program's final terms and any compensation rules must be published
-              separately.
+              triggers and calculations are not interchangeable. Final program
+              terms and compensation rules are set out in the official program
+              documents.
             </div>
           </div>
         </div>
@@ -1026,8 +1027,7 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             <span class="section-kicker">How the journey unfolds</span>
             <h2>Start with participation.<br />Grow through connection.</h2>
             <p>
-              A simple view of the journey the platform is being designed to
-              support.
+              A simple view of the journey the platform supports.
             </p>
           </div>
           <div class="journey-grid">
@@ -1073,35 +1073,35 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             <span class="section-kicker">A few things to know</span>
             <h2 class="section-heading">Clarity comes first.</h2>
             <p>
-              EcoWealth is developing its company presentation and digital
-              participation platform. These answers explain the current program
-              and the rules that will govern it.
+              These answers explain how EcoWealth, its products and the
+              participation program work today.
             </p>
           </div>
           <div class="faq-list" data-reveal data-delay="1">
             <details>
               <summary>Is this the finished EcoWealth platform?</summary>
               <p>
-                No. This website introduces the company vision and gives a
-                preliminary look at the growth concept. The production platform
-                is still being developed.
+                This page presents the company vision and the product line. The
+                member area at system/ is where you register, sign in and shop.
+                Some program terms are still being finalized.
               </p>
             </details>
             <details>
               <summary>Are the growth figures actual payouts?</summary>
               <p>
-                No. The growth model shows how the program works. Its figures and
-                calculations are illustrative only; it does not process real
-                purchases, financial transactions or payouts.
+                No. The examples on this page show how the program works. Their
+                figures are illustrative only and are not payouts. Your member
+                account records your real orders, and the program rules set any
+                amount you can earn.
               </p>
             </details>
             <details>
               <summary>What products does EcoWealth offer?</summary>
               <p>
-                This landing page does not publish a product catalogue. Specific
-                product names, descriptions, ingredients, prices and
-                availability should be checked against the official product
-                information when it is released.
+                This page lists the active products from the EcoWealth
+                catalogue, with the name, category, pack size and description of
+                each one. It does not show prices. Check the current price and
+                availability in the shop inside your account before you buy.
               </p>
             </details>
             <details>
@@ -1130,10 +1130,10 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             <details>
               <summary>Is this an investment offer?</summary>
               <p>
-                This page presents a wellness, product-participation and
-                livelihood concept. It does not offer an investment, promise
-                returns or guarantee earnings. Review official program terms
-                before making any participation or purchase decision.
+                EcoWealth sells wellness products and runs a participation
+                program. This page does not offer an investment, promise returns
+                or guarantee earnings. Review the official program terms before
+                you make a participation or purchase decision.
               </p>
             </details>
             <details>
@@ -1177,13 +1177,12 @@ $landing_media = static function (?string $path) use ($landing_app): string {
               <path d="M5 12h14M13 5l7 7-7 7" /></svg
           ></a>
           <p class="disclaimer">
-            This website is a preliminary demonstration. It does not represent
-            an offer of guaranteed income,
-            investment returns or financial benefits. Any future rewards will be
-            subject to finalized program rules, eligibility requirements, actual
-            qualifying activity and applicable laws. Product descriptions and
-            wellness claims will be provided separately and should be assessed
-            on their own merits.
+            This website presents the EcoWealth product line and participation
+            program. It does not represent an offer of guaranteed income,
+            investment returns or financial benefits. Any reward is subject to
+            the program rules, eligibility requirements, actual qualifying
+            activity and applicable laws. Product descriptions come from the
+            catalogue; read the product label before use.
           </p>
         </div>
       </section>
