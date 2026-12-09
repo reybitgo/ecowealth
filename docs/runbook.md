@@ -1204,7 +1204,7 @@ one-off developer script with its own approval — never `UPDATE binary_awards`,
 - [ ] Admin and superadmin passwords changed and neither is a documented default
       (`Admin@123`, `Super@123`); payment accounts, transfer fee/limits, payout methods/fees/USDT
       rate and invoice seller block set on **Settings**.
-- [ ] The repo-root `index.html` front door links into `/ecowealth/system/`.
+- [ ] The repo-root `index.php` front door links into `/ecowealth/system/` and shows the product cards.
 - [ ] Finance health is **All clear** and `wallet_reconcile.php` exits 0.
 - [ ] UAT signed (`docs/qa/phase-15-launch.md` and `docs/qa/phase-16-install-reset.md`).
 - [ ] A post-launch database backup was taken after the checklist.

@@ -111,7 +111,41 @@ $unilevel = $unilevel ?? [];
 <?php if (has_error('short_description')): ?>
                           <div class="invalid-feedback d-block"><?= e(error_for('short_description')) ?></div>
 <?php endif; ?>
-                          <div class="form-text">One line shown on the product card.</div>
+                          <div class="form-text">One line shown on the product card and the landing page.</div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-6 mb-4">
+                            <label for="productCategory" class="form-label">Product line</label>
+                            <input
+                              type="text"
+                              class="form-control <?= e(invalid_class('category')) ?>"
+                              id="productCategory"
+                              name="category"
+                              maxlength="80"
+                              value="<?= old('category', (string) ($current['category'] ?? '')) ?>"
+                            />
+<?php if (has_error('category')): ?>
+                            <div class="invalid-feedback d-block"><?= e(error_for('category')) ?></div>
+<?php endif; ?>
+                            <div class="form-text">The landing-page label, for example "Herbal coffee".</div>
+                          </div>
+
+                          <div class="col-md-6 mb-4">
+                            <label for="productPackSize" class="form-label">Pack size</label>
+                            <input
+                              type="text"
+                              class="form-control <?= e(invalid_class('pack_size')) ?>"
+                              id="productPackSize"
+                              name="pack_size"
+                              maxlength="80"
+                              value="<?= old('pack_size', (string) ($current['pack_size'] ?? '')) ?>"
+                            />
+<?php if (has_error('pack_size')): ?>
+                            <div class="invalid-feedback d-block"><?= e(error_for('pack_size')) ?></div>
+<?php endif; ?>
+                            <div class="form-text">The landing-page chip, for example "10 sachets · 21 g".</div>
+                          </div>
                         </div>
 
                         <div class="mb-2">
@@ -126,7 +160,7 @@ $unilevel = $unilevel ?? [];
 <?php if (has_error('description')): ?>
                           <div class="invalid-feedback d-block"><?= e(error_for('description')) ?></div>
 <?php endif; ?>
-                          <div class="form-text">Up to 5,000 characters. Shown on the product detail page.</div>
+                          <div class="form-text">Up to 5,000 characters. Shown on the product detail page and the landing page.</div>
                         </div>
                       </div>
                     </div>

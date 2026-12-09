@@ -363,8 +363,8 @@ phpMyAdmin does not need `install.php` or `bin/db_install.php` at all. Never upl
 
 **ZIP pitfall:** if your ZIP contains a top-level `ecowealth/` folder, extract it directly
 in `public_html/`. If it contains the files at the root, extract it inside
-`public_html/ecowealth/`. You want `public_html/ecowealth/index.html`, **not**
-`public_html/ecowealth/ecowealth/index.html`. For Layout C, you want
+`public_html/ecowealth/`. You want `public_html/ecowealth/index.php`, **not**
+`public_html/ecowealth/ecowealth/index.php`. For Layout C, you want
 `public_html/app/`, **not** `public_html/system/app/`.
 
 If you use FTP/FileZilla instead, enable **Force showing hidden files** before uploading.
@@ -376,7 +376,7 @@ For Layout A, the server should look like this:
 ```
 public_html/
 └── ecowealth/
-    ├── index.html                 (landing page)
+    ├── index.php                  (landing page, reads the product catalogue)
     ├── assets/                    (landing page assets)
     ├── .htaccess                  (marketing cache rules)
     └── system/

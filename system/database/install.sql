@@ -108,7 +108,7 @@ SET time_zone = '+08:00';
 
 -- ===========================================================================
 --  SECTION 1/7 — SCHEMA
---  source: database/schema.sql sha256=df92930eb7c2ccf7c1da037eb22da8c7b601d1f0f1bfc12c58c219ce281e2724
+--  source: database/schema.sql sha256=6c9c5dac274997bb091546874407847d5c16cca391e1445c2e4f39b43c220573
 -- ===========================================================================
 
 -- =============================================================
@@ -313,6 +313,8 @@ CREATE TABLE IF NOT EXISTS products (
   stock             INT UNSIGNED  NOT NULL DEFAULT 0,
   image_url         VARCHAR(255)  NULL,
   short_description VARCHAR(255)  NULL,
+  category          VARCHAR(80)   NULL,
+  pack_size         VARCHAR(80)   NULL,
   description       TEXT          NULL,
   status            ENUM('active','inactive') NOT NULL DEFAULT 'active',
   sort_order        INT           NOT NULL DEFAULT 0,

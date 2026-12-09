@@ -2,7 +2,8 @@
 
 Membership, shop and e-wallet for **EcoWealth**, built as plain PHP 8 + MySQL with no
 framework and no Composer. This folder is the backend application; the public marketing
-front door is the repo-root `index.html` (decision D23 in `dmp/plan-ecowealth-cart-system.md`).
+front door is the repo-root `index.php`, which reads the product catalogue (decision D23 in
+`dmp/plan-ecowealth-cart-system.md`).
 
 **Current status: Phase 27 — the Team Harvest copy pass, released at 27E
 (`docs/phase-27-team-harvest-launch.md`). 27A signed the two copy decisions, 27B corrected the
@@ -173,7 +174,7 @@ and the Royalty close have kill switches on the settings page.
 | | |
 |---|---|
 | App URL (Laragon) | `http://localhost/ecowealth/system/` |
-| Front door | `http://localhost/ecowealth/` → repo-root `index.html` |
+| Front door | `http://localhost/ecowealth/` → repo-root `index.php` (products come from the database) |
 | Deployment | [`docs/deploy.md`](../docs/deploy.md) — beginner guide for Hostinger / shared hosting; [`docs/deploy-quickstart.md`](../docs/deploy-quickstart.md) — short go-live path for the packages-only launch |
 | Operations | [`docs/runbook.md`](../docs/runbook.md) — daily checks, backups/restore, incidents, go-live |
 | Admin guide | [`docs/admin-guide.md`](../docs/admin-guide.md) — page-by-page quick guide for the back office |

@@ -1,4 +1,34 @@
-<!doctype html>
+<?php
+declare(strict_types=1);
+
+/* EcoWealth landing page (repo root).
+ *
+ * The product line reads the catalogue, so the cards an administrator
+ * edits in Admin → Products are the cards this page shows. All other
+ * sections stay static markup. The page lives one folder above the
+ * application, so media URLs are built from the app prefix.
+ */
+
+require __DIR__ . '/system/app/bootstrap.php';
+
+try {
+    $products = Product::all(true);
+} catch (Throwable $e) {
+    error_log('[ecowealth] landing page catalogue failed: ' . $e->getMessage());
+    $products = [];
+}
+
+$landing_app = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/') . '/system/';
+
+$landing_media = static function (?string $path) use ($landing_app): string {
+    $path = trim((string) $path);
+
+    return $path === ''
+        ? $landing_app . 'assets/img/ecowealth-mark.png'
+        : $landing_app . ltrim($path, '/');
+};
+
+?><!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -802,167 +832,37 @@
                 conversations and ongoing customer relationships.
               </p>
             </div>
-            <div class="product-grid" data-reveal data-delay="1">
+                        <div class="product-grid" data-reveal data-delay="1">
+<?php foreach ($products as $index => $product): ?>
+<?php
+    $cardImage = $landing_media($product['image_url'] ?? null);
+    $cardLine  = trim((string) ($product['category'] ?? ''));
+    $cardPack  = trim((string) ($product['pack_size'] ?? ''));
+    $cardSub   = trim((string) ($product['short_description'] ?? ''));
+    $cardText  = trim((string) ($product['description'] ?? ''));
+?>
               <article class="product-card">
                 <div class="product-card-head">
-                  <span class="product-index">01 / Herbal coffee</span
-                  ><span class="product-chip">10 sachets · 21 g</span>
+                  <span class="product-index"><?= sprintf('%02d', $index + 1) ?> / <?= e($cardLine !== '' ? $cardLine : 'Product') ?></span
+                  ><?php if ($cardPack !== ''): ?><span class="product-chip"><?= e($cardPack) ?></span><?php endif; ?>
                 </div>
                 <div class="product-figure">
                   <img
-                    src="assets/img/products/purple-coffee.webp" width="573" height="960"
-                    alt="Organic Purple Corn Herbal Coffee pack"
+                    src="<?= e($cardImage) ?>"
+                    alt="<?= e((string) $product['name']) ?>"
                     loading="lazy"
                     decoding="async"
                   />
                 </div>
-                <h3>Organic Herbal Coffee</h3>
-                <p class="product-sub">with Purple Corn</p>
-                <p class="product-detail">
-                  Purple corn, coffee bean, agaricus, ginseng, beetroot, gotu
-                  kola, maca root, mangosteen, moringa and stevia.
-                </p>
+                <h3><?= e((string) $product['name']) ?></h3>
+<?php if ($cardSub !== ''): ?>
+                <p class="product-sub"><?= e($cardSub) ?></p>
+<?php endif; ?>
+<?php if ($cardText !== ''): ?>
+                <p class="product-detail"><?= e($cardText) ?></p>
+<?php endif; ?>
               </article>
-              <article class="product-card">
-                <div class="product-card-head">
-                  <span class="product-index">02 / Premium coffee</span
-                  ><span class="product-chip">10 sachets · 21 g</span>
-                </div>
-                <div class="product-figure">
-                  <img
-                    src="assets/img/products/collagen-coffee.webp" width="567" height="960"
-                    alt="Collagen Premium Coffee pack"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <h3>Collagen Premium Coffee</h3>
-                <p class="product-sub">with Glutathione</p>
-                <p class="product-detail">
-                  Collagen, glutathione, coffee bean, agaricus, grapeseed, gotu
-                  kola, mangosteen and stevia.
-                </p>
-              </article>
-              <article class="product-card">
-                <div class="product-card-head">
-                  <span class="product-index">03 / Herbal coffee</span
-                  ><span class="product-chip">10 sachets · 21 g</span>
-                </div>
-                <div class="product-figure">
-                  <img
-                    src="assets/img/products/insulin-coffee.webp" width="572" height="960"
-                    alt="Insulin Herbal Coffee pack"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <h3>Insulin Herbal Coffee</h3>
-                <p class="product-sub">with Stevia</p>
-                <p class="product-detail">
-                  Insulin plant, ampalaya, banaba, serpentina, turmeric,
-                  moringa and stevia.
-                </p>
-              </article>
-              <article class="product-card">
-                <div class="product-card-head">
-                  <span class="product-index">04 / Supplement</span
-                  ><span class="product-chip">500 mg · 100 caps</span>
-                </div>
-                <div class="product-figure">
-                  <img
-                    src="assets/img/products/immune-booster.webp" width="540" height="960"
-                    alt="Immune Booster capsule bottle"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <h3>Immune Booster</h3>
-                <p class="product-sub">Capsule supplement</p>
-                <p class="product-detail">
-                  A daily capsule food supplement in the EcoWealth wellness
-                  range.
-                </p>
-              </article>
-              <article class="product-card">
-                <div class="product-card-head">
-                  <span class="product-index">05 / Supplement</span
-                  ><span class="product-chip">500 mg · 100 caps</span>
-                </div>
-                <div class="product-figure">
-                  <img
-                    src="assets/img/products/spirulina.webp" width="519" height="960"
-                    alt="Spirulina Capsule bottle"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <h3>Spirulina Capsule</h3>
-                <p class="product-sub">Capsule supplement</p>
-                <p class="product-detail">
-                  Spirulina in capsule form, a protein-rich food supplement.
-                </p>
-              </article>
-              <article class="product-card">
-                <div class="product-card-head">
-                  <span class="product-index">06 / Supplement</span
-                  ><span class="product-chip">300 mg · 100 caps</span>
-                </div>
-                <div class="product-figure">
-                  <img
-                    src="assets/img/products/stone-buster.webp" width="541" height="960"
-                    alt="Stone Buster capsule bottle"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <h3>Stone Buster</h3>
-                <p class="product-sub">Herbal blend</p>
-                <p class="product-detail">
-                  Chanca piedra, sambong, banaba, bignay and ampalaya in capsule
-                  form.
-                </p>
-              </article>
-              <article class="product-card">
-                <div class="product-card-head">
-                  <span class="product-index">07 / Supplement</span
-                  ><span class="product-chip">500 mg · 100 caps</span>
-                </div>
-                <div class="product-figure">
-                  <img
-                    src="assets/img/products/vitamin-c.webp" width="519" height="960"
-                    alt="Vitamin C capsule bottle"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <h3>Vitamin C</h3>
-                <p class="product-sub">Calcium Ascorbate + Zinc</p>
-                <p class="product-detail">
-                  Calcium ascorbate with zinc, complemented by rosehip and
-                  guava.
-                </p>
-              </article>
-              <article class="product-card">
-                <div class="product-card-head">
-                  <span class="product-index">08 / Eye care</span
-                  ><span class="product-chip">Daily care</span>
-                </div>
-                <div class="product-figure">
-                  <img
-                    src="assets/img/products/eye-drops.webp" width="376" height="960"
-                    alt="Eye Drops bottle"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <h3>Eye Drops</h3>
-                <p class="product-sub">Ionic trace minerals</p>
-                <p class="product-detail">
-                  Oxygenated water with ionic trace minerals for tired,
-                  screen-strained eyes.
-                </p>
-              </article>
-            </div>
+<?php endforeach; ?>
           </div>
         </div>
       </section>

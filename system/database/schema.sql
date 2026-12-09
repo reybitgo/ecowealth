@@ -200,6 +200,8 @@ CREATE TABLE IF NOT EXISTS products (
   stock             INT UNSIGNED  NOT NULL DEFAULT 0,
   image_url         VARCHAR(255)  NULL,
   short_description VARCHAR(255)  NULL,
+  category          VARCHAR(80)   NULL,
+  pack_size         VARCHAR(80)   NULL,
   description       TEXT          NULL,
   status            ENUM('active','inactive') NOT NULL DEFAULT 'active',
   sort_order        INT           NOT NULL DEFAULT 0,

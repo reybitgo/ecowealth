@@ -213,6 +213,8 @@ final class Product
             'stock'             => 'required|integer|min:0|max:1000000',
             'sort_order'        => 'nullable|integer|min:0|max:1000000',
             'short_description' => 'nullable|string|max:255',
+            'category'          => 'nullable|string|max:80',
+            'pack_size'         => 'nullable|string|max:80',
             'description'       => 'nullable|string|max:5000',
             'status'            => 'required|in:active,inactive',
         ], [
@@ -225,6 +227,8 @@ final class Product
             'stock'             => 'Stock',
             'sort_order'        => 'Sort order',
             'short_description' => 'Short description',
+            'category'          => 'Product line',
+            'pack_size'         => 'Pack size',
             'description'       => 'Description',
             'status'            => 'Status',
         ]);
@@ -475,6 +479,16 @@ final class Product
             'status'            => in_array($status, self::STATUSES, true) ? $status : 'active',
             'sort_order'        => max(0, (int) ($data['sort_order'] ?? 0)),
         ];
+
+        /* The landing-page labels are written only when the caller supplies
+         * them, so a save that knows nothing about them never wipes them. */
+        if (array_key_exists('category', $data)) {
+            $record['category'] = trim((string) ($data['category'] ?? '')) ?: null;
+        }
+
+        if (array_key_exists('pack_size', $data)) {
+            $record['pack_size'] = trim((string) ($data['pack_size'] ?? '')) ?: null;
+        }
 
         /* P.V. is only written when the caller supplies it: the admin form
          * always does, and an older caller that does not must not wipe a

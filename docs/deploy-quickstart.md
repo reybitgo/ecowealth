@@ -140,6 +140,7 @@ Do **not** press **Arm the board** yet.
 | Card | Value |
 |---|---|
 | Shop (`#settings-shop`) | **The shop is open for orders: off** |
+| Products (`/admin/products`) | The 8 cards on the landing page: image, name, product line, pack size and text |
 | General (`#settings-general`) | Site name and tagline |
 | Accounts (`#settings-accounts`) | Your real receiving accounts |
 | Payouts (`#settings-payouts`) | Your real payout methods |
@@ -165,9 +166,9 @@ member menu. Admin **Orders** stays, but no order can be placed.
 Upload the contents of the project folder, not the whole repository.
 
 ```
-index.html                 landing page
+index.php                  landing page (reads the product catalogue)
 assets/                    landing page files
-simulator.html             only if you keep its link in index.html
+simulator.html             only if you keep its link in index.php
 .htaccess
 
 system/

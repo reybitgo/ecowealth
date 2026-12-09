@@ -271,6 +271,8 @@ final class AdminProductController
             'stock'             => Request::string('stock'),
             'sort_order'        => Request::string('sort_order'),
             'short_description' => Request::string('short_description'),
+            'category'          => Request::string('category'),
+            'pack_size'         => Request::string('pack_size'),
             'description'       => Request::string('description'),
             'status'            => Request::string('status', 'active'),
             'unilevel_base'     => Request::string('unilevel_base', 'auto'),

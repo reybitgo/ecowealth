@@ -19,3 +19,6 @@
     Header set Expires "0" env=!ecowealth_keep_cache
   </FilesMatch>
 </IfModule>
+
+# The landing page is index.php (it reads the product catalogue).
+DirectoryIndex index.php index.html
