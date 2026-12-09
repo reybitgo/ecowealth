@@ -1337,7 +1337,7 @@ return [
         sort($list, SORT_STRING);
 
         assert_true(in_array('026_product_binary.sql', $list, true), 'migration 026 is part of the ordered list');
-        assert_same('030_harvest_queue_restrict.sql', end($list), '030 is the last migration');
+        assert_same('031_product_landing_fields.sql', end($list), '031 is the last migration');
 
         /* The three tables exist and are empty except the ladder and the
          * single unarmed board row (plan 21A Rule 4). */

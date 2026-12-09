@@ -40,10 +40,11 @@ $seedFiles = [
     'database/seeds/003_products.sql',
     'database/seeds/004_packages.sql',
     'database/seeds/005_demo_tree.sql',
+    'database/seeds/006_landing_products.sql',
 ];
 
 /**
- * Recreate tool_b_test from the schema + all five seeds.
+ * Recreate tool_b_test from the schema + all six seeds.
  *
  * @return array{0: PDO, 1: string}
  */
@@ -511,7 +512,7 @@ return [
         assert_same(3, $preview['counts']['reg_codes']);
         assert_same(2, count($preview['staff']));
         assert_same('admin', $preview['staff'][0]['username']);
-        assert_same(7, $preview['catalogue']['products']);
+        assert_same(12, $preview['catalogue']['products']);
         assert_same(2, $preview['catalogue']['packages']);
         assert_same(18, $preview['catalogue']['levels']);
         assert_same(10, $preview['catalogue']['contents']);
@@ -979,7 +980,10 @@ return [
         );
 
         assert_same(
-            ['EW-COFFEE', 'EW-COLONICS', 'EW-IMMUNE', 'EW-KOJIC', 'EW-SERPENTINA', 'EW-SPIRULINA', 'EW-STONE'],
+            [
+                'EW-COFFEE', 'EW-COLLAGEN', 'EW-COLONICS', 'EW-EYE', 'EW-IMMUNE', 'EW-INSULIN',
+                'EW-KOJIC', 'EW-PURPLE', 'EW-SERPENTINA', 'EW-SPIRULINA', 'EW-STONE', 'EW-VITC',
+            ],
             $skus
         );
         assert_same(0, (int) $pdo->query("SELECT COUNT(*) FROM products WHERE sku = 'EW-CUSTOM'")->fetchColumn());
@@ -1001,7 +1005,7 @@ return [
 
         $checks = $byKey($report['verification']['checks']);
         assert_true($checks['catalogue']['ok']);
-        assert_same(7, $report['counts_after']['products']);
+        assert_same(12, $report['counts_after']['products']);
         assert_same(2, $report['counts_after']['packages']);
     },
 
@@ -1313,7 +1317,7 @@ return [
         }
 
         assert_same(5, (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'member'")->fetchColumn());
-        assert_same(7, (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn());
+        assert_same(12, (int) $pdo->query('SELECT COUNT(*) FROM products')->fetchColumn());
     },
 
     /* ==========================================================
@@ -1626,6 +1630,7 @@ return [
             'database/seeds/002_accounts.sql',
             'database/seeds/003_products.sql',
             'database/seeds/004_packages.sql',
+            'database/seeds/006_landing_products.sql',
         ];
 
         [$pdoFresh, $freshDb] = $build('tool_a', $productionSeeds);
@@ -1669,6 +1674,7 @@ return [
             'database/seeds/002_accounts.sql',
             'database/seeds/003_products.sql',
             'database/seeds/004_packages.sql',
+            'database/seeds/006_landing_products.sql',
             'database/seeds/005_demo_tree.sql',
         ]);
 

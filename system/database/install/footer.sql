@@ -27,7 +27,8 @@ INSERT IGNORE INTO settings (key_name, value) VALUES
 --
 --  Expected on a correct production import:
 --      tables_created = 42    settings_rows = 86 seeded (+3 install-time = 92 fresh install)    staff_rows    = 2
---      members_rows   = 0     products_rows = 7     packages_rows = 2
+--      members_rows   = 0     products_rows = 12    packages_rows = 2
+--      (8 active landing products + 4 inactive starter rows)
 --      levels_rows    = 18    contents_rows = 10    codes_rows    = 0
 --      team_harvest_levels_rows = 10
 --      general_harvest_levels_rows = 10   general_harvest_board_rows = 1

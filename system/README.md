@@ -213,10 +213,11 @@ and the Royalty close have kill switches on the settings page.
    mysql -u root ecowealth_sneat < database/install.sql
    ```
 
-   `database/install.sql` creates the 39 tables, the 79 settings, both staff accounts,
-   the seven starter products, the two packages, the ten Team Harvest ladder rows, the ten General
-   Harvest ladder rows and the unarmed General Harvest board row. It seeds **no** demo members, demo
-   codes or demo wallets, and it refuses to run against a non-empty schema.
+   `database/install.sql` creates the 42 tables, the 92 settings, both staff accounts,
+   the eight landing products with four inactive starter rows, the two packages, the ten Team Harvest
+   ladder rows, the ten General Harvest ladder rows and the unarmed General Harvest board row. It
+   seeds **no** demo members, demo codes or demo wallets, and it refuses to run against a non-empty
+   schema.
 
    Prefer phpMyAdmin? Select the schema → **Import** → choose `database/install.sql` →
    select **Stop on error** → **Go**. The footer prints the verification counts.
@@ -225,9 +226,10 @@ and the Royalty close have kill switches on the settings page.
 
    | Tables | Settings | Staff | Members | Products | Packages | Levels | Contents | Codes |
    |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-   | 33 | 73 | 2 | 0 | 7 | 2 | 18 | 10 | 0 |
+   | 42 | 92 | 2 | 0 | 12 | 2 | 18 | 10 | 0 |
 
-   The bundle is **generated** from `database/schema.sql` and seeds 001–004. Edit those
+   The bundle is **generated** from `database/schema.sql` and seeds 001–004 plus the landing
+   catalogue (006). Edit those
    sources, then rebuild and verify:
 
    ```bash
@@ -563,7 +565,7 @@ system/
 │   ├── uploads/               products/, packages/, proofs/ — PHP execution disabled
 │   └── assets/                EcoWealth theme (Sneat 3.x) + product photos + css/db-tools.css
 ├── database/
-│   ├── install.sql            generated production bundle (schema + seeds 001–004 + footer)
+│   ├── install.sql            generated production bundle (schema + seeds 001–004, 006 + footer)
 │   ├── install/               header.sql + footer.sql used by bin/build_install_sql.php
 │   ├── schema.sql             fresh-install DDL (no database name hard-coded)
 │   ├── migrations/            001_settings_roles … 025_general_harvest
@@ -2224,7 +2226,7 @@ powershell -NoProfile -File tests/smoke.ps1 -DbUser root -DbPass ''
 
 ## Migrations
 
-- Fresh install: import `database/install.sql` (the generated bundle — schema + seeds 001–004 +
+- Fresh install: import `database/install.sql` (the generated bundle — schema + seeds 001–004, 006 +
   install metadata; no database name, fresh-install only), or use `bin/db_install.php` /
   `public/install.php` to choose the staff passwords and write `storage/install.lock`.
   `database/schema.sql` and `database/seeds/*.sql` remain the editable sources — rebuild the bundle

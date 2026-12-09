@@ -107,7 +107,7 @@ DEALLOCATE PREPARE ew_guard;
 SET time_zone = '+08:00';
 
 -- ===========================================================================
---  SECTION 1/7 — SCHEMA
+--  SECTION 1/8 — SCHEMA
 --  source: database/schema.sql sha256=6c9c5dac274997bb091546874407847d5c16cca391e1445c2e4f39b43c220573
 -- ===========================================================================
 
@@ -1630,7 +1630,7 @@ ALTER TABLE binary_volume
   ADD CONSTRAINT fk_bv_activation FOREIGN KEY (activation_id) REFERENCES activations (id) ON DELETE CASCADE;
 
 -- ===========================================================================
---  SECTION 2/7 — SETTINGS
+--  SECTION 2/8 — SETTINGS
 --  source: database/seeds/001_settings.sql sha256=4307ccc340355ab8739ffd5f2578363fdd2cf9623ef058a9293baa27cbe5d583
 -- ===========================================================================
 
@@ -1854,7 +1854,7 @@ VALUES (1, NULL, NULL, NULL, 0)
 ON DUPLICATE KEY UPDATE id = id;
 
 -- ===========================================================================
---  SECTION 3/7 — STAFF ACCOUNTS
+--  SECTION 3/8 — STAFF ACCOUNTS
 --  source: database/seeds/002_accounts.sql sha256=aa28cb0ca54fd90d54e57cb337c3de1217f3f07fcda604d3c8928d354bd9f149
 -- ===========================================================================
 
@@ -1901,7 +1901,7 @@ INSERT INTO users (username, email, password_hash, full_name, role, member_statu
 ON DUPLICATE KEY UPDATE username = username;
 
 -- ===========================================================================
---  SECTION 4/7 — STARTER PRODUCTS
+--  SECTION 4/8 — STARTER PRODUCTS
 --  source: database/seeds/003_products.sql sha256=61eaecb1e56c921dc206b9057ec677b2f65f6160c4365cc0a7afa21f37d340be
 -- ===========================================================================
 
@@ -1972,7 +1972,7 @@ VALUES
 ON DUPLICATE KEY UPDATE name = name;
 
 -- ===========================================================================
---  SECTION 5/7 — PACKAGES
+--  SECTION 5/8 — PACKAGES
 --  source: database/seeds/004_packages.sql sha256=6c23b3cc3125590349d1ee3132e8858b2d2a2da63606bf727f0ece6206ce1609
 -- ===========================================================================
 
@@ -2096,8 +2096,114 @@ WHERE p.slug = 'package-b'
   AND NOT EXISTS (SELECT 1 FROM package_products pp WHERE pp.package_id = p.id);
 
 -- ===========================================================================
---  SECTION 6/7 — INSTALL METADATA
---  source: database/install/footer.sql sha256=a74bdd5529f2859b1294f6240fae055c3c6ba3ddee43517cfad7aaa787a05d51
+--  SECTION 6/8 — LANDING PRODUCTS
+--  source: database/seeds/006_landing_products.sql sha256=64ddc9a98f5b6de062abbe77493031980f0f19491a7a3f819949736c3000986c
+-- ===========================================================================
+
+-- =============================================================
+--  EcoWealth — the landing-page product line (Phase 28)
+--
+--  The public landing page (repo-root index.php) renders its product
+--  line from the `products` table. This seed gives the eight cards the
+--  same words and images the static landing page used to carry, so the
+--  page looks the same while an administrator now edits it in
+--  Admin → Products.
+--
+--  The three rows that already exist (EW-IMMUNE, EW-SPIRULINA,
+--  EW-STONE) are updated in place: their slug, price and stock stay as
+--  they are. The five missing products are added with price 0.00 and
+--  stock 0 — set the real values before selling anything.
+--
+--  The demo rows that are not on the landing page are set inactive, so
+--  the page shows exactly these eight. They stay in the table because
+--  the package contents still reference them.
+--
+--  Idempotent: keyed on the SKU, never creates a duplicate, never
+--  overwrites an edited slug.
+--
+--      mysql -u root <db> < database/seeds/006_landing_products.sql
+-- =============================================================
+
+SET NAMES utf8mb4;
+
+INSERT INTO products
+  (sku, name, slug, price, stock, image_url, short_description, category,
+   pack_size, description, status, sort_order)
+VALUES
+  (
+    'EW-PURPLE', 'Organic Herbal Coffee', 'organic-herbal-coffee', 0.00, 0,
+    'assets/img/products/purple-coffee.webp',
+    'with Purple Corn', 'Herbal coffee', '10 sachets · 21 g',
+    'Purple corn, coffee bean, agaricus, ginseng, beetroot, gotu kola, maca root, mangosteen, moringa and stevia.',
+    'active', 10
+  ),
+  (
+    'EW-COLLAGEN', 'Collagen Premium Coffee', 'collagen-premium-coffee', 0.00, 0,
+    'assets/img/products/collagen-coffee.webp',
+    'with Glutathione', 'Premium coffee', '10 sachets · 21 g',
+    'Collagen, glutathione, coffee bean, agaricus, grapeseed, gotu kola, mangosteen and stevia.',
+    'active', 20
+  ),
+  (
+    'EW-INSULIN', 'Insulin Herbal Coffee', 'insulin-herbal-coffee', 0.00, 0,
+    'assets/img/products/insulin-coffee.webp',
+    'with Stevia', 'Herbal coffee', '10 sachets · 21 g',
+    'Insulin plant, ampalaya, banaba, serpentina, turmeric, moringa and stevia.',
+    'active', 30
+  ),
+  (
+    'EW-IMMUNE', 'Immune Booster', 'immune-booster', 0.00, 0,
+    'assets/img/products/immune-booster.webp',
+    'Capsule supplement', 'Supplement', '500 mg · 100 caps',
+    'A daily capsule food supplement in the EcoWealth wellness range.',
+    'active', 40
+  ),
+  (
+    'EW-SPIRULINA', 'Spirulina Capsule', 'spirulina', 0.00, 0,
+    'assets/img/products/spirulina.webp',
+    'Capsule supplement', 'Supplement', '500 mg · 100 caps',
+    'Spirulina in capsule form, a protein-rich food supplement.',
+    'active', 50
+  ),
+  (
+    'EW-STONE', 'Stone Buster', 'stone-buster', 0.00, 0,
+    'assets/img/products/stone-buster.webp',
+    'Herbal blend', 'Supplement', '300 mg · 100 caps',
+    'Chanca piedra, sambong, banaba, bignay and ampalaya in capsule form.',
+    'active', 60
+  ),
+  (
+    'EW-VITC', 'Vitamin C', 'vitamin-c', 0.00, 0,
+    'assets/img/products/vitamin-c.webp',
+    'Calcium Ascorbate + Zinc', 'Supplement', '500 mg · 100 caps',
+    'Calcium ascorbate with zinc, complemented by rosehip and guava.',
+    'active', 70
+  ),
+  (
+    'EW-EYE', 'Eye Drops', 'eye-drops', 0.00, 0,
+    'assets/img/products/eye-drops.webp',
+    'Ionic trace minerals', 'Eye care', 'Daily care',
+    'Oxygenated water with ionic trace minerals for tired, screen-strained eyes.',
+    'active', 80
+  )
+ON DUPLICATE KEY UPDATE
+  name              = VALUES(name),
+  image_url         = VALUES(image_url),
+  short_description = VALUES(short_description),
+  category          = VALUES(category),
+  pack_size         = VALUES(pack_size),
+  description       = VALUES(description),
+  status            = VALUES(status),
+  sort_order        = VALUES(sort_order);
+
+-- The rest of the starter catalogue is not on the landing page.
+UPDATE products
+   SET status = 'inactive'
+ WHERE sku IN ('EW-COFFEE', 'EW-SERPENTINA', 'EW-KOJIC', 'EW-COLONICS');
+
+-- ===========================================================================
+--  SECTION 7/8 — INSTALL METADATA
+--  source: database/install/footer.sql sha256=fec3cd58fbe6620f8e29061d626ea520efd103baca1a620f19da53716510b776
 -- ===========================================================================
 
 -- ===========================================================================
@@ -2124,8 +2230,8 @@ INSERT IGNORE INTO settings (key_name, value) VALUES
   ('install_completed_at', DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s'));
 
 -- ===========================================================================
---  SECTION 7/7 — VERIFICATION
---  source: database/install/footer.sql sha256=a74bdd5529f2859b1294f6240fae055c3c6ba3ddee43517cfad7aaa787a05d51
+--  SECTION 8/8 — VERIFICATION
+--  source: database/install/footer.sql sha256=fec3cd58fbe6620f8e29061d626ea520efd103baca1a620f19da53716510b776
 -- ===========================================================================
 
 -- ---------------------------------------------------------------------------
@@ -2133,7 +2239,8 @@ INSERT IGNORE INTO settings (key_name, value) VALUES
 --
 --  Expected on a correct production import:
 --      tables_created = 42    settings_rows = 86 seeded (+3 install-time = 92 fresh install)    staff_rows    = 2
---      members_rows   = 0     products_rows = 7     packages_rows = 2
+--      members_rows   = 0     products_rows = 12    packages_rows = 2
+--      (8 active landing products + 4 inactive starter rows)
 --      levels_rows    = 18    contents_rows = 10    codes_rows    = 0
 --      team_harvest_levels_rows = 10
 --      general_harvest_levels_rows = 10   general_harvest_board_rows = 1

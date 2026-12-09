@@ -578,7 +578,7 @@ return [
         assert_same(1, DatabaseInstaller::EXPECTED['general_harvest_board_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['staff_rows']);
         assert_same(0, DatabaseInstaller::EXPECTED['members_rows']);
-        assert_same(7, DatabaseInstaller::EXPECTED['products_rows']);
+        assert_same(12, DatabaseInstaller::EXPECTED['products_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['packages_rows']);
         assert_same(18, DatabaseInstaller::EXPECTED['levels_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['contents_rows']);
@@ -1294,7 +1294,7 @@ return [
         /* 26G added 030 and moved `MigrationTest:1340`, but left this 21A
          * guard reading 029; 27E corrects the stale expectation (no schema
          * change in 27). */
-        assert_same('030_harvest_queue_restrict.sql', end($migrations), '030 is the newest migration');
+        assert_same('031_product_landing_fields.sql', end($migrations), '031 is the newest migration');
         assert_same(42, count(test_table_list(test_pdo(['db' => DB_NAME]))));
         assert_same(42, count(DatabaseResetService::ALL_TABLES));
         assert_same(42, DbTarget::fromConfig()->tableCount(DB_NAME));

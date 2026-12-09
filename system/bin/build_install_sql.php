@@ -18,6 +18,7 @@ declare(strict_types=1);
  *      database/seeds/002_accounts.sql
  *      database/seeds/003_products.sql
  *      database/seeds/004_packages.sql
+ *      database/seeds/006_landing_products.sql
  *      database/install/footer.sql
  *
  *  so there is one editable source of truth (D-IR-01). The output is
@@ -51,6 +52,7 @@ function build_install_sql_sources(): array
         ['key' => 'accounts', 'path' => 'database/seeds/002_accounts.sql', 'section' => 'STAFF ACCOUNTS'],
         ['key' => 'products', 'path' => 'database/seeds/003_products.sql', 'section' => 'STARTER PRODUCTS'],
         ['key' => 'packages', 'path' => 'database/seeds/004_packages.sql', 'section' => 'PACKAGES'],
+        ['key' => 'landing',  'path' => 'database/seeds/006_landing_products.sql', 'section' => 'LANDING PRODUCTS'],
         ['key' => 'footer',   'path' => 'database/install/footer.sql',     'section' => 'INSTALL METADATA'],
     ];
 }
@@ -208,6 +210,7 @@ function build_install_sql_bundle(?string $appRoot = null): array
         'accounts' => ['users'],
         'products' => ['products'],
         'packages' => ['packages', 'package_levels', 'package_products'],
+        'landing'  => ['products'],
     ];
 
     foreach ($required as $key => $tables) {
@@ -219,6 +222,7 @@ function build_install_sql_bundle(?string $appRoot = null): array
                 'accounts' => '002_accounts.sql',
                 'products' => '003_products.sql',
                 'packages' => '004_packages.sql',
+                'landing'  => '006_landing_products.sql',
             ][$key]);
         }
     }
@@ -254,8 +258,9 @@ function build_install_sql_bundle(?string $appRoot = null): array
         ['section' => 'STAFF ACCOUNTS',    'path' => $sources[3]['path'], 'key' => 'accounts','body' => $loaded['accounts']],
         ['section' => 'STARTER PRODUCTS',  'path' => $sources[4]['path'], 'key' => 'products','body' => $loaded['products']],
         ['section' => 'PACKAGES',          'path' => $sources[5]['path'], 'key' => 'packages','body' => $loaded['packages']],
-        ['section' => 'INSTALL METADATA',  'path' => $sources[6]['path'], 'key' => 'footer',  'body' => $metadataBody],
-        ['section' => 'VERIFICATION',      'path' => $sources[6]['path'], 'key' => 'footer',  'body' => $verificationBody],
+        ['section' => 'LANDING PRODUCTS',  'path' => $sources[6]['path'], 'key' => 'landing', 'body' => $loaded['landing']],
+        ['section' => 'INSTALL METADATA',  'path' => $sources[7]['path'], 'key' => 'footer',  'body' => $metadataBody],
+        ['section' => 'VERIFICATION',      'path' => $sources[7]['path'], 'key' => 'footer',  'body' => $verificationBody],
     ];
 
     $total = count($sections) - 1;   // the header is not a numbered section

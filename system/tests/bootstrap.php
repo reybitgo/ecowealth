@@ -487,6 +487,7 @@ function test_run_seed_files(PDO $pdo): void
         'seeds/003_products.sql',
         'seeds/004_packages.sql',
         'seeds/005_demo_tree.sql',
+        'seeds/006_landing_products.sql',
     ] as $seed) {
         test_run_sql_file($pdo, $databaseDir . $seed);
     }

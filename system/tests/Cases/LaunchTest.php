@@ -256,7 +256,7 @@ return [
         $wallet->adminTopUp($adminId, $memberId, 1000.00, 'UAT top-up');
 
         $product = db()->query(
-            "SELECT * FROM products WHERE status = 'active' ORDER BY price ASC, id ASC LIMIT 1"
+            "SELECT * FROM products WHERE status = 'active' AND price > 0 ORDER BY price ASC, id ASC LIMIT 1"
         )->fetch();
         assert_true(is_array($product), 'the catalogue has an active product');
 

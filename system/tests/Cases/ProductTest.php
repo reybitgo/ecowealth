@@ -13,51 +13,61 @@ declare(strict_types=1);
 return [
     /* ---------- Seed + reads --------------------------------------- */
 
-    'P2-T1 the demo seed loads the retail products' => function (): void {
+    'P2-T1 the seed loads the landing products and the starter rows' => function (): void {
         $products = Product::all();
         $names    = array_column($products, 'name');
 
-        /* Six retail products (Phase 2) plus the Colonics service product
-         * that Package B bundles (Phase 3). */
-        assert_count(7, $products);
+        /* Eight landing products, four inactive starter rows, and the
+         * Colonics service product that Package B bundles. */
+        assert_count(12, $products);
 
-        foreach (['Coffee', 'Immune Booster', 'Spirulina', 'Serpentina', 'Kojic Soap', 'Stone Buster'] as $expected) {
-            assert_true(in_array($expected, $names, true), 'missing seeded product: ' . $expected);
+        foreach ([
+            'Organic Herbal Coffee', 'Collagen Premium Coffee', 'Insulin Herbal Coffee',
+            'Immune Booster', 'Spirulina Capsule', 'Stone Buster', 'Vitamin C', 'Eye Drops',
+        ] as $expected) {
+            assert_true(in_array($expected, $names, true), 'missing landing product: ' . $expected);
         }
 
         assert_true(in_array('Colonics Session', $names, true), 'missing the service product');
-        assert_same('Coffee', $products[0]['name']);
-        assert_same('active', $products[0]['status']);
-        assert_same('assets/img/products/collagen-coffee.webp', $products[0]['image_url']);
 
-        /* Three seed rows intentionally have no image. */
+        /* The inactive starter row still sorts first in the full list. */
+        assert_same('Coffee', $products[0]['name']);
+        assert_same('inactive', $products[0]['status']);
+
+        /* The storefront starts with the first landing product. */
+        $catalog = Product::catalogList([], new Paginator(0, 20, 1));
+        assert_same('Organic Herbal Coffee', $catalog[0]['name']);
+        assert_same('active', $catalog[0]['status']);
+        assert_same('assets/img/products/purple-coffee.webp', $catalog[0]['image_url']);
+
+        /* Three starter rows intentionally have no image. */
         $withoutImage = array_filter($products, static fn (array $p): bool => $p['image_url'] === null);
         assert_count(3, $withoutImage);
     },
 
     'P2-T4 the storefront list is ordered and filtered by status' => function (): void {
-        $coffee = Product::findBySlug('coffee');
-        assert_not_null($coffee);
+        $eye = Product::findBySlug('eye-drops');
+        assert_not_null($eye);
 
-        Product::setStatus((int) $coffee['id'], 'inactive');
+        Product::setStatus((int) $eye['id'], 'inactive');
 
         $catalog = Product::catalogList([], new Paginator(0, 20, 1));
-        assert_count(6, $catalog, 'seven seeded products, one deactivated');
+        assert_count(7, $catalog, 'eight active products, one deactivated');
 
         $names = array_column($catalog, 'name');
-        assert_false(in_array('Coffee', $names, true));
+        assert_false(in_array('Eye Drops', $names, true));
 
         $admin = Product::adminList([], new Paginator(0, 20, 1));
-        assert_count(7, $admin);
+        assert_count(12, $admin, 'the admin list keeps the inactive row');
 
         /* The rest of the suite expects the seed untouched. */
-        Product::setStatus((int) $coffee['id'], 'active');
+        Product::setStatus((int) $eye['id'], 'active');
     },
 
     'P2-T8 search matches name, SKU and short description' => function (): void {
         assert_same(1, Product::countCatalog(['q' => 'spirulina']));
-        assert_same(1, Product::countCatalog(['q' => 'EW-KOJIC']));
-        assert_same(1, Product::countCatalog(['q' => 'powder']));
+        assert_same(1, Product::countCatalog(['q' => 'EW-VITC']));
+        assert_same(1, Product::countCatalog(['q' => 'trace minerals']));
         assert_same(0, Product::countCatalog(['q' => 'no-such-product']));
     },
 
@@ -67,14 +77,14 @@ return [
     },
 
     'P2-T8 the admin list paginates and keeps filters' => function (): void {
-        $first  = Product::adminList([], new Paginator(7, 4, 1));
-        $second = Product::adminList([], new Paginator(7, 4, 2));
+        $first = Product::adminList([], new Paginator(12, 5, 1));
+        $last  = Product::adminList([], new Paginator(12, 5, 3));
 
-        assert_count(4, $first);
-        assert_count(3, $second);
+        assert_count(5, $first);
+        assert_count(2, $last, 'the last page holds the two remaining rows');
 
-        $pager = new Paginator(7, 4, 2);
-        assert_same(2, $pager->pages);
+        $pager = new Paginator(12, 5, 2);
+        assert_same(3, $pager->pages);
         assert_contains('page=2', $pager->url(2));
     },
 

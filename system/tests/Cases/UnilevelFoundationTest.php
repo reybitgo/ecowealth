@@ -308,7 +308,7 @@ return [
         assert_same(42, DatabaseInstaller::EXPECTED['tables_created']);
         assert_same(92, DatabaseInstaller::EXPECTED['settings_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['staff_rows']);
-        assert_same(7, DatabaseInstaller::EXPECTED['products_rows']);
+        assert_same(12, DatabaseInstaller::EXPECTED['products_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['packages_rows']);
         assert_same(18, DatabaseInstaller::EXPECTED['levels_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['contents_rows']);

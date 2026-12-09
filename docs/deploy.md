@@ -170,10 +170,10 @@ Import **one file**, `database/install.sql`, through phpMyAdmin:
 
    | Tables | Settings | Staff | Members | Products | Packages | Levels | Contents | Codes |
    |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-   | 42 | 92 | 2 | 0 | 7 | 2 | 18 | 10 | 0 |
+   | 42 | 92 | 2 | 0 | 12 | 2 | 18 | 10 | 0 |
 
-The bundle creates the schema, the 89 seeded settings plus the 3 install-metadata rows (92 total), both staff accounts, the seven starter
-products, the two packages, the ten Team Harvest ladder rows, the ten General Harvest ladder rows
+The bundle creates the schema, the 89 seeded settings plus the 3 install-metadata rows (92 total), both staff accounts, the eight landing
+products with four inactive starter rows, the two packages, the ten Team Harvest ladder rows, the ten General Harvest ladder rows
 and the unarmed General Harvest board row in one pass. It contains no
 `CREATE DATABASE` or `USE`, so it installs into whichever schema you selected.
 
@@ -193,7 +193,8 @@ The staff accounts start with the published defaults (`admin` / `Admin@123`,
 `superadmin` / `Super@123`). Change both passwords immediately after the first sign-in
 (§12).
 
-`database/install.sql` is generated from `database/schema.sql` + seeds 001–004. When those
+`database/install.sql` is generated from `database/schema.sql` + seeds 001–004 and 006 (the
+landing catalogue). When those
 sources change, rebuild it with `php bin/build_install_sql.php` (and check it with
 `--check`); never hand-edit the bundle.
 
@@ -717,7 +718,7 @@ Open phpMyAdmin → select the database → **SQL** and run the verification pac
 `dmp/plan-ecowealth-install-reset.md` Appendix E, or at least these queries:
 
 ```sql
--- 1. 39 tables and 79 settings on a fresh production install
+-- 1. 42 tables and 92 settings on a fresh production install
 SELECT (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()) AS tables_created,
        (SELECT COUNT(*) FROM settings)                                                 AS settings_rows,
        (SELECT COUNT(*) FROM users WHERE role IN ('admin','superadmin'))               AS staff_rows,
@@ -747,7 +748,7 @@ SELECT COUNT(*), SUM(amount) FROM general_harvest_levels;   -- 10, 8381000.00
 SELECT * FROM general_harvest_board;                        -- 1, NULL, NULL, NULL, 0
 ```
 
-A fresh production install prints **39 / 79 / 2 / 0 / 7 / 2 / 18 / 10 / 0**. `live_revisions`
+A fresh production install prints **42 / 92 / 2 / 0 / 12 / 2 / 18 / 10 / 0**. `live_revisions`
 is empty after a static `install.sql` import; it may hold a row for `admin.products` after the
 first product change, and a reset leaves 18 standard surfaces. Record the output with the
 go-live evidence (§12).
@@ -783,8 +784,8 @@ Before calling the site live:
 - [ ] Confirm no demo data leaked into production:
       `SELECT COUNT(*) FROM users WHERE username IN ('juan','maria','peter','sarah','david');`
       and `SELECT COUNT(*) FROM reg_codes WHERE code LIKE 'DEMO-%';` must both return `0`.
-- [ ] Run the verification pack (§11.6) and file its output: 39 tables, 79 settings, 2 staff,
-      0 members, 7 products, 2 packages, 18 levels, 10 contents, 10 Team Harvest ladder rows,
+- [ ] Run the verification pack (§11.6) and file its output: 42 tables, 92 settings, 2 staff,
+      0 members, 12 products, 2 packages, 18 levels, 10 contents, 10 Team Harvest ladder rows,
       10 General Harvest ladder rows, 1 unarmed General Harvest board row, 0 codes.
 - [ ] Replace demo products/packages with real catalogue data.
 - [ ] Keep `APP_ENV=production` and do not enable `APP_DEBUG`.
@@ -1798,8 +1799,9 @@ Every refusal writes nothing. The full drill is in [`runbook.md`](runbook.md) �
 ### Verification after the upgrade
 
 - [ ] `php tests/run.php` → **≥ 1,478 / ≥ 1,478**; `powershell -File tests/smoke.ps1` → **268 / 268**.
-- [ ] `php bin/build_install_sql.php --check` exits 0; a fresh install reports **39 tables / 79
-      settings / 10 Team Harvest ladder rows / 10 General Harvest ladder rows / 1 unarmed board row**.
+- [ ] `php bin/build_install_sql.php --check` exits 0; a fresh install reports **42 tables / 92
+      settings / 12 products / 10 Team Harvest ladder rows / 10 General Harvest ladder rows / 1
+      unarmed board row**.
 - [ ] `php bin/wallet_reconcile.php` exits 0 with a **General Harvest** section reporting paid,
       baseline, rows and no mismatch (21D).
 - [ ] `php bin/general_harvest_catchup.php --doctor` exits 0 (21D).

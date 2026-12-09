@@ -145,7 +145,7 @@ final class DatabaseInstaller
         'settings_rows'  => 92,
         'staff_rows'     => 2,
         'members_rows'   => 0,
-        'products_rows'  => 7,
+        'products_rows'  => 12,
         'packages_rows'  => 2,
         'levels_rows'    => 18,
         'contents_rows'  => 10,

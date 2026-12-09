@@ -146,23 +146,26 @@ return [
         assert_same([], array_values($extra), 'the bundle adds no unexpected settings');
     },
 
-    'the catalogue matches by natural key (7 / 2 / 18 / 10)' => function () use ($importBundle): void {
+    'the catalogue matches by natural key (12 / 2 / 18 / 10)' => function () use ($importBundle): void {
         [$pdo] = $importBundle();
 
         $harness = test_pdo(['db' => DB_NAME]);
 
         $products = static fn (PDO $connection): array => $connection->query(
-            'SELECT sku, name, slug, price, stock, status, sort_order
+            'SELECT sku, name, slug, price, stock, status, sort_order, category, pack_size
                FROM products ORDER BY sku'
         )->fetchAll();
 
         $importProducts = $products($pdo);
 
-        assert_count(7, $importProducts, 'seven starter SKUs (six catalogue rows + EW-COLONICS)');
+        assert_count(12, $importProducts, 'twelve rows: eight active landing products plus four inactive starter rows');
         assert_same($products($harness), $importProducts, 'products by SKU');
 
         assert_same(
-            ['EW-COFFEE', 'EW-COLONICS', 'EW-IMMUNE', 'EW-KOJIC', 'EW-SERPENTINA', 'EW-SPIRULINA', 'EW-STONE'],
+            [
+                'EW-COFFEE', 'EW-COLLAGEN', 'EW-COLONICS', 'EW-EYE', 'EW-IMMUNE', 'EW-INSULIN',
+                'EW-KOJIC', 'EW-PURPLE', 'EW-SERPENTINA', 'EW-SPIRULINA', 'EW-STONE', 'EW-VITC',
+            ],
             array_column($importProducts, 'sku')
         );
 

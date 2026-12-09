@@ -58,8 +58,8 @@ What the reset keeps:
 
 - every setting (commission switches, payment accounts, harvest ladders)
 - the `admin` and `superadmin` accounts and their passwords
-- the catalogue you have now (a fresh install starts with 7 products and
-  2 packages)
+- the catalogue you have now (a fresh install starts with 8 landing products,
+  4 inactive starter rows and 2 packages)
 
 What the reset deletes:
 

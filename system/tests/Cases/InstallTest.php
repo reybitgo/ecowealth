@@ -103,7 +103,8 @@ return [
         assert_true($checks['database_exists']['ok'], 'the scratch schema exists');
         assert_true($checks['database_empty']['ok'], 'the scratch schema starts empty');
         assert_true($checks['install_sql']['ok'], 'database/install.sql parses');
-        assert_contains('75 statements', $checks['install_sql']['detail']);
+        $statements = SqlScript::fromFile(dirname(__DIR__, 2) . '/database/install.sql')->statements();
+        assert_contains(count($statements) . ' statements', $checks['install_sql']['detail']);
         assert_true($checks['install_lock']['ok'], 'no lock is present');
         assert_true($preflight['ok'], 'the whole preflight passes');
         assert_false(DatabaseInstaller::isLocked(), 'preflight writes no lock');
@@ -144,7 +145,7 @@ return [
         assert_false($target->exists($missing), 'even --check --create-database creates nothing');
     },
 
-    'a fresh install produces 42/89/2/7/2/18/10 and a valid lock' => function () use ($installer, $clearLock, $options, $appRoot): void {
+    'a fresh install produces 42/92/2/12/2/18/10 and a valid lock' => function () use ($installer, $clearLock, $options, $appRoot): void {
         $clearLock();
 
         [$pdo, $database] = test_scratch_database('tool_a');
@@ -163,7 +164,7 @@ return [
             assert_same(92, $report['counts']['settings_rows']);
             assert_same(2, $report['counts']['staff_rows']);
             assert_same(0, $report['counts']['members_rows']);
-            assert_same(7, $report['counts']['products_rows']);
+            assert_same(12, $report['counts']['products_rows']);
             assert_same(2, $report['counts']['packages_rows']);
             assert_same(18, $report['counts']['levels_rows']);
             assert_same(10, $report['counts']['contents_rows']);

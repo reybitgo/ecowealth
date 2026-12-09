@@ -93,6 +93,9 @@ $buildFoundation = static function () use (&$foundation, $buildStart, $migration
     test_run_sql_file($pdo, $migrationDir . '028_general_harvest_ladder_hash.sql');
     test_run_sql_file($pdo, $migrationDir . '029_general_harvest_activation.sql');
     test_run_sql_file($pdo, $migrationDir . '030_harvest_queue_restrict.sql');
+    /* Phase 28 appends 031: schema.sql now carries the landing fields on
+     * products, so the parity comparison needs them too. */
+    test_run_sql_file($pdo, $migrationDir . '031_product_landing_fields.sql');
     $foundation = $pdo;
 
     return $pdo;
@@ -621,7 +624,7 @@ return [
         assert_same(10, DatabaseInstaller::EXPECTED['team_harvest_levels_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['staff_rows']);
         assert_same(0, DatabaseInstaller::EXPECTED['members_rows']);
-        assert_same(7, DatabaseInstaller::EXPECTED['products_rows']);
+        assert_same(12, DatabaseInstaller::EXPECTED['products_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['packages_rows']);
         assert_same(18, DatabaseInstaller::EXPECTED['levels_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['contents_rows']);

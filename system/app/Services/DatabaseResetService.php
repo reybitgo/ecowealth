@@ -1249,8 +1249,10 @@ final class DatabaseResetService
     /**
      * Delete and re-seed the starter catalogue inside the caller's transaction.
      *
-     * The seeds are the real `003_products.sql` / `004_packages.sql`
-     * files, not a second hard-coded copy of their values (D-IR-09).
+     * The seeds are the real `003_products.sql` / `004_packages.sql` /
+     * `006_landing_products.sql` files, not a second hard-coded copy of
+     * their values (D-IR-09). The last one activates the landing
+     * catalogue, so a reset catalogue matches a fresh install.
      */
     private function resetCatalogue(): void
     {
@@ -1274,6 +1276,7 @@ final class DatabaseResetService
         foreach ([
             $this->appRoot . '/database/seeds/003_products.sql',
             $this->appRoot . '/database/seeds/004_packages.sql',
+            $this->appRoot . '/database/seeds/006_landing_products.sql',
         ] as $path) {
             $script = SqlScript::fromFile($path);
 

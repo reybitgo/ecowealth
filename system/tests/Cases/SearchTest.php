@@ -88,10 +88,10 @@ return [
 
         $search = new SearchController();
 
-        $coffee = $search->results('coffee');
-        assert_same(['products'], array_column($coffee['groups'], 'key'), 'a product name reaches the catalogue');
-        assert_same(1, $coffee['total']);
-        assert_same('coffee', $coffee['query']);
+        $product = $search->results('collagen');
+        assert_same(['products'], array_column($product['groups'], 'key'), 'a product name reaches the catalogue');
+        assert_same(1, $product['total']);
+        assert_same('collagen', $product['query']);
 
         /* The same username also matches that member's order, so the order
          * preview is legitimately part of the answer. */
@@ -152,16 +152,16 @@ return [
 
         $search = new SearchController();
 
-        $html = $render('admin', 'search/index', $search->results('coffee') + [
+        $html = $render('admin', 'search/index', $search->results('collagen') + [
             'page_title'       => 'Search',
-            'nav_search_value' => 'coffee',
+            'nav_search_value' => 'collagen',
         ]);
 
         assert_contains('1 result for', $html);
         assert_contains('<h5 class="card-title mb-0">Products</h5>', $html);
         assert_contains('View all products', $html);
-        assert_contains('value="coffee"', $html, 'the box keeps the query');
-        assert_contains('Coffee', $html);
+        assert_contains('value="collagen"', $html, 'the box keeps the query');
+        assert_contains('Collagen Premium Coffee', $html);
         assert_contains('empty-state', $render('admin', 'search/index', $search->results('zz-no-such-thing') + [
             'page_title' => 'Search',
         ]));

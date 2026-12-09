@@ -85,7 +85,7 @@ Every normal install path — without the optional demo data — ends at exactly
 
 | Tables | Settings | Staff | Members | Products | Packages | Levels | Contents | Codes |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **42** | **92** | **2** | **0** | **7** | **2** | **18** | **10** | **0** |
+| **42** | **92** | **2** | **0** | **12** | **2** | **18** | **10** | **0** |
 
 What those numbers mean:
 
@@ -93,7 +93,7 @@ What those numbers mean:
 - **92 settings** — 89 seeded configuration values plus 3 rows that record the install (`install_version`, `install_channel`, `install_completed_at`). If you read a lower "seeded settings" count inside an older bundle's own header, that is the seed count at the time; the installed total is 92.
 - **2 staff accounts** — one `admin` and one `superadmin`. Both are rows in the `users` table.
 - **0 members** — real customer/member accounts are never seeded. The first member appears only when someone registers (or when you explicitly add demo data).
-- **7 products** — six catalogue products from `seeds/003_products.sql`, plus one bundled service product (`EW-COLONICS`) that belongs to Package B.
+- **12 products** — the eight active landing products from `seeds/006_landing_products.sql`, plus four inactive starter rows: three from `seeds/003_products.sql` and the bundled service product (`EW-COLONICS`) that belongs to Package B.
 - **2 packages** — the starter packages `package-a` and `package-b`, with their 18 ladder levels and 10 package contents.
 - **0 codes** — registration codes are inventory. A fresh install creates none.
 
@@ -157,7 +157,7 @@ Installing:
     │                            ├──▶ DatabaseInstaller ──▶  42 tables
     └── browser: install.php ────┘                  │       92 settings
                                                     │       2 staff
-                                                    │       7 products / 2 packages
+                                                    │       12 products / 2 packages
                                                     │       no members, no codes
                                                     │
                                         storage/install.lock  (guided installs only)
@@ -495,7 +495,7 @@ On success, the footer prints three small result tables. The first one is the im
 
 ```text
 tables_created  settings_rows  staff_rows  members_rows  products_rows  packages_rows  levels_rows  contents_rows  codes_rows
-42              92             2           0             7              2              18           10             0
+42              92             2           0             12             2              18           10             0
 ```
 
 Then a settings table:
@@ -700,7 +700,7 @@ Verification
   OK    Staff accounts         admin (admin), superadmin (superadmin)
   OK    Staff sign-in          2 passwords verified
   OK    Members                0 of 0 members
-  OK    Catalogue              7 products / 2 packages / 18 levels / 10 contents
+     OK    Catalogue              12 products / 2 packages / 18 levels / 10 contents
   OK    Registration codes     0 of 0 codes
   OK    No transactional rows  every shop, wallet, membership and session table is empty
   OK    Install metadata       version 1.0.0 · channel cli · 2026-11-12 ...
@@ -873,12 +873,12 @@ Expected:
 
 ```text
 tables_created  settings_rows  staff_rows  members_rows  products_rows  packages_rows  levels_rows  contents_rows  codes_rows
-42              92             2           0             7              2              18           10             0
+42              92             2           0             12             2              18           10             0
 ```
 
 Then browse the application:
 
-- `/admin/products` → 7 products;
+- `/admin/products` → 12 products;
 - `/admin/packages` → 2 packages with their ladders and contents;
 - `/admin/members` → 0 members;
 - `/admin/codes` → 0 codes;
@@ -986,7 +986,7 @@ Directories `755`; files `644`. If PHP still cannot write, try `775` on the dire
 7. Read the footer. The counts must be:
 
    ```text
-   42 tables · 92 settings · 2 staff · 0 members · 7 products · 2 packages · 18 levels · 10 contents · 10 harvest levels · 0 codes
+   42 tables · 92 settings · 2 staff · 0 members · 12 products · 2 packages · 18 levels · 10 contents · 10 harvest levels · 0 codes
    ```
 
 8. **Delete `database/install.sql` from the server after the import.** It is not read at runtime, and leaving it online serves no purpose.
@@ -1076,7 +1076,7 @@ The key must match `INSTALL_KEY` from `config.local.php` (or `ECO_INSTALL_KEY`).
 
 - [ ] Sign in as `admin`; change any default password.
 - [ ] Sign in as `superadmin`; change that password too.
-- [ ] Confirm `/admin/products` shows 7 products, `/admin/packages` shows 2, `/admin/members` shows 0, `/admin/codes` shows 0.
+- [ ] Confirm `/admin/products` shows 12 products, `/admin/packages` shows 2, `/admin/members` shows 0, `/admin/codes` shows 0.
 - [ ] Confirm `APP_ENV` is `production` and `APP_DEBUG` is not `true`.
 - [ ] Delete `public/install.php` and `public/reset.php`; confirm both URLs return 404.
 - [ ] Remove `INSTALL_KEY` from `config.local.php`.
@@ -1494,7 +1494,7 @@ EcoWealth database reset
   target : ecowealth_sneat_qa at 127.0.0.1:3306 (8.4.3)
   mode   : dry run — no writes
   rows   : 24 members · 2 staff · 16 orders · 48 ledger · 19 codes
-  catalogue: 7 products / 2 packages (kept)
+  catalogue: 12 products / 2 packages (kept)
   options: audit kept (1814 rows) · codes 0 · uploads proofs deleted · demo no
   last reset: 2026-11-10 09:12:44 by admin
   packages: #1 Package A (active) · #2 Package B (active)
@@ -1575,7 +1575,7 @@ Verification
    OK   Member accounts            0 member row(s) (expected 0)
    OK   Business rows              0 rows across 24 tables (all zero)
    OK   Staff accounts             2 staff, balances zero, package/sponsor null, active
-   OK   Catalogue                  7 products, 2 packages, 18 levels, 10 contents (kept: unchanged)
+   OK   Catalogue                  12 products, 2 packages, 18 levels, 10 contents (kept: unchanged)
    OK   Registration codes         0 code row(s) (expected 0)
    OK   Audit trail                1 system.db_reset row(s) (expected 1)
    OK   Wallet reconciliation      WalletService::reconcile clean
@@ -1588,7 +1588,7 @@ Verification
    OK   AUTO_INCREMENT counters    21 counter(s) at 1
 
   deleted: 140 rows · members 24 → 0 · orders 16 → 0 · ledger 48 → 0 · codes 19 → 0
-  catalogue: 7 products / 2 packages · audit 1815 rows · live 18 surfaces · counters reset 21
+  catalogue: 12 products / 2 packages · audit 1815 rows · live 18 surfaces · counters reset 21
 
 Reset complete and verified.
 ```
@@ -1701,7 +1701,7 @@ The reset is not finished when the deletes end. It must **prove** the result. Th
 | **Member accounts** | `users` has 0 members (5 when `--demo` was used). |
 | **Business rows** | Every transactional table is empty (24 tables in the default path). |
 | **Staff accounts** | Both staff rows survive with `package_id` and `sponsor_id` NULL, both balances `0.00`, `member_status='active'`, `is_active=1`. |
-| **Catalogue** | Kept: counts match the pre-reset snapshot. Reset: the starter counts are back (7 products, 2 packages, 18 levels, 10 contents). |
+| **Catalogue** | Kept: counts match the pre-reset snapshot. Reset: the starter counts are back (12 products, 2 packages, 18 levels, 10 contents). |
 | **Registration codes** | Exactly the number generated (plus the 3 demo codes with `--demo`), all `unused` and package-bound. |
 | **Audit trail** | Exactly one new `system.db_reset` row; when kept, the total did not shrink. |
 | **Wallet reconciliation** | Every wallet balance equals its ledger; no orphan ledger rows. |
@@ -2241,7 +2241,7 @@ The lock and the empty-database guard make an accidental second install hard; th
 
 | Path | What it is | Notes |
 |---|---|---|
-| [`system/database/install.sql`](../system/database/install.sql) | Generated production bundle | 42 tables, 92 settings, 2 staff, 7 products, 2 packages, 10 Team Harvest ladder rows. No demo data. |
+| [`system/database/install.sql`](../system/database/install.sql) | Generated production bundle | 42 tables, 92 settings, 2 staff, 12 products, 2 packages, 10 Team Harvest ladder rows. No demo data. |
 | [`system/database/install/header.sql`](../system/database/install/header.sql) | Bundle header (editable) | Usage, warnings, empty-database guard. |
 | [`system/database/install/footer.sql`](../system/database/install/footer.sql) | Bundle footer (editable) | Install metadata and verification `SELECT`s. |
 | [`system/database/schema.sql`](../system/database/schema.sql) | Authoritative schema | 42 tables and indexes. |
