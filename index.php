@@ -75,11 +75,10 @@ $landing_media = static function (?string $path) use ($landing_app): string {
         /></a>
         <nav class="nav-links" id="desktopNav" aria-label="Main navigation">
           <a href="#vision">Vision</a><a href="#mission">Mission</a
-          ><a href="#products">Products</a><a href="#community">Community</a
-          ><a href="#preview">Platform preview</a>
+          ><a href="#products">Products</a><a href="#community">Community</a>
         </nav>
-        <a class="button button-primary nav-cta" href="#preview"
-          >Explore the concept
+        <a class="button button-primary nav-cta" href="system/"
+          >Account
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -141,12 +140,11 @@ $landing_media = static function (?string $path) use ($landing_app): string {
         ><a href="#mission"><small>02</small> Mission</a
         ><a href="#products"><small>03</small> Products</a
         ><a href="#community"><small>04</small> Community</a
-        ><a href="#journey"><small>05</small> The journey</a
-        ><a href="#preview"><small>06</small> Platform preview</a>
+        ><a href="#journey"><small>05</small> The journey</a>
       </nav>
       <div class="mobile-nav-foot">
-        <a class="button button-gold" href="#preview"
-          >Explore the concept
+        <a class="button button-gold" href="system/"
+          >Account
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -709,9 +707,9 @@ $landing_media = static function (?string $path) use ($landing_app): string {
                 <div>
                   <h3>Support ongoing product activity</h3>
                   <p>
-                    Repeat purchases are a distinct part of the simulator's
-                    model, connecting continued product activity with its
-                    Unilevel mechanism.
+                    Repeat purchases are a distinct part of the model,
+                    connecting continued product activity with its Unilevel
+                    mechanism.
                   </p>
                 </div>
               </article>
@@ -1012,11 +1010,11 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             </svg>
             <div>
               <strong>One sponsor network, several distinct mechanisms.</strong
-              >The simulator models General Harvest, Team Harvest, Royalty,
+              >The model covers General Harvest, Team Harvest, Royalty,
               Unilevel and Indirect Referral separately. Their qualification
-              triggers and calculations are not interchangeable. Explore the
-              sandbox for the prototype logic; the production program's final
-              terms and any compensation rules must be published separately.
+              triggers and calculations are not interchangeable. The production
+              program's final terms and any compensation rules must be published
+              separately.
             </div>
           </div>
         </div>
@@ -1069,101 +1067,6 @@ $landing_media = static function (?string $path) use ($landing_app): string {
         </div>
       </section>
 
-      <section class="preview" id="preview">
-        <div class="container preview-grid">
-          <div class="preview-copy" data-reveal>
-            <span class="section-kicker">A system in the making</span>
-            <h2 class="section-heading">See the growth model taking shape.</h2>
-            <p class="section-intro">
-              The current interactive simulator is an experimental playground
-              for exploring matrix progression, team development, leadership
-              qualifications and product activity. It is an early look at the
-              ideas behind the platform.
-            </p>
-            <a class="button button-gold" href="simulator.html"
-              >Explore the sandbox
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14M13 5l7 7-7 7" /></svg
-            ></a>
-            <div class="preview-note">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 11v5M12 8h.01" /></svg
-              ><span
-                >Demonstration only. The sandbox uses illustrative figures and
-                rules that may change before the production platform is
-                developed.</span
-              >
-            </div>
-          </div>
-          <div
-            class="dashboard"
-            data-reveal
-            data-delay="1"
-            aria-label="Illustrative platform interface, not a live account"
-          >
-            <div class="dash-top">
-              <span
-                >GROWTH OVERVIEW
-                <small style="opacity: 0.5"> / CONCEPT PREVIEW</small></span
-              ><span class="dash-status">IN DEVELOPMENT</span>
-            </div>
-            <div class="dash-stats">
-              <div class="dash-stat">
-                <small>Network</small><strong>—</strong
-                ><span>Community view</span>
-              </div>
-              <div class="dash-stat">
-                <small>Team progress</small><strong>—</strong
-                ><span>Matrix activity</span>
-              </div>
-              <div class="dash-stat">
-                <small>Leadership</small><strong>—</strong
-                ><span>Rank pathway</span>
-              </div>
-            </div>
-            <div class="dash-main">
-              <div class="dash-panel">
-                <div class="dash-panel-title">MATRIX PROGRESSION</div>
-                <div class="matrix" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span
-                  ><span></span><span></span><span></span><span></span
-                  ><span></span>
-                </div>
-              </div>
-              <div class="dash-panel">
-                <div class="dash-panel-title">LEADERSHIP PATH</div>
-                <div class="rank-list">
-                  <div class="rank-row"><i></i> Member <b>01</b></div>
-                  <div class="rank-row"><i></i> Leader <b>02</b></div>
-                  <div class="rank-row"><i></i> Supervisor <b>03</b></div>
-                  <div class="rank-row"><i></i> Manager <b>04</b></div>
-                  <div class="rank-row"><i></i> Director <b>05</b></div>
-                </div>
-              </div>
-            </div>
-            <div class="dash-bottom">
-              <span>Illustrative interface</span
-              ><span>Production platform in development</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section class="section questions" id="questions">
         <div class="container faq-grid">
           <div class="faq-intro" data-reveal>
@@ -1171,8 +1074,8 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             <h2 class="section-heading">Clarity comes first.</h2>
             <p>
               EcoWealth is developing its company presentation and digital
-              participation platform. These answers explain the current preview
-              without presenting the sandbox as a finished commercial program.
+              participation platform. These answers explain the current program
+              and the rules that will govern it.
             </p>
           </div>
           <div class="faq-list" data-reveal data-delay="1">
@@ -1185,11 +1088,11 @@ $landing_media = static function (?string $path) use ($landing_app): string {
               </p>
             </details>
             <details>
-              <summary>Are the simulator figures actual payouts?</summary>
+              <summary>Are the growth figures actual payouts?</summary>
               <p>
-                No. The simulator is an experimental, browser-based sandbox. Its
-                figures and calculations are illustrative only; it does not
-                process real purchases, financial transactions or payouts.
+                No. The growth model shows how the program works. Its figures and
+                calculations are illustrative only; it does not process real
+                purchases, financial transactions or payouts.
               </p>
             </details>
             <details>
@@ -1204,11 +1107,11 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             <details>
               <summary>How does the growth model work?</summary>
               <p>
-                The current simulator demonstrates five separate mechanisms:
-                General Harvest, Team Harvest, Royalty, Unilevel and Indirect
-                Referral. They share a sponsor network but have different
-                qualification and activity rules. The simulator is the best
-                place to explore how the prototype behaves.
+                The growth model has five separate mechanisms: General Harvest,
+                Team Harvest, Royalty, Unilevel and Indirect Referral. They share
+                a sponsor network but have different qualification and activity
+                rules. Each mechanism has its own qualification trigger and
+                calculation.
               </p>
             </details>
             <details>
@@ -1216,8 +1119,8 @@ $landing_media = static function (?string $path) use ($landing_app): string {
                 Does registration or inviting someone guarantee compensation?
               </summary>
               <p>
-                No compensation or income is guaranteed. The simulator includes
-                an Indirect Referral calculation triggered by registration,
+                No compensation or income is guaranteed. The model includes an
+                Indirect Referral calculation triggered by registration,
                 alongside separate matrix, leadership and repeat-purchase
                 calculations. Any real-world eligibility, amounts and payment
                 conditions must be stated in the finalized official program
@@ -1238,7 +1141,7 @@ $landing_media = static function (?string $path) use ($landing_app): string {
                 Does the company make medical claims about its products?
               </summary>
               <p>
-                This preview makes no claim that any product diagnoses, treats,
+                EcoWealth makes no claim that any product diagnoses, treats,
                 cures or prevents disease. Product-specific claims should be
                 supported by the official label and applicable product
                 authorizations.
@@ -1261,8 +1164,8 @@ $landing_media = static function (?string $path) use ($landing_app): string {
             their well-being, participate meaningfully and move forward
             together.
           </p>
-          <a class="button button-primary" href="#preview"
-            >Explore the concept
+          <a class="button button-primary" href="system/"
+            >Account
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -1274,8 +1177,8 @@ $landing_media = static function (?string $path) use ($landing_app): string {
               <path d="M5 12h14M13 5l7 7-7 7" /></svg
           ></a>
           <p class="disclaimer">
-            This website and the linked simulator are preliminary
-            demonstrations. They do not represent an offer of guaranteed income,
+            This website is a preliminary demonstration. It does not represent
+            an offer of guaranteed income,
             investment returns or financial benefits. Any future rewards will be
             subject to finalized program rules, eligibility requirements, actual
             qualifying activity and applicable laws. Product descriptions and
@@ -1300,8 +1203,7 @@ $landing_media = static function (?string $path) use ($landing_app): string {
           <nav class="footer-nav" aria-label="Footer navigation">
             <a href="#vision">Vision</a><a href="#mission">Mission</a
             ><a href="#products">Products</a><a href="#community">Community</a
-            ><a href="#journey">The journey</a
-            ><a href="#preview">Sandbox preview</a>
+            ><a href="#journey">The journey</a>
           </nav>
         </div>
         <div class="footer-bottom">
@@ -1312,8 +1214,8 @@ $landing_media = static function (?string $path) use ($landing_app): string {
     </footer>
 
     <div class="mobile-cta" id="mobileCta">
-      <a class="button button-primary" href="#preview"
-        >Explore the concept
+      <a class="button button-primary" href="system/"
+        >Account
         <svg
           viewBox="0 0 24 24"
           fill="none"

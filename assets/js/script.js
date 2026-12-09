@@ -204,7 +204,6 @@
     "mission",
     "products",
     "community",
-    "preview",
   ]
     .map((id) => doc.getElementById(id))
     .filter(Boolean);
