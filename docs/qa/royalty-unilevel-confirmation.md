@@ -143,18 +143,24 @@ person reading the screen* on a network whose every credit is expected.
 Tick every line before you begin. If a line is false, fix it first; otherwise a later check will fail
 for a reason that has nothing to do with Royalty.
 
-- [ ] The application is running at `http://localhost/ecowealth/system/` (Laragon → **Start All** if it
+- [x] The application is running at `http://localhost/ecowealth/system/` (Laragon → **Start All** if it
       does not load).
-- [ ] I can sign in as an administrator (and as `superadmin` if asked).
-- [ ] I am on a **test copy**, not the live site.
-- [ ] I have confirmed the database is disposable, or I have a verified backup.
-- [ ] The seven members of `team-harvest-confirmation.md` still exist (S2 proves it).
-- [ ] I have **300 minutes** for the setup and required checks.
-- [ ] I have a text editor (Notepad is fine) for the two codes and the settings I record in S2.
-- [ ] I have PHP on the command line (`php -v` answers). This is needed twice, in D2 and E5.
-- [ ] I have the evidence folder `docs/qa/evidence/royalty-unilevel-confirmation/` (S1 creates it).
-- [ ] I have read the warning block above, and I accept that D2 rewrites this fixture's dates.
-- [ ] I have no real customer data or real money on this copy.
+- [x] I can sign in as an administrator (and as `superadmin` if asked).
+- [x] I am on a **test copy**, not the live site.
+- [x] I have confirmed the database is disposable, or I have a verified backup.
+- [x] The seven members of `team-harvest-confirmation.md` still exist (S2 proves it).
+- [x] I have **300 minutes** for the setup and required checks.
+- [x] I have a text editor (Notepad is fine) for the two codes and the settings I record in S2.
+- [x] I have PHP on the command line (`php -v` answers). This is needed twice, in D2 and E5.
+- [x] I have the evidence folder `docs/qa/evidence/royalty-unilevel-confirmation/` (S1 creates it).
+- [x] I have read the warning block above, and I accept that D2 rewrites this fixture's dates.
+- [x] I have no real customer data or real money on this copy.
+
+> **Checked on this copy, 10 December 2026.** The app answered; `admin` signed in; the database is the
+> local `ecowealth_sneat` copy; the backup is `backups/ecowealth_sneat_backup_101220260437p.sql`; the
+> seven members and wallets are in `results.md` (S2); `php` answered on the command line; the evidence
+> folder holds the S1/S2 files; the copy holds only the demo staff and members (`@example.test`), with no
+> real customer or money. The operator accepted the 300-minute run and the D2 date rewrite.
 
 > The development seed passwords are usually `Admin@123` for the administrator and `Demo@1234` for the
 > demo members. If they have been changed on your copy, ask the owner. Nothing else in the walkthrough
@@ -226,8 +232,8 @@ Write your own two months here before S2 — they must be the **last two complet
 
 | Name | Your month | Last day |
 |---|---|---|
-| **M1** | `____-__` | `____-__-__` |
-| **M2** | `____-__` | `____-__-__` |
+| **M1** | `2026-10` | `2026-10-31` |
+| **M2** | `2026-11` | `2026-11-30` |
 
 > The worked examples in this document use **2026-10** and **2026-11**. When your copy's months differ,
 > replace every `2026-10` and `2026-11` in a URL or command with your own values. The amounts do not
@@ -443,16 +449,16 @@ settings** button; one save never covers another card.
 
 | Stream | Card | Switch label | Value now |
 |---|---|---|---|
-| **Royalty — earning** | Royalty bonus | **Enable the Royalty bonus** | ______ |
-| **Royalty — payment** | Royalty bonus | **Pay Royalty awards** | ______ |
-| **Direct Referral** | Commissions | **Direct referral bonus** | ______ |
-| **Indirect Referral** | Commissions | **Indirect referral (unilevel)** | ______ |
-| **Product Unilevel** | Repeat-purchase bonus | **Repeat-purchase bonus enabled** | ______ |
-| **Product Unilevel — rule** | Repeat-purchase bonus | **Require the monthly Active rule** | ______ |
-| **Team Harvest** | Team Harvest bonus | **Enable the Team Harvest bonus** | ______ |
-| **General Harvest** | General Harvest bonus | **Enable the General Harvest bonus** | ______ |
-| **Product Binary** | Product binary | **Product binary enabled** | ______ |
-| **Package Binary** | Package binary | **Package binary enabled** | ______ |
+| **Royalty — earning** | Royalty bonus | **Enable the Royalty bonus** | **OFF** |
+| **Royalty — payment** | Royalty bonus | **Pay Royalty awards** | **OFF** |
+| **Direct Referral** | Commissions | **Direct referral bonus** | **ON** |
+| **Indirect Referral** | Commissions | **Indirect referral (unilevel)** | **ON** |
+| **Product Unilevel** | Repeat-purchase bonus | **Repeat-purchase bonus enabled** | **OFF** |
+| **Product Unilevel — rule** | Repeat-purchase bonus | **Require the monthly Active rule** | **ON** |
+| **Team Harvest** | Team Harvest bonus | **Enable the Team Harvest bonus** | **ON** |
+| **General Harvest** | General Harvest bonus | **Enable the General Harvest bonus** | **ON** |
+| **Product Binary** | Product binary | **Product binary enabled** | **OFF** |
+| **Package Binary** | Package binary | **Package binary enabled** | **OFF** |
 
 2. In the **Royalty bonus** card, record the four rank requirements, the three quotas and the six rates.
    On a fresh copy they are **10 / 10 / 10 / 10**, **₱500,000.00 / ₱1,000,000.00 / ₱5,000,000.00**, and
@@ -608,8 +614,8 @@ package, Team or General Harvest row.
 
 | Code | Used by |
 |---|---|
-| `____-____-____` | `RYC_L` |
-| `____-____-____` | `RYC_X` |
+| `J2JK-N9L8-ATSA` | `RYC_L` |
+| `KE6D-ZBC4-JUPH` | `RYC_X` |
 
 ### S8 — Confirm the nine ranks before any money
 
@@ -1717,13 +1723,13 @@ Copy this sheet into the run folder as `results.md` and fill it in as you go. `P
 
 | | |
 |---|---|
-| Build / phase | |
-| Date and operator | |
-| Database and host | |
-| M1 / M2 used | |
-| Backup file (S1) | |
-| Browser and version | |
-| Copy kept or restored | |
+| Build / phase | Phase 27 (`p27-sweep`) |
+| Date and operator | 10 December 2026 · agent-served HTTP with the operator |
+| Database and host | `ecowealth_sneat` @ localhost |
+| M1 / M2 used | 2026-10 / 2026-11 |
+| Backup file (S1) | `backups/ecowealth_sneat_backup_101220260437p.sql` |
+| Browser and version | No browser: the served HTML was saved over HTTP |
+| Copy kept or restored | Kept |
 
 | Check | What it confirms | P/F/B | Evidence | Notes |
 |---|---|:---:|---|---|
