@@ -435,6 +435,7 @@ return [
 
         $panel = $context['royalty'];
         assert_same(RoyaltyRank::DIRECTOR, (int) $panel['rank']);
+        assert_same(null, $panel['next'], 'the top rank has no next step');
         assert_same('Director', (string) $panel['rank_name']);
         assert_same(600000.0, (float) $panel['group'], 'group sales are the month-to-date volume');
         assert_same(600000.0, (float) $panel['personal'], 'the own purchase is inside the group');
@@ -449,6 +450,8 @@ return [
         assert_contains('data-live-region="member-royalty"', $fragment);
         assert_contains('Royalty', $fragment);
         assert_contains('Director', $fragment);
+        assert_contains('Top rank reached', $fragment, 'the top rank says so');
+        assert_not_contains('0 of 0', $fragment, 'the empty step is gone');
         assert_contains('Quota progress', $fragment);
         assert_contains('Personal this month', $fragment);
         assert_contains('Group sales ' . money(600000.0) . ' of the ' . money(500000.0) . ' quota', $fragment);
