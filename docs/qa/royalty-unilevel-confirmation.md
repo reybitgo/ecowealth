@@ -924,15 +924,16 @@ Credited before delivery, or a fifth recipient appears.
 **Why it matters.** "Held until delivery" is the plan's only protection against paying for an order that
 comes back. The release job is the only creditor.
 
-**Where.** Window A → the order → **Ship order** / **Mark delivered**; then
-`/cron/unilevel_release.php?stream=unilevel&dry-run=1` and `...?stream=unilevel`.
+**Where.** Window A → the order → **Start packing**, then **Ready to ship**, then **Ship order**, then
+**Mark delivered**; then `/cron/unilevel_release.php?stream=unilevel&dry-run=1` and `...?stream=unilevel`.
 
 **Evidence.** `RYC-C3_ship.html`, `RYC-C3_release_dry.txt`, `RYC-C3_release.txt`, `RYC-C3_order.html`.
 — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
-1. On the order, press **Ship order** (courier and tracking are optional). Then press **Mark delivered**.
+1. On the order, press **Start packing**, then **Ready to ship**, then **Ship order** (choose a courier;
+   tracking is optional). Then press **Mark delivered**.
 2. Open the release dry run: `/cron/unilevel_release.php?stream=unilevel&dry-run=1`.
 3. Open the real run: `/cron/unilevel_release.php?stream=unilevel`.
 4. Reload the order card, then the same release URL again.
