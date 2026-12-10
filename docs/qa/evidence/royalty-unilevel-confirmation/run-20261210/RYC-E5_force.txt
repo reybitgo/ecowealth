@@ -1,0 +1,27 @@
+EcoWealth QA — force one Royalty month (dry run — nothing is written)
+  database:  ecowealth_sneat (127.0.0.1)
+  month:     2026-11
+  members:   9 — THC_R, THC_A, THC_B, THC_C, THC_D, THC_E, THC_F, RYC_L, RYC_X
+  orders:    2
+    EW26121000002 (#2) · RYC_X · ₱3,000.00 · delivered
+    EW26121000003 (#3) · THC_A · ₱2,100.00 · delivered
+  unilevel award rows on those orders: 6
+  new dates: members 2026-11-01 09:00:00 · orders 2026-11-15 12:00:00
+  royalty_ledger_since -> 2026-11-01 00:00:00 (first payable month 2026-11)
+  unilevel_ledger_since -> 2026-11-01 00:00:00
+  result:   dry run — nothing was written.
+
+------------------------------------------------------------
+EcoWealth QA — force one Royalty month
+  database:  ecowealth_sneat (127.0.0.1)
+  month:     2026-11
+  members:   9 — THC_R, THC_A, THC_B, THC_C, THC_D, THC_E, THC_F, RYC_L, RYC_X
+  orders:    2
+    EW26121000002 (#2) · RYC_X · ₱3,000.00 · delivered
+    EW26121000003 (#3) · THC_A · ₱2,100.00 · delivered
+  unilevel award rows on those orders: 6
+  new dates: members 2026-11-01 09:00:00 · orders 2026-11-15 12:00:00
+  royalty_ledger_since -> 2026-11-01 00:00:00 (first payable month 2026-11)
+  unilevel_ledger_since -> 2026-11-01 00:00:00
+  result:   written in one transaction.
+  next:     run the real close for 2026-11.

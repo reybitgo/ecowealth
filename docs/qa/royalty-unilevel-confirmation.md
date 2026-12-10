@@ -1282,7 +1282,7 @@ different methods.
 
 **Where.** Terminal, then `/cron/royalty_month_close.php?period=2026-11&dry-run=1`.
 
-**Evidence.** `RYC-E5_force.txt`, `RYC-E5_dry.txt`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E5_force.txt`, `RYC-E5_dry.txt`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Run the same tool for **M2** (dry run, then `--confirm=FORCE`), then the close dry run.
 
@@ -1290,10 +1290,11 @@ different methods.
 2026-11-01 00:00:00 (first payable month 2026-11)`. From the dry run:
 
 ```text
-  2026-11  status evaluated  awards 3  paid 3  skipped 0  award_total ₱1,065.00  paid_total ₱1,065.00
+  2026-11  status evaluated  awards 3  paid 3  skipped 0  award_total ₱1,065.00  paid_total ₱0.00
 ```
 
-The ledger still shows only M1 closed at this point.
+The ledger still shows only M1 closed at this point. `paid_total` stays **₱0.00** until a close pays; the
+**₱1,065.00** is what the close would pay.
 
 **Pass** if the tool names exactly 2 orders and 6 award rows, and the preview reads **3 / 3 / 0 /
 ₱1,065.00**. **Fail** if a third order or a tenth unilevel row appears.
@@ -1307,7 +1308,7 @@ breaks it in most systems: a payment run that stops and starts again.
 and a member card.
 
 **Evidence.** `RYC-E6_evaluated.html`, `RYC-E6_paused.html`, `RYC-E6_paid.html`, `RYC-E6_member.html`.
-— **Result:** ☐ Pass ☐ Fail ☐ Blocked
+— **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -1344,7 +1345,7 @@ header tell one story.
 **Where.** Window B as `THC_R`, `THC_A`, `THC_D` → **Earnings → Royalty**; Window A → the closed-months
 table.
 
-**Evidence.** `RYC-E7_r.html`, `RYC-E7_a.html`, `RYC-E7_d.html`, `RYC-E7_table.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E7_r.html`, `RYC-E7_a.html`, `RYC-E7_d.html`, `RYC-E7_table.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Read each member's statistics and history, then the two closed months.
 
