@@ -1,0 +1,4 @@
+Period,Member,"Full name",Rank,"Group sales","Personal sales",Quota,"Group %","Personal %",Amount,Status,Reason,"Evaluated at","Paid at","Ledger id"
+2026-10,THC_R,,Director,3000.00,0.00,5000.00,10.000,15.000,0.00,skipped,"group sales below quota","2026-12-10 18:38:22",,
+2026-10,THC_A,,Manager,3000.00,0.00,3000.00,5.000,10.000,150.00,paid,,"2026-12-10 18:38:22","2026-12-10 18:38:22",16
+2026-10,THC_D,,Supervisor,3000.00,0.00,1000.00,3.000,5.000,90.00,paid,,"2026-12-10 18:38:22","2026-12-10 18:38:22",17

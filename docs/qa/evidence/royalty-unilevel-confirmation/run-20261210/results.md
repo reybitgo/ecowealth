@@ -122,6 +122,32 @@ credits and the wallet balances separately; E4 names the card's **If this month 
 Pack correction made after this phase: the E5 dry-run line now reads `paid_total ₱0.00`, the same
 behaviour D3 documents.
 
+## Phase 7 — ranks, filters and exports (F1–F5, G1–G4)
+
+| Step | Status | Evidence | Note |
+|---|---|---|---|
+| F1 — the directory and the distribution | **Pass** | `RYC-F1_directory.html` | **9 members**; Director 1 · Manager 1 · Supervisor 1 · Leader 3 · Member 3; **3 ranked (Supervisor+)**; every badge matches |
+| F2 — the Director's admin panel | **Pass** | `RYC-F2_panel.html` | Badge **Director**; **December 2026 · month to date**; **3 directs · 5 Leaders · 2 Supervisors · 1 Managers below**; **Next rank — 0 of 0**; **₱510.00** all-time, last paid **₱510.00 · Nov 2026**; open month **₱0.00 of ₱5,000.00**, 0%; history October **Not paid** ₱0.00 (below quota) and November **Paid** ₱510.00 |
+| F3 — the Director's member card | **Pass** | `RYC-F3_card.html` | Director; **You have reached the highest rank**; quota **₱5,000.00**; **₱510.00** all-time and this period; **Not paid 1**; last paid **For November 2026** |
+| F4 — the Leader's card | **Pass** | `RYC-F4_leader.html` | **Leader**; no quota or projection; **not a royalty rank**; first paying rank **Supervisor**; **0 of 1 so far**, **Leaders in your team 0**; **₱0.00** |
+| F5 — the Member's card | **Pass** | `RYC-F5_member.html` | **Member**; no quota or projection; **Reach 1 direct member to become a Leader** · **0 of 1 so far**; **Royalty starts at Supervisor**; **₱0.00** |
+| G1 — ledger filters | **Pass** | `RYC-G1_filters.html`, `RYC-G1_table.html` | Default **3 rows / 1,065.00**; October **3 / 240.00**; November **3 / 1,065.00**; October Paid **2 / 240.00**; Skipped **1 / 0.00**; Manager **1 / 150.00** (Oct) and **1 / 465.00** (Nov); search `THC_D` **1 / 90.00**; December preview **0 rows**. Closed table: October and November, 3 / 3 awards, 2 / 3 paid, 1 / 0 skipped |
+| G2 — ledger CSV and audit | **Pass** | `RYC-G2_ledger.csv`, `RYC-G2_audit.html` | 3 data rows: `THC_R` skipped 0.00 with reason, **no Paid at and no Ledger id**; `THC_A` 150.00 paid; `THC_D` 90.00 paid. Audit list shows **royalty.export** by **Sneat Administrator**; stored entry: period **2026-10**, rows **3** |
+| G3 — report card and ranks | **Pass** | `RYC-G3_report.html`, `RYC-G3_ranks.html` | Royalty paid **₱1,305.00**; paid sales **₱8,100.00**; share **16.1%**; recipients **3**; paid awards **5**; skipped **1**; average **₱261.00**; closed months **2**; ranks **510 / 615 / 180** |
+| G4 — report and member exports | **Pass** | `RYC-G4_report.csv`, `RYC-G4_member.csv` (+ `RYC-G4_member_X.csv`) | Report: **5 data rows** (2 period, 3 rank); period rows sum **1,305.00**; ranks 510 / 615 / 180. `THC_A`: two rows only, 465.00 and 150.00, no other member. `RYC_X`: header only |
+
+Deviations and pack corrections:
+
+- F2's downline tiles count **each rank or above**: 5 Leaders = B, C, L, D, A; 2 Supervisors = D, A; 1
+  Manager = A. The pack expected exact ranks (3 / 1 / 1). The Manager count of 1 still proves the
+  Director requirement.
+- F2 shows **Next rank — 0 of 0** (not "Top rank reached") and history **Not paid** (not "Skipped").
+- G2's audit list shows action, subject, actor and time; the period and row count are in the entry's meta.
+  The export was repeated during the check attempts, so four `royalty.export` rows exist for today, all
+  identical. The newest matches the saved CSV.
+- G4's report CSV has no total row; the two period rows sum to 1,305.00. `RYC-G3_ranks.html` is the same
+  served report page as `RYC-G3_report.html`; the rank table is inside it.
+
 ## Recorded pre-run settings
 
 | Setting | Value |

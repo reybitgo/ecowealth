@@ -1,0 +1,1599 @@
+<!doctype html>
+<!-- beautify ignore:start -->
+<html
+  lang="en"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact customizer-hide"
+  dir="ltr"
+  data-skin="default"
+  data-bs-theme="light"
+  data-assets-path="/ecowealth/system/assets/"
+  data-template="vertical-menu-template"
+  data-currency-symbol="₱"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Members | Eco-wealth</title>
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="/ecowealth/system/assets/img/favicon/favicon.png"
+    />
+    <link
+      rel="alternate icon"
+      type="image/x-icon"
+      href="/ecowealth/system/assets/img/favicon/favicon.ico"
+    />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/fonts.css?v=1795768781">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/fonts/iconify-icons.css">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/boxicons/boxicons.min.css">
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/demo.css?v=1793517894" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/app.css?v=1795934576" />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/membership.css?v=1796000888" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/libs/sweetalert2/sweetalert2.css?v=1793517894" />
+    <!-- Page CSS -->
+    <!-- Helpers -->
+    <script src="/ecowealth/system/assets/vendor/js/helpers.js"></script>
+    <!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
+    <script src="/ecowealth/system/assets/vendor/js/template-customizer.js"></script>
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    <script src="/ecowealth/system/assets/js/config.js"></script>
+  </head>
+  <body>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        <!-- Menu -->
+        <aside id="layout-menu" class="layout-menu menu-vertical menu">
+          <div class="app-brand demo">
+            <a
+              href="/ecowealth/system/admin"
+              class="app-brand-link"
+              aria-label="Eco-wealth back office"
+            >
+                            <span class="app-brand-logo demo">
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-logo.png"
+    alt="EcoWealth"
+    class="app-brand-img"
+    style="height: 40px; width: auto;"
+  >
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-mark.png"
+    alt=""
+    aria-hidden="true"
+    class="app-brand-img-collapsed"
+    style="height: 2rem; width: auto;"
+  >
+</span>
+            </a>
+            <a
+              href="javascript:void(0);"
+              class="layout-menu-toggle menu-link text-large ms-auto"
+            >
+              <i class="bx bx-chevron-left bx-sm align-middle"></i>
+            </a>
+          </div>
+          <div class="menu-inner-shadow"></div>
+          <ul class="menu-inner py-1">
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Overview</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin" class="menu-link">
+                <i class="menu-icon icon-base bx bx-home-smile"></i>
+                <div>Dashboard</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Shopping</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/shop" class="menu-link" target="_blank" rel="noopener">
+                <i class="menu-icon icon-base bx bx-store"></i>
+                <div>Shop (admin view)</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/cart" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cart"></i>
+                <div>Cart</div>
+                <span class="badge rounded-pill bg-label-primary ms-auto" data-nav-badge="cart" data-cart-badge hidden>0</span>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/orders" class="menu-link">
+                <i class="menu-icon icon-base bx bx-receipt"></i>
+                <div>My orders</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Catalogue</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/products" class="menu-link">
+                <i class="menu-icon icon-base bx bx-package"></i>
+                <div>Products</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/packages" class="menu-link">
+                <i class="menu-icon icon-base bx bx-box"></i>
+                <div>Packages</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Commerce</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/orders" class="menu-link">
+                <i class="menu-icon icon-base bx bx-receipt"></i>
+                <div>Orders</div>
+              </a>
+            </li>
+            <li class="menu-item active">
+              <a href="/ecowealth/system/admin/members" class="menu-link" aria-current="page">
+                <i class="menu-icon icon-base bx bx-group"></i>
+                <div>Members</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/activations" class="menu-link">
+                <i class="menu-icon icon-base bx bx-check-shield"></i>
+                <div>Activations</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/codes" class="menu-link">
+                <i class="menu-icon icon-base bx bx-key"></i>
+                <div>Codes</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Finance</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/commissions" class="menu-link">
+                <i class="menu-icon icon-base bx bx-line-chart"></i>
+                <div>Commissions</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/wallets" class="menu-link">
+                <i class="menu-icon icon-base bx bx-wallet"></i>
+                <div>E-wallet monitor</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-money-withdraw"></i>
+                <div>Payouts</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/reports" class="menu-link">
+                <i class="menu-icon icon-base bx bx-bar-chart-alt-2"></i>
+                <div>Reports</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">System</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/settings" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cog"></i>
+                <div>Settings</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/audit" class="menu-link">
+                <i class="menu-icon icon-base bx bx-list-check"></i>
+                <div>Audit log</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">My account</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-circle"></i>
+                <div>My profile</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile/password" class="menu-link">
+                <i class="menu-icon icon-base bx bx-lock-alt"></i>
+                <div>Change password</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card"></i>
+                <div>My e-wallet</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet/transfer" class="menu-link">
+                <i class="menu-icon icon-base bx bx-paper-plane"></i>
+                <div>Send funds</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card-front"></i>
+                <div>My payouts</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/membership" class="menu-link">
+                <i class="menu-icon icon-base bx bx-medal"></i>
+                <div>My membership</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/register" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-plus"></i>
+                <div>Register</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/genealogy" class="menu-link">
+                <i class="menu-icon icon-base bx bx-git-branch"></i>
+                <div>My genealogy</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <form method="POST" action="/ecowealth/system/logout" class="w-100">
+                <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                <button type="submit" class="menu-link w-100 border-0 bg-transparent text-start">
+                  <i class="menu-icon icon-base bx bx-power-off"></i>
+                  <div>Sign out</div>
+                </button>
+              </form>
+            </li>
+          </ul>
+        </aside>
+        <!-- / Menu -->
+
+        <!-- Layout container -->
+        <div class="layout-page">
+          <!-- Navbar -->
+          <nav
+            class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
+            id="layout-navbar"
+          >
+            <div
+              class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none"
+            >
+              <a
+                class="nav-item nav-link px-0 me-xl-6"
+                href="javascript:void(0)"
+              >
+                <i class="icon-base bx bx-menu icon-md"></i>
+              </a>
+            </div>
+            <div
+              class="navbar-nav-right d-flex align-items-center justify-content-end"
+              id="navbar-collapse"
+            >
+              <!-- Quick search -->
+              <div class="navbar-nav align-items-center d-none d-md-flex me-xl-4">
+                <div class="nav-item d-flex align-items-center">
+                  <i class="icon-base bx bx-search icon-md"></i>
+                  <input
+                    type="search"
+                    id="navbarQuickSearch"
+                    class="form-control border-0 bg-transparent shadow-none ps-2"
+                    placeholder="Search products, members, orders, codes…"
+                    aria-label="Search products, members, orders and registration codes"
+                    value=""
+                    data-search-url="/ecowealth/system/search"
+                  />
+                </div>
+              </div>
+              <!-- / Quick search -->
+
+              <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+                <!-- Cart (opens the drawer; the link still works without JS) -->
+                <li class="nav-item me-4 me-xl-3">
+                  <a
+                    class="nav-link btn btn-icon btn-text-secondary rounded-pill position-relative cart-navbar-toggle"
+                    href="/ecowealth/system/cart"
+                    data-cart-open
+                    aria-label="Open cart"
+                  >
+                    <i class="icon-base bx bx-cart icon-md"></i>
+                    <span class="badge rounded-pill bg-primary cart-navbar-badge" data-cart-badge hidden>0</span>
+                  </a>
+                </li>
+                <!-- / Cart -->
+
+                <!-- Notifications: only when there is something to show. A bell
+                     that can only open an empty panel promises a notification
+                     centre the application does not have (UX-25). -->
+                <!-- / Notifications -->
+
+                <!-- User -->
+                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                  <a
+                    class="nav-link dropdown-toggle hide-arrow p-0"
+                    href="javascript:void(0)"
+                    data-bs-toggle="dropdown"
+                  >
+                    <div class="avatar avatar-online">
+                      <span
+                        class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                      >A</span>
+                    </div>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile" data-user-menu-identity aria-label="Open your profile">
+                        <div class="d-flex">
+                          <div class="flex-shrink-0 me-3">
+                            <div class="avatar avatar-online">
+                              <span
+                                class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                              >A</span>
+                            </div>
+                          </div>
+                          <div class="flex-grow-1">
+                            <h6 class="mb-0">admin</h6>
+                            <small class="text-body-secondary">admin@sneat.dev</small>
+                          </div>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/admin">
+                        <i class="icon-base bx bx-home-smile icon-md me-3"></i
+                        ><span>Dashboard</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile/password">
+                        <i class="icon-base bx bx-lock-alt icon-md me-3"></i
+                        ><span>Change password</span>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <form method="POST" action="/ecowealth/system/logout">
+                        <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                        <button type="submit" class="dropdown-item border-0 bg-transparent w-100">
+                          <i class="icon-base bx bx-power-off icon-md me-3"></i
+                          ><span>Sign out</span>
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </li>
+                <!--/ User -->
+              </ul>
+            </div>
+          </nav>
+          <!-- / Navbar -->
+
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+            <div
+              class="container-xxl flex-grow-1 container-p-y member-directory"
+              data-live-surface="admin.members"
+              data-live-enabled="1"
+              data-live-revision="4373"
+              data-live-etag="&quot;admin.members:4373:ef36ae3b8014&quot;"
+              data-live-interval="30000"
+            >
+              <div
+                class="alert alert-warning d-flex align-items-start gap-2 mb-6 d-none"
+                data-live-stale
+                role="status"
+                aria-live="polite"
+              >
+                <i class="icon-base bx bx-error-circle fs-5"></i>
+                <div>
+                  <strong>The member data changed in another tab.</strong>
+                  Your unsaved filters were kept, so the directory may be out of date.
+                  <a href="/ecowealth/system/admin/members" class="alert-link" data-live-reload>
+                    Reload the member directory
+                  </a>
+                  to see the latest.
+                </div>
+              </div>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-6" data-live-region="member-header">
+  <div>
+    <h4 class="mb-1">Members</h4>
+    <p class="text-body-secondary mb-0">Sponsor chain, package, status, Royalty rank and wallet for every member account.</p>
+  </div>
+  <span class="badge rounded-pill bg-label-primary">0 joined this week</span></div>
+
+              <div class="row g-6 mb-6" data-live-region="member-stats">
+                <div class="col-6 col-xl">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-start justify-content-between mb-3">
+                        <span class="avatar avatar-sm">
+                          <span class="avatar-initial rounded bg-label-primary">
+                            <i class="icon-base bx bx-group"></i>
+                          </span>
+                        </span>
+                      </div>
+                      <p class="text-body-secondary mb-1 small">Members</p>
+                      <h5 class="mb-0">9</h5>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6 col-xl">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-start justify-content-between mb-3">
+                        <span class="avatar avatar-sm">
+                          <span class="avatar-initial rounded bg-label-success">
+                            <i class="icon-base bx bx-check-circle"></i>
+                          </span>
+                        </span>
+                      </div>
+                      <p class="text-body-secondary mb-1 small">Active</p>
+                      <h5 class="mb-0">9</h5>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6 col-xl">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-start justify-content-between mb-3">
+                        <span class="avatar avatar-sm">
+                          <span class="avatar-initial rounded bg-label-warning">
+                            <i class="icon-base bx bx-time-five"></i>
+                          </span>
+                        </span>
+                      </div>
+                      <p class="text-body-secondary mb-1 small">Pending</p>
+                      <h5 class="mb-0">0</h5>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6 col-xl">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-start justify-content-between mb-3">
+                        <span class="avatar avatar-sm">
+                          <span class="avatar-initial rounded bg-label-danger">
+                            <i class="icon-base bx bx-block"></i>
+                          </span>
+                        </span>
+                      </div>
+                      <p class="text-body-secondary mb-1 small">Suspended</p>
+                      <h5 class="mb-0">0</h5>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6 col-xl">
+                  <div class="card h-100">
+                    <div class="card-body">
+                      <div class="d-flex align-items-start justify-content-between mb-3">
+                        <span class="avatar avatar-sm">
+                          <span class="avatar-initial rounded bg-label-info">
+                            <i class="icon-base bx bx-medal"></i>
+                          </span>
+                        </span>
+                      </div>
+                      <p class="text-body-secondary mb-1 small">With a package</p>
+                      <h5 class="mb-0">9</h5>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="card">
+                    <div class="card-body d-flex flex-wrap align-items-center gap-3" data-rank-distribution>
+                      <span class="fw-medium">Rank distribution</span>
+                      <span class="badge bg-label-secondary" data-rank-count="member">
+                        Member 3                      </span>
+                      <span class="badge bg-label-info" data-rank-count="leader">
+                        Leader 3                      </span>
+                      <span class="badge bg-label-primary" data-rank-count="supervisor">
+                        Supervisor 1                      </span>
+                      <span class="badge bg-label-warning" data-rank-count="manager">
+                        Manager 1                      </span>
+                      <span class="badge bg-label-success" data-rank-count="director">
+                        Director 1                      </span>
+                      <span class="small text-body-secondary">
+                        3 ranked (Supervisor+)
+                        · ranks derive from the sponsor tree
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card mb-6" data-live-region="member-harvest">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">Team Harvest queue</h5>
+                    <p class="text-body-secondary small mb-0">
+                      A member enters the queue as an active buyer with 1 direct active
+                      buyer.
+                      Positions are fixed for ever; a member's team fills with qualified members who join after them.
+                    </p>
+                  </div>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-label-success text-nowrap">
+                      Seeded · Dec 8, 2026 7:53 PM                    </span>
+                    <a href="/ecowealth/system/admin/commissions?ledger=team_harvest" class="btn btn-sm btn-label-primary">Open the ledger</a>
+                  </div>
+                </div>
+                <div class="card-body pb-0">
+                  <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                      <div class="status-tile">
+                        <div class="status-tile-label">Queued</div>
+                        <div class="status-tile-value">6</div>
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="status-tile">
+                        <div class="status-tile-label">Next position</div>
+                        <div class="status-tile-value">#7</div>
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="status-tile">
+                        <div class="status-tile-label">Deepest team</div>
+                        <div class="status-tile-value">5 <span class="small fw-normal">teammates</span></div>
+                      </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <div class="status-tile">
+                        <div class="status-tile-label">Open liability <span class="text-body-secondary">· not yet paid</span></div>
+                        <div class="status-tile-value">₱0.00</div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="small text-body-secondary mt-3 mb-0">
+                    1 level                    paid (₱1,000.00) ·
+                    0 recorded before go-live
+                    (₱0.00 — never paid) ·
+                    0 levels                    across 0 members                    would be evaluated as complete now.
+                  </p>
+                </div>
+                <div class="table-responsive mt-3">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th scope="col">Position</th>
+                        <th scope="col">Member</th>
+                        <th scope="col">Qualified at</th>
+                        <th scope="col" class="text-end">Teammates</th>
+                        <th scope="col" class="text-end">At go-live</th>
+                        <th scope="col" class="text-end">Levels paid</th>
+                        <th scope="col" class="text-end">Paid</th>
+                        <th scope="col">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="text-nowrap fw-medium">#1</td>
+                        <td>
+                          <a href="/ecowealth/system/admin/members/1409" class="text-body">
+                            @THC_R                          </a>
+                        </td>
+                        <td class="text-nowrap small text-body-secondary">
+                          Dec 8, 2026                        </td>
+                        <td class="text-end">5</td>
+                        <td class="text-end text-body-secondary">0</td>
+                        <td class="text-end">
+                          1                        </td>
+                        <td class="text-end text-nowrap">₱1,000.00</td>
+                        <td class="text-nowrap small text-body-secondary">activation</td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap fw-medium">#2</td>
+                        <td>
+                          <a href="/ecowealth/system/admin/members/1410" class="text-body">
+                            @THC_A                          </a>
+                        </td>
+                        <td class="text-nowrap small text-body-secondary">
+                          Dec 8, 2026                        </td>
+                        <td class="text-end">2</td>
+                        <td class="text-end text-body-secondary">0</td>
+                        <td class="text-end">
+                          0                        </td>
+                        <td class="text-end text-nowrap">₱0.00</td>
+                        <td class="text-nowrap small text-body-secondary">activation</td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap fw-medium">#3</td>
+                        <td>
+                          <a href="/ecowealth/system/admin/members/1411" class="text-body">
+                            @THC_B                          </a>
+                        </td>
+                        <td class="text-nowrap small text-body-secondary">
+                          Dec 8, 2026                        </td>
+                        <td class="text-end">0</td>
+                        <td class="text-end text-body-secondary">0</td>
+                        <td class="text-end">
+                          0                        </td>
+                        <td class="text-end text-nowrap">₱0.00</td>
+                        <td class="text-nowrap small text-body-secondary">activation</td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap fw-medium">#4</td>
+                        <td>
+                          <a href="/ecowealth/system/admin/members/1412" class="text-body">
+                            @THC_C                          </a>
+                        </td>
+                        <td class="text-nowrap small text-body-secondary">
+                          Dec 8, 2026                        </td>
+                        <td class="text-end">0</td>
+                        <td class="text-end text-body-secondary">0</td>
+                        <td class="text-end">
+                          0                        </td>
+                        <td class="text-end text-nowrap">₱0.00</td>
+                        <td class="text-nowrap small text-body-secondary">activation</td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap fw-medium">#5</td>
+                        <td>
+                          <a href="/ecowealth/system/admin/members/1413" class="text-body">
+                            @THC_D                          </a>
+                        </td>
+                        <td class="text-nowrap small text-body-secondary">
+                          Dec 10, 2026                        </td>
+                        <td class="text-end">1</td>
+                        <td class="text-end text-body-secondary">0</td>
+                        <td class="text-end">
+                          0                        </td>
+                        <td class="text-end text-nowrap">₱0.00</td>
+                        <td class="text-nowrap small text-body-secondary">activation</td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap fw-medium">#6</td>
+                        <td>
+                          <a href="/ecowealth/system/admin/members/1416" class="text-body">
+                            @RYC_L                          </a>
+                        </td>
+                        <td class="text-nowrap small text-body-secondary">
+                          Dec 10, 2026                        </td>
+                        <td class="text-end">0</td>
+                        <td class="text-end text-body-secondary">0</td>
+                        <td class="text-end">
+                          0                        </td>
+                        <td class="text-end text-nowrap">₱0.00</td>
+                        <td class="text-nowrap small text-body-secondary">activation</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2 small text-body-secondary">
+                  <span>
+                    Read-only. A position is never renumbered; a level pays once, ever.
+                    Showing the first 6 of 6 positions.
+                  </span>
+                  <span class="member-harvest-note">
+                    Open liability is derived, never stored: it moves with every qualification.
+                  </span>
+                </div>
+              </div>
+
+              <div class="card mb-6" data-live-region="member-general-harvest">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <h5 class="mb-1">General Harvest board</h5>
+                    <p class="text-body-secondary small mb-0">
+                      One board for the whole network. Every qualified member holds a node — position
+                      minus one — and a node's level-10 block is
+                      the last 59,049 positions behind it. A block pays its configured amount once,
+                      when its last position is filled.
+                    </p>
+                  </div>
+                  <a href="/ecowealth/system/admin/commissions?ledger=general_harvest" class="btn btn-sm btn-label-primary">Open the ledger</a>
+                </div>
+                <div class="card-body">
+                  <div class="alert alert-warning mb-0" role="status">
+                    <strong>Armed, switched off.</strong>
+                    The baseline is recorded (N₀ =
+                    0) and positions are still being
+                    recorded, but no new award is written until the stream is switched on.
+                  </div>
+                </div>
+                <div class="card-footer small text-body-secondary">
+                  Read-only. A block pays once, ever; a block complete before go-live is recorded and
+                  never credited. The open liability is boardTotal(N) − boardTotal(settled_n).
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="card-title mb-0">Member directory</h5>
+                  <small class="text-body-secondary">
+                    Search by member, sponsor or referral code.
+                    <span class="small text-body-secondary" data-live-status aria-live="polite"></span>
+                  </small>
+                </div>
+                <div
+                  class="card-body py-3 border-top"
+                  data-live-region="member-filters"
+                  data-live-hold="dirty"
+                >
+                  <form method="GET" action="/ecowealth/system/admin/members" class="membership-filters">
+                                        <div class="filter-field filter-field-wide">
+                      <label class="form-label" for="member-filter-q">Search</label>
+                      <input
+                        type="search"
+                        class="form-control"
+                        id="member-filter-q"
+                        name="q"
+                        value=""
+                        placeholder="Username, name, email, sponsor or code…"
+                      />
+                    </div>
+                    <div class="filter-field">
+                      <label class="form-label" for="member-filter-status">Status</label>
+                      <select class="form-select" id="member-filter-status" name="status">
+                        <option value="">All statuses</option>
+                        <option value="active" >Active</option>
+                        <option value="pending" >Pending</option>
+                        <option value="inactive" >Inactive</option>
+                        <option value="suspended" >Suspended</option>
+                      </select>
+                    </div>
+                    <div class="filter-field">
+                      <label class="form-label" for="member-filter-package">Package</label>
+                      <select class="form-select" id="member-filter-package" name="package">
+                        <option value="">All packages</option>
+                        <option value="none" >No package</option>
+                        <option value="203" >
+                          Package A (9)
+                        </option>
+                        <option value="204" >
+                          Package B (0)
+                        </option>
+                      </select>
+                    </div>
+                    <div class="filter-field">
+                      <label class="form-label" for="member-filter-harvest">Team Harvest</label>
+                      <select class="form-select" id="member-filter-harvest" name="harvest">
+                        <option value="">All</option>
+                        <option value="yes" >In the Harvest queue</option>
+                        <option value="no" >Not qualified</option>
+                      </select>
+                    </div>
+                    <div class="filter-field">
+                      <label class="form-label" for="member-filter-board">General Harvest</label>
+                      <select class="form-select" id="member-filter-board" name="board">
+                        <option value="">All</option>
+                        <option value="paid" >Has a paid level</option>
+                        <option value="none" >No paid level</option>
+                      </select>
+                    </div>
+                    <div class="filter-actions">
+                      <button type="submit" class="btn btn-primary">Filter</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th scope="col">Member</th>
+                        <th scope="col">Package</th>
+                        <th scope="col">Sponsor</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Rank</th>
+                        <th scope="col">Harvest</th>
+                        <th scope="col" class="text-nowrap">General Harvest</th>
+                        <th scope="col" class="text-end">Wallet</th>
+                        <th scope="col">Joined</th>
+                        <th scope="col" class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody data-live-region="member-rows">
+                      <tr data-live-key="1417">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">RX</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1417"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @RYC_X                              </a>
+                              <div class="member-meta text-truncate">
+                                RYC_X                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @RYC_L                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-secondary">Member</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="Not in the Team Harvest queue">—</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱0.00                          <small>₱0.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1417"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @RYC_X"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1417/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @RYC_X"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1416">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">RL</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1416"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @RYC_L                              </a>
+                              <div class="member-meta text-truncate">
+                                RYC_L                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @THC_D                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-info">Leader</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <a
+                            href="/ecowealth/system/admin/members/1416"
+                            class="badge bg-label-primary text-decoration-none"
+                            title="0 qualified teammates"
+                          >#6</a>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱600.00                          <small>₱600.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1416"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @RYC_L"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1416/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @RYC_L"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1415">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">TF</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1415"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @THC_F                              </a>
+                              <div class="member-meta text-truncate">
+                                thc.f@example.test                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @THC_C                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-secondary">Member</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="Not in the Team Harvest queue">—</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱0.00                          <small>₱0.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1415"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @THC_F"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1415/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @THC_F"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1414">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">TE</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1414"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @THC_E                              </a>
+                              <div class="member-meta text-truncate">
+                                thc.e@example.test                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @THC_B                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-secondary">Member</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="Not in the Team Harvest queue">—</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱0.00                          <small>₱0.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1414"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @THC_E"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1414/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @THC_E"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1413">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">TD</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1413"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @THC_D                              </a>
+                              <div class="member-meta text-truncate">
+                                thc.d@example.test                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @THC_A                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-primary">Supervisor</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <a
+                            href="/ecowealth/system/admin/members/1413"
+                            class="badge bg-label-primary text-decoration-none"
+                            title="1 qualified teammate"
+                          >#5</a>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱480.00                          <small>₱480.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1413"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @THC_D"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1413/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @THC_D"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1412">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">TC</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1412"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @THC_C                              </a>
+                              <div class="member-meta text-truncate">
+                                thc.c@example.test                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @THC_R                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-info">Leader</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <a
+                            href="/ecowealth/system/admin/members/1412"
+                            class="badge bg-label-primary text-decoration-none"
+                            title="0 qualified teammates"
+                          >#4</a>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱500.00                          <small>₱500.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1412"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @THC_C"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1412/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @THC_C"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1411">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">TB</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1411"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @THC_B                              </a>
+                              <div class="member-meta text-truncate">
+                                thc.b@example.test                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @THC_R                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-info">Leader</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <a
+                            href="/ecowealth/system/admin/members/1411"
+                            class="badge bg-label-primary text-decoration-none"
+                            title="0 qualified teammates"
+                          >#3</a>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱500.00                          <small>₱500.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1411"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @THC_B"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1411/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @THC_B"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1410">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">TA</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1410"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @THC_A                              </a>
+                              <div class="member-meta text-truncate">
+                                thc.a@example.test                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @THC_R                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-warning">Manager</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <a
+                            href="/ecowealth/system/admin/members/1410"
+                            class="badge bg-label-primary text-decoration-none"
+                            title="2 qualified teammates"
+                          >#2</a>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span class="text-body-secondary" title="No General Harvest levels credited">—</span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱1,295.00                          <small>₱1,295.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1410"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @THC_A"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1410/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @THC_A"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr data-live-key="1409">
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="member-row-avatar">TR</span>
+                            <div class="min-w-0">
+                              <a
+                                href="/ecowealth/system/admin/members/1409"
+                                class="text-body fw-medium"
+                                data-live-focus="member"
+                              >
+                                @THC_R                              </a>
+                              <div class="member-meta text-truncate">
+                                thc.r@example.test                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          Package A                        </td>
+                        <td>
+                          @admin                        </td>
+                        <td><span class="badge bg-label-success" title="Package attached — commission-eligible associate.">Active associate</span></td>
+                        <td>
+                                                    <span class="badge bg-label-success">Director</span>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <a
+                            href="/ecowealth/system/admin/members/1409"
+                            class="badge bg-label-primary text-decoration-none"
+                            title="5 qualified teammates"
+                          >#1</a>
+                                                  </td>
+                        <td class="text-nowrap">
+                                                    <span
+                            class="badge bg-label-success"
+                            title="1 of 10 General Harvest levels credited"
+                          >
+                            1 / 10                          </span>
+                                                  </td>
+                        <td class="text-end member-wallet-cell">
+                          ₱5,640.00                          <small>₱5,640.00 withdrawable</small>
+                        </td>
+                        <td class="text-nowrap">
+                          <span class="member-meta">Nov 1, 2026 9:00 AM</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="member-row-actions d-inline-flex align-items-center gap-1">
+                            <a
+                              href="/ecowealth/system/admin/members/1409"
+                              class="btn btn-sm btn-icon btn-label-primary"
+                              title="View member"
+                              aria-label="View @THC_R"
+                              data-live-focus="view"
+                            ><i class="icon-base bx bx-show"></i></a>
+
+                            <form
+                              method="POST"
+                              action="/ecowealth/system/admin/members/1409/status"
+                              class="d-inline"
+                              data-confirm
+                              data-confirm-title="Suspend this member?"
+                              data-confirm-text="The member is signed out and cannot sign in until restored."
+                              data-confirm-button="Suspend"
+                              data-confirm-tone="danger"
+                            >
+                              <input type="hidden" name="_csrf" value="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93">                              <input type="hidden" name="action" value="suspend" />
+                              <button
+                                type="submit"
+                                class="btn btn-sm btn-icon btn-label-danger"
+                                title="Suspend"
+                                aria-label="Suspend @THC_R"
+                                data-live-focus="status"
+                              ><i class="icon-base bx bx-block"></i></button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="card-body pt-2" data-live-region="member-pagination">
+<div
+  class="pagination-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4"
+  data-pagination="74016668"
+>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <form method="GET" action="/ecowealth/system/admin/members" class="d-flex align-items-center gap-2" data-per-page-form>
+      <label class="form-label text-body-secondary small mb-0 text-nowrap" for="perPage-74016668">Rows per page</label>
+      <select
+        class="form-select form-select-sm w-auto"
+        id="perPage-74016668"
+        name="per_page"
+        data-per-page
+        aria-label="Rows per page"
+      >
+        <option value="5" >5</option>
+        <option value="10" selected>10</option>
+        <option value="15" >15</option>
+        <option value="20" >20</option>
+        <option value="25" >25</option>
+        <option value="30" >30</option>
+        <option value="35" >35</option>
+        <option value="40" >40</option>
+        <option value="45" >45</option>
+        <option value="50" >50</option>
+        <option value="55" >55</option>
+        <option value="60" >60</option>
+        <option value="65" >65</option>
+        <option value="70" >70</option>
+        <option value="75" >75</option>
+        <option value="80" >80</option>
+        <option value="85" >85</option>
+        <option value="90" >90</option>
+        <option value="95" >95</option>
+        <option value="100" >100</option>
+      </select>
+      <noscript>
+        <button type="submit" class="btn btn-sm btn-label-secondary">Apply</button>
+      </noscript>
+    </form>
+
+    <div class="text-body-secondary small">
+      <span class="me-2">Members</span>
+      Showing 1–9 of 9    </div>
+  </div>
+
+</div>
+                </div>
+              </div>
+            </div>
+            <!-- Footer -->
+            <footer class="content-footer footer bg-footer-theme">
+              <div class="container-xxl">
+                <div
+                  class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column"
+                >
+                  <div class="mb-2 mb-md-0">
+                    &#169;
+                    2026 Eco-wealth — Team Building.
+                    <span class="text-body-secondary">All rights reserved.</span>
+                  </div>
+                </div>
+              </div>
+            </footer>
+            <!-- / Footer -->
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+      <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+      <div class="drag-target"></div>
+    </div>
+    <!-- / Layout wrapper -->
+            <div
+              class="offcanvas offcanvas-end cart-drawer"
+              tabindex="-1"
+              id="cartOffcanvas"
+              aria-labelledby="cartOffcanvasLabel"
+            >
+              <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title d-flex align-items-center gap-2" id="cartOffcanvasLabel">
+                  <i class="icon-base bx bx-cart icon-md"></i>
+                  Cart
+                  <span class="badge rounded-pill bg-label-primary" data-cart-count>0</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+              </div>
+              <div class="offcanvas-body p-0 d-flex flex-column" id="cartOffcanvasBody">
+              <div class="cart-drawer-empty d-flex flex-column align-items-center justify-content-center flex-grow-1 text-center p-6">
+                <span class="avatar avatar-lg">
+                  <span class="avatar-initial rounded-circle bg-label-primary">
+                    <i class="icon-base bx bx-cart icon-lg"></i>
+                  </span>
+                </span>
+                <p class="mt-4 mb-1 fw-semibold">Your cart is empty</p>
+                <p class="text-body-secondary small mb-4">Fresh picks are one tap away.</p>
+                <a href="/ecowealth/system/shop" class="btn btn-sm btn-primary">
+                  <i class="icon-base bx bx-store me-1"></i> Browse the shop
+                </a>
+              </div>
+              </div>
+            </div>
+    <div
+      id="cartConfig"
+      hidden
+      data-count-url="/ecowealth/system/cart/count"
+      data-add-url="/ecowealth/system/cart/add"
+      data-update-url="/ecowealth/system/cart/update"
+      data-remove-url="/ecowealth/system/cart/remove"
+      data-cart-url="/ecowealth/system/cart"
+      data-csrf="07a4addb54414bd6ad3d4448f0349e067b964e4692e061bff049886110129a93"
+    ></div>
+    <div
+      id="liveConfig"
+      hidden
+      data-publish="[]"
+      data-channel="ecowealth:live:ecowealth/system"
+    ></div>
+    <!-- Toast host + cart behaviour -->
+    <div
+      id="toastContainer"
+      class="toast-container position-fixed end-0 p-3"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/theme.js  -->
+    <script src="/ecowealth/system/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/popper/popper.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/bootstrap.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/hammer/hammer.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/i18n/i18n.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <script src="/ecowealth/system/assets/vendor/libs/sweetalert2/sweetalert2.js?v=1793517894"></script>
+    <script src="/ecowealth/system/assets/js/app-confirm.js?v=1795235599"></script>
+    <script src="/ecowealth/system/assets/js/admin-live.js?v=1795235599"></script>
+    <!-- App JS -->
+    <script src="/ecowealth/system/assets/js/app.js?v=1796000155"></script>
+    <script src="/ecowealth/system/assets/js/app-cart.js?v=1796872604"></script>
+    <script src="/ecowealth/system/assets/js/app-live.js?v=1795235599"></script>
+    <!-- Main JS -->
+    <script src="/ecowealth/system/assets/js/main.js"></script>
+  </body>
+</html>
+<!-- beautify ignore:end -->

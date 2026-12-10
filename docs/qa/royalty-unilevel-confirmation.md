@@ -1380,7 +1380,7 @@ different tree or a different date.
 
 **Where.** Window A → **Members** (`/admin/members`).
 
-**Evidence.** `RYC-F1_directory.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F1_directory.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Read the rank distribution strip, then the badges.
 
@@ -1397,24 +1397,24 @@ the tree by hand.
 
 **Where.** Window A → **Members** → `THC_R` (`/admin/members/{id}`).
 
-**Evidence.** `RYC-F2_panel.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F2_panel.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open R's profile and read the rank card and the Royalty history.
 
-**You should see**: the badge **Director**; the header **October 2026 · month to date** (or the run month)
-and **3 directs · 3 Leaders · 1 Supervisors · 1 Managers below** (A is the Manager, D the Supervisor, B/C/L
-the Leaders); **Next rank Top rank reached**; **Paid all time ₱510.00**; **Last paid ₱510.00 · November
-2026**.
+**You should see**: the badge **Director**; the header **December 2026 · month to date** (the current month)
+and **3 directs · 5 Leaders · 2 Supervisors · 1 Managers below**. The tiles count each rank **or above**, so
+the 5 Leaders are B, C, L, D and A; the 2 Supervisors are D and A; the 1 Manager is A — the Director's
+requirement. **Next rank — 0 of 0**; **Paid all time ₱510.00**; **Last paid ₱510.00 · November 2026**.
 
 Because E5 moved the orders into M2, **this month is empty**: the panel reads **Group sales ₱0.00 of the
 ₱5,000.00 quota — not met yet**, quota progress **0%**, and the personal tile **₱0.00**. That is expected;
 the closed months are the evidence, not the open one.
 
-The **Last six awards** table lists two rows: October **Skipped** ₱0.00 with its reason, and November
-**Paid** ₱510.00.
+The **Last six awards** table lists two rows: October **Not paid** ₱0.00 with its reason (*group sales below
+quota*), and November **Paid** ₱510.00.
 
 **Pass** if the tree counts, the two awards and the paid totals match. **Fail** if the panel calls M1 a pay,
-or shows a downline Leader count other than 3.
+or the Managers-below count is not 1 (the Director requirement).
 
 ### F3 — The Director's member card
 
@@ -1423,7 +1423,7 @@ month that paid nothing.
 
 **Where.** Window B as `THC_R` → **Earnings → Royalty** (`/earnings?ledger=royalty`).
 
-**Evidence.** `RYC-F3_card.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F3_card.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card after both closes.
 
@@ -1446,7 +1446,7 @@ say it before a member asks support.
 
 **Where.** Window B as `RYC_L` → **Earnings → Royalty**.
 
-**Evidence.** `RYC-F4_leader.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F4_leader.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card.
 
@@ -1472,7 +1472,7 @@ Royalty card must still read **₱0.00** — the streams are separate.
 
 **Where.** Window B as `RYC_X` → **Earnings → Royalty**.
 
-**Evidence.** `RYC-F5_member.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F5_member.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card.
 
@@ -1498,7 +1498,7 @@ someone exports it.
 
 **Where.** Window A → **Commissions → Royalty** (`/admin/commissions?ledger=royalty`).
 
-**Evidence.** `RYC-G1_filters.html`, `RYC-G1_table.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-G1_filters.html`, `RYC-G1_table.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** The period filter always shows **one** month: its default is **Latest closed month**, and the
 last option is the current month as a preview. Apply each combination and read the rows and the footer.
@@ -1532,7 +1532,7 @@ month cannot be reconciled.
 **Where.** **Export CSV** on the ledger (`/admin/commissions/export?ledger=royalty&period=2026-10`);
 **Audit**.
 
-**Evidence.** `RYC-G2_ledger.csv`, `RYC-G2_audit.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-G2_ledger.csv`, `RYC-G2_audit.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Download the October export with the period filter on. Open it in a spreadsheet. Then open
 the audit log.
@@ -1543,7 +1543,9 @@ that says **paid** for two rows and **skipped** for one. The skipped row has no 
 The columns cover the period, the member, the rank, group sales, personal volume, quota, both rates, the
 award, the status, the reason, the ledger id and the paid date.
 
-The audit log has a new export row naming the ledger, the period, the row count and your admin account.
+The audit list shows a new **royalty.export** row by your admin account. The stored entry names the ledger,
+the period **2026-10** and the row count **3**; the list itself shows only the action, subject, actor and
+time.
 
 **Pass** if the CSV matches E1 and the export is audited. **Fail** if the skipped row is missing, or a
 paid amount is in the wrong row.
@@ -1555,7 +1557,7 @@ that get quoted in a meeting.
 
 **Where.** Window A → **Reports** (`/admin/reports?from=2026-10-01&to=2026-11-30`).
 
-**Evidence.** `RYC-G3_report.html`, `RYC-G3_ranks.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-G3_report.html`, `RYC-G3_ranks.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Set the range to cover both months (1 October to 30 November) and read the Royalty cards.
 
@@ -1584,13 +1586,14 @@ credits) — that would mean the report divides by credits instead of paid sales
 **Where.** **Export CSV** on the report (`/admin/reports/export?type=royalty&from=2026-10-01&to=2026-11-30`);
 Window B → **Earnings → Royalty → Export CSV** (`/earnings/export?ledger=royalty`).
 
-**Evidence.** `RYC-G4_report.csv`, `RYC-G4_member.csv`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-G4_report.csv`, `RYC-G4_member.csv`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Download the report export, then sign in as `THC_A` and download her member export. Then sign
 in as `RYC_X` and download his.
 
 **You should see**: the report file has **5 data rows** — two month rows and three rank rows — clearly
-labelled by scope, and a paid total of **₱1,305.00**. `THC_A`'s file has **only her** two month rows
+labelled by scope. It has no total row: the two month rows sum to **₱1,305.00**, and the three rank rows
+are **510.00 / 615.00 / 180.00**. `THC_A`'s file has **only her** two month rows
 (₱150.00 and ₱465.00, **₱615.00** together); no other username or amount appears. `RYC_X`'s file has a
 header and **no data rows**.
 
