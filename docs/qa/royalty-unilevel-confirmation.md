@@ -1402,9 +1402,10 @@ the tree by hand.
 **Do this.** Open R's profile and read the rank card and the Royalty history.
 
 **You should see**: the badge **Director**; the header **December 2026 · month to date** (the current month)
-and **3 directs · 5 Leaders · 2 Supervisors · 1 Managers below**. The tiles count each rank **or above**, so
-the 5 Leaders are B, C, L, D and A; the 2 Supervisors are D and A; the 1 Manager is A — the Director's
-requirement. **Next rank — 0 of 0**; **Paid all time ₱510.00**; **Last paid ₱510.00 · November 2026**.
+and **3 directs · 5 in the team at Leader or above · 2 at Supervisor or above · 1 at Manager or above**.
+The tiles count each rank **or above**, because that is how the ladder counts a requirement: a downline
+Director also satisfies the Manager requirement. The 5 are B, C, L, D and A; the 2 are D and A; the 1 is
+A — the Director's requirement. **Next rank — 0 of 0**; **Paid all time ₱510.00**; **Last paid ₱510.00 · November 2026**.
 
 Because E5 moved the orders into M2, **this month is empty**: the panel reads **Group sales ₱0.00 of the
 ₱5,000.00 quota — not met yet**, quota progress **0%**, and the personal tile **₱0.00**. That is expected;

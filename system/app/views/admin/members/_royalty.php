@@ -90,9 +90,9 @@ $ledgerUrl = url('admin/commissions?ledger=royalty&q=' . rawurlencode($username)
                         </div>
                         <div class="small text-body-secondary">
                           <?= $directs ?> direct<?= $directs === 1 ? '' : 's' ?> ·
-                          <?= (int) ($downline['leaders'] ?? 0) ?> Leaders ·
-                          <?= (int) ($downline['supervisors'] ?? 0) ?> Supervisors ·
-                          <?= (int) ($downline['managers'] ?? 0) ?> Managers below
+                          <?= (int) ($downline['leaders'] ?? 0) ?> in the team at Leader or above ·
+                          <?= (int) ($downline['supervisors'] ?? 0) ?> at Supervisor or above ·
+                          <?= (int) ($downline['managers'] ?? 0) ?> at Manager or above
                         </div>
                       </div>
 

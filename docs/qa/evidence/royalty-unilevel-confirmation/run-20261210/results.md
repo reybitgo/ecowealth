@@ -127,7 +127,7 @@ behaviour D3 documents.
 | Step | Status | Evidence | Note |
 |---|---|---|---|
 | F1 — the directory and the distribution | **Pass** | `RYC-F1_directory.html` | **9 members**; Director 1 · Manager 1 · Supervisor 1 · Leader 3 · Member 3; **3 ranked (Supervisor+)**; every badge matches |
-| F2 — the Director's admin panel | **Pass** | `RYC-F2_panel.html` | Badge **Director**; **December 2026 · month to date**; **3 directs · 5 Leaders · 2 Supervisors · 1 Managers below**; **Next rank — 0 of 0**; **₱510.00** all-time, last paid **₱510.00 · Nov 2026**; open month **₱0.00 of ₱5,000.00**, 0%; history October **Not paid** ₱0.00 (below quota) and November **Paid** ₱510.00 |
+| F2 — the Director's admin panel | **Pass** | `RYC-F2_panel.html` | Badge **Director**; **December 2026 · month to date**; **3 directs · 5 in the team at Leader or above · 2 at Supervisor or above · 1 at Manager or above**; **Next rank — 0 of 0**; **₱510.00** all-time, last paid **₱510.00 · Nov 2026**; open month **₱0.00 of ₱5,000.00**, 0%; history October **Not paid** ₱0.00 (below quota) and November **Paid** ₱510.00 |
 | F3 — the Director's member card | **Pass** | `RYC-F3_card.html` | Director; **You have reached the highest rank**; quota **₱5,000.00**; **₱510.00** all-time and this period; **Not paid 1**; last paid **For November 2026** |
 | F4 — the Leader's card | **Pass** | `RYC-F4_leader.html` | **Leader**; no quota or projection; **not a royalty rank**; first paying rank **Supervisor**; **0 of 1 so far**, **Leaders in your team 0**; **₱0.00** |
 | F5 — the Member's card | **Pass** | `RYC-F5_member.html` | **Member**; no quota or projection; **Reach 1 direct member to become a Leader** · **0 of 1 so far**; **Royalty starts at Supervisor**; **₱0.00** |
@@ -138,9 +138,11 @@ behaviour D3 documents.
 
 Deviations and pack corrections:
 
-- F2's downline tiles count **each rank or above**: 5 Leaders = B, C, L, D, A; 2 Supervisors = D, A; 1
-  Manager = A. The pack expected exact ranks (3 / 1 / 1). The Manager count of 1 still proves the
-  Director requirement.
+- F2's tiles first read **5 Leaders · 2 Supervisors · 1 Managers**, which looked wrong beside the
+  directory's exact 3 / 1 / 1. The tiles keep the **rank or above** count the ladder uses: a downline
+  Director also satisfies the Manager requirement, so exact counts would misstate the rule. The view now
+  says **at Leader / Supervisor / Manager or above**, and `RYC-F2_panel.html` was re-saved after the
+  change.
 - F2 shows **Next rank — 0 of 0** (not "Top rank reached") and history **Not paid** (not "Skipped").
 - G2's audit list shows action, subject, actor and time; the period and row count are in the entry's meta.
   The export was repeated during the check attempts, so four `royalty.export` rows exist for today, all
