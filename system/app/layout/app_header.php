@@ -60,6 +60,13 @@ if ($me !== null) {
 
 $nav_badges = array_merge(['cart' => $cart_count], $nav_badges);
 
+/* The cart button belongs to the shop. When the shop is closed its menu
+ * items go (nav_setting_open), so the navbar button goes too instead of
+ * offering a drawer that leads nowhere. The name is prefixed because the
+ * header shares its scope with the page template, which has its own
+ * $shop_open flag. */
+$nav_shop_open = setting_bool('shop_enabled', true);
+
 /* The default search covers every destination its layout may open (UX-26),
  * so the field is honest about what it searches. A page can still scope it —
  * the shop points it at the catalogue. */
@@ -206,6 +213,7 @@ $html_class  = $has_menu
 <?php endif; ?>
 
               <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+<?php if ($nav_shop_open): ?>
                 <!-- Cart (opens the drawer; the link still works without JS) -->
                 <li class="nav-item me-4 me-xl-3">
                   <a
@@ -219,6 +227,7 @@ $html_class  = $has_menu
                   </a>
                 </li>
                 <!-- / Cart -->
+<?php endif; ?>
 
                 <!-- Notifications: only when there is something to show. A bell
                      that can only open an empty panel promises a notification

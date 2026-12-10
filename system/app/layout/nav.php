@@ -26,10 +26,19 @@ return [
     'member' => [
         'title'    => 'Member portal',
         'sections' => [
+            /* The dashboard is not a shop screen: with `shop_enabled` off the
+             * Shopping section disappears, and a dashboard left inside it
+             * would vanish with the shop. Its own group keeps the landing
+             * page in the menu whatever the shop switch says. */
+            [
+                'label' => 'Overview',
+                'items' => [
+                    ['key' => 'dashboard', 'label' => 'Dashboard', 'path' => 'dashboard', 'icon' => 'bx-home-smile', 'guard' => 'member', 'phase' => 1],
+                ],
+            ],
             [
                 'label' => 'Shopping',
                 'items' => [
-                    ['key' => 'dashboard', 'label' => 'Dashboard', 'path' => 'dashboard', 'icon' => 'bx-home-smile', 'guard' => 'member', 'phase' => 1],
                     ['key' => 'shop', 'label' => 'Shop', 'path' => 'shop', 'icon' => 'bx-store', 'guard' => 'member', 'phase' => 1, 'setting' => 'shop_enabled'],
                     ['key' => 'cart', 'label' => 'Cart', 'path' => 'cart', 'icon' => 'bx-cart', 'guard' => 'member', 'phase' => 4, 'badge' => 'cart', 'setting' => 'shop_enabled'],
                     ['key' => 'orders', 'label' => 'My orders', 'path' => 'orders', 'icon' => 'bx-receipt', 'guard' => 'member', 'phase' => 6, 'setting' => 'shop_enabled'],
