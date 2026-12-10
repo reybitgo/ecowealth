@@ -42,6 +42,24 @@ Harvest run. This copy never had that run: the ledger held 0 rows before S7 and
 0 after it. S2 now records the count and S7 requires the same count; the run
 adds no package row while Direct and Indirect are off.
 
+## Phase 2 — the first order and the plan on screen (S9, A1–A4, B1–B3)
+
+Before S9 the run needed two setup changes this copy did not have: the
+**shop was closed** and **Coffee was inactive**. The run opened the shop
+(`Shop: 1 setting saved.`) and set Coffee active (`Product updated.`).
+Restore both in §12.
+
+| Step | Status | Evidence | Note |
+|---|---|---|---|
+| S9 — first order | **Pass** | `RYC-S9_order1.html`, `RYC-S9_cart.html`, `RYC-S9_order_member.html` | Order `EW26121000001` **Paid**, GCash, ₱3,000.00, ref `RYC-M1-001`. The order page shows four Product Unilevel rows **Pending release** (L 300 / D 150 / A 90 / R 60). `RYC_X` wallet **₱0.00**. `RYC-S9_order_member.html` is the buyer's own view; it shows **₱600.00 reserved** and no per-member rows |
+| A1 — the whole ladder on one card | **Pass** | `RYC-A1_card.html` | Five ranks; quotas on Supervisor, Manager, Director only; rates 3/5, 5/10, 10/15; own purchase 8/15/25; saved ladder matches. The paragraph still says "a Leader is 10 direct members" — copy, not the ladder |
+| A2 — one save, one receipt, one audit row | **Pass** | `RYC-A2_receipt.html`, `RYC-A2_audit.html` | Receipt **Royalty bonus: 1 setting saved.**; input and ladder read **5,001.00**; audit row `royalty_director_quota` 5000 → 5001, actor `admin`; restored to 5,000 with its own receipt and audit row |
+| A3 — impossible ladders refused | **Pass** | `RYC-A3_quota.html`, `RYC-A3_rates.html` | Both refusals word for word. Manager quota stayed **3,000.00**; Director rates stayed **10 / 15** |
+| A4 — two separate switches | **Pass** | `RYC-A4_switches.html` | Both ON, each with its own hint; one says a skipped month, the other a paused payment |
+| B1 — the paid order's arithmetic | **Pass** | `RYC-B1_order.html` | Coffee × 10 · ₱300.00 · ₱3,000.00; subtotal ₱3,000.00; shipping ₱0.00; total ₱3,000.00; buyer `RYC_X`. Timeline: Pending → Payment review → Paid, by Member and Admin. The pack's verbatim labels (Placed / Payment proof submitted / Payment verified) are not the UI wording — the three events and their actors are there |
+| B2 — the open month on three surfaces | **Pass** | `RYC-B2_member.html`, `RYC-B2_dashboard.html`, `RYC-B2_admin.html` | All three show group sales **₱3,000.00** of **₱5,000.00**, **60%**, projection **₱0.00** with the ₱2,000.00 shortfall |
+| B3 — no Royalty money before a close | **Pass** | `RYC-B3_ledger.html`, `RYC-B3_wallets.html` | "No Royalty periods yet"; 0 periods and 0 awards in the DB; wallets R **4,800.00**, A **500.00**, D **0.00** |
+
 ## Recorded pre-run settings
 
 | Setting | Value |

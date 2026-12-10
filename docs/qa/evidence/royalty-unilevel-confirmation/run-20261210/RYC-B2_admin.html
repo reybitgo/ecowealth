@@ -1,0 +1,1508 @@
+<!doctype html>
+<!-- beautify ignore:start -->
+<html
+  lang="en"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact customizer-hide"
+  dir="ltr"
+  data-skin="default"
+  data-bs-theme="light"
+  data-assets-path="/ecowealth/system/assets/"
+  data-template="vertical-menu-template"
+  data-currency-symbol="₱"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Member — THC_R | Eco-wealth</title>
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="/ecowealth/system/assets/img/favicon/favicon.png"
+    />
+    <link
+      rel="alternate icon"
+      type="image/x-icon"
+      href="/ecowealth/system/assets/img/favicon/favicon.ico"
+    />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/fonts.css?v=1795768781">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/fonts/iconify-icons.css">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/boxicons/boxicons.min.css">
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/demo.css?v=1793517894" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/app.css?v=1795934576" />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/membership.css?v=1796000888" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/libs/sweetalert2/sweetalert2.css?v=1793517894" />
+    <!-- Page CSS -->
+    <!-- Helpers -->
+    <script src="/ecowealth/system/assets/vendor/js/helpers.js"></script>
+    <!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
+    <script src="/ecowealth/system/assets/vendor/js/template-customizer.js"></script>
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    <script src="/ecowealth/system/assets/js/config.js"></script>
+  </head>
+  <body>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        <!-- Menu -->
+        <aside id="layout-menu" class="layout-menu menu-vertical menu">
+          <div class="app-brand demo">
+            <a
+              href="/ecowealth/system/admin"
+              class="app-brand-link"
+              aria-label="Eco-wealth back office"
+            >
+                            <span class="app-brand-logo demo">
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-logo.png"
+    alt="EcoWealth"
+    class="app-brand-img"
+    style="height: 40px; width: auto;"
+  >
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-mark.png"
+    alt=""
+    aria-hidden="true"
+    class="app-brand-img-collapsed"
+    style="height: 2rem; width: auto;"
+  >
+</span>
+            </a>
+            <a
+              href="javascript:void(0);"
+              class="layout-menu-toggle menu-link text-large ms-auto"
+            >
+              <i class="bx bx-chevron-left bx-sm align-middle"></i>
+            </a>
+          </div>
+          <div class="menu-inner-shadow"></div>
+          <ul class="menu-inner py-1">
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Overview</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin" class="menu-link">
+                <i class="menu-icon icon-base bx bx-home-smile"></i>
+                <div>Dashboard</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Shopping</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/shop" class="menu-link" target="_blank" rel="noopener">
+                <i class="menu-icon icon-base bx bx-store"></i>
+                <div>Shop (admin view)</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/cart" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cart"></i>
+                <div>Cart</div>
+                <span class="badge rounded-pill bg-label-primary ms-auto" data-nav-badge="cart" data-cart-badge hidden>0</span>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/orders" class="menu-link">
+                <i class="menu-icon icon-base bx bx-receipt"></i>
+                <div>My orders</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Catalogue</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/products" class="menu-link">
+                <i class="menu-icon icon-base bx bx-package"></i>
+                <div>Products</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/packages" class="menu-link">
+                <i class="menu-icon icon-base bx bx-box"></i>
+                <div>Packages</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Commerce</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/orders" class="menu-link">
+                <i class="menu-icon icon-base bx bx-receipt"></i>
+                <div>Orders</div>
+              </a>
+            </li>
+            <li class="menu-item active">
+              <a href="/ecowealth/system/admin/members" class="menu-link" aria-current="page">
+                <i class="menu-icon icon-base bx bx-group"></i>
+                <div>Members</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/activations" class="menu-link">
+                <i class="menu-icon icon-base bx bx-check-shield"></i>
+                <div>Activations</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/codes" class="menu-link">
+                <i class="menu-icon icon-base bx bx-key"></i>
+                <div>Codes</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Finance</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/commissions" class="menu-link">
+                <i class="menu-icon icon-base bx bx-line-chart"></i>
+                <div>Commissions</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/wallets" class="menu-link">
+                <i class="menu-icon icon-base bx bx-wallet"></i>
+                <div>E-wallet monitor</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-money-withdraw"></i>
+                <div>Payouts</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/reports" class="menu-link">
+                <i class="menu-icon icon-base bx bx-bar-chart-alt-2"></i>
+                <div>Reports</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">System</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/settings" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cog"></i>
+                <div>Settings</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/audit" class="menu-link">
+                <i class="menu-icon icon-base bx bx-list-check"></i>
+                <div>Audit log</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">My account</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-circle"></i>
+                <div>My profile</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile/password" class="menu-link">
+                <i class="menu-icon icon-base bx bx-lock-alt"></i>
+                <div>Change password</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card"></i>
+                <div>My e-wallet</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet/transfer" class="menu-link">
+                <i class="menu-icon icon-base bx bx-paper-plane"></i>
+                <div>Send funds</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card-front"></i>
+                <div>My payouts</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/membership" class="menu-link">
+                <i class="menu-icon icon-base bx bx-medal"></i>
+                <div>My membership</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/register" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-plus"></i>
+                <div>Register</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/genealogy" class="menu-link">
+                <i class="menu-icon icon-base bx bx-git-branch"></i>
+                <div>My genealogy</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <form method="POST" action="/ecowealth/system/logout" class="w-100">
+                <input type="hidden" name="_csrf" value="60a29d0a569811ed7d0636db0957a445c480a192fe00159279c7691b78b717ae">                <button type="submit" class="menu-link w-100 border-0 bg-transparent text-start">
+                  <i class="menu-icon icon-base bx bx-power-off"></i>
+                  <div>Sign out</div>
+                </button>
+              </form>
+            </li>
+          </ul>
+        </aside>
+        <!-- / Menu -->
+
+        <!-- Layout container -->
+        <div class="layout-page">
+          <!-- Navbar -->
+          <nav
+            class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
+            id="layout-navbar"
+          >
+            <div
+              class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none"
+            >
+              <a
+                class="nav-item nav-link px-0 me-xl-6"
+                href="javascript:void(0)"
+              >
+                <i class="icon-base bx bx-menu icon-md"></i>
+              </a>
+            </div>
+            <div
+              class="navbar-nav-right d-flex align-items-center justify-content-end"
+              id="navbar-collapse"
+            >
+              <!-- Quick search -->
+              <div class="navbar-nav align-items-center d-none d-md-flex me-xl-4">
+                <div class="nav-item d-flex align-items-center">
+                  <i class="icon-base bx bx-search icon-md"></i>
+                  <input
+                    type="search"
+                    id="navbarQuickSearch"
+                    class="form-control border-0 bg-transparent shadow-none ps-2"
+                    placeholder="Search products, members, orders, codes…"
+                    aria-label="Search products, members, orders and registration codes"
+                    value=""
+                    data-search-url="/ecowealth/system/search"
+                  />
+                </div>
+              </div>
+              <!-- / Quick search -->
+
+              <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+                <!-- Cart (opens the drawer; the link still works without JS) -->
+                <li class="nav-item me-4 me-xl-3">
+                  <a
+                    class="nav-link btn btn-icon btn-text-secondary rounded-pill position-relative cart-navbar-toggle"
+                    href="/ecowealth/system/cart"
+                    data-cart-open
+                    aria-label="Open cart"
+                  >
+                    <i class="icon-base bx bx-cart icon-md"></i>
+                    <span class="badge rounded-pill bg-primary cart-navbar-badge" data-cart-badge hidden>0</span>
+                  </a>
+                </li>
+                <!-- / Cart -->
+
+                <!-- Notifications: only when there is something to show. A bell
+                     that can only open an empty panel promises a notification
+                     centre the application does not have (UX-25). -->
+                <!-- / Notifications -->
+
+                <!-- User -->
+                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                  <a
+                    class="nav-link dropdown-toggle hide-arrow p-0"
+                    href="javascript:void(0)"
+                    data-bs-toggle="dropdown"
+                  >
+                    <div class="avatar avatar-online">
+                      <span
+                        class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                      >A</span>
+                    </div>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile" data-user-menu-identity aria-label="Open your profile">
+                        <div class="d-flex">
+                          <div class="flex-shrink-0 me-3">
+                            <div class="avatar avatar-online">
+                              <span
+                                class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                              >A</span>
+                            </div>
+                          </div>
+                          <div class="flex-grow-1">
+                            <h6 class="mb-0">admin</h6>
+                            <small class="text-body-secondary">admin@sneat.dev</small>
+                          </div>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/admin">
+                        <i class="icon-base bx bx-home-smile icon-md me-3"></i
+                        ><span>Dashboard</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile/password">
+                        <i class="icon-base bx bx-lock-alt icon-md me-3"></i
+                        ><span>Change password</span>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <form method="POST" action="/ecowealth/system/logout">
+                        <input type="hidden" name="_csrf" value="60a29d0a569811ed7d0636db0957a445c480a192fe00159279c7691b78b717ae">                        <button type="submit" class="dropdown-item border-0 bg-transparent w-100">
+                          <i class="icon-base bx bx-power-off icon-md me-3"></i
+                          ><span>Sign out</span>
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </li>
+                <!--/ User -->
+              </ul>
+            </div>
+          </nav>
+          <!-- / Navbar -->
+
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+            <div
+              class="container-xxl flex-grow-1 container-p-y member-profile"
+              data-live-surface="admin.members:1409"
+              data-live-enabled="1"
+              data-live-revision="18"
+              data-live-etag="&quot;admin.members:1409:18:d37770d2f249&quot;"
+              data-live-interval="30000"
+            >
+              <div class="text-end">
+                <span class="small text-body-secondary" data-live-status aria-live="polite"></span>
+              </div>
+
+              <div
+                class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-6"
+                data-live-region="member-heading"
+              >
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <a href="/ecowealth/system/admin/members" class="btn btn-sm btn-icon btn-text-secondary" aria-label="Back to members">
+                      <i class="icon-base bx bx-chevron-left"></i>
+                    </a>
+                    <h4 class="mb-0">@THC_R</h4>
+                    <span class="badge bg-label-success">Active associate</span>                  </div>
+                  <p class="text-body-secondary mb-0">
+                    THC_R                    · thc.r@example.test                    · joined Dec 8, 2026 9:04 PM                  </p>
+                  <p class="text-body-secondary small mb-0 mt-1">
+                    <i class="icon-base bx bx-shield-quarter me-1"></i>
+                    Members are <strong>suspended, never deleted</strong>: a Harvest position is permanent,
+                    and the database refuses to delete an account while it holds one (DOC-01).
+                  </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <a href="/ecowealth/system/admin/wallets/1409" class="btn btn-label-primary">
+                    <i class="icon-base bx bx-wallet me-1"></i> Wallet statement
+                  </a>
+                  <form
+                    method="POST"
+                    action="/ecowealth/system/admin/members/1409/status"
+                    data-confirm
+                    data-confirm-title="Suspend this member?"
+                    data-confirm-text="The member is signed out and cannot sign in until restored."
+                    data-confirm-button="Suspend member"
+                    data-confirm-tone="danger"
+                  >
+                    <input type="hidden" name="_csrf" value="60a29d0a569811ed7d0636db0957a445c480a192fe00159279c7691b78b717ae">                    <input type="hidden" name="action" value="suspend" />
+                    <button type="submit" class="btn btn-danger">
+                      <i class="icon-base bx bx-block me-1"></i>
+                      Suspend member                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6">
+                <!-- Account -->
+                <div class="col-xl-4">
+                  <div class="card h-100" data-live-region="member-account">
+                    <div class="card-header"><h5 class="card-title mb-0">Account</h5></div>
+                    <div class="card-body">
+                      <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                        <span class="avatar avatar-lg">
+                          <span class="avatar-initial rounded-circle bg-label-primary fw-semibold fs-4">
+                            TR                          </span>
+                        </span>
+                        <div>
+                          <h6 class="mb-0">THC_R</h6>
+                          <small class="text-body-secondary">
+                            Member                            · sign-in enabled                          </small>
+                        </div>
+                      </div>
+                      <table class="table table-borderless table-sm mb-0">
+                        <tbody>
+                          <tr>
+                            <td class="text-body-secondary ps-0">Member ID</td>
+                            <td class="text-end">#1409</td>
+                          </tr>
+                          <tr>
+                            <td class="text-body-secondary ps-0">Email</td>
+                            <td class="text-end text-truncate">thc.r@example.test</td>
+                          </tr>
+                          <tr>
+                            <td class="text-body-secondary ps-0">Phone</td>
+                            <td class="text-end">—</td>
+                          </tr>
+                          <tr>
+                            <td class="text-body-secondary ps-0">Referral code</td>
+                            <td class="text-end"><code>8LKF59P3</code></td>
+                          </tr>
+                          <tr>
+                            <td class="text-body-secondary ps-0">Last sign-in</td>
+                            <td class="text-end text-nowrap">Dec 10, 2026 5:53 PM</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <div class="referral-box mt-3">
+                        <input type="text" class="form-control referral-link-input" value="http://localhost/ecowealth/system/register?ref=8LKF59P3" readonly onfocus="this.select()" aria-label="Referral link" />
+                        <button
+                          type="button"
+                          class="btn btn-icon btn-text-secondary"
+                          data-copy="http://localhost/ecowealth/system/register?ref=8LKF59P3"
+                          data-copy-tooltip="Copy link"
+                          data-bs-toggle="tooltip"
+                          title="Copy link"
+                          aria-label="Copy referral link"
+                        ><i class="icon-base bx bx-copy"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Membership -->
+                <div class="col-xl-4">
+                  <div class="card h-100" data-live-region="member-membership">
+                    <div class="card-header"><h5 class="card-title mb-0">Membership</h5></div>
+                    <div class="card-body">
+                      <div class="row g-3">
+                        <div class="col-6">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Status</div>
+                            <div class="status-tile-value">Active associate</div>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Package</div>
+                            <div class="status-tile-value">Package A</div>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Sponsor</div>
+                            <div class="status-tile-value">
+                              @admin                            </div>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Joined as</div>
+                            <div class="status-tile-value">Code</div>
+                          </div>
+                        </div>
+                        <div class="col-12">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Activated</div>
+                            <div class="status-tile-value">
+                              Dec 8, 2026 9:04 PM                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="d-flex align-items-center justify-content-between mt-3 small">
+                        <span class="text-body-secondary">Team</span>
+                        <span>
+                          <strong>8</strong> total ·
+                          3 direct ·
+                          4 levels                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Wallet -->
+                <div class="col-xl-4">
+                  <div class="card h-100" data-live-region="member-wallet">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                      <h5 class="card-title mb-0">Wallet</h5>
+                      <a href="/ecowealth/system/admin/wallets/1409" class="btn btn-sm btn-label-primary">Open</a>
+                    </div>
+                    <div class="card-body">
+                      <div class="row g-3">
+                        <div class="col-6">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Balance</div>
+                            <div class="status-tile-value">₱4,800.00</div>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Withdrawable</div>
+                            <div class="status-tile-value">₱4,800.00</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="d-flex align-items-start justify-content-between gap-2 small py-1 mt-2">
+                        <div>
+                          <span class="text-body-secondary">Pending repeat-purchase</span>
+                          <div class="text-body-secondary">Not in the wallet balance</div>
+                        </div>
+                        <div class="text-end">
+                          <strong>₱60.00</strong>
+                          <div class="text-body-secondary">
+                            1 award                          </div>
+                        </div>
+                      </div>
+
+                      <hr class="my-3" />
+
+                      <div class="d-flex align-items-center justify-content-between small py-1">
+                        <span class="text-body-secondary">Orders placed</span>
+                        <strong>0</strong>
+                      </div>
+                      <div class="d-flex align-items-center justify-content-between small py-1">
+                        <span class="text-body-secondary">Paid to the shop</span>
+                        <strong>₱0.00</strong>
+                      </div>
+                      <div class="d-flex align-items-center justify-content-between small py-1">
+                        <span class="text-body-secondary">Commission credited</span>
+                        <strong>₱1,800.00</strong>
+                      </div>
+                      <div class="d-flex align-items-center justify-content-between small py-1">
+                        <span class="text-body-secondary">Commission awards</span>
+                        <a href="/ecowealth/system/admin/commissions?q=THC_R" class="text-body">
+                          6 <i class="icon-base bx bx-link-external"></i>
+                        </a>
+                      </div>
+                      <div class="d-flex align-items-center justify-content-between small py-1">
+                        <span class="text-body-secondary">Activation requests</span>
+                        <strong>1</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6">
+                <div class="col-12">
+                  <div class="card" data-live-region="member-royalty">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="card-title mb-1">Royalty</h5>
+                        <p class="text-body-secondary small mb-0">
+                          One award per month, after the close. Derived from the rank ladder and the
+                          member's paid orders.
+                        </p>
+                      </div>
+                      <a href="/ecowealth/system/admin/commissions?ledger=royalty&amp;q=THC_R" class="btn btn-sm btn-label-primary">Open the ledger</a>
+                    </div>
+                    <div class="card-body">
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                          <span class="badge bg-label-success">Director</span>
+                          <span class="small text-body-secondary">December 2026 · month to date</span>
+                        </div>
+                        <div class="small text-body-secondary">
+                          3 directs ·
+                          5 Leaders ·
+                          2 Supervisors ·
+                          1 Managers below
+                        </div>
+                      </div>
+
+                      <div class="mb-3">
+                        <div class="d-flex align-items-center justify-content-between small mb-1">
+                          <span class="text-body-secondary">Quota progress</span>
+                          <span class="fw-semibold">60%</span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="height: 8px">
+                          <div class="progress-bar" style="width: 60%"></div>
+                        </div>
+                        <div class="small text-body-secondary mt-1">
+                          Group sales ₱3,000.00 of the ₱5,000.00 quota —
+                          not met yet.
+                        </div>
+                      </div>
+
+                      <div class="row g-3 mb-3">
+                        <div class="col-6 col-xl-4">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Personal this month</div>
+                            <div class="status-tile-value">₱0.00</div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-xl-4">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Group this month</div>
+                            <div class="status-tile-value">₱3,000.00</div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-xl-4">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Monthly quota</div>
+                            <div class="status-tile-value">₱5,000.00</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small py-1">
+                        <span class="text-body-secondary">Next rank</span>
+                        <span class="fw-semibold">
+                           —
+                          0 of 0                        </span>
+                      </div>
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small py-1">
+                        <span class="text-body-secondary">Paid all time</span>
+                        <span class="fw-semibold">₱0.00</span>
+                      </div>
+                    </div>
+
+                    <div class="table-responsive border-top">
+                      <table class="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th scope="col">Last six awards</th>
+                            <th scope="col">Rank</th>
+                            <th scope="col" class="text-end">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-nowrap">Paid</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td colspan="5" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-award"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No Royalty awards yet</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Royalty is paid after the month closes.</p>
+</div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="card-footer small text-body-secondary">
+                      Read-only. A closed month is never recalculated; a cancellation after the close does not
+                      claw Royalty back.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6">
+                <div class="col-12">
+                  <div class="card" data-live-region="member-team-harvest">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="card-title mb-1">Team Harvest</h5>
+                        <p class="text-body-secondary small mb-0">
+                          A private 3×10 matrix. A level pays its amount once, when its block of qualified
+                          teammates is full — no purchases, no rank, no month.
+                        </p>
+                      </div>
+                      <a href="/ecowealth/system/admin/commissions?ledger=team_harvest&amp;q=THC_R" class="btn btn-sm btn-label-primary">Open the ledger</a>
+                    </div>
+                    <div class="card-body">
+                      <div class="alert alert-warning py-2 small" role="status">
+                        The Team Harvest bonus is currently off. Positions and progress are still recorded;
+                        no new award is written until the stream is switched on.
+                      </div>
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                          <span class="badge bg-label-primary">Position #1</span>
+                          <span class="small text-body-secondary">
+                            Qualified Dec 8, 2026 9:07 PM                            · when their first direct member's package was approved
+                          </span>
+                        </div>
+                        <div class="small text-body-secondary">
+                          3 directs · levels that pay: 10                        </div>
+                      </div>
+
+                      <div class="row g-3 mb-3">
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Teammates</div>
+                            <div class="status-tile-value">5</div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Levels paid</div>
+                            <div class="status-tile-value">1</div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Paid</div>
+                            <div class="status-tile-value">₱1,000.00</div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Before go-live</div>
+                            <div class="status-tile-value">
+                              0 <span class="small fw-normal">· ₱0.00</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <p class="small text-body-secondary mb-3">
+                        This member qualified after go-live, so no level of theirs was complete before the plan
+                        started paying.
+                      </p>
+
+                      <div class="mb-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between small mb-1">
+                          <span class="text-body-secondary">Next level</span>
+                          <span class="fw-semibold">
+                            Level 2 —
+                            2 of 9 slots,
+                            7 teammates remaining,
+                            ₱2,000.00 when the block is full
+                            (12 teammates)
+                          </span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-valuenow="22" aria-valuemin="0" aria-valuemax="100" style="height: 8px">
+                          <div class="progress-bar" style="width: 22.2%"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="table-responsive border-top">
+                      <table class="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th scope="col">Level</th>
+                            <th scope="col" class="text-end">Teammates</th>
+                            <th scope="col" class="text-end">Block</th>
+                            <th scope="col" class="text-end">Amount</th>
+                            <th scope="col">State</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 1</td>
+                            <td class="text-end text-nowrap">
+                              3 / 3                              <div class="small text-body-secondary">3 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">100%</td>
+                            <td class="text-end text-nowrap">₱1,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-success">
+                                Paid                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 2</td>
+                            <td class="text-end text-nowrap">
+                              2 / 9                              <div class="small text-body-secondary">12 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">22%</td>
+                            <td class="text-end text-nowrap">₱2,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 3</td>
+                            <td class="text-end text-nowrap">
+                              0 / 27                              <div class="small text-body-secondary">39 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱4,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 4</td>
+                            <td class="text-end text-nowrap">
+                              0 / 81                              <div class="small text-body-secondary">120 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱6,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 5</td>
+                            <td class="text-end text-nowrap">
+                              0 / 243                              <div class="small text-body-secondary">363 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱12,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 6</td>
+                            <td class="text-end text-nowrap">
+                              0 / 729                              <div class="small text-body-secondary">1,092 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱50,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 7</td>
+                            <td class="text-end text-nowrap">
+                              0 / 2,187                              <div class="small text-body-secondary">3,279 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱120,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 8</td>
+                            <td class="text-end text-nowrap">
+                              0 / 6,561                              <div class="small text-body-secondary">9,840 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱200,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 9</td>
+                            <td class="text-end text-nowrap">
+                              0 / 19,683                              <div class="small text-body-secondary">29,523 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱1,200,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 10</td>
+                            <td class="text-end text-nowrap">
+                              0 / 59,049                              <div class="small text-body-secondary">88,572 needed</div>
+                            </td>
+                            <td class="text-end text-nowrap">0%</td>
+                            <td class="text-end text-nowrap">₱3,500,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                In progress                              </span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="table-responsive border-top">
+                      <table class="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th scope="col">Awards</th>
+                            <th scope="col">Level</th>
+                            <th scope="col" class="text-end">Teammates at award</th>
+                            <th scope="col" class="text-end">Threshold</th>
+                            <th scope="col" class="text-end">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Wallet</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td class="text-nowrap small text-body-secondary">
+                              Dec 8, 2026 9:54 PM                            </td>
+                            <td class="text-nowrap fw-medium">Level 1</td>
+                            <td class="text-end">3</td>
+                            <td class="text-end text-body-secondary">3</td>
+                            <td class="text-end text-nowrap">₱1,000.00</td>
+                            <td><span class="badge bg-label-success">Paid</span></td>
+                            <td class="text-end">
+                              <a
+                                href="/ecowealth/system/admin/wallets/1409"
+                                class="btn btn-sm btn-icon btn-label-secondary"
+                                title="Open the wallet movement (ledger #10)"
+                                aria-label="Open the wallet movement"
+                              ><i class="icon-base bx bx-wallet"></i></a>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="card-footer small text-body-secondary">
+                      Read-only. A level pays once, ever; a level complete before go-live is recorded and never
+                      credited. Changing the ladder affects levels that have not paid yet — every award keeps the
+                      amount it was paid at.
+                    </div>
+                  </div>
+
+                  <div class="card" data-live-region="member-general-harvest">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div>
+                        <h5 class="card-title mb-1">General Harvest</h5>
+                        <p class="text-body-secondary small mb-0">
+                          One board for the whole network. This member holds node
+                          <strong>1</strong>,
+                          and each level's block fills with qualified members who join after them —
+                          not necessarily anyone in their team.
+                        </p>
+                      </div>
+                      <a href="/ecowealth/system/admin/commissions?ledger=general_harvest&amp;q=THC_R" class="btn btn-sm btn-label-primary">Open the ledger</a>
+                    </div>
+                    <div class="card-body">
+                      <div class="alert alert-warning py-2 small" role="status">
+                        The General Harvest bonus is currently off. Positions and progress are still
+                        recorded; no new award is written until the stream is switched on.
+                      </div>
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                          <span class="badge bg-label-primary">Position #1 · Node 1</span>
+                          <span class="small text-body-secondary">
+                            Node holder · settled to #4 of the queue (N = 6)
+                          </span>
+                        </div>
+                        <div class="small text-body-secondary">
+                          Levels that pay: 10                          · 2 positions waiting to settle
+                        </div>
+                      </div>
+
+                      <div class="row g-3 mb-3">
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Levels paid</div>
+                            <div class="status-tile-value">1</div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Paid</div>
+                            <div class="status-tile-value">₱2,000.00</div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Before go-live</div>
+                            <div class="status-tile-value">
+                              0 <span class="small fw-normal">· ₱0.00</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-xl-3">
+                          <div class="status-tile">
+                            <div class="status-tile-label">Open amount <span class="text-body-secondary">· not yet paid</span></div>
+                            <div class="status-tile-value">₱0.00</div>
+                          </div>
+                        </div>
+                      </div>
+
+
+                      <div class="mb-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between small mb-1">
+                          <span class="text-body-secondary">Next level</span>
+                          <span class="fw-semibold">
+                            Level 2 —
+                            block #5–#13,
+                            2 of 9 slots,
+                            7 remaining,
+                            ₱4,000.00 when the block is full
+                            (needs the queue to reach #13)
+                          </span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-valuenow="22" aria-valuemin="0" aria-valuemax="100" style="height: 8px">
+                          <div class="progress-bar" style="width: 22.2%"></div>
+                        </div>
+                      </div>
+
+                      <div class="table-responsive border-top">
+                        <table class="table table-sm align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th scope="col">Level</th>
+                              <th scope="col" class="text-end">Block</th>
+                              <th scope="col" class="text-end">Filled</th>
+                              <th scope="col" class="text-end">Amount</th>
+                              <th scope="col">State</th>
+                              <th scope="col" class="text-end">Paid at</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 1</td>
+                            <td class="text-end text-nowrap">
+                              #2–#4                              <div class="small text-body-secondary">3 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              3 / 3                              <div class="small text-body-secondary">100%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱2,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-success">
+                                Credited                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              Dec 8, 2026 9:54 PM                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 2</td>
+                            <td class="text-end text-nowrap">
+                              #5–#13                              <div class="small text-body-secondary">9 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              2 / 9                              <div class="small text-body-secondary">22.2%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱4,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 3</td>
+                            <td class="text-end text-nowrap">
+                              #14–#40                              <div class="small text-body-secondary">27 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 27                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱8,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 4</td>
+                            <td class="text-end text-nowrap">
+                              #41–#121                              <div class="small text-body-secondary">81 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 81                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱12,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 5</td>
+                            <td class="text-end text-nowrap">
+                              #122–#364                              <div class="small text-body-secondary">243 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 243                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱25,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 6</td>
+                            <td class="text-end text-nowrap">
+                              #365–#1,093                              <div class="small text-body-secondary">729 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 729                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱100,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 7</td>
+                            <td class="text-end text-nowrap">
+                              #1,094–#3,280                              <div class="small text-body-secondary">2,187 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 2,187                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱250,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 8</td>
+                            <td class="text-end text-nowrap">
+                              #3,281–#9,841                              <div class="small text-body-secondary">6,561 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 6,561                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱480,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 9</td>
+                            <td class="text-end text-nowrap">
+                              #9,842–#29,524                              <div class="small text-body-secondary">19,683 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 19,683                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱2,500,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          <tr>
+                            <td class="text-nowrap fw-medium">Level 10</td>
+                            <td class="text-end text-nowrap">
+                              #29,525–#88,573                              <div class="small text-body-secondary">59,049 slots</div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                              0 / 59,049                              <div class="small text-body-secondary">0%</div>
+                            </td>
+                            <td class="text-end text-nowrap">₱5,000,000.00</td>
+                            <td class="text-nowrap">
+                              <span class="badge bg-label-primary">
+                                Progress                              </span>
+                            </td>
+                            <td class="text-end text-nowrap small text-body-secondary">
+                              —                            </td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div class="table-responsive border-top">
+                        <table class="table table-sm align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th scope="col">Awarded at</th>
+                              <th scope="col">Level</th>
+                              <th scope="col" class="text-end">Queue (N)</th>
+                              <th scope="col" class="text-end">Threshold</th>
+                              <th scope="col" class="text-end">Amount</th>
+                              <th scope="col">Status</th>
+                              <th scope="col" class="text-end">Wallet</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td class="text-nowrap small text-body-secondary">
+                              Dec 8, 2026 9:54 PM                            </td>
+                            <td class="text-nowrap fw-medium">Level 1</td>
+                            <td class="text-end">4</td>
+                            <td class="text-end text-body-secondary">4</td>
+                            <td class="text-end text-nowrap">₱2,000.00</td>
+                            <td><span class="badge bg-label-success">Paid</span></td>
+                            <td class="text-end">
+                              <a
+                                href="/ecowealth/system/admin/wallets/1409"
+                                class="btn btn-sm btn-icon btn-label-secondary"
+                                title="Open the wallet movement (ledger #11)"
+                                aria-label="Open the wallet movement"
+                              ><i class="icon-base bx bx-wallet"></i></a>
+                            </td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="card-footer small text-body-secondary">
+                      Read-only. A block pays once, ever; a block complete before go-live is recorded
+                      and never credited. Every award keeps the amount it was paid at; the ladder is
+                      frozen once the board is armed.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="row g-6">
+                <!-- Activations -->
+                <div class="col-xl-8">
+                  <div class="card h-100" data-live-region="member-activations">
+                    <div class="card-header">
+                      <h5 class="card-title mb-0">Activation history</h5>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th scope="col" class="text-end">#</th>
+                            <th scope="col">Package</th>
+                            <th scope="col">Method</th>
+                            <th scope="col" class="text-end">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Requested</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td class="text-body-secondary text-end">#1</td>
+                            <td class="text-nowrap">Package A</td>
+                            <td>Code</td>
+                            <td class="text-end text-nowrap">₱4,498.00</td>
+                            <td>
+                              <span class="badge bg-label-success">Approved</span>                            </td>
+                            <td class="text-nowrap">
+                              <span class="member-meta">Dec 8, 2026</span>
+                              <div class="member-meta">9:04 PM</div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="card-body pt-2">
+<div
+  class="pagination-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4"
+  data-pagination="5977d06b"
+>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <form method="GET" action="/ecowealth/system/admin/members/1409" class="d-flex align-items-center gap-2" data-per-page-form>
+      <label class="form-label text-body-secondary small mb-0 text-nowrap" for="perPage-5977d06b">Rows per page</label>
+      <select
+        class="form-select form-select-sm w-auto"
+        id="perPage-5977d06b"
+        name="per_page"
+        data-per-page
+        aria-label="Rows per page"
+      >
+        <option value="5" >5</option>
+        <option value="10" selected>10</option>
+        <option value="15" >15</option>
+        <option value="20" >20</option>
+        <option value="25" >25</option>
+        <option value="30" >30</option>
+        <option value="35" >35</option>
+        <option value="40" >40</option>
+        <option value="45" >45</option>
+        <option value="50" >50</option>
+        <option value="55" >55</option>
+        <option value="60" >60</option>
+        <option value="65" >65</option>
+        <option value="70" >70</option>
+        <option value="75" >75</option>
+        <option value="80" >80</option>
+        <option value="85" >85</option>
+        <option value="90" >90</option>
+        <option value="95" >95</option>
+        <option value="100" >100</option>
+      </select>
+      <noscript>
+        <button type="submit" class="btn btn-sm btn-label-secondary">Apply</button>
+      </noscript>
+    </form>
+
+    <div class="text-body-secondary small">
+      <span class="me-2">Requests</span>
+      Showing 1–1 of 1    </div>
+  </div>
+
+</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Upline + placement + audit -->
+                <div class="col-xl-4">
+                  <div class="card mb-6" data-live-region="member-upline">
+                    <div class="card-header"><h5 class="card-title mb-0">Upline</h5></div>
+                    <div class="card-body">
+                      <ul class="list-unstyled mb-0 small">
+                        <li class="d-flex align-items-center justify-content-between gap-2 py-1 border-bottom">
+                          <span>
+                            <span class="badge bg-label-secondary me-1">L1</span>
+                            <a href="/ecowealth/system/admin/members/1" class="text-body">
+                              @admin                            </a>
+                          </span>
+                          <span class="text-body-secondary">
+                            no package                          </span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+
+                  <div class="card" data-live-region="member-audit">
+                    <div class="card-header"><h5 class="card-title mb-0">Recent audit</h5></div>
+                    <ul class="list-group list-group-flush">
+                      <li class="list-group-item">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                          <span class="small fw-medium">member.register</span>
+                          <span class="member-meta text-nowrap">Dec 8, 2026 9:04 PM</span>
+                        </div>
+                        <div class="member-meta">{&quot;mode&quot;: &quot;code&quot;, &quot;package_id&quot;: 203, &quot;sponsor_id&quot;: 1, &quot;activation_id&quot;: 1, &quot;sponsor_defaulted&quot;: true}</div>
+                      </li>
+                      <li class="list-group-item">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                          <span class="small fw-medium">member.activate</span>
+                          <span class="member-meta text-nowrap">Dec 8, 2026 9:04 PM</span>
+                        </div>
+                        <div class="member-meta">{&quot;amount&quot;: 4498, &quot;binary&quot;: {&quot;nodes&quot;: 0, &quot;pairs&quot;: 0, &quot;amount&quot;: 0, &quot;awards&quot;: [], &quot;points&quot;: 0, &quot;reason&quot;: &quot;stream_disabled&quot;, &quot;replayed&quot;: false, &quot;processed&quot;: true, &quot;activation_id&quot;: 1}, &quot;method&quot;: &quot;code&quot;, &quot;harvest&quot;: {&quot;settled&quot;: [], &quot;upgrade&quot;: false, &quot;positions&quot;: []}, &quot;package_id&quot;: 203, &quot;activation_id&quot;: 1}</div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Footer -->
+            <footer class="content-footer footer bg-footer-theme">
+              <div class="container-xxl">
+                <div
+                  class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column"
+                >
+                  <div class="mb-2 mb-md-0">
+                    &#169;
+                    2026 Eco-wealth — Team Building.
+                    <span class="text-body-secondary">All rights reserved.</span>
+                  </div>
+                </div>
+              </div>
+            </footer>
+            <!-- / Footer -->
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+      <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+      <div class="drag-target"></div>
+    </div>
+    <!-- / Layout wrapper -->
+            <div
+              class="offcanvas offcanvas-end cart-drawer"
+              tabindex="-1"
+              id="cartOffcanvas"
+              aria-labelledby="cartOffcanvasLabel"
+            >
+              <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title d-flex align-items-center gap-2" id="cartOffcanvasLabel">
+                  <i class="icon-base bx bx-cart icon-md"></i>
+                  Cart
+                  <span class="badge rounded-pill bg-label-primary" data-cart-count>0</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+              </div>
+              <div class="offcanvas-body p-0 d-flex flex-column" id="cartOffcanvasBody">
+              <div class="cart-drawer-empty d-flex flex-column align-items-center justify-content-center flex-grow-1 text-center p-6">
+                <span class="avatar avatar-lg">
+                  <span class="avatar-initial rounded-circle bg-label-primary">
+                    <i class="icon-base bx bx-cart icon-lg"></i>
+                  </span>
+                </span>
+                <p class="mt-4 mb-1 fw-semibold">Your cart is empty</p>
+                <p class="text-body-secondary small mb-4">Fresh picks are one tap away.</p>
+                <a href="/ecowealth/system/shop" class="btn btn-sm btn-primary">
+                  <i class="icon-base bx bx-store me-1"></i> Browse the shop
+                </a>
+              </div>
+              </div>
+            </div>
+    <div
+      id="cartConfig"
+      hidden
+      data-count-url="/ecowealth/system/cart/count"
+      data-add-url="/ecowealth/system/cart/add"
+      data-update-url="/ecowealth/system/cart/update"
+      data-remove-url="/ecowealth/system/cart/remove"
+      data-cart-url="/ecowealth/system/cart"
+      data-csrf="60a29d0a569811ed7d0636db0957a445c480a192fe00159279c7691b78b717ae"
+    ></div>
+    <div
+      id="liveConfig"
+      hidden
+      data-publish="[]"
+      data-channel="ecowealth:live:ecowealth/system"
+    ></div>
+    <!-- Toast host + cart behaviour -->
+    <div
+      id="toastContainer"
+      class="toast-container position-fixed end-0 p-3"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/theme.js  -->
+    <script src="/ecowealth/system/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/popper/popper.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/bootstrap.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/hammer/hammer.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/i18n/i18n.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <script src="/ecowealth/system/assets/vendor/libs/sweetalert2/sweetalert2.js?v=1793517894"></script>
+    <script src="/ecowealth/system/assets/js/app-confirm.js?v=1795235599"></script>
+    <!-- App JS -->
+    <script src="/ecowealth/system/assets/js/app.js?v=1796000155"></script>
+    <script src="/ecowealth/system/assets/js/app-cart.js?v=1796872604"></script>
+    <script src="/ecowealth/system/assets/js/app-live.js?v=1795235599"></script>
+    <!-- Main JS -->
+    <script src="/ecowealth/system/assets/js/main.js"></script>
+  </body>
+</html>
+<!-- beautify ignore:end -->

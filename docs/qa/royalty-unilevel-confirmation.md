@@ -675,7 +675,7 @@ not get paid" is a guess.
 **Where.** Window A → **Settings** → **Commissions** → **Royalty bonus**
 (`/admin/settings#settings-commissions-royalty`).
 
-**Evidence.** `RYC-A1_card.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A1_card.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card and read it from top to bottom. Do not save.
 
@@ -705,7 +705,7 @@ is in the wrong column, or the card offers a Leader quota.
 
 **Where.** The same card; then **Audit** (`/admin/audit`).
 
-**Evidence.** `RYC-A2_receipt.html`, `RYC-A2_audit.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A2_receipt.html`, `RYC-A2_audit.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -728,7 +728,7 @@ does not show.
 
 **Where.** The same card.
 
-**Evidence.** `RYC-A3_quota.html`, `RYC-A3_rates.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A3_quota.html`, `RYC-A3_rates.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -752,7 +752,7 @@ who turns off the wrong switch either stops the plan or stops the money.
 
 **Where.** The same card, switches at the top.
 
-**Evidence.** `RYC-A4_switches.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A4_switches.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Read both switches and both hints. Confirm both are **ON**. Do not save.
 
@@ -781,7 +781,7 @@ different stories, the volume is wrong from the first centavo.
 
 **Where.** Window A → **Orders** → the order from S9 (`/admin/orders/{id}`).
 
-**Evidence.** `RYC-B1_order.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-B1_order.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the order. Read the items table and the totals block.
 
@@ -814,7 +814,7 @@ quota that applies, and — when the quota is short — **₱0.00**, not a maybe
 2. The same member's **Dashboard** Royalty tile.
 3. Window A → **Members** → `THC_R`.
 
-**Evidence.** `RYC-B2_member.html`, `RYC-B2_dashboard.html`, `RYC-B2_admin.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-B2_member.html`, `RYC-B2_dashboard.html`, `RYC-B2_admin.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Sign in as `THC_R` (`Demo@1234`, or the password you set in the Team Harvest run). Open the
 Royalty tab, then the dashboard, then the admin panel.
@@ -846,7 +846,7 @@ must not credit a Royalty wallet.
 **Where.** Window A → **Commissions** → **Royalty** (`/admin/commissions?ledger=royalty`); **Members** →
 each wallet.
 
-**Evidence.** `RYC-B3_ledger.html`, `RYC-B3_wallets.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-B3_ledger.html`, `RYC-B3_wallets.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the ledger, then the three paying members' wallets.
 
