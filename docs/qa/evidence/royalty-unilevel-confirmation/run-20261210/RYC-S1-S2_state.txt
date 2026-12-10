@@ -1,0 +1,51 @@
+Phase 0 — read-only HTTP capture, 2026-12-10 08:16:20
+base: http://localhost/ecowealth/system
+login: status 200 -> http://localhost/ecowealth/system/dashboard | signed in: YES
+dashboard: status 200 | title present: yes
+
+S1 admin menu:
+  Products: yes
+  Members: yes
+  Orders: yes
+  Commissions: yes
+  E-wallet monitor: yes
+  Settings: yes
+
+S2 royalty card:
+  page status: 200 | card anchor: yes
+  Enable the Royalty bonus: off
+  Pay Royalty awards: off
+  Leader direct members: 10
+  Supervisor leaders: 10
+  Manager supervisors: 10
+  Director managers: 10
+  Supervisor quota: 500000
+  Manager quota: 1000000
+  Director quota: 5000000
+  Supervisor rates: 3.000 / 5.000
+  Manager rates: 5.000 / 10.000
+  Director rates: 10.000 / 15.000
+  Repeat-purchase bonus enabled: off
+  Require the monthly Active rule: on
+  Upline depth: 10
+  Release delay after delivery: 7
+  Release repeat-purchase bonuses: on
+
+S2 members page:
+  status: 200 | Rank distribution: yes
+  3 ranked (Supervisor+): yes
+  THC_R: yes
+  THC_A: yes
+  THC_B: yes
+  THC_C: yes
+  THC_D: yes
+  THC_E: yes
+  THC_F: yes
+
+S2 e-wallet monitor: status 200 | 4,800.00: yes | 500.00: yes | THC_R row: yes
+
+S2 ledgers:
+  royalty ledger status: 200 | No Royalty periods yet: yes
+  royalty ledger preview note: yes
+  repeat ledger status: 200 | Repeat-purchase ledger: yes
+  repeat ledger empty title: yes
