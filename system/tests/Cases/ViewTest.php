@@ -230,7 +230,7 @@ return [
         assert_contains('My profile', $html);
         assert_contains('menu-item active', $html);
         assert_contains('class="dropdown-item" href="' . url('profile') . '" data-user-menu-identity', $html);
-        assert_not_contains('My orders', $html, 'admin pages never show member-only menu items');
+        assert_contains('<div>My orders</div>', $html, 'the back office offers the admin their own order history');
     },
 
     'View::page marks the active menu item' => function () use ($render): void {
@@ -258,7 +258,7 @@ return [
         assert_contains('E-wallet monitor', $html, 'the back-office sidebar is in use');
         assert_contains('My profile', $html);
         assert_contains('menu-item active', $html);
-        assert_not_contains('My orders', $html, 'admin pages never show member-only menu items');
+        assert_contains('<div>My orders</div>', $html, 'the back office offers the admin their own order history');
         assert_contains('<h4 class="mb-1">Change password</h4>', $html, 'the page has a normal page header');
         assert_contains('Back to profile', $html);
         assert_contains('href="' . url('profile') . '" class="btn btn-label-secondary">Cancel</a>', $html);
@@ -1508,11 +1508,18 @@ return [
 
         /* Operational sections first; the admin's own destinations last. */
         assert_same(
-            ['Overview', 'Catalogue', 'Commerce', 'Finance', 'System', 'My account'],
+            ['Overview', 'Shopping', 'Catalogue', 'Commerce', 'Finance', 'System', 'My account'],
             array_keys($menu),
             'the back-office sections come first and one personal section closes the menu'
         );
         assert_true(!array_key_exists('Membership', $menu), 'no Membership section mixes personal and operational entries');
+
+        /* Shopping mirrors the member portal: shop, cart, own orders. */
+        assert_same(
+            ['Shop (admin view)', 'Cart', 'My orders'],
+            $menu['Shopping'] ?? [],
+            'Shopping holds the admin\'s own shop, cart and order history'
+        );
 
         /* "Payouts" is the queue; the admin's own withdrawals live elsewhere. */
         assert_same(

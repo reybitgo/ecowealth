@@ -53,7 +53,7 @@ final class OrderController
 
         View::page($isAdmin ? 'admin' : 'member', 'shop/orders', $this->ordersContext($userId) + [
             'page_title'  => 'My orders',
-            'current_nav' => $isAdmin ? 'admin.storefront' : 'orders',
+            'current_nav' => $isAdmin ? 'admin.my_orders' : 'orders',
             'page_css'    => ['assets/css/shop.css', 'assets/css/orders.css'],
             'live'        => Live::meta(
                 Live::memberOrdersSurface($userId),
@@ -189,7 +189,7 @@ final class OrderController
 
         View::page($isAdmin ? 'admin' : 'member', 'shop/order', $this->orderContext($order) + [
             'page_title'  => 'Order ' . (string) $order['order_no'],
-            'current_nav' => $isAdmin ? 'admin.storefront' : 'orders',
+            'current_nav' => $isAdmin ? 'admin.my_orders' : 'orders',
             'page_css'    => [
                 'assets/css/shop.css',
                 'assets/css/orders.css',

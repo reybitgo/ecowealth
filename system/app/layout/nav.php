@@ -81,12 +81,23 @@ return [
                 'label' => 'Overview',
                 'items' => [
                     ['key' => 'admin.dashboard', 'label' => 'Dashboard', 'path' => 'admin', 'icon' => 'bx-home-smile', 'guard' => 'admin', 'phase' => 1],
+                ],
+            ],
+            /* The member portal's Shopping group, for an administrator who
+             * shops: the member guard admits admins, so the shop, the cart
+             * and their own order history all have a home here. One shop
+             * switch hides the three together, exactly as it does for a
+             * member. */
+            [
+                'label' => 'Shopping',
+                'items' => [
                     /* Opens the shop inside the back-office shell, so the label
                      * says which view the administrator is getting (UX-47). */
                     ['key' => 'admin.storefront', 'label' => 'Shop (admin view)', 'path' => 'shop', 'icon' => 'bx-store', 'guard' => 'admin', 'phase' => 1, 'target' => '_blank', 'setting' => 'shop_enabled'],
-                    /* Admins may shop too (the member guard admits them), so the
-                     * drawer's cart has a home in this sidebar as well. */
                     ['key' => 'admin.cart', 'label' => 'Cart', 'path' => 'cart', 'icon' => 'bx-cart', 'guard' => 'admin', 'phase' => 4, 'badge' => 'cart', 'setting' => 'shop_enabled'],
+                    /* The member's own order history, not the order desk in
+                     * Commerce below (admin.orders). */
+                    ['key' => 'admin.my_orders', 'label' => 'My orders', 'path' => 'orders', 'icon' => 'bx-receipt', 'guard' => 'admin', 'phase' => 6, 'setting' => 'shop_enabled'],
                 ],
             ],
             [
