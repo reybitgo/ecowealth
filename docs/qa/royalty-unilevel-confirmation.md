@@ -162,8 +162,8 @@ for a reason that has nothing to do with Royalty.
 
 ### 1.2 The nine people the fixture uses
 
-The Team Harvest run left **seven** members. This run adds **two**. Do not use anyone else, and do not add
-a tenth.
+The copy must already hold the **seven** retained members of `team-harvest-confirmation.md`. This run
+adds **two**. Do not use anyone else, and do not add a tenth.
 
 | Person | Exists? | Sponsor | Rank after setup | Why they exist |
 |---|---|---|---|---|
@@ -293,15 +293,17 @@ Write your own two months here before S2 — they must be the **last two complet
 | `THC_C` | 500.00 | 0.00 | 0.00 | **500.00** |
 | `THC_E`, `THC_F`, `RYC_X` | 0.00 | 0.00 | 0.00 | **0.00** |
 
-> The opening balances are the Team Harvest result. If your copy's balances differ, write the real ones in
-> S2 and use opening + credits, never the closing column alone.
+> The opening balances are the retained fixture's balances. If your copy's balances differ, write the real
+> ones in S2 and use opening + credits, never the closing column alone.
 
 **Signal-to-noise contract.** On a clean run there are exactly:
 
 - **3 paid shop orders**, all for Coffee;
 - **6 Royalty award rows** (5 paid, 1 skipped) and **2 period headers**;
 - **10 Product Unilevel rows** (9 credited, 1 skipped);
-- **no** package commission row, **no** Team or General Harvest row, **no** binary row, **no** transfer.
+- **no** new package commission row — the **Package** tab keeps the count you wrote down in S2, and the
+  worked copy holds **0** rows with or without an earlier run; **no** Team or General Harvest row, **no**
+  binary row, **no** transfer.
 
 If you see an extra row of any kind, **stop**: the fixture is dirty. Do not continue and mark later
 checks Pass.
@@ -1697,8 +1699,8 @@ the forced dates cannot be undone from inside the app.
 
 **What "keeping the copy" means.** If you keep it, write on the results sheet: the two months used, the
 fact that `royalty_periods` holds two paid months, and that the nine members' join dates are the forced
-ones. The next person to run this pack must start from a **fresh** dump or re-run the Team Harvest pack,
-because D2 refuses a month that already has a header.
+ones. The next person to run this pack must start from a **fresh** dump or rebuild the seven-member
+fixture with the Team Harvest pack, because D2 refuses a month that already has a header.
 
 **Do not** delete members, cancel orders, reverse wallet credits by hand, or drop the ledger tables. Those
 actions make the next run unverifiable and are not part of this test.

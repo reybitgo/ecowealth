@@ -37,9 +37,10 @@ no one can hold a paying rank yet. The corrected figures are above.
 
 Registration codes: `J2JK-N9L8-ATSA` used by `RYC_L`; `KE6D-ZBC4-JUPH` used by `RYC_X`.
 
-S7 in the pack expects the package ledger to still show 13 rows from an earlier
-Team Harvest run. This copy never had that run: the ledger holds 0 rows, and the
-run added none.
+The pack used to expect the package ledger to hold 13 rows from an earlier Team
+Harvest run. This copy never had that run: the ledger held 0 rows before S7 and
+0 after it. S2 now records the count and S7 requires the same count; the run
+adds no package row while Direct and Indirect are off.
 
 ## Recorded pre-run settings
 
