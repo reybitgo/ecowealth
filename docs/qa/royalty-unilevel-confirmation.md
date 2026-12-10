@@ -457,9 +457,9 @@ settings** button; one save never covers another card.
    **3/5 · 5/10 · 10/15**. Write down what your copy really holds.
 3. In the **Repeat-purchase bonus** card, record **Upline depth**, **Monthly personal-purchase minimum**,
    **Release delay after delivery** and **Release repeat-purchase bonuses**.
-4. Open **Members** (`/admin/members`) and confirm the seven retained members exist. The member list does
-   **not** show wallets: open **E-wallet monitor** (`/admin/wallets`) and write down each balance there. On
-   the worked copy they are:
+4. Open **Members** (`/admin/members`) and confirm the seven retained members exist. Write down each
+   **Wallet** figure from the member rows, then open **E-wallet monitor** (`/admin/wallets`) and cross-check
+   the same balances. On the worked copy they are:
 
 | Member | Wallet now |
 |---|---:|
