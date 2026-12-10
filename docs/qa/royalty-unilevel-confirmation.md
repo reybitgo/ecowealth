@@ -7,6 +7,9 @@ plan** — to the member, to the administrator, and to the person who has to exp
 The section on Product Unilevel is deliberately smaller: it confirms that a paid shop order pays the
 buyer's sponsor chain, holds the award, and releases it once.
 
+**Beyond this pack.** [`royalty-unilevel-confirmation-follow-ups.md`](royalty-unilevel-confirmation-follow-ups.md)
+lists the checks this run does not cover, ranked by value, with a status column to update as each is done.
+
 **Who it is for.** Someone who has never used EcoWealth, has never read the code, and does not know what
 a "rank", a "group volume" or a "close" is. Every check is done in a normal browser, at the same screens
 an administrator and a member use. Two checks need a terminal, D2 and E5; the other 33 are pure
