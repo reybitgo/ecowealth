@@ -1405,7 +1405,8 @@ the tree by hand.
 and **3 directs · 5 in the team at Leader or above · 2 at Supervisor or above · 1 at Manager or above**.
 The tiles count each rank **or above**, because that is how the ladder counts a requirement: a downline
 Director also satisfies the Manager requirement. The 5 are B, C, L, D and A; the 2 are D and A; the 1 is
-A — the Director's requirement. **Next rank — 0 of 0**; **Paid all time ₱510.00**; **Last paid ₱510.00 · November 2026**.
+A — the Director's requirement. **Next rank — Top rank reached**; **Paid all time ₱510.00**; **Last paid
+₱510.00 · November 2026**.
 
 Because E5 moved the orders into M2, **this month is empty**: the panel reads **Group sales ₱0.00 of the
 ₱5,000.00 quota — not met yet**, quota progress **0%**, and the personal tile **₱0.00**. That is expected;

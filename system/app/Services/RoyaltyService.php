@@ -697,7 +697,7 @@ final class RoyaltyService
                 'supervisors' => $row === null ? 0 : (int) $row['downline_supervisors'],
                 'managers'    => $row === null ? 0 : (int) $row['downline_managers'],
             ],
-            'next'             => $step === null ? null : [
+            'next'             => $step === null || $step['next_rank'] === null ? null : [
                 'rank' => $step['next_rank'],
                 'name' => $step['next_name'],
                 'need' => $step['items'][0]['required'] ?? 0,
