@@ -33,7 +33,9 @@ S2 royalty card:
 
 S2 members page:
   status: 200 | Rank distribution: yes
-  3 ranked (Supervisor+): yes
+  rank distribution: Member 7 | Leader 0 | Supervisor 0 | Manager 0 | Director 0
+  ranked (Supervisor+): 0
+  member row rank badges: Member (7 of 7)
   THC_R: yes
   THC_A: yes
   THC_B: yes
