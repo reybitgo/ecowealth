@@ -467,10 +467,12 @@ settings** button; one save never covers another card.
 | `THC_A`, `THC_B`, `THC_C` | 500.00 each |
 | `THC_D`, `THC_E`, `THC_F` | 0.00 each |
 
-5. Open **Commissions → Royalty** (`/admin/commissions?ledger=royalty`). Confirm **No Royalty periods
+5. Open **Commissions** and read the row count on the **Package** tab (the default). Write it down; S7
+   checks that the two registrations add no row.
+6. Open **Commissions → Royalty** (`/admin/commissions?ledger=royalty`). Confirm **No Royalty periods
    yet** and record it. This proves the run starts with no closed month.
-6. Open **Commissions → Repeat-purchase bonus** (`/admin/commissions?ledger=repeat`). Confirm no award rows.
-7. Screenshot the switched cards as `RYC-S2_<card>.png` and the member list as `RYC-S2_members.png`.
+7. Open **Commissions → Repeat-purchase bonus** (`/admin/commissions?ledger=repeat`). Confirm no award rows.
+8. Screenshot the switched cards as `RYC-S2_<card>.png` and the member list as `RYC-S2_members.png`.
 
 **You are ready when:** every switch, threshold, quota, rate, depth, hold and opening balance is written
 down, and the ledger shows no Royalty period.
@@ -590,9 +592,10 @@ For each: choose **Registration code**, paste the code, press **Validate**, conf
 sponsor exactly, tick the terms, and press **Create account**. Confirm the dashboard says **Active** with
 **Package A**. **Sign out** before the next registration.
 
-4. After both, sign in as admin and open **Members**. Expect **9 members**, and no new commission row:
-   open **Commissions** and confirm the package ledger still shows the 13 rows it had after the Team
-   Harvest run (9 paid + 4 skipped).
+4. After both, sign in as admin and open **Members**. Expect **9 members**. Then open **Commissions**
+   and read the row count on the **Package** tab (the default). It must equal the count you wrote down
+   in S2: a code pays the package but this run has Direct and Indirect off, so two registrations add
+   **no** package row. On a copy with no earlier runs the ledger is empty, so the count stays **0**.
 
 **You should see** both new members active, sponsored as above, with wallet **₱0.00**, and **no** new
 package, Team or General Harvest row.
