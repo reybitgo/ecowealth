@@ -102,6 +102,11 @@ Wallets after E3: `RYC_L` **600.00**, `THC_D` **390.00**, `THC_A` **830.00**, `T
 `RYC_X` **0.00**. The Unilevel credits alone are 600 / 300 / 180 / 330; the balances also carry the
 openings and the month-1 Royalty.
 
+**Audit note.** Order #2 was placed by the first E3 attempt. That attempt then stopped because the script
+expected a status name of `pending_payment`, while the order reads `pending`; no proof was sent. The
+resumed run found order #2, reused it and sent the proof, so the run has no duplicate order. Order #3 was
+placed once.
+
 Pack corrections made after this phase: E1 names the real header tiles (**2 paid awards**, **Skipped 1**);
 E2 says the monitor is a balance list and the movements are on each wallet page; E3 shows the Unilevel
 credits and the wallet balances separately; E4 names the card's **If this month closed now** label.
