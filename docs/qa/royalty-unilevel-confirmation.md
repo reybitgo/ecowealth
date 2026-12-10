@@ -61,7 +61,7 @@ part; most false failures come from skipping a step or from a copy that was not 
 >   account, or with real money.
 > - The three orders pay **₱1,410.00** of test Product Unilevel and the two closes pay **₱1,305.00** of
 >   test Royalty. That money is intentional and is not a defect.
-> - Take a screenshot of every settings card **before** you change it (§2 S2), and restore the values in
+> - Save the served settings page **before** you change it (§2 S2), and restore the values in
 >   §12. If you cannot restore them, reset the copy (it is disposable).
 > - **Do not delete a member, cancel an order, credit a wallet by hand, or run a seed, arm or catch-up
 >   job.** The registrations, the three shop orders, the two forced months and the two closes are the only
@@ -380,7 +380,7 @@ pack. A skipped integrity guard is weaker evidence, not a pass.
 |---|---|
 | **Why it matters** | One sentence about what would go wrong for a member or the company if this screen were wrong. |
 | **Where** | The menu path and the URL, so you can find it again. |
-| **Evidence** | The screenshot or file name to save. |
+| **Evidence** | The saved page or file name to save. |
 | **Result** | ☑ Pass ☐ Fail ☐ Blocked |
 
 Then **Do this** gives the clicks and **You should see** gives the exact labels, amounts and sentences.
@@ -388,7 +388,7 @@ If everything in "You should see" is true, tick **Pass**. If the page works but 
 **Fail**. If you cannot run the check at all (no closed month, page down, earlier step impossible), tick
 **Blocked** and write why.
 
-Write the check ID (`A1`, `E3`, …) in every screenshot name and every defect report. It is the fastest way
+Write the check ID (`A1`, `E3`, …) in every evidence file name and every defect report. It is the fastest way
 for a developer to find the screen you mean.
 
 ### 1.10 Severity — what "critical" means here
@@ -424,7 +424,7 @@ These are not scored. They make the scored checks meaningful. Do them in order.
 mkdir -p docs/qa/evidence/royalty-unilevel-confirmation/run-20261210
 ```
 
-5. Save a screenshot of the admin dashboard as `00-dashboard.png`.
+5. Save the served admin dashboard as `RYC-S1_dashboard.html`.
 6. Confirm the copy is disposable, or take a database dump **outside** the repository. Write the file name
    in the results sheet.
 
@@ -474,7 +474,8 @@ settings** button; one save never covers another card.
 6. Open **Commissions → Royalty** (`/admin/commissions?ledger=royalty`). Confirm **No Royalty periods
    yet** and record it. This proves the run starts with no closed month.
 7. Open **Commissions → Repeat-purchase bonus** (`/admin/commissions?ledger=repeat`). Confirm no award rows.
-8. Screenshot the switched cards as `RYC-S2_<card>.png` and the member list as `RYC-S2_members.png`.
+8. Save the served settings page as `RYC-S2_settings.html` and the member list as `RYC-S2_members.html`.
+   Open each saved file in a browser to read what the page rendered.
 
 **You are ready when:** every switch, threshold, quota, rate, depth, hold and opening balance is written
 down, and the ledger shows no Royalty period.
@@ -625,7 +626,7 @@ Open **Members** (`/admin/members`). Read every **Rank** badge and the **Rank di
 | Member | 3 | `THC_E`, `THC_F`, `RYC_X` |
 
 and the strip's count **3 ranked (Supervisor+)** — the strip counts only the paying ranks, so 1 Director
-+ 1 Manager + 1 Supervisor. Screenshot it as `RYC-S8_ranks.png`.
++ 1 Manager + 1 Supervisor. Save the served page as `RYC-S8_ranks.html`.
 
 **If a badge is lower than the table:** the sponsor tree is wrong, or a threshold did not save. Fix the
 tree (a wrong sponsor cannot be edited — ask the owner), or correct S3, then reload. Do not continue.
@@ -644,7 +645,7 @@ You will do this three times in the run. This is the month-1 order.
 6. In Window A, open **Orders**, open the new order (status **Payment review**), read the proof, enter
    **Amount received 3000**, **Payment reference RYC-M1-001**, and press **Verify payment**.
 7. Confirm the order reads **Paid** and the amount is **₱3,000.00**.
-8. Screenshot the paid order as `RYC-S9_order1.png`.
+8. Save the served order page as `RYC-S9_order1.html`.
 
 **You should see** the order status **Paid**, the payment method **GCash**, the total **₱3,000.00**, no
 shipping fee, and — on the order page's **Repeat-purchase bonus** card — four rows still **Pending
@@ -668,7 +669,7 @@ not get paid" is a guess.
 **Where.** Window A → **Settings** → **Commissions** → **Royalty bonus**
 (`/admin/settings#settings-commissions-royalty`).
 
-**Evidence.** `RYC-A1_card.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A1_card.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card and read it from top to bottom. Do not save.
 
@@ -698,7 +699,7 @@ is in the wrong column, or the card offers a Leader quota.
 
 **Where.** The same card; then **Audit** (`/admin/audit`).
 
-**Evidence.** `RYC-A2_receipt.png`, `RYC-A2_audit.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A2_receipt.html`, `RYC-A2_audit.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -721,7 +722,7 @@ does not show.
 
 **Where.** The same card.
 
-**Evidence.** `RYC-A3_quota.png`, `RYC-A3_rates.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A3_quota.html`, `RYC-A3_rates.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -745,7 +746,7 @@ who turns off the wrong switch either stops the plan or stops the money.
 
 **Where.** The same card, switches at the top.
 
-**Evidence.** `RYC-A4_switches.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-A4_switches.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Read both switches and both hints. Confirm both are **ON**. Do not save.
 
@@ -774,7 +775,7 @@ different stories, the volume is wrong from the first centavo.
 
 **Where.** Window A → **Orders** → the order from S9 (`/admin/orders/{id}`).
 
-**Evidence.** `RYC-B1_order.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-B1_order.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the order. Read the items table and the totals block.
 
@@ -807,7 +808,7 @@ quota that applies, and — when the quota is short — **₱0.00**, not a maybe
 2. The same member's **Dashboard** Royalty tile.
 3. Window A → **Members** → `THC_R`.
 
-**Evidence.** `RYC-B2_member.png`, `RYC-B2_dashboard.png`, `RYC-B2_admin.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-B2_member.html`, `RYC-B2_dashboard.html`, `RYC-B2_admin.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Sign in as `THC_R` (`Demo@1234`, or the password you set in the Team Harvest run). Open the
 Royalty tab, then the dashboard, then the admin panel.
@@ -839,7 +840,7 @@ must not credit a Royalty wallet.
 **Where.** Window A → **Commissions** → **Royalty** (`/admin/commissions?ledger=royalty`); **Members** →
 each wallet.
 
-**Evidence.** `RYC-B3_ledger.png`, `RYC-B3_wallets.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-B3_ledger.html`, `RYC-B3_wallets.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the ledger, then the three paying members' wallets.
 
@@ -865,7 +866,7 @@ order disagree, the member cannot see why a level paid what it did.
 
 **Where.** Window A → **Products** → **Coffee** → **Edit** → **Unilevel repeat-purchase bonus**.
 
-**Evidence.** `RYC-C1_product.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-C1_product.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open Coffee (`EW-COFFEE`, ₱300.00) and read the card, then scroll to the member-facing preview
 of the same product in Window B.
@@ -895,7 +896,7 @@ order cannot be reversed cleanly.
 **Where.** Window A → the order → **Repeat-purchase bonus** card. Window B as `RYC_X` → **Earnings** →
 **Repeat-purchase bonus** (`/earnings?ledger=repeat`).
 
-**Evidence.** `RYC-C2_order.png`, `RYC-C2_buyer.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-C2_order.html`, `RYC-C2_buyer.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the paid order's card, then the buyer's statement.
 
@@ -917,7 +918,7 @@ comes back. The release job is the only creditor.
 **Where.** Window A → the order → **Ship order** / **Mark delivered**; then
 `/cron/unilevel_release.php?stream=unilevel&dry-run=1` and `...?stream=unilevel`.
 
-**Evidence.** `RYC-C3_ship.png`, `RYC-C3_release_dry.png`, `RYC-C3_release.txt`, `RYC-C3_order.png`.
+**Evidence.** `RYC-C3_ship.html`, `RYC-C3_release_dry.txt`, `RYC-C3_release.txt`, `RYC-C3_order.html`.
 — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
@@ -947,7 +948,7 @@ four rows.
 **Where.** Window B → each recipient's **Earnings → Repeat-purchase bonus**; Window A → **Commissions →
 Repeat-purchase bonus** (`/admin/commissions?ledger=repeat`).
 
-**Evidence.** `RYC-C4_member.png`, `RYC-C4_admin.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-C4_member.html`, `RYC-C4_admin.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Sign in as `RYC_L`, `THC_D`, `THC_A` and `THC_R` in turn, then open the admin tab.
 
@@ -980,7 +981,7 @@ run twice rewrites history. Both refusals must be real, not a warning.
 2. `/cron/royalty_month_close.php?period=2027-01` (next month)
 3. `/cron/royalty_month_close.php?period=2026-09` (before the baseline)
 
-**Evidence.** `RYC-D1_current.png`, `RYC-D1_future.png`, `RYC-D1_baseline.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D1_current.txt`, `RYC-D1_future.txt`, `RYC-D1_baseline.txt`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open each URL in turn, read the reason, then reload the ledger.
 
@@ -1009,7 +1010,7 @@ step moves this run's fixture into **M1** so the real close can run today.
 
 **Where.** A terminal at the repository root, then the browser.
 
-**Evidence.** `RYC-D2_force.txt`, `RYC-D2_order_dated.png`, `RYC-D2_members.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D2_force.txt`, `RYC-D2_order_dated.html`, `RYC-D2_members.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** From the repository root, read the plan first:
 
@@ -1059,7 +1060,7 @@ a dry run.
 
 **Where.** `/cron/royalty_month_close.php?period=2026-10&dry-run=1`.
 
-**Evidence.** `RYC-D3_dry.png`, `RYC-D3_ledger.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D3_dry.txt`, `RYC-D3_ledger.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the URL, read the line, then reload the ledger and the wallets.
 
@@ -1087,7 +1088,7 @@ and the wallets must all agree.
 
 **Where.** `/cron/royalty_month_close.php?period=2026-10`.
 
-**Evidence.** `RYC-D4_receipt.png`, `RYC-D4_ledger.png`, `RYC-D4_wallets.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D4_receipt.txt`, `RYC-D4_ledger.html`, `RYC-D4_wallets.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the URL once. Read the receipt, then the ledger and the three wallets.
 
@@ -1118,7 +1119,7 @@ order, against a month that has already been paid out.
 
 **Where.** The same URL again, then `...?period=2026-10&evaluate-only=1`.
 
-**Evidence.** `RYC-D5_rerun.png`, `RYC-D5_ledger.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D5_rerun.txt`, `RYC-D5_ledger.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Run the close a second time. Then run it with `evaluate-only=1`.
 
@@ -1150,7 +1151,7 @@ are correct — not just the total.
 
 **Where.** Window A → **Commissions** → **Royalty**, period **October 2026**.
 
-**Evidence.** `RYC-E1_rows.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E1_rows.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Filter the ledger to **2026-10** and compare every row.
 
@@ -1180,7 +1181,7 @@ mean the quota gate and the personal rate were confused).
 
 **Where.** The wallet icon on each paid ledger row; then Window A → **E-wallet monitor**.
 
-**Evidence.** `RYC-E2_wallet_a.png`, `RYC-E2_wallet_d.png`, `RYC-E2_monitor.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E2_wallet_a.html`, `RYC-E2_wallet_d.html`, `RYC-E2_monitor.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open `THC_A`'s wallet from her row, then `THC_D`'s. Open the monitor.
 
@@ -1199,7 +1200,7 @@ quota. The checkout preview is also the buyer's only advance notice of the bonus
 
 **Where.** Window B as `RYC_X`, then `THC_A`; Window A → Orders; the release URLs.
 
-**Evidence.** `RYC-E3_preview_x.png`, `RYC-E3_preview_a.png`, `RYC-E3_orders.png`, `RYC-E3_release.txt`.
+**Evidence.** `RYC-E3_preview_x.html`, `RYC-E3_preview_a.html`, `RYC-E3_orders.html`, `RYC-E3_release.txt`.
 — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
@@ -1234,7 +1235,7 @@ close, and it must not pretend the money already exists.
 
 **Where.** Window B as `THC_R`, then `THC_A`, then `THC_D` → **Earnings → Royalty**.
 
-**Evidence.** `RYC-E4_r.png`, `RYC-E4_a.png`, `RYC-E4_d.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E4_r.html`, `RYC-E4_a.html`, `RYC-E4_d.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Before forcing M2, open each member's Royalty tab (the open month is still the run month).
 
@@ -1259,7 +1260,7 @@ different methods.
 
 **Where.** Terminal, then `/cron/royalty_month_close.php?period=2026-11&dry-run=1`.
 
-**Evidence.** `RYC-E5_force.txt`, `RYC-E5_dry.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E5_force.txt`, `RYC-E5_dry.txt`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Run the same tool for **M2** (dry run, then `--confirm=FORCE`), then the close dry run.
 
@@ -1283,7 +1284,7 @@ breaks it in most systems: a payment run that stops and starts again.
 **Where.** The close URL with `evaluate-only=1`, then `pay-only=1`; the Royalty settings card; the ledger
 and a member card.
 
-**Evidence.** `RYC-E6_evaluated.png`, `RYC-E6_paused.png`, `RYC-E6_paid.png`, `RYC-E6_member.png`.
+**Evidence.** `RYC-E6_evaluated.html`, `RYC-E6_paused.html`, `RYC-E6_paid.html`, `RYC-E6_member.html`.
 — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
@@ -1321,7 +1322,7 @@ header tell one story.
 **Where.** Window B as `THC_R`, `THC_A`, `THC_D` → **Earnings → Royalty**; Window A → the closed-months
 table.
 
-**Evidence.** `RYC-E7_r.png`, `RYC-E7_a.png`, `RYC-E7_d.png`, `RYC-E7_table.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E7_r.html`, `RYC-E7_a.html`, `RYC-E7_d.html`, `RYC-E7_table.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Read each member's statistics and history, then the two closed months.
 
@@ -1356,7 +1357,7 @@ different tree or a different date.
 
 **Where.** Window A → **Members** (`/admin/members`).
 
-**Evidence.** `RYC-F1_directory.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F1_directory.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Read the rank distribution strip, then the badges.
 
@@ -1373,7 +1374,7 @@ the tree by hand.
 
 **Where.** Window A → **Members** → `THC_R` (`/admin/members/{id}`).
 
-**Evidence.** `RYC-F2_panel.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F2_panel.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open R's profile and read the rank card and the Royalty history.
 
@@ -1399,7 +1400,7 @@ month that paid nothing.
 
 **Where.** Window B as `THC_R` → **Earnings → Royalty** (`/earnings?ledger=royalty`).
 
-**Evidence.** `RYC-F3_card.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F3_card.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card after both closes.
 
@@ -1422,7 +1423,7 @@ say it before a member asks support.
 
 **Where.** Window B as `RYC_L` → **Earnings → Royalty**.
 
-**Evidence.** `RYC-F4_leader.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F4_leader.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card.
 
@@ -1448,7 +1449,7 @@ Royalty card must still read **₱0.00** — the streams are separate.
 
 **Where.** Window B as `RYC_X` → **Earnings → Royalty**.
 
-**Evidence.** `RYC-F5_member.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-F5_member.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the card.
 
@@ -1474,7 +1475,7 @@ someone exports it.
 
 **Where.** Window A → **Commissions → Royalty** (`/admin/commissions?ledger=royalty`).
 
-**Evidence.** `RYC-G1_filters.png`, `RYC-G1_table.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-G1_filters.html`, `RYC-G1_table.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** The period filter always shows **one** month: its default is **Latest closed month**, and the
 last option is the current month as a preview. Apply each combination and read the rows and the footer.
@@ -1508,7 +1509,7 @@ month cannot be reconciled.
 **Where.** **Export CSV** on the ledger (`/admin/commissions/export?ledger=royalty&period=2026-10`);
 **Audit**.
 
-**Evidence.** `RYC-G2_ledger.csv`, `RYC-G2_audit.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-G2_ledger.csv`, `RYC-G2_audit.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Download the October export with the period filter on. Open it in a spreadsheet. Then open
 the audit log.
@@ -1531,7 +1532,7 @@ that get quoted in a meeting.
 
 **Where.** Window A → **Reports** (`/admin/reports?from=2026-10-01&to=2026-11-30`).
 
-**Evidence.** `RYC-G3_report.png`, `RYC-G3_ranks.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-G3_report.html`, `RYC-G3_ranks.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Set the range to cover both months (1 October to 30 November) and read the Royalty cards.
 
@@ -1586,7 +1587,7 @@ put the settings back. They prove that a closed month is data, not a live calcul
 
 **Where.** **Settings → Royalty bonus**; the **2026-11** ledger; R's card.
 
-**Evidence.** `RYC-H1_before.png`, `RYC-H1_after.png`, `RYC-H1_audit.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-H1_before.html`, `RYC-H1_after.html`, `RYC-H1_audit.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -1608,7 +1609,7 @@ close must say what it will do.
 
 **Where.** **Settings → Royalty bonus**; the ledger; R's card.
 
-**Evidence.** `RYC-H2_off.png`, `RYC-H2_member.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-H2_off.html`, `RYC-H2_member.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -1632,7 +1633,7 @@ the switch reads as if it had paid.
 
 **Where.** **Settings → Royalty bonus**; the 2026-11 ledger; R's card.
 
-**Evidence.** `RYC-H3_paused.png`, `RYC-H3_restored.png`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-H3_paused.html`, `RYC-H3_restored.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -1957,15 +1958,17 @@ first force.
 
 ```text
 docs/qa/evidence/royalty-unilevel-confirmation/run-20261210/
-  00-dashboard.png
-  RYC-A1_card.png
+  RYC-S1_dashboard.html
+  RYC-A1_card.html
   …
   results.md
   defects.md
 ```
 
-**Naming:** `RYC-<check>_<what>.png`, `RYC-<check>_<what>.csv`, `RYC-<check>_<what>.txt`. One file per
-claim. A screenshot must show the URL, the signed-in user and the figure you are claiming.
+**Naming:** `RYC-<check>_<what>.html`, `RYC-<check>_<what>.csv`, `RYC-<check>_<what>.txt`. One file per
+claim. `.html` holds a served page; open it in a browser to see what the page rendered. `.txt` holds a
+served tool or cron reply. Record the URL, the signed-in user and the figure in the results sheet,
+because a saved page does not carry them.
 
 **Defect template** (one block per finding, in `defects.md`)
 
@@ -1978,7 +1981,7 @@ Expected:  Director award 0.00, status Not paid, reason group sales below quota
 Actual:    Director award 300.00, status Paid
 Build:     Phase 27, 10 Dec 2026
 Steps:     1. … 2. … 3. …
-Evidence:  RYC-E1_rows.png
+Evidence:  RYC-E1_rows.html
 Impact:    One sentence a support agent would say to a member.
 ```
 
