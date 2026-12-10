@@ -127,7 +127,7 @@ final class PayoutException extends InvalidArgumentException
     public static function rateMissing(): self
     {
         return new self(
-            'USDT payouts are unavailable until an administrator sets the ₱ per USDT rate.',
+            'USDT payouts are unavailable until an administrator sets the ' . ECO_CURRENCY_SYMBOL . ' per USDT rate.',
             'rate'
         );
     }

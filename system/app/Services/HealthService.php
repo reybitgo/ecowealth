@@ -658,13 +658,13 @@ final class HealthService
                 $summary = 'pass: no pending binary awards — nothing owed to wallets yet.';
             } else {
                 $summary = sprintf(
-                    'warn: %d pending binary award(s) worth ₱%s, oldest %s — run the release job (`bin/unilevel_release.php --stream=binary`) after delivery + hold.',
+                    'warn: %d pending binary award(s) worth ' . ECO_CURRENCY_SYMBOL . '%s, oldest %s — run the release job (`bin/unilevel_release.php --stream=binary`) after delivery + hold.',
                     $pending,
                     number_format($total, 2, '.', ','),
                     $age
                 );
                 $details[] = sprintf(
-                    '%d pending award(s) totalling ₱%s are earned but not yet credited; the oldest is %s old.',
+                    '%d pending award(s) totalling ' . ECO_CURRENCY_SYMBOL . '%s are earned but not yet credited; the oldest is %s old.',
                     $pending,
                     number_format($total, 2, '.', ','),
                     $age
@@ -850,12 +850,12 @@ final class HealthService
                 $summary = 'pass: no pending package awards — package money is credited immediately.';
             } else {
                 $summary = sprintf(
-                    'fail: %d pending package award(s) worth ₱%s — package awards are never pending; reverse or re-stamp the activation.',
+                    'fail: %d pending package award(s) worth ' . ECO_CURRENCY_SYMBOL . '%s — package awards are never pending; reverse or re-stamp the activation.',
                     $pending,
                     number_format($total, 2, '.', ',')
                 );
                 $details[] = sprintf(
-                    '%d pending package award(s) totalling ₱%s exist; they must not be paid by a release job and must be corrected.',
+                    '%d pending package award(s) totalling ' . ECO_CURRENCY_SYMBOL . '%s exist; they must not be paid by a release job and must be corrected.',
                     $pending,
                     number_format($total, 2, '.', ',')
                 );

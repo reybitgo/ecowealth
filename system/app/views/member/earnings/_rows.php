@@ -30,7 +30,7 @@ $hasFilters = (string) $filters['type'] !== ''
         'title'        => $hasFilters ? 'No awards match these filters' : 'No commissions yet',
         'text'         => $hasFilters
             ? 'Try a different type, level, status or date range.'
-            : 'A ₱500 direct referral lands here the moment someone you sponsored activates a package. '
+            : 'A ' . ECO_CURRENCY_SYMBOL . '500 direct referral lands here the moment someone you sponsored activates a package. '
                 . 'Your e-wallet balance and statement are the other half of the picture.',
         'action_href'  => $hasFilters ? 'earnings' : 'wallet',
         'action_label' => $hasFilters ? 'Clear filters' : 'Open statement',

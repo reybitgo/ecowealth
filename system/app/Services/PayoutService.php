@@ -292,7 +292,7 @@ final class PayoutService
             if (!$enabled) {
                 $reason = 'This channel is switched off.';
             } elseif ($usdt && $rate <= 0) {
-                $reason = 'Unavailable until the ₱ per USDT rate is set.';
+                $reason = 'Unavailable until the ' . ECO_CURRENCY_SYMBOL . ' per USDT rate is set.';
             }
 
             $out[] = [

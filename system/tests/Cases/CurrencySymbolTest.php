@@ -8,7 +8,8 @@ declare(strict_types=1);
  *  nl_langinfo() selector (262145 on the host where the bug
  *  appeared). The app keeps its display symbol in
  *  ECO_CURRENCY_SYMBOL; these cases pin that separation, the
- *  formatter and the package form that used to 500 halfway through.
+ *  formatter, the package form that used to 500 halfway through, and
+ *  the page scripts that must read the symbol from the header.
  * ============================================================== */
 
 return [
@@ -56,5 +57,35 @@ return [
         assert_contains('name="levels[10]"', $html, 'the ladder reaches level 10');
         assert_contains('>₱</span>', $html, 'the input prefixes show the peso sign');
         assert_not_contains('262145', $html, 'PHP\'s selector never reaches the page');
+    },
+
+    'the shared header carries the currency symbol and the page scripts read it' => function (): void {
+        test_signed_in_as(null);
+
+        ob_start();
+
+        try {
+            View::page('plain', 'errors/404', [
+                'code'    => 404,
+                'heading' => 'Page not found',
+                'message' => 'The page you were looking for could not be found.',
+            ]);
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+
+        assert_contains(
+            'data-currency-symbol="' . e(ECO_CURRENCY_SYMBOL) . '"',
+            $html,
+            'the shared header carries the app symbol'
+        );
+
+        foreach (['admin-dashboard.js', 'admin-reports.js', 'app-cart.js'] as $file) {
+            $js = (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/js/' . $file);
+
+            assert_contains("document.documentElement.getAttribute('data-currency-symbol')", $js, $file . ' reads the shell attribute');
+            assert_contains('currency +', $js, $file . ' formats amounts with the symbol');
+            assert_not_contains('₱', $js, $file . ' has no hardcoded peso sign');
+        }
     },
 ];

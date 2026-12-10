@@ -25,8 +25,10 @@
   var catalogueChart = null;
   var stockChart = null;
 
+  var currency = document.documentElement.getAttribute('data-currency-symbol') || '';
+
   var php = function (value, decimals) {
-    return '₱' + Number(value || 0).toLocaleString('en-PH', {
+    return currency + Number(value || 0).toLocaleString('en-PH', {
       minimumFractionDigits: decimals ? 2 : 0,
       maximumFractionDigits: decimals ? 2 : 0
     });
@@ -36,14 +38,14 @@
     var amount = Number(value || 0);
 
     if (Math.abs(amount) >= 1000000) {
-      return '₱' + (amount / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      return currency + (amount / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
     }
 
     if (Math.abs(amount) >= 1000) {
-      return '₱' + (amount / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return currency + (amount / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
     }
 
-    return '₱' + amount;
+    return currency + amount;
   };
 
   function destroyChart(chart) {

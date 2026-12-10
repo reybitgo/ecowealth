@@ -381,7 +381,7 @@ $positionRows   = is_array($ghPositions['rows'] ?? null) ? $ghPositions['rows'] 
   </p>
   <p class="text-body-secondary small mb-0 mt-2">
     Slots, apex thresholds and the cumulative column are generated from a level's place on the board —
-    they are structural, not settings. A block pays all or nothing: 26 of 27 positions pays ₱0.00, and
+    they are structural, not settings. A block pays all or nothing: 26 of 27 positions pays <?= e(money(0)) ?>, and
     the 27th pays the level's amount once. The amounts are per level, not per rank: every node is paid
     the same ladder. Nothing on this card writes an award, a wallet movement or a position.
   </p>

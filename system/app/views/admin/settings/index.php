@@ -536,7 +536,7 @@ $action = url('admin/settings');
                             <div class="fw-medium">Withdrawals</div>
                             <p class="text-body-secondary small mb-0">
                               Payout methods are the withdrawal side: the minimum, each channel&rsquo;s fee and
-                              switch, and the ₱/USDT rate. Members see them on <code>/payouts</code>; a rate left
+                              switch, and the <?= e(ECO_CURRENCY_SYMBOL) ?>/USDT rate. Members see them on <code>/payouts</code>; a rate left
                               at 0 keeps both USDT channels closed.
                             </p>
                           </div>

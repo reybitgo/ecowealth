@@ -362,7 +362,7 @@ final class AdminSettingsController
             'label'  => 'Supervisor: monthly group quota',
             'rule'   => 'required|numeric|gte:0|lte:999999999.99|decimal:2',
             'suffix' => ECO_CURRENCY_SYMBOL,
-            'hint'   => 'The minimum group sales (own purchases plus every downline member\'s purchases) for Supervisor to pay in a month. Below it the whole award is ₱0, including the personal percentage.',
+            'hint'   => 'The minimum group sales (own purchases plus every downline member\'s purchases) for Supervisor to pay in a month. Below it the whole award is ' . ECO_CURRENCY_SYMBOL . '0, including the personal percentage.',
             'min'    => 0,
             'max'    => 999999999.99,
             'step'   => '0.01',

@@ -25,22 +25,24 @@
 
   var salesChart = null;
 
+  var currency = document.documentElement.getAttribute('data-currency-symbol') || '';
+
   var phpCompact = function (value) {
     var amount = Number(value || 0);
 
     if (Math.abs(amount) >= 1000000) {
-      return '₱' + (amount / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      return currency + (amount / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
     }
 
     if (Math.abs(amount) >= 1000) {
-      return '₱' + (amount / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return currency + (amount / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
     }
 
-    return '₱' + amount;
+    return currency + amount;
   };
 
   var php = function (value) {
-    return '₱' + Number(value || 0).toLocaleString('en-PH', {
+    return currency + Number(value || 0).toLocaleString('en-PH', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });

@@ -152,7 +152,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                               <tr class="table-active">
                                 <td class="fw-medium">Level 1 — Direct referral</td>
                                 <td>
-                                  <span class="fw-semibold" id="level1Display"><?= e(money((float) $directBonus)) ?></span>
+                                  <span class="fw-semibold" id="level1Display" data-currency="<?= e(ECO_CURRENCY_SYMBOL) ?>"><?= e(money((float) $directBonus)) ?></span>
                                 </td>
                                 <td class="small text-body-secondary">Read-only — edit the direct bonus</td>
                               </tr>
@@ -434,7 +434,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                   var render = function () {
                     var value = parseFloat(direct.value || '0');
                     if (isNaN(value)) value = 0;
-                    level1.textContent = '₱' + value.toLocaleString('en-PH', {
+                    level1.textContent = (level1.getAttribute('data-currency') || '') + value.toLocaleString('en-PH', {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
                     });

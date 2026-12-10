@@ -85,6 +85,7 @@ $html_class  = $has_menu
   data-bs-theme="light"
   data-assets-path="<?= e(base_url() . 'assets/') ?>"
   data-template="vertical-menu-template"
+  data-currency-symbol="<?= e(ECO_CURRENCY_SYMBOL) ?>"
 >
   <head>
     <meta charset="utf-8" />

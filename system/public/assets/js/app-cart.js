@@ -194,16 +194,18 @@
   /* ------------------------------------------------------------------
    *  Money formatting for optimistic previews only.
    * ---------------------------------------------------------------- */
+  var currency = document.documentElement.getAttribute('data-currency-symbol') || '';
+
   function money(value) {
     var amount = Number(value) || 0;
 
     try {
-      return '₱' + amount.toLocaleString('en-PH', {
+      return currency + amount.toLocaleString('en-PH', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
     } catch (error) {
-      return '₱' + amount.toFixed(2);
+      return currency + amount.toFixed(2);
     }
   }
 
