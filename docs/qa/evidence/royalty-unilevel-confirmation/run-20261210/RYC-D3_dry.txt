@@ -1,0 +1,1 @@
+EcoWealth Royalty month close (dry run — nothing is written) database: ecowealth_sneat (127.0.0.1) enabled: yes payments: on periods: 1 2026-10 status evaluated awards 3 paid 2 skipped 1 award_total ₱240.00 paid_total ₱0.00

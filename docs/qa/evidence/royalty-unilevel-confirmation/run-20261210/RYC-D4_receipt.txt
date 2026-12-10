@@ -1,0 +1,1 @@
+EcoWealth Royalty month close database: ecowealth_sneat (127.0.0.1) enabled: yes payments: on closed: 1 periods: 2026-10 awards: 3 written · 1 skipped paid: 2 award(s) · ₱240.00 duration: 501ms log: C:\laragon\www\ecowealth\system/storage\logs\royalty_month_close-2026-12.log

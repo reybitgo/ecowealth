@@ -994,7 +994,7 @@ run twice rewrites history. Both refusals must be real, not a warning.
 2. `/cron/royalty_month_close.php?period=2027-01` (next month)
 3. `/cron/royalty_month_close.php?period=2026-09` (before the baseline)
 
-**Evidence.** `RYC-D1_current.txt`, `RYC-D1_future.txt`, `RYC-D1_baseline.txt`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D1_current.txt`, `RYC-D1_future.txt`, `RYC-D1_baseline.txt`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open each URL in turn, read the reason, then reload the ledger.
 
@@ -1006,6 +1006,9 @@ run twice rewrites history. Both refusals must be real, not a warning.
   closed.**
 - **The period 2026-09 is before the Royalty ledger baseline (2026-12); months before the baseline are
   never paid (plan D-15).**
+
+If you re-run these URLs after D2, the third message names **M1 (2026-10)** as the baseline instead — the
+forcing moved it. The refusal itself is the same.
 
 And after all three: the ledger still reads **No Royalty periods yet**, and the wallets are unchanged.
 
@@ -1023,7 +1026,7 @@ step moves this run's fixture into **M1** so the real close can run today.
 
 **Where.** A terminal at the repository root, then the browser.
 
-**Evidence.** `RYC-D2_force.txt`, `RYC-D2_order_dated.html`, `RYC-D2_members.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D2_force.txt`, `RYC-D2_order_dated.html`, `RYC-D2_members.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** From the repository root, read the plan first:
 
@@ -1050,7 +1053,7 @@ EcoWealth QA — force one Royalty month
   month:     2026-10
   members:   9 — THC_R, THC_A, THC_B, THC_C, THC_D, THC_E, THC_F, RYC_L, RYC_X
   orders:    1
-    RYC-000001 (#1) · RYC_X · ₱3,000.00 · paid
+    RYC-000001 (#1) · RYC_X · ₱3,000.00 · delivered
   unilevel award rows on those orders: 4
   new dates: members 2026-10-01 09:00:00 · orders 2026-10-15 12:00:00
   royalty_ledger_since -> 2026-10-01 00:00:00 (first payable month 2026-10)
@@ -1059,9 +1062,11 @@ EcoWealth QA — force one Royalty month
   next:     run the real close for 2026-10.
 ```
 
-Then verify in the browser: the order's **Placed** date reads **15 October 2026**; each member's profile
-reads **Member since 1 October 2026**; **Commissions → Royalty** still shows **No Royalty periods yet**;
-and every wallet is unchanged.
+C3 delivered the order before this step, so the tool lists it as **delivered**, not paid.
+
+Then verify in the browser: the order's **Placed** date reads **Oct 15, 2026**; the admin member page
+reads **joined Oct 1, 2026 9:00 AM** (the member's own dashboard labels the same date **Member since**);
+**Commissions → Royalty** still shows **No Royalty periods yet**; and every wallet is unchanged.
 
 **Pass** if exactly **1 order** and **4 award rows** moved and no money moved. **Fail** if the tool names
 a second order (the fixture had noise), or if a wallet or Royalty row changed.
@@ -1073,7 +1078,7 @@ a dry run.
 
 **Where.** `/cron/royalty_month_close.php?period=2026-10&dry-run=1`.
 
-**Evidence.** `RYC-D3_dry.txt`, `RYC-D3_ledger.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D3_dry.txt`, `RYC-D3_ledger.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the URL, read the line, then reload the ledger and the wallets.
 
@@ -1085,11 +1090,11 @@ EcoWealth Royalty month close (dry run — nothing is written)
   enabled:   yes
   payments:  on
   periods:   1
-  2026-10  status evaluated  awards 3  paid 2  skipped 1  award_total ₱240.00  paid_total ₱240.00
+  2026-10  status evaluated  awards 3  paid 2  skipped 1  award_total ₱240.00  paid_total ₱0.00
 ```
 
 And after it: the ledger still shows **No Royalty periods yet**; the wallets are unchanged. (`paid_total`
-reads the same as `award_total` because payments are on; it is what the close *would* pay.)
+reads **₱0.00** until a close pays; the **₱240.00** is what the close *would* pay.)
 
 **Pass** if the line reads **3 / 2 / 1 / ₱240.00** and nothing was written. **Fail** if the dry run
 created a period, a row or a wallet movement.
@@ -1101,7 +1106,7 @@ and the wallets must all agree.
 
 **Where.** `/cron/royalty_month_close.php?period=2026-10`.
 
-**Evidence.** `RYC-D4_receipt.txt`, `RYC-D4_ledger.html`, `RYC-D4_wallets.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D4_receipt.txt`, `RYC-D4_ledger.html`, `RYC-D4_wallets.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the URL once. Read the receipt, then the ledger and the three wallets.
 
@@ -1118,9 +1123,10 @@ EcoWealth Royalty month close
   paid:      2 award(s) · ₱240.00
 ```
 
-The ledger's closed-months table gains one row: **October 2026 · Paid · awards 3 · paid 2 · skipped 1 ·
-₱240.00 / ₱240.00**. The row table lists the Director's skipped row and the Manager's and Supervisor's
-paid rows. The wallets become `THC_A` **₱650.00** and `THC_D` **₱90.00**; `THC_R` stays **₱4,800.00**.
+The ledger's closed-months table gains one row: **October 2026 · Paid · ₱240.00 paid · 3 awards**, and
+the row table lists the Director's skipped row and the Manager's and Supervisor's paid rows. The wallets
+move by **+₱150.00** (`THC_A`), **+₱90.00** (`THC_D`) and **+₱0.00** (`THC_R`). With the Phase 3 credits
+already in, that reads `THC_A` **₱740.00**, `THC_D` **₱240.00**, `THC_R` **₱4,860.00**.
 
 **Pass** if the receipt, the header, the rows and the wallets all read the same 3 / 2 / 1 / 240. **Fail** if
 payment is not ₱240.00, or the Director was paid.
@@ -1132,7 +1138,7 @@ order, against a month that has already been paid out.
 
 **Where.** The same URL again, then `...?period=2026-10&evaluate-only=1`.
 
-**Evidence.** `RYC-D5_rerun.txt`, `RYC-D5_ledger.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-D5_rerun.txt`, `RYC-D5_ledger.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Run the close a second time. Then run it with `evaluate-only=1`.
 

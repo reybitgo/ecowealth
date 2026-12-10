@@ -1,0 +1,1 @@
+EcoWealth Royalty month close refused: The period 2026-12 has not finished yet (the current month is 2026-12); only a completed month can be closed. nothing was written.

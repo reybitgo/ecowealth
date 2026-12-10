@@ -72,6 +72,23 @@ Restore both in §12.
 Wallets after the release: `RYC_L` **300.00**, `THC_D` **150.00**, `THC_A` **590.00**
 (500.00 + 90.00), `THC_R` **4,860.00** (4,800.00 + 60.00), `RYC_X` stays **0.00**.
 
+## Phase 4 — the forced month closes (D1–D5)
+
+| Step | Status | Evidence | Note |
+|---|---|---|---|
+| D1 — the close refuses current, future and pre-baseline | **Pass** | `RYC-D1_current.txt`, `RYC-D1_future.txt`, `RYC-D1_baseline.txt` | Each URL refuses in the pack's words and writes nothing; ledger 0 periods, wallets unchanged. The baseline file was re-read after D2, so it names the forced baseline **2026-10**; the first pass refused **2026-09** against **2026-12** |
+| D2 — force month 1 | **Pass** | `RYC-D2_force.txt`, `RYC-D2_order_dated.html`, `RYC-D2_members.html` | Tool read **1 order** (`EW26121000001`, status delivered) and **4 award rows**; wrote in one transaction. Order **Oct 15, 2026 12:00 PM**; nine members **Oct 1, 2026 9:00 AM**; both ledger baselines **2026-10-01**; ledger still empty; wallets unchanged |
+| D3 — dry-run close writes nothing | **Pass** | `RYC-D3_dry.txt`, `RYC-D3_ledger.html` | Line reads **awards 3 · paid 2 · skipped 1 · ₱240.00**, `paid_total ₱0.00`; 0 periods and 0 awards after it |
+| D4 — the real close pays two awards | **Pass** | `RYC-D4_receipt.txt`, `RYC-D4_ledger.html`, `RYC-D4_wallets.html` | Receipt: **3 written · 1 skipped**, **2 award(s) · ₱240.00**. Period row: `2026-10`, **paid**, 3 / 2 / 1 / 240.00 / 240.00. Awards: `THC_R` skipped (group sales below quota), `THC_A` 150.00 paid, `THC_D` 90.00 paid. Wallets +150 / +90 / +0 |
+| D5 — a closed month is never rewritten | **Pass** | `RYC-D5_rerun.txt`, `RYC-D5_ledger.html` | Second close and `evaluate-only=1` both read **already final (Paid)** and **2 award(s) · ₱240.00**; still 1 period, 3 awards, same wallets, no new Royalty audit row |
+
+Wallets after D4: `THC_A` **740.00** (500.00 opening + 90.00 Unilevel + 150.00 Royalty), `THC_D`
+**240.00** (0.00 + 150.00 + 90.00), `THC_R` **4,860.00** (4,800.00 + 60.00; the Director was skipped).
+
+Pack corrections made after this phase: D2 lists the order as **delivered** because C3 ships first; the
+admin profile says **joined Oct 1, 2026 9:00 AM**; the D3 dry run reads `paid_total ₱0.00`; D4's wallet
+figures now show the ₱150 / ₱90 deltas on top of the Phase 3 credits; D1 notes the baseline re-read.
+
 ## Recorded pre-run settings
 
 | Setting | Value |

@@ -1,0 +1,1 @@
+EcoWealth Royalty month close refused: The period 2026-09 is before the Royalty ledger baseline (2026-10); months before the baseline are never paid (plan D-15). nothing was written.
