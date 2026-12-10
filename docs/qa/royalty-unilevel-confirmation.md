@@ -875,7 +875,7 @@ order disagree, the member cannot see why a level paid what it did.
 
 **Where.** Window A → **Products** → **Coffee** → **Edit** → **Unilevel repeat-purchase bonus**.
 
-**Evidence.** `RYC-C1_product.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-C1_product.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open Coffee (`EW-COFFEE`, ₱300.00) and read the card, then scroll to the member-facing preview
 of the same product in Window B.
@@ -905,7 +905,7 @@ order cannot be reversed cleanly.
 **Where.** Window A → the order → **Repeat-purchase bonus** card. Window B as `RYC_X` → **Earnings** →
 **Repeat-purchase bonus** (`/earnings?ledger=repeat`).
 
-**Evidence.** `RYC-C2_order.html`, `RYC-C2_buyer.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-C2_order.html`, `RYC-C2_buyer.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open the paid order's card, then the buyer's statement.
 
@@ -928,7 +928,7 @@ comes back. The release job is the only creditor.
 `/cron/unilevel_release.php?stream=unilevel&dry-run=1` and `...?stream=unilevel`.
 
 **Evidence.** `RYC-C3_ship.html`, `RYC-C3_release_dry.txt`, `RYC-C3_release.txt`, `RYC-C3_order.html`.
-— **Result:** ☐ Pass ☐ Fail ☐ Blocked
+— **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -957,7 +957,7 @@ four rows.
 **Where.** Window B → each recipient's **Earnings → Repeat-purchase bonus**; Window A → **Commissions →
 Repeat-purchase bonus** (`/admin/commissions?ledger=repeat`).
 
-**Evidence.** `RYC-C4_member.html`, `RYC-C4_admin.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-C4_member.html`, `RYC-C4_admin.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Sign in as `RYC_L`, `THC_D`, `THC_A` and `THC_R` in turn, then open the admin tab.
 

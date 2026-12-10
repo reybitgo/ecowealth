@@ -1,0 +1,5 @@
+EcoWealth repeat-purchase release database: ecowealth_sneat (127.0.0.1) trigger: http hold days: 0 candidates: 1 released: 1 order(s) · 4 award(s) · ₱600.00 skipped: 0 errors: 0 ids: 1 duration: 577ms log: C:\laragon\www\ecowealth\system/storage\logs\unilevel_release-2026-12.log
+EcoWealth repeat-purchase release database: ecowealth_sneat (127.0.0.1) trigger: http hold days: 0 candidates: 1 released: 1 order(s) · 4 award(s) · ₱600.00 skipped: 0 errors: 0 ids: 1 duration: 577ms log: C:\laragon\www\ecowealth\system/storage\logs\unilevel_release-2026-12.log
+
+SECOND RUN:
+EcoWealth repeat-purchase release database: ecowealth_sneat (127.0.0.1) trigger: http hold days: 0 candidates: 0 released: 0 order(s) · 0 award(s) · ₱0.00 skipped: 0 errors: 0 ids: — duration: 29ms log: C:\laragon\www\ecowealth\system/storage\logs\unilevel_release-2026-12.log

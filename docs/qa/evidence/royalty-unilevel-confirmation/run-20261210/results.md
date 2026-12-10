@@ -60,6 +60,18 @@ Restore both in §12.
 | B2 — the open month on three surfaces | **Pass** | `RYC-B2_member.html`, `RYC-B2_dashboard.html`, `RYC-B2_admin.html` | All three show group sales **₱3,000.00** of **₱5,000.00**, **60%**, projection **₱0.00** with the ₱2,000.00 shortfall |
 | B3 — no Royalty money before a close | **Pass** | `RYC-B3_ledger.html`, `RYC-B3_wallets.html` | "No Royalty periods yet"; 0 periods and 0 awards in the DB; wallets R **4,800.00**, A **500.00**, D **0.00** |
 
+## Phase 3 — the side stream confirms the order (C1–C4)
+
+| Step | Status | Evidence | Note |
+|---|---|---|---|
+| C1 — the product page states the ladder | **Pass** | `RYC-C1_product.html`, `RYC-C1_shop.html` | Ladder on; base **₱300.00 (price)**; levels **10 / 5 / 3 / 2 %** (₱30 / ₱15 / ₱9 / ₱6 per unit); levels 5–10 zero; total **20.000%** (₱60.00). Member panel: **Up to 20%**, **4 of 10 levels pay** |
+| C2 — four awards, not four credits | **Pass** | `RYC-C2_order.html`, `RYC-C2_buyer.html` | Four rows: L1 `RYC_L` 300, L2 `THC_D` 150, L3 `THC_A` 90, L4 `THC_R` 60, each **Pending release — after delivery + 0 days**; footer **Awarded ₱600.00 · Released ₱0.00 · Pending ₱600.00**. Buyer statement has no row |
+| C3 — delivery plus the release job | **Pass** | `RYC-C3_ship.html`, `RYC-C3_release_dry.txt`, `RYC-C3_release.txt`, `RYC-C3_order.html` | Fulfilment went Packing → Ready to ship → **Shipped** (J&T Express, QATEST123) → **Delivered**. Dry run: 1 order, 4 awards, ₱600.00, nothing written. Real run: **1 order(s) · 4 award(s) · ₱600.00**; rows **Credited**; footer **Released ₱600.00 · Pending ₱0.00**. Second run: **0 orders · 0 awards · ₱0.00** |
+| C4 — statement and admin ledger agree | **Pass** | `RYC-C4_member.html`, `RYC-C4_member_THC_D.html`, `RYC-C4_member_THC_A.html`, `RYC-C4_member_THC_R.html`, `RYC-C4_admin.html` | Each member sees one row for buyer `@RYC_X`, Coffee, base ₱3,000.00, the level and 300 / 150 / 90 / 60, status **Credited**, **Pending release ₱0.00**. Admin tab lists the same four rows with the order number and a **₱600.00** total |
+
+Wallets after the release: `RYC_L` **300.00**, `THC_D` **150.00**, `THC_A` **590.00**
+(500.00 + 90.00), `THC_R` **4,860.00** (4,800.00 + 60.00), `RYC_X` stays **0.00**.
+
 ## Recorded pre-run settings
 
 | Setting | Value |
