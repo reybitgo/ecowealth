@@ -651,11 +651,12 @@ You will do this three times in the run. This is the month-1 order.
 6. In Window A, open **Orders**, open the new order (status **Payment review**), read the proof, enter
    **Amount received 3000**, **Payment reference RYC-M1-001**, and press **Verify payment**.
 7. Confirm the order reads **Paid** and the amount is **₱3,000.00**.
-8. Save the served order page as `RYC-S9_order1.html`.
+8. Save the served **admin** order page (`/admin/orders/{id}`) as `RYC-S9_order1.html`.
 
 **You should see** the order status **Paid**, the payment method **GCash**, the total **₱3,000.00**, no
-shipping fee, and — on the order page's **Repeat-purchase bonus** card — four rows still **Pending
-release**. The wallet of `RYC_X` stays **₱0.00**: a buyer never earns on their own purchase.
+shipping fee, and — on the **admin** order page's **Repeat-purchase bonus** card — four rows still
+**Pending release**. The buyer's own page shows only the reserved total, not the per-member rows. The
+wallet of `RYC_X` stays **₱0.00**: a buyer never earns on their own purchase.
 
 > **Do not ship or deliver yet.** Section C checks the pending rows first.
 
@@ -797,8 +798,10 @@ different stories, the volume is wrong from the first centavo.
 | Total | **₱3,000.00** |
 | Buyer | **`RYC_X`** |
 
-The timeline shows **Placed**, **Payment proof submitted** and **Payment verified**, each with a date and
-the actor who did it.
+The **History** timeline shows three status changes, each with a date and the actor who did it:
+**Pending** (Member · `@RYC_X` — *Order placed via GCash*), **Pending → Payment review** (Member ·
+`@RYC_X` — *Proof #1 · attempt 1 of 4 · ₱3,000.00 · ref RYC-M1-001*) and **Payment review → Paid**
+(Admin · `@admin` — *Received ₱3,000.00 · ref RYC-M1-001*).
 
 **Pass** if the line, the subtotal and the total agree and no fee was added. **Fail** if the total is not
 ₱3,000.00 or the status is not Paid.
