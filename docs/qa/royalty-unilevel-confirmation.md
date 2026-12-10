@@ -1700,6 +1700,8 @@ the forced dates cannot be undone from inside the app.
 | Product / Package binary | Their cards | The S2 values |
 | Repeat-purchase master, Active rule, depth, hold, release | Repeat-purchase bonus | The S2 values |
 | Coffee's ladder | Products → Coffee | The S2 values |
+| The shop switch | Settings → Shop | **OFF** — the value this run found and Phase 2 changed for S9 |
+| Coffee's listing status | Products → Coffee | **Inactive** — the value this run found and Phase 2 changed for S9 |
 | The nine members | Members | **Leave them.** They are the fixture for the next run |
 | The three orders | Orders | **Leave them.** They are delivered test stock |
 | Forced dates and baselines | Database | **Cannot be restored in the app.** Restore the S1 dump, or keep this copy as the Royalty fixture |
