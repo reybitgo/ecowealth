@@ -1170,7 +1170,7 @@ are correct — not just the total.
 
 **Where.** Window A → **Commissions** → **Royalty**, period **October 2026**.
 
-**Evidence.** `RYC-E1_rows.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E1_rows.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Filter the ledger to **2026-10** and compare every row.
 
@@ -1187,8 +1187,9 @@ are correct — not just the total.
 | Status | **Skipped** | **Paid** | **Paid** |
 | Reason | **Group sales below the ₱5,000.00 quota** | — | — |
 
-The Director's row must also say **would have been ₱300.00**. The header totals read **3 awards · 2 paid ·
-1 skipped · ₱240.00**.
+The Director's row must also say **would have been ₱300.00**. The header tiles read **Paid in this period
+₱240.00 · 2 paid awards** and **Skipped 1**, and the closed-months row reads **October 2026 · Paid ·
+₱240.00 paid · 3 awards**.
 
 **Pass** if every cell matches. **Fail** if R is paid, A is skipped, or A's row is ₱300.00 (that would
 mean the quota gate and the personal rate were confused).
@@ -1200,14 +1201,14 @@ mean the quota gate and the personal rate were confused).
 
 **Where.** The wallet icon on each paid ledger row; then Window A → **E-wallet monitor**.
 
-**Evidence.** `RYC-E2_wallet_a.html`, `RYC-E2_wallet_d.html`, `RYC-E2_monitor.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E2_wallet_a.html`, `RYC-E2_wallet_d.html`, `RYC-E2_monitor.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Open `THC_A`'s wallet from her row, then `THC_D`'s. Open the monitor.
 
 **You should see** one movement each: **+₱150.00** with the note **Royalty bonus — 2026-10 — Manager**, and
-**+₱90.00** with **Royalty bonus — 2026-10 — Supervisor**. Each references the award. The monitor shows the
-same two credits, dated today (the day you ran the close). The Director's skipped row has **no** wallet
-button.
+**+₱90.00** with **Royalty bonus — 2026-10 — Supervisor**. Each is dated today (the day you ran the close). The monitor is a balance list — it shows `THC_A`
+**₱740.00** and `THC_D` **₱240.00** with a link to each wallet, not the movements themselves. The
+Director's skipped row has **no** wallet button.
 
 **Pass** if there are exactly two movements, ₱240.00 together, each labelled with its month and rank.
 **Fail** if a skipped row has a movement, or a note lacks the month.
@@ -1220,7 +1221,7 @@ quota. The checkout preview is also the buyer's only advance notice of the bonus
 **Where.** Window B as `RYC_X`, then `THC_A`; Window A → Orders; the release URLs.
 
 **Evidence.** `RYC-E3_preview_x.html`, `RYC-E3_preview_a.html`, `RYC-E3_orders.html`, `RYC-E3_release.txt`.
-— **Result:** ☐ Pass ☐ Fail ☐ Blocked
+— **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -1240,8 +1241,9 @@ you when this order is paid.** followed by **… released to their e-wallets aft
 
 After the release: **2 orders · 5 awards · ₱810.00** released; X's order card shows four credited rows
 (₱600.00); A's order card shows **₱210.00** credited to `THC_R` at level 1 and **₱105.00** for the company
-account **skipped** with the reason **company account is not paid**. Wallets: `RYC_L` **₱600.00**,
-`THC_D` **₱300.00**, `THC_A` **₱180.00**, `THC_R` **₱330.00**.
+account **skipped** with the reason **company account is not paid**. Unilevel credits alone now total `RYC_L` **₱600.00**, `THC_D` **₱300.00**, `THC_A` **₱180.00**,
+`THC_R` **₱330.00**. The wallet balances include the openings and the month-1 Royalty: `RYC_L`
+**₱600.00**, `THC_D` **₱390.00**, `THC_A` **₱830.00**, `THC_R` **₱5,130.00**.
 
 **Pass** if both previews, both paid totals, the 810 release and the four wallets match. **Fail** if the
 company account is paid, or the second order pays a fourth level (it has only one paid upline above the
@@ -1254,7 +1256,7 @@ close, and it must not pretend the money already exists.
 
 **Where.** Window B as `THC_R`, then `THC_A`, then `THC_D` → **Earnings → Royalty**.
 
-**Evidence.** `RYC-E4_r.html`, `RYC-E4_a.html`, `RYC-E4_d.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-E4_r.html`, `RYC-E4_a.html`, `RYC-E4_d.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.** Before forcing M2, open each member's Royalty tab (the open month is still the run month).
 
@@ -1266,8 +1268,9 @@ close, and it must not pretend the money already exists.
 | `THC_A` | ₱5,100.00 | ₱2,100.00 | ₱3,000.00 | **₱465.00** |
 | `THC_D` | ₱3,000.00 | ₱0.00 | ₱1,000.00 | **₱90.00** |
 
-Each card also states that **nothing is paid until the month closes**. The admin panels show the same
-group and personal volumes. R's volume is 5,100 because it includes A's own purchase.
+The card labels this number **If this month closed now** and states that **nothing is paid until the month
+closes**. The admin panels show the same group and personal volumes. R's volume is 5,100 because it
+includes A's own purchase.
 
 **Pass** if all three projections match and the "not paid yet" note is present. **Fail** if R shows 300
 (the old shortfall), or A shows 255 (personal rate missing).

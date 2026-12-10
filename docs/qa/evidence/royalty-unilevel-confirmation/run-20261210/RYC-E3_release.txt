@@ -1,0 +1,5 @@
+DRY RUN:
+EcoWealth repeat-purchase release (dry run — nothing is changed) database: ecowealth_sneat (127.0.0.1) enabled: yes hold days: 0 pending: 5 award(s) · ₱810.00 candidates: 2 → orders 2, 3 order EW26121000002 (#2) → award #5 · THC_R · level 4 · ₱60.00 order EW26121000002 (#2) → award #6 · THC_A · level 3 · ₱90.00 order EW26121000002 (#2) → award #7 · THC_D · level 2 · ₱150.00 order EW26121000002 (#2) → award #8 · RYC_L · level 1 · ₱300.00 order EW26121000003 (#3) → award #10 · THC_R · level 1 · ₱210.00
+
+REAL RUN:
+EcoWealth repeat-purchase release database: ecowealth_sneat (127.0.0.1) trigger: http hold days: 0 candidates: 2 released: 2 order(s) · 5 award(s) · ₱810.00 skipped: 0 errors: 0 ids: 2, 3 duration: 225ms log: C:\laragon\www\ecowealth\system/storage\logs\unilevel_release-2026-12.log

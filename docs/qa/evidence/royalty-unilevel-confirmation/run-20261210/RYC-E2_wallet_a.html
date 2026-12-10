@@ -1,0 +1,968 @@
+<!doctype html>
+<!-- beautify ignore:start -->
+<html
+  lang="en"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact customizer-hide"
+  dir="ltr"
+  data-skin="default"
+  data-bs-theme="light"
+  data-assets-path="/ecowealth/system/assets/"
+  data-template="vertical-menu-template"
+  data-currency-symbol="₱"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Wallet — THC_A | Eco-wealth</title>
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="/ecowealth/system/assets/img/favicon/favicon.png"
+    />
+    <link
+      rel="alternate icon"
+      type="image/x-icon"
+      href="/ecowealth/system/assets/img/favicon/favicon.ico"
+    />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/fonts.css?v=1795768781">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/fonts/iconify-icons.css">
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/boxicons/boxicons.min.css">
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/demo.css?v=1793517894" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/app.css?v=1795934576" />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/css/wallet.css?v=1795750458" />
+    <link rel="stylesheet" href="/ecowealth/system/assets/vendor/libs/sweetalert2/sweetalert2.css?v=1793517894" />
+    <!-- Page CSS -->
+    <!-- Helpers -->
+    <script src="/ecowealth/system/assets/vendor/js/helpers.js"></script>
+    <!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
+    <script src="/ecowealth/system/assets/vendor/js/template-customizer.js"></script>
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    <script src="/ecowealth/system/assets/js/config.js"></script>
+  </head>
+  <body>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        <!-- Menu -->
+        <aside id="layout-menu" class="layout-menu menu-vertical menu">
+          <div class="app-brand demo">
+            <a
+              href="/ecowealth/system/admin"
+              class="app-brand-link"
+              aria-label="Eco-wealth back office"
+            >
+                            <span class="app-brand-logo demo">
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-logo.png"
+    alt="EcoWealth"
+    class="app-brand-img"
+    style="height: 40px; width: auto;"
+  >
+  <img
+    src="/ecowealth/system/assets/img/ecowealth-mark.png"
+    alt=""
+    aria-hidden="true"
+    class="app-brand-img-collapsed"
+    style="height: 2rem; width: auto;"
+  >
+</span>
+            </a>
+            <a
+              href="javascript:void(0);"
+              class="layout-menu-toggle menu-link text-large ms-auto"
+            >
+              <i class="bx bx-chevron-left bx-sm align-middle"></i>
+            </a>
+          </div>
+          <div class="menu-inner-shadow"></div>
+          <ul class="menu-inner py-1">
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Overview</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin" class="menu-link">
+                <i class="menu-icon icon-base bx bx-home-smile"></i>
+                <div>Dashboard</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Shopping</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/shop" class="menu-link" target="_blank" rel="noopener">
+                <i class="menu-icon icon-base bx bx-store"></i>
+                <div>Shop (admin view)</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/cart" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cart"></i>
+                <div>Cart</div>
+                <span class="badge rounded-pill bg-label-primary ms-auto" data-nav-badge="cart" data-cart-badge hidden>0</span>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/orders" class="menu-link">
+                <i class="menu-icon icon-base bx bx-receipt"></i>
+                <div>My orders</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Catalogue</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/products" class="menu-link">
+                <i class="menu-icon icon-base bx bx-package"></i>
+                <div>Products</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/packages" class="menu-link">
+                <i class="menu-icon icon-base bx bx-box"></i>
+                <div>Packages</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Commerce</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/orders" class="menu-link">
+                <i class="menu-icon icon-base bx bx-receipt"></i>
+                <div>Orders</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/members" class="menu-link">
+                <i class="menu-icon icon-base bx bx-group"></i>
+                <div>Members</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/activations" class="menu-link">
+                <i class="menu-icon icon-base bx bx-check-shield"></i>
+                <div>Activations</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/codes" class="menu-link">
+                <i class="menu-icon icon-base bx bx-key"></i>
+                <div>Codes</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">Finance</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/commissions" class="menu-link">
+                <i class="menu-icon icon-base bx bx-line-chart"></i>
+                <div>Commissions</div>
+              </a>
+            </li>
+            <li class="menu-item active">
+              <a href="/ecowealth/system/admin/wallets" class="menu-link" aria-current="page">
+                <i class="menu-icon icon-base bx bx-wallet"></i>
+                <div>E-wallet monitor</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-money-withdraw"></i>
+                <div>Payouts</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/reports" class="menu-link">
+                <i class="menu-icon icon-base bx bx-bar-chart-alt-2"></i>
+                <div>Reports</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">System</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/settings" class="menu-link">
+                <i class="menu-icon icon-base bx bx-cog"></i>
+                <div>Settings</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/admin/audit" class="menu-link">
+                <i class="menu-icon icon-base bx bx-list-check"></i>
+                <div>Audit log</div>
+              </a>
+            </li>
+            <li class="menu-header mt-7">
+              <span class="menu-header-text">My account</span>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-circle"></i>
+                <div>My profile</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/profile/password" class="menu-link">
+                <i class="menu-icon icon-base bx bx-lock-alt"></i>
+                <div>Change password</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card"></i>
+                <div>My e-wallet</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/wallet/transfer" class="menu-link">
+                <i class="menu-icon icon-base bx bx-paper-plane"></i>
+                <div>Send funds</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/payouts" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card-front"></i>
+                <div>My payouts</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/membership" class="menu-link">
+                <i class="menu-icon icon-base bx bx-medal"></i>
+                <div>My membership</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/register" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user-plus"></i>
+                <div>Register</div>
+              </a>
+            </li>
+            <li class="menu-item ">
+              <a href="/ecowealth/system/genealogy" class="menu-link">
+                <i class="menu-icon icon-base bx bx-git-branch"></i>
+                <div>My genealogy</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <form method="POST" action="/ecowealth/system/logout" class="w-100">
+                <input type="hidden" name="_csrf" value="4f6a2f078812c644b7629160aa3fa95822e384040f8e737a6e3a0070b192cef3">                <button type="submit" class="menu-link w-100 border-0 bg-transparent text-start">
+                  <i class="menu-icon icon-base bx bx-power-off"></i>
+                  <div>Sign out</div>
+                </button>
+              </form>
+            </li>
+          </ul>
+        </aside>
+        <!-- / Menu -->
+
+        <!-- Layout container -->
+        <div class="layout-page">
+          <!-- Navbar -->
+          <nav
+            class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
+            id="layout-navbar"
+          >
+            <div
+              class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none"
+            >
+              <a
+                class="nav-item nav-link px-0 me-xl-6"
+                href="javascript:void(0)"
+              >
+                <i class="icon-base bx bx-menu icon-md"></i>
+              </a>
+            </div>
+            <div
+              class="navbar-nav-right d-flex align-items-center justify-content-end"
+              id="navbar-collapse"
+            >
+              <!-- Quick search -->
+              <div class="navbar-nav align-items-center d-none d-md-flex me-xl-4">
+                <div class="nav-item d-flex align-items-center">
+                  <i class="icon-base bx bx-search icon-md"></i>
+                  <input
+                    type="search"
+                    id="navbarQuickSearch"
+                    class="form-control border-0 bg-transparent shadow-none ps-2"
+                    placeholder="Search products, members, orders, codes…"
+                    aria-label="Search products, members, orders and registration codes"
+                    value=""
+                    data-search-url="/ecowealth/system/search"
+                  />
+                </div>
+              </div>
+              <!-- / Quick search -->
+
+              <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+                <!-- Cart (opens the drawer; the link still works without JS) -->
+                <li class="nav-item me-4 me-xl-3">
+                  <a
+                    class="nav-link btn btn-icon btn-text-secondary rounded-pill position-relative cart-navbar-toggle"
+                    href="/ecowealth/system/cart"
+                    data-cart-open
+                    aria-label="Open cart"
+                  >
+                    <i class="icon-base bx bx-cart icon-md"></i>
+                    <span class="badge rounded-pill bg-primary cart-navbar-badge" data-cart-badge hidden>0</span>
+                  </a>
+                </li>
+                <!-- / Cart -->
+
+                <!-- Notifications: only when there is something to show. A bell
+                     that can only open an empty panel promises a notification
+                     centre the application does not have (UX-25). -->
+                <!-- / Notifications -->
+
+                <!-- User -->
+                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                  <a
+                    class="nav-link dropdown-toggle hide-arrow p-0"
+                    href="javascript:void(0)"
+                    data-bs-toggle="dropdown"
+                  >
+                    <div class="avatar avatar-online">
+                      <span
+                        class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                      >A</span>
+                    </div>
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile" data-user-menu-identity aria-label="Open your profile">
+                        <div class="d-flex">
+                          <div class="flex-shrink-0 me-3">
+                            <div class="avatar avatar-online">
+                              <span
+                                class="avatar-initial rounded-circle bg-label-primary fw-semibold"
+                              >A</span>
+                            </div>
+                          </div>
+                          <div class="flex-grow-1">
+                            <h6 class="mb-0">admin</h6>
+                            <small class="text-body-secondary">admin@sneat.dev</small>
+                          </div>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/admin">
+                        <i class="icon-base bx bx-home-smile icon-md me-3"></i
+                        ><span>Dashboard</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="/ecowealth/system/profile/password">
+                        <i class="icon-base bx bx-lock-alt icon-md me-3"></i
+                        ><span>Change password</span>
+                      </a>
+                    </li>
+                    <li>
+                      <div class="dropdown-divider my-1"></div>
+                    </li>
+                    <li>
+                      <form method="POST" action="/ecowealth/system/logout">
+                        <input type="hidden" name="_csrf" value="4f6a2f078812c644b7629160aa3fa95822e384040f8e737a6e3a0070b192cef3">                        <button type="submit" class="dropdown-item border-0 bg-transparent w-100">
+                          <i class="icon-base bx bx-power-off icon-md me-3"></i
+                          ><span>Sign out</span>
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </li>
+                <!--/ User -->
+              </ul>
+            </div>
+          </nav>
+          <!-- / Navbar -->
+
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+            <div
+              class="container-xxl flex-grow-1 container-p-y wallet-page"
+              data-live-surface="admin.wallets:1410"
+              data-live-enabled="1"
+              data-live-revision="5"
+              data-live-etag="&quot;admin.wallets:1410:5:d37770d2f249&quot;"
+              data-live-interval="30000"
+            >
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-6">
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 small text-body-secondary mb-1">
+                    <a href="/ecowealth/system/admin/wallets" class="text-body-secondary">E-wallet monitor</a>
+                    <i class="icon-base bx bx-chevron-right"></i>
+                    <span>Wallet</span>
+                    <span class="small text-body-secondary" data-live-status aria-live="polite"></span>
+                  </div>
+                  <div data-live-region="wallet-heading">
+                    <h4 class="mb-1">@THC_A</h4>
+                    <p class="text-body-secondary mb-0">
+                      thc.a@example.test                      · thc.a@example.test                    </p>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="d-inline-flex align-items-center gap-2" data-live-region="wallet-badges">
+                    <span class="badge bg-label-secondary">Member</span>
+                    <span class="badge bg-label-success">Active</span>                  </span>
+                  <a href="/ecowealth/system/admin/wallets" class="btn btn-label-secondary">
+                    <i class="icon-base bx bx-arrow-back me-1"></i> Back to monitor
+                  </a>
+                </div>
+              </div>
+
+              <div
+                class="alert alert-warning d-flex align-items-start gap-2 mb-6 d-none"
+                data-live-stale
+                role="status"
+                aria-live="polite"
+              >
+                <i class="icon-base bx bx-error-circle fs-5"></i>
+                <div>
+                  <strong>This wallet changed in another tab.</strong>
+                  Your unsaved input was kept, so the statement or top-up form may be out of date.
+                  <a href="/ecowealth/system/admin/wallets/1410" class="alert-link" data-live-reload>
+                    Reload the wallet
+                  </a>
+                  to see the latest balances.
+                </div>
+              </div>
+
+              <div class="row g-6 mb-6" data-live-region="wallet-buckets">
+                <div class="col-12 col-md-4">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-primary">
+          <i class="icon-base bx bx-wallet"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Total balance</span>
+    </div>
+    <h4 class="stat-value mb-2">₱740.00</h4>
+  </div>
+</div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-success">
+          <i class="icon-base bx bx-money-withdraw"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Withdrawable</span>
+    </div>
+    <h4 class="stat-value mb-2">₱740.00</h4>
+  </div>
+</div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="card h-100 stat-card">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+      <span class="avatar avatar-sm">
+        <span class="avatar-initial rounded bg-label-warning">
+          <i class="icon-base bx bx-lock-alt"></i>
+        </span>
+      </span>
+      <span class="text-body-secondary small text-end">Non-withdrawable</span>
+    </div>
+    <h4 class="stat-value mb-2">₱0.00</h4>
+  </div>
+</div>
+                </div>
+              </div>
+
+              <div class="row g-6">
+                <div class="col-lg-8 order-2 order-lg-1">
+              <div
+                class="card wallet-statement"
+                data-live-region="wallet-statement"
+                data-live-hold="dirty"
+              >
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+                  <div>
+                    <h5 class="mb-1">Wallet statement</h5>
+                    <p class="text-body-secondary mb-0 small">
+                      Every movement is one immutable ledger row; the balance after each row is recorded with it.
+                    </p>
+                  </div>
+                  <span class="badge bg-label-primary">3 movements</span>
+                </div>
+
+                <div class="card-body border-bottom">
+                  <form method="GET" action="/ecowealth/system/admin/wallets/1410" class="d-flex flex-wrap align-items-end gap-3 wallet-filters">
+                                        <div class="wallet-filter-field">
+                      <label class="form-label" for="wallet-filter-type">Type</label>
+                      <select name="type" id="wallet-filter-type" class="form-select">
+                        <option value="">All types</option>
+                        <option value="credit" >Credit</option>
+                        <option value="debit" >Debit</option>
+                      </select>
+                    </div>
+
+                    <div class="wallet-filter-field wallet-filter-wide">
+                      <label class="form-label" for="wallet-filter-ref">Source</label>
+                      <select name="ref_type" id="wallet-filter-ref" class="form-select">
+                        <option value="">All sources</option>
+                        <option value="commission" >
+                          Commission                        </option>
+                        <option value="payout" >
+                          Payout                        </option>
+                        <option value="transfer" >
+                          Transfer                        </option>
+                        <option value="topup" >
+                          Admin top-up                        </option>
+                        <option value="registration" >
+                          Registration                        </option>
+                        <option value="shop_order" >
+                          Shop order                        </option>
+                        <option value="adjustment" >
+                          Adjustment                        </option>
+                        <option value="refund" >
+                          Refund                        </option>
+                        <option value="unilevel" >
+                          Repeat-purchase bonus                        </option>
+                        <option value="unilevel_reversal" >
+                          Repeat-purchase reversal                        </option>
+                        <option value="royalty" >
+                          Royalty bonus                        </option>
+                        <option value="team_harvest" >
+                          Team Harvest bonus                        </option>
+                        <option value="general_harvest" >
+                          General Harvest bonus                        </option>
+                        <option value="binary" >
+                          Product binary                        </option>
+                        <option value="binary_reversal" >
+                          Product binary reversal                        </option>
+                      </select>
+                    </div>
+
+                    <div class="wallet-filter-field wallet-filter-date">
+                      <label class="form-label" for="wallet-filter-from">From</label>
+                      <input type="date" name="from" id="wallet-filter-from" class="form-control" value="" />
+                    </div>
+
+                    <div class="wallet-filter-field wallet-filter-date">
+                      <label class="form-label" for="wallet-filter-to">To</label>
+                      <input type="date" name="to" id="wallet-filter-to" class="form-control" value="" />
+                    </div>
+
+                    <div class="wallet-filter-field wallet-filter-wide">
+                      <label class="form-label" for="wallet-filter-q">Note</label>
+                      <input type="search" name="q" id="wallet-filter-q" class="form-control" value="" placeholder="Search notes…" />
+                    </div>
+
+                    <div class="wallet-filter-actions">
+                      <button type="submit" class="btn btn-primary">Filter</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle wallet-ledger-table mb-0">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="wallet-col-date">Date</th>
+                        <th scope="col" class="wallet-col-type">Type</th>
+                        <th scope="col">Source</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end wallet-col-balance">Balance after</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="text-nowrap wallet-col-date">
+                          <div class="small">Dec 10, 2026 6:38 PM</div>
+                        </td>
+                        <td class="wallet-col-type">
+                          <span class="badge bg-label-success">
+                            <i class="icon-base bx bx-down-arrow-circle me-1"></i>
+                            Credit                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="wallet-ref-icon">
+                              <i class="icon-base bx bx-crown"></i>
+                            </span>
+                            <div class="min-w-0">
+                              <div class="fw-medium">Royalty bonus</div>
+                              <div class="small text-body-secondary wallet-ref-note">Royalty bonus — 2026-10 — Manager</div>
+                              <div class="small text-body-secondary wallet-date-mobile">Dec 10, 2026 6:38 PM · Credit</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-end text-nowrap fw-semibold wallet-amount-positive">
+                          +₱150.00                          <div class="small text-body-secondary fw-normal wallet-balance-mobile">
+                            Balance ₱740.00                          </div>
+                        </td>
+                        <td class="text-end text-nowrap wallet-col-balance">
+                          <div>₱740.00</div>
+                          <div class="small text-body-secondary">
+                            ₱740.00 withdrawable
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap wallet-col-date">
+                          <div class="small">Dec 10, 2026 6:12 PM</div>
+                        </td>
+                        <td class="wallet-col-type">
+                          <span class="badge bg-label-success">
+                            <i class="icon-base bx bx-down-arrow-circle me-1"></i>
+                            Credit                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="wallet-ref-icon">
+                              <i class="icon-base bx bx-gift"></i>
+                            </span>
+                            <div class="min-w-0">
+                              <div class="fw-medium">Repeat-purchase bonus</div>
+                              <div class="small text-body-secondary wallet-ref-note">Repeat-purchase bonus — Coffee (level 3) — order EW26121000001</div>
+                              <div class="small text-body-secondary wallet-date-mobile">Dec 10, 2026 6:12 PM · Credit</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-end text-nowrap fw-semibold wallet-amount-positive">
+                          +₱90.00                          <div class="small text-body-secondary fw-normal wallet-balance-mobile">
+                            Balance ₱590.00                          </div>
+                        </td>
+                        <td class="text-end text-nowrap wallet-col-balance">
+                          <div>₱590.00</div>
+                          <div class="small text-body-secondary">
+                            ₱590.00 withdrawable
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="text-nowrap wallet-col-date">
+                          <div class="small">Dec 8, 2026 9:34 PM</div>
+                        </td>
+                        <td class="wallet-col-type">
+                          <span class="badge bg-label-success">
+                            <i class="icon-base bx bx-down-arrow-circle me-1"></i>
+                            Credit                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="wallet-ref-icon">
+                              <i class="icon-base bx bx-line-chart"></i>
+                            </span>
+                            <div class="min-w-0">
+                              <div class="fw-medium">Commission</div>
+                              <div class="small text-body-secondary wallet-ref-note">Direct referral — Package A (level 1) — from @THC_D</div>
+                              <div class="small text-body-secondary wallet-date-mobile">Dec 8, 2026 9:34 PM · Credit</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-end text-nowrap fw-semibold wallet-amount-positive">
+                          +₱500.00                          <div class="small text-body-secondary fw-normal wallet-balance-mobile">
+                            Balance ₱500.00                          </div>
+                        </td>
+                        <td class="text-end text-nowrap wallet-col-balance">
+                          <div>₱500.00</div>
+                          <div class="small text-body-secondary">
+                            ₱500.00 withdrawable
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="card-body">
+                  <div class="wallet-ledger-totals">
+                    <div class="d-flex flex-wrap gap-4">
+                      <div>
+                        <span class="text-body-secondary small d-block">Credits</span>
+                        <span class="fw-semibold wallet-amount-positive">₱740.00</span>
+                      </div>
+                      <div>
+                        <span class="text-body-secondary small d-block">Debits</span>
+                        <span class="fw-semibold wallet-amount-negative">₱0.00</span>
+                      </div>
+                      <div>
+                        <span class="text-body-secondary small d-block">Net</span>
+                        <span class="fw-semibold">+₱740.00</span>
+                      </div>
+                    </div>
+                  </div>
+
+<div
+  class="pagination-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4"
+  data-pagination="9d3004c3"
+>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <form method="GET" action="/ecowealth/system/admin/wallets/1410" class="d-flex align-items-center gap-2" data-per-page-form>
+      <label class="form-label text-body-secondary small mb-0 text-nowrap" for="perPage-9d3004c3">Rows per page</label>
+      <select
+        class="form-select form-select-sm w-auto"
+        id="perPage-9d3004c3"
+        name="per_page"
+        data-per-page
+        aria-label="Rows per page"
+      >
+        <option value="5" >5</option>
+        <option value="10" selected>10</option>
+        <option value="15" >15</option>
+        <option value="20" >20</option>
+        <option value="25" >25</option>
+        <option value="30" >30</option>
+        <option value="35" >35</option>
+        <option value="40" >40</option>
+        <option value="45" >45</option>
+        <option value="50" >50</option>
+        <option value="55" >55</option>
+        <option value="60" >60</option>
+        <option value="65" >65</option>
+        <option value="70" >70</option>
+        <option value="75" >75</option>
+        <option value="80" >80</option>
+        <option value="85" >85</option>
+        <option value="90" >90</option>
+        <option value="95" >95</option>
+        <option value="100" >100</option>
+      </select>
+      <noscript>
+        <button type="submit" class="btn btn-sm btn-label-secondary">Apply</button>
+      </noscript>
+    </form>
+
+    <div class="text-body-secondary small">
+      <span class="me-2">Movements</span>
+      Showing 1–3 of 3    </div>
+  </div>
+
+</div>
+                </div>
+              </div>
+                </div>
+
+                <div class="col-lg-4 order-1 order-lg-2">
+                  <div
+                    class="card mb-6"
+                    id="topup"
+                    data-live-region="wallet-topup-form"
+                    data-live-hold="dirty"
+                  >
+                    <div class="card-header">
+                      <h5 class="mb-1">Credit this wallet</h5>
+                      <p class="text-body-secondary small mb-0">
+                        Top-ups credit the <strong>non-withdrawable</strong> bucket: the member can spend them in the
+                        shop but cannot cash them out.
+                      </p>
+                    </div>
+                    <div class="card-body">
+                      <form
+                        method="POST"
+                        action="/ecowealth/system/admin/wallets/1410/credit"
+                        data-confirm
+                        data-confirm-title="Credit this wallet?"
+                        data-confirm-text="The amount is added to the non-withdrawable balance immediately and recorded in the ledger and audit log. Check the amount and note before continuing."
+                        data-confirm-button="Credit wallet"
+                        data-confirm-cancel="Not yet"
+                      >
+                        <input type="hidden" name="_csrf" value="4f6a2f078812c644b7629160aa3fa95822e384040f8e737a6e3a0070b192cef3">
+                        <div class="mb-4">
+                          <label class="form-label" for="topup-amount">Amount <span class="required" aria-hidden="true">*</span><span class="visually-hidden"> (required)</span></label>
+                          <div class="input-group">
+                            <span class="input-group-text">₱</span>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0.01"
+                              max="9999999999.99"
+                              name="amount"
+                              id="topup-amount"
+                              class="form-control "
+                              value=""
+                              placeholder="0.00"
+                              required
+                              autocomplete="off"
+                            />
+                          </div>
+                                                  </div>
+
+                        <div class="mb-4">
+                          <label class="form-label" for="topup-note">Note <span class="text-body-secondary">(optional)</span></label>
+                          <textarea
+                            name="note"
+                            id="topup-note"
+                            rows="2"
+                            maxlength="255"
+                            class="form-control "
+                            placeholder="Reason for this credit…"
+                          ></textarea>
+                                                  </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                          <i class="icon-base bx bx-plus-circle me-1"></i> Credit wallet
+                        </button>
+                      </form>
+                    </div>
+                    <div class="card-footer small text-body-secondary">
+                      Recorded three ways: a top-up row, a ledger row and an audit-log entry — all in one transaction.
+                    </div>
+                  </div>
+
+                  <div class="card" data-live-region="wallet-topup-history">
+                    <div class="card-header">
+                      <h5 class="mb-0">Top-up history</h5>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="text-end">Amount</th>
+                            <th scope="col">By</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td colspan="3" class="py-0">
+<div class="text-center py-4 px-3 empty-state-compact">
+  <div class="avatar avatar-sm mb-2 mx-auto empty-state-avatar">
+    <span class="avatar-initial rounded-circle bg-label-secondary">
+      <i class="icon-base bx bx-wallet"></i>
+    </span>
+  </div>
+  <h5 class="empty-state-title mb-1">No top-ups yet</h5>
+  <p class="empty-state-text text-body-secondary small mb-0 mx-auto" style="max-width: 32rem">Manual top-ups appear here after an admin credits this wallet.</p>
+</div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="card-body py-3">
+<div
+  class="pagination-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4"
+  data-pagination="ffbb7921"
+>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+
+    <div class="text-body-secondary small">
+      No records    </div>
+  </div>
+
+</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Footer -->
+            <footer class="content-footer footer bg-footer-theme">
+              <div class="container-xxl">
+                <div
+                  class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column"
+                >
+                  <div class="mb-2 mb-md-0">
+                    &#169;
+                    2026 Eco-wealth — Team Building.
+                    <span class="text-body-secondary">All rights reserved.</span>
+                  </div>
+                </div>
+              </div>
+            </footer>
+            <!-- / Footer -->
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+      <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+      <div class="drag-target"></div>
+    </div>
+    <!-- / Layout wrapper -->
+            <div
+              class="offcanvas offcanvas-end cart-drawer"
+              tabindex="-1"
+              id="cartOffcanvas"
+              aria-labelledby="cartOffcanvasLabel"
+            >
+              <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title d-flex align-items-center gap-2" id="cartOffcanvasLabel">
+                  <i class="icon-base bx bx-cart icon-md"></i>
+                  Cart
+                  <span class="badge rounded-pill bg-label-primary" data-cart-count>0</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+              </div>
+              <div class="offcanvas-body p-0 d-flex flex-column" id="cartOffcanvasBody">
+              <div class="cart-drawer-empty d-flex flex-column align-items-center justify-content-center flex-grow-1 text-center p-6">
+                <span class="avatar avatar-lg">
+                  <span class="avatar-initial rounded-circle bg-label-primary">
+                    <i class="icon-base bx bx-cart icon-lg"></i>
+                  </span>
+                </span>
+                <p class="mt-4 mb-1 fw-semibold">Your cart is empty</p>
+                <p class="text-body-secondary small mb-4">Fresh picks are one tap away.</p>
+                <a href="/ecowealth/system/shop" class="btn btn-sm btn-primary">
+                  <i class="icon-base bx bx-store me-1"></i> Browse the shop
+                </a>
+              </div>
+              </div>
+            </div>
+    <div
+      id="cartConfig"
+      hidden
+      data-count-url="/ecowealth/system/cart/count"
+      data-add-url="/ecowealth/system/cart/add"
+      data-update-url="/ecowealth/system/cart/update"
+      data-remove-url="/ecowealth/system/cart/remove"
+      data-cart-url="/ecowealth/system/cart"
+      data-csrf="4f6a2f078812c644b7629160aa3fa95822e384040f8e737a6e3a0070b192cef3"
+    ></div>
+    <div
+      id="liveConfig"
+      hidden
+      data-publish="[]"
+      data-channel="ecowealth:live:ecowealth/system"
+    ></div>
+    <!-- Toast host + cart behaviour -->
+    <div
+      id="toastContainer"
+      class="toast-container position-fixed end-0 p-3"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/theme.js  -->
+    <script src="/ecowealth/system/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/popper/popper.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/bootstrap.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/hammer/hammer.js"></script>
+    <script src="/ecowealth/system/assets/vendor/libs/i18n/i18n.js"></script>
+    <script src="/ecowealth/system/assets/vendor/js/menu.js"></script>
+    <!-- endbuild -->
+    <script src="/ecowealth/system/assets/vendor/libs/sweetalert2/sweetalert2.js?v=1793517894"></script>
+    <script src="/ecowealth/system/assets/js/app-confirm.js?v=1795235599"></script>
+    <script src="/ecowealth/system/assets/js/admin-live.js?v=1795235599"></script>
+    <!-- App JS -->
+    <script src="/ecowealth/system/assets/js/app.js?v=1796000155"></script>
+    <script src="/ecowealth/system/assets/js/app-cart.js?v=1796872604"></script>
+    <script src="/ecowealth/system/assets/js/app-live.js?v=1795235599"></script>
+    <!-- Main JS -->
+    <script src="/ecowealth/system/assets/js/main.js"></script>
+  </body>
+</html>
+<!-- beautify ignore:end -->

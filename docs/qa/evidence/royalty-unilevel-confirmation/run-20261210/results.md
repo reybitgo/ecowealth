@@ -89,6 +89,23 @@ Pack corrections made after this phase: D2 lists the order as **delivered** beca
 admin profile says **joined Oct 1, 2026 9:00 AM**; the D3 dry run reads `paid_total ₱0.00`; D4's wallet
 figures now show the ₱150 / ₱90 deltas on top of the Phase 3 credits; D1 notes the baseline re-read.
 
+## Phase 5 — the month-1 rows and month 2 (E1–E4)
+
+| Step | Status | Evidence | Note |
+|---|---|---|---|
+| E1 — the three month-1 rows | **Pass** | `RYC-E1_rows.html` | `THC_R` Director · 3,000 group · 0 personal · 5,000 quota · 10%/15% · **0 Skipped**, *group sales below quota*, *would have been ₱300.00*. `THC_A` Manager · 3,000 · 0 · 3,000 · 5%/10% · **150 Paid**. `THC_D` Supervisor · 3,000 · 0 · 1,000 · 3%/5% · **90 Paid**. Header: **₱240.00 paid · 2 paid awards · Skipped 1**; closed row **₱240.00 paid · 3 awards** |
+| E2 — the wallet credits | **Pass** | `RYC-E2_wallet_a.html`, `RYC-E2_wallet_d.html`, `RYC-E2_monitor.html` | One movement each: **+₱150.00 Royalty bonus — 2026-10 — Manager** and **+₱90.00 Royalty bonus — 2026-10 — Supervisor**, both dated Dec 10, 2026. Monitor shows balances **740.00** and **240.00** |
+| E3 — month 2 orders and release | **Pass** | `RYC-E3_preview_x.html`, `RYC-E3_preview_a.html`, `RYC-E3_orders.html`, `RYC-E3_release.txt` (+ `RYC-E3_order_x.html`, `RYC-E3_order_a.html`) | Previews: **Up to ₱600.00** and **Up to ₱420.00 … released after the return window (delivery)**. Order #2 ₱3,000 (4 awards), #3 ₱2,100 (R 210 credited, admin 105 **Skipped — company account is not paid**). Both paid, shipped, delivered. Release: **2 order(s) · 5 award(s) · ₱810.00**; X card 4 credited rows, A card ₱210 released |
+| E4 — the open-month projection | **Pass** | `RYC-E4_r.html`, `RYC-E4_a.html`, `RYC-E4_d.html` | R 5,100 / 0 / 5,000 → **₱510.00**; A 5,100 / 2,100 / 3,000 → **₱465.00**; D 3,000 / 0 / 1,000 → **₱90.00**. Each card says **If this month closed now** and **Nothing is paid until the month closes** |
+
+Wallets after E3: `RYC_L` **600.00**, `THC_D` **390.00**, `THC_A` **830.00**, `THC_R` **5,130.00**,
+`RYC_X` **0.00**. The Unilevel credits alone are 600 / 300 / 180 / 330; the balances also carry the
+openings and the month-1 Royalty.
+
+Pack corrections made after this phase: E1 names the real header tiles (**2 paid awards**, **Skipped 1**);
+E2 says the monitor is a balance list and the movements are on each wallet page; E3 shows the Unilevel
+credits and the wallet balances separately; E4 names the card's **If this month closed now** label.
+
 ## Recorded pre-run settings
 
 | Setting | Value |
