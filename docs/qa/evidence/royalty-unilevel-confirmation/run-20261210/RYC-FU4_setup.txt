@@ -1,0 +1,10 @@
+Follow-up 4 — P.V. base and mixed cart, 2026-12-11 09:44
+Before: orders 10 · ledger 33 · wallets {"RYC_L":"660.00","RYC_X":"0.00","THC_A":"1313.00","THC_D":"510.00","THC_R":"5652.00"}
+Immune Booster before: {"price":"500.00","pv":"0.00","status":"active","unilevel_enabled":0,"unilevel_base":"auto"}
+Coffee before: {"price":"300.00","pv":"0.00","status":"inactive","unilevel_enabled":0,"unilevel_base":"auto"}
+Setup: shop ON; both products active, Unilevel ON at 10/5/3/2, base Auto; Coffee P.V. 0; Immune P.V. 100; Active rule OFF.
+Order A #11: line base 100.00 (P.V. 100, not price 500); four awards 10/5/3/2, base_amount 100.00, base_source line; unilevel_total 20.00. Wallets unchanged.
+Order B #12: Coffee line base 300.00 (P.V. 0 → price), Immune line base 100.00 (P.V. 100); eight awards split per line — Coffee 30/15/9/6 and Immune 10/5/3/2; unilevel_total 80.00. Wallets and ledger unchanged.
+Restored: Coffee inactive, P.V. 0, base Auto, Unilevel off, levels 0; Immune active, P.V. 0, base Auto, Unilevel off, levels 0; shop OFF, repeat OFF, Active rule ON, hold 7, binary OFF. Orders 11 and 12 stay paid.
+
+Final state: orders 11 and 12 stay paid. 50 unilevel awards: 17 credited 1,530.00, 26 pending 322.00, 3 skipped 123.00, 4 cancelled 60.00. Wallets unchanged; wallet ledger 33 rows. Coffee inactive with P.V. 0, Unilevel off, base Auto and levels 0; Immune Booster active with P.V. 0, Unilevel off, base Auto and levels 0. Shop, repeat and binary masters off; Active rule on; threshold 500.50; hold 7.

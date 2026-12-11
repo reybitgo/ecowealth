@@ -1,0 +1,22 @@
+Order A #11 items:
+11 | 3264 | Immune Booster | 1 | 500.00 | 500.00 | 100.00 | 100.00
+
+Order B #12 items:
+12 | 3263 | Coffee | 1 | 300.00 | 300.00 | 300.00 | 300.00
+13 | 3264 | Immune Booster | 1 | 500.00 | 500.00 | 100.00 | 100.00
+
+Order A awards:
+11 | 3264 | 1 | 10.00 | 100.00 | line | pending
+11 | 3264 | 2 | 5.00 | 100.00 | line | pending
+11 | 3264 | 3 | 3.00 | 100.00 | line | pending
+11 | 3264 | 4 | 2.00 | 100.00 | line | pending
+
+Order B awards:
+12 | 3263 | 1 | 30.00 | 300.00 | line | pending
+12 | 3263 | 2 | 15.00 | 300.00 | line | pending
+12 | 3263 | 3 | 9.00 | 300.00 | line | pending
+12 | 3263 | 4 | 6.00 | 300.00 | line | pending
+13 | 3264 | 1 | 10.00 | 100.00 | line | pending
+13 | 3264 | 2 | 5.00 | 100.00 | line | pending
+13 | 3264 | 3 | 3.00 | 100.00 | line | pending
+13 | 3264 | 4 | 2.00 | 100.00 | line | pending
