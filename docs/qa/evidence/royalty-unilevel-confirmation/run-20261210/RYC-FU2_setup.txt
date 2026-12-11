@@ -1,0 +1,6 @@
+Follow-up 2 — reversal path, 2026-12-11
+Order A #6 (EW26121100006) paid, not shipped: admin cancel succeeded. Four pending awards became cancelled; unilevel_total 0.00; wallets and wallet ledger unchanged.
+Order B #7 (EW26121100007) paid, shipped: cancel refused ("cannot be cancelled"); status stayed shipped. Delivered: cancel refused again; four awards stayed pending, no credits.
+Order C #5 (EW26121100005) delivered with four credited awards: cancel refused; credits, wallets and ledger unchanged.
+Finding: pending awards are cancelled on a paid cancel. Credited awards have no in-app reversal, because the release job needs delivery and an order cannot be cancelled after shipping. The credited reversal switch exists but cannot be reached from the order screen.
+Wallets at the end: {"RYC_L":"660.00","THC_A":"1313.00","THC_D":"510.00","THC_R":"5652.00"} · ledger rows 33
