@@ -1,0 +1,13 @@
+Follow-up 9 — rank snapshot, 2026-12-11 10:43
+Scratch database: ecowealth_sneat_rank_depth_fu9_20261211 (clone of ecowealth_sneat; source not changed).
+
+Tree member D (THC_D, id 1413) at the November purchase (order #2 paid 2026-11-15 12:00):
+  rank 2 Supervisor, directs 1, downline leaders 1, downline supervisors 0
+Promotion before the close: FU9_S (id 1418) under D on 2026-11-20; FU9_L2 under FU9_S; FU9_M2 under FU9_L2.
+After the promotion: rank 3 Manager, directs 2, downline leaders 3, downline supervisors 1
+
+November close: status evaluated, as_of 2026-12-01 00:00:00, awards 4, award total 1485.00.
+D award: rank 3 (Manager), GS 3000.00, PS 0.00, quota 2000.00, rates 5.000/10.000, amount 150.00, status pending.
+Supervisor would have paid 3% of 3,000.00 = 90.00; Manager paid 5% of 3,000.00 = 150.00.
+The close used the rank at the period end (Manager), not the rank at the purchase (Supervisor).
+Payment was off in scratch; no wallet money moved.

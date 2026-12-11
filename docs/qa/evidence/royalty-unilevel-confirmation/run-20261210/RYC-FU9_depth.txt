@@ -1,0 +1,19 @@
+Follow-up 9 — depth cap, 2026-12-11 10:43
+Scratch database: ecowealth_sneat_rank_depth_fu9_20261211 (clone of ecowealth_sneat; source not changed).
+
+Uplines added above R: FU9_U5 (id 1422) above R, FU9_U6 (id 1421) above FU9_U5.
+Full chain for RYC_X, 6 levels: RYC_L -> THC_D -> THC_A -> THC_R -> FU9_U5 -> FU9_U6.
+Chain with the 5-level setting: RYC_L -> THC_D -> THC_A -> THC_R -> FU9_U5.
+unilevel_max_levels = 5.
+
+Order EWFU9DEPTH (id 13): RYC_X bought Immune Booster, base 500.00, paid 2026-12-11 10:40:00.
+Result: levels 5, awards 5, order unilevel_total 130.00.
+Awards:
+  level 1 RYC_L rate 10.000% base 500.00 amount 50.00 pending
+  level 2 THC_D rate 5.000% base 500.00 amount 25.00 pending
+  level 3 THC_A rate 5.000% base 500.00 amount 25.00 pending
+  level 4 THC_R rate 3.000% base 500.00 amount 15.00 pending
+  level 5 FU9_U5 rate 3.000% base 500.00 amount 15.00 pending
+Level 6 (FU9_U6) and its 2% rate were not paid; the 5-level cap stopped the walk.
+Total 50.00 + 25.00 + 25.00 + 15.00 + 15.00 = 130.00.
+Awards stay pending; no wallet money moved.

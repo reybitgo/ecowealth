@@ -1,0 +1,77 @@
+Follow-up 9 — database checks (scratch ecowealth_sneat_rank_depth_fu9_20261211)
+Run: 2026-12-11 10:43:45
+
+== Test members and sponsors ==
+id	username	sponsor_id	is_active	member_status	created_at
+1409	THC_R	1422	1	active	2026-11-01 09:00:00
+1410	THC_A	1409	1	active	2026-11-01 09:00:00
+1413	THC_D	1410	1	active	2026-11-01 09:00:00
+1416	RYC_L	1413	1	active	2026-11-01 09:00:00
+1417	RYC_X	1416	1	active	2026-11-01 09:00:00
+1418	FU9_S	1413	1	active	2026-11-20 10:00:00
+1419	FU9_L2	1418	1	active	2026-11-20 10:00:00
+1420	FU9_M2	1419	1	active	2026-11-20 10:00:00
+1421	FU9_U6	1	1	active	2026-12-11 10:40:00
+1422	FU9_U5	1421	1	active	2026-12-11 10:40:00
+
+== November header ==
+period	status	as_of	award_count	paid_count	skipped_count	award_total
+2026-11	evaluated	2026-12-01 00:00:00	4	0	1	1485.00
+
+== November awards ==
+id	period	user_id	rank_level	directs	downline_rank_count	team_size	group_volume	personal_volume	quota	group_pct	personal_pct	amount	status
+7	2026-11	1409	4	3	2	11	5100.00	0.00	5000.00	10.000	15.000	510.00	pending
+8	2026-11	1410	4	1	1	6	5100.00	2100.00	5000.00	10.000	15.000	825.00	pending
+9	2026-11	1413	3	2	1	5	3000.00	0.00	2000.00	5.000	10.000	150.00	pending
+10	2026-11	1418	2	1	1	2	0.00	0.00	1000.00	3.000	5.000	0.00	skipped
+
+== D award ==
+user_id	rank_level	group_volume	personal_volume	quota	group_pct	personal_pct	amount	status
+1413	3	3000.00	0.00	2000.00	5.000	10.000	150.00	pending
+
+== Depth order and line ==
+id	order_no	user_id	status	total	paid_at	unilevel_processed_at	unilevel_total
+13	EWFU9DEPTH	1417	paid	500.00	2026-12-11 10:40:00	2026-12-11 10:43:14	130.00
+id	product_id	quantity	line_total	unit_base	base_total
+14	3264	1	500.00	500.00	500.00
+
+== Depth awards ==
+level	user_id	username	base_amount	rate_pct	amount	status
+1	1416	RYC_L	500.00	10.000	50.00	pending
+2	1413	THC_D	500.00	5.000	25.00	pending
+3	1410	THC_A	500.00	5.000	25.00	pending
+4	1409	THC_R	500.00	3.000	15.00	pending
+5	1422	FU9_U5	500.00	3.000	15.00	pending
+
+== No level 6 ==
+level6_rows
+0
+
+== Settings used ==
+key_name	value
+royalty_director_managers	1
+royalty_director_quota	5000.00
+royalty_enabled	1
+royalty_leader_directs	1
+royalty_manager_quota	2000.00
+royalty_manager_supervisors	1
+royalty_pay_enabled	0
+royalty_supervisor_leaders	1
+royalty_supervisor_quota	1000.00
+unilevel_enabled	1
+unilevel_max_levels	5
+
+== Product 3264 ==
+id	name	price	pv	unilevel_enabled	unilevel_base	status
+3264	Immune Booster	500.00	0.00	1	auto	active
+level	percent
+1	10.000
+2	5.000
+3	5.000
+4	3.000
+5	3.000
+6	2.000
+7	2.000
+8	2.000
+9	1.000
+10	1.000

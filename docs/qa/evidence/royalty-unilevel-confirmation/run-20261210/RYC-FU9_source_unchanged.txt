@@ -1,0 +1,47 @@
+Follow-up 9 — source copy after the scratch tests
+Run: 2026-12-11 10:44:04
+
+== Source counts ==
+orders	royalty_periods	royalty_awards	users	unilevel_awards
+12	2	6	12	50
+
+== Source FU9 users (must be empty) ==
+
+== Source tree and purchase order ==
+id	username	sponsor_id	created_at
+1409	THC_R	1	2026-11-01 09:00:00
+1410	THC_A	1409	2026-11-01 09:00:00
+1413	THC_D	1410	2026-11-01 09:00:00
+1416	RYC_L	1413	2026-11-01 09:00:00
+1417	RYC_X	1416	2026-11-01 09:00:00
+id	order_no	user_id	status	total	paid_at
+2	EW26121000002	1417	delivered	3000.00	2026-11-15 12:00:00
+
+== Source settings ==
+key_name	value
+royalty_director_managers	10
+royalty_director_quota	5000000.00
+royalty_enabled	0
+royalty_leader_directs	10
+royalty_manager_quota	1000000.00
+royalty_manager_supervisors	10
+royalty_pay_enabled	0
+royalty_supervisor_leaders	10
+royalty_supervisor_quota	500000.00
+unilevel_enabled	0
+unilevel_max_levels	10
+
+== Source product 3264 ==
+id	name	price	pv	unilevel_enabled	unilevel_base	status
+3264	Immune Booster	500.00	0.00	0	auto	active
+level	percent
+1	0.000
+2	0.000
+3	0.000
+4	0.000
+5	0.000
+6	0.000
+7	0.000
+8	0.000
+9	0.000
+10	0.000
