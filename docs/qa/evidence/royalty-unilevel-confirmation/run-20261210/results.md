@@ -155,6 +155,23 @@ Deviations and pack corrections:
 - G4's report CSV has no total row; the two period rows sum to 1,305.00. `RYC-G3_ranks.html` is the same
   served report page as `RYC-G3_report.html`; the rank table is inside it.
 
+## Phase 8 — integrity under change and clean-up (H1–H3)
+
+| Step | Status | Evidence | Note |
+|---|---|---|---|
+| H1 — a post-close quota change | **Pass** | `RYC-H1_before.html`, `RYC-H1_after.html`, `RYC-H1_audit.html`, `RYC-H1_card.html` | Director quota **5,000 → 6,000**: receipt **1 setting saved**, stored **6,000.00**; M2 row still quota **5,000.00**, award **510.00**; header **1,065.00**; R card **510.00**; periods, awards, wallets and ledger unchanged; restored **5,000.00**. Audit shows both `settings.update` rows |
+| H2 — Royalty earning off | **Pass** | `RYC-H2_off.html`, `RYC-H2_member.html` | Switch **off**; hint names the **skipped period**; ledger still **1,065.00**, earning badge **Off**; R card warns **Royalty is currently off**, both months and **510.00** stay. Switch back **on**; no stored row moved |
+| H3 — payments paused | **Pass** | `RYC-H3_paused.html`, `RYC-H3_restored.html` | **Pay Royalty awards** off: header still **Paid**, all three M2 rows **Paid**, total **1,065.00**, pause badge shown; R **510.00**; no status or total changed. Resume clears the badge; nothing re-opened |
+
+### Clean-up and final state
+
+- The Royalty ladder is back to S2: **10/10/10/10**, **₱500k / ₱1M / ₱5M**, **3/5 · 5/10 · 10/15**. Both Royalty switches are **OFF / OFF** — the state this copy recorded in S2 (`RYC-S2_settings.html`); the pack's "usually ON / ON" note does not apply here.
+- Direct and Indirect referral are back **ON**; Team Harvest and General Harvest back **ON**; Product and Package binary were already **OFF**.
+- Repeat-purchase is back to S2: **off**, Active rule **on**, depth **10**, hold **7**, release **on**.
+- The shop is **OFF**. Coffee is **Inactive** with its ladder switch **off** and all ten levels **0%** — its pre-run state (the S1 dump has no level rows; S2 had no Coffee row to record).
+- The nine members, three orders, two paid months and wallets are left as the fixture: **₱1,305.00** paid, wallets R **5,640.00**, A **1,295.00**, D **480.00**, L **600.00**, B/C **500.00**, E/F/X **0.00**.
+- Final pages: `RYC-CLEANUP_settings.html`, `RYC-CLEANUP_coffee.html`. The copy is kept; join dates and order dates are the forced ones, so the next run starts from a fresh dump.
+
 ## Recorded pre-run settings
 
 | Setting | Value |

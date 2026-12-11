@@ -1615,7 +1615,7 @@ put the settings back. They prove that a closed month is data, not a live calcul
 
 **Where.** **Settings → Royalty bonus**; the **2026-11** ledger; R's card.
 
-**Evidence.** `RYC-H1_before.html`, `RYC-H1_after.html`, `RYC-H1_audit.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-H1_before.html`, `RYC-H1_after.html`, `RYC-H1_audit.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -1637,7 +1637,7 @@ close must say what it will do.
 
 **Where.** **Settings → Royalty bonus**; the ledger; R's card.
 
-**Evidence.** `RYC-H2_off.html`, `RYC-H2_member.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-H2_off.html`, `RYC-H2_member.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
@@ -1661,7 +1661,7 @@ the switch reads as if it had paid.
 
 **Where.** **Settings → Royalty bonus**; the 2026-11 ledger; R's card.
 
-**Evidence.** `RYC-H3_paused.html`, `RYC-H3_restored.html`. — **Result:** ☐ Pass ☐ Fail ☐ Blocked
+**Evidence.** `RYC-H3_paused.html`, `RYC-H3_restored.html`. — **Result:** ☑ Pass ☐ Fail ☐ Blocked
 
 **Do this.**
 
