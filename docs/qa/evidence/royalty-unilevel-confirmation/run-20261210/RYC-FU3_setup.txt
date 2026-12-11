@@ -1,0 +1,14 @@
+Follow-up 3 — switch isolation, 2026-12-11 09:24
+Before: period 2026-12 · previous 2026-11 · orders 7 · ledger 33 · wallets {"RYC_L":"660.00","RYC_X":"0.00","THC_A":"1313.00","THC_D":"510.00","THC_R":"5652.00"}
+Baseline: shop 0 · unilevel 0 · Active rule 1 · threshold 500.50 · binary 0
+Active ON, threshold 2500.00 (A spent 2,100.00 in 2026-11): L/D/R Active, A not Active
+Order A #8 (EW26121100008): L1 30 pending, L2 15 pending, L3 9 skipped (recipient is not Active for 2026-11), L4 6 pending; unilevel_total 51.00. Binary stamped 0 points, no binary award or volume; wallets and ledger unchanged.
+Active OFF; binary master ON; X placed under @admin on the left (depth 1, path L)
+Order B #9: Active OFF paid all four unilevel awards 30/15/9/6 = 60.00 pending, including inactive A; binary ON placed 100 points, one 5.00 self award to X pending, no pairs; two volume rows (X own 100, root team 100); wallets and ledger unchanged.
+Restored: shop OFF; Coffee inactive, P.V. 0, base Auto, levels 0, binary OFF; repeat OFF, Active ON, threshold 500.50, hold 7; binary master OFF. X binary node stays as setup; orders 8 and 9 stay paid with pending awards.
+
+Cross-check setup: Active ON (threshold 2500.00) and binary ON; A is still not Active for 2026-11.
+Order C #10: with Active ON and binary ON, L3 A was skipped (9.00) while the binary self award 5.00 to X stayed pending; unilevel_total 51.00, 100 points, no pairs; wallets and ledger unchanged.
+Restored after the cross-check: shop OFF; Coffee inactive, P.V. 0, base Auto, levels 0, binary OFF; repeat OFF, Active ON, threshold 500.50, hold 7; binary master OFF.
+
+Final state: orders 8, 9 and 10 stay paid. 38 unilevel awards: 17 credited 1,530.00, 14 pending 222.00, 3 skipped 123.00, 4 cancelled 60.00. Two binary self awards stay pending at 5.00 each; four volume rows; X left points 200. Wallets unchanged; wallet ledger 33 rows. Coffee levels 1-10 at 0.000. Shop, repeat and binary masters off; Active rule on; threshold 500.50; hold 7.
