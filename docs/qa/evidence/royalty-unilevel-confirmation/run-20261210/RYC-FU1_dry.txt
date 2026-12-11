@@ -1,0 +1,10 @@
+EcoWealth repeat-purchase release (dry run — nothing is changed)
+  database:  ecowealth_sneat (127.0.0.1)
+  enabled:   yes
+  hold days: 0
+  pending:   4 award(s) · ₱60.00
+  candidates: 1 → orders 5
+    order EW26121100005 (#5) → award #15 · THC_R · level 4 · ₱6.00
+    order EW26121100005 (#5) → award #16 · THC_A · level 3 · ₱9.00
+    order EW26121100005 (#5) → award #17 · THC_D · level 2 · ₱15.00
+    order EW26121100005 (#5) → award #18 · RYC_L · level 1 · ₱30.00

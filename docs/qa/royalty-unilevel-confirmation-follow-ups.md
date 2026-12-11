@@ -5,9 +5,10 @@ worth doing next, ranked by value, including ones the pack does not cover. It is
 **Status** and **Notes** columns as each item is taken up.
 
 - **Run:** `run-20261210` — Phases 0–8 done; **35 / 35 checks pass**. Follow-up 7 done on 2026-12-11.
-- **Database:** `ecowealth_sneat`. State after Phase 8 and follow-up 7: four orders, the last one
-  (`EW26121100004`) paid and delivered; 14 Unilevel awards (13 credited, 1 skipped) for ₱1,470.00; wallets
-  `RYC_L` 630.00, `THC_D` 495.00, `THC_A` 1,304.00, `THC_R` 5,646.00, B/C 500.00 each, E/F/X 0.00.
+- **Database:** `ecowealth_sneat`. State after follow-up 1: five orders, the last two test orders
+  (`EW26121100004`, `EW26121100005`) paid and delivered; 18 Unilevel awards (17 credited, 1 skipped) for
+  ₱1,530.00; wallets `RYC_L` 660.00, `THC_D` 510.00, `THC_A` 1,313.00, `THC_R` 5,652.00, B/C 500.00 each,
+  E/F/X 0.00.
 - **Why this list exists:** the run proves one configuration and one exact-money order. These items cover
   the branches and failure paths it does not touch.
 
@@ -15,7 +16,7 @@ worth doing next, ranked by value, including ones the pack does not cover. It is
 
 | # | Follow-up | Why it matters | Effort | Status | Notes / evidence |
 |---|---|---|---|---|---|
-| 1 | **Odd-money order.** Buy 3 × ₱99.99 or a ₱299.99 product; check every level's amount, the award total, wallet cents and statements. | Every amount so far divides exactly (₱3,000 → 300/150/90/60). Per-level rounding can drift, and no check proves the awards never exceed the base. | S | Open | |
+| 1 | **Odd-money order.** Buy 3 × ₱99.99 or a ₱299.99 product; check every level's amount, the award total, wallet cents and statements. | Every amount so far divides exactly (₱3,000 → 300/150/90/60). Per-level rounding can drift, and no check proves the awards never exceed the base. | S | **Done** (2026-12-11) | Coffee ×1 at **₱299.99** (order `EW26121100005`). Raw and stored: L1 10% **29.9990 → 30.00**; L2 5% **14.9995 → 15.00**; L3 3% **8.9997 → 9.00**; L4 2% **5.9998 → 6.00**. Total **60.00** against exact **59.998** (+₱0.002), still far below the base; order `unilevel_total` **60.00**; wallet ledger 4 credits. Wallets L **660.00**, D **510.00**, A **1,313.00**, R **5,652.00**. All four statements show the order and their amount; the admin repeat ledger shows the four rows and **1,530.00** credited. Test order and credits stay; Coffee price/status and the stream settings were restored. Evidence `RYC-FU1_setup.txt`, `RYC-FU1_dry.txt`, `RYC-FU1_release.txt`, `RYC-FU1_order.html`, `RYC-FU1_admin_ledger.html`, `RYC-FU1_statement_*.html`, `RYC-FU1_restored_settings.html`, `RYC-FU1_restored_coffee.html` |
 | 2 | **Reversal path.** Cancel a paid, unshipped order with pending awards; then confirm a shipped or delivered order cannot be cancelled. Record that credited money has no in-app reversal. | The plan's stated protection is "held until delivery", but cancel, return and clawback are untested. The release job says cancelling an order cancels its pending awards. | M | Open | |
 | 3 | **Eligibility switches.** One order with the **Active rule ON**, then one with the binary stream ON. Confirm each switch gates only its own stream. | The whole run uses one configuration: Active rule off, both binary streams off. This is the largest untested logic area. | M | Open | |
 | 4 | **P.V. base branch.** Buy a product with P.V. > 0, and a mixed cart with Coffee; check the base snapshot per line. | Coffee has P.V. 0, so only the "else the price" half of *Auto — P.V. when set, else the price* is proven. | S | Open | |
@@ -42,3 +43,4 @@ carry the most money risk.
 | 2026-12-10 | List created after Phase 3 with ten items, all Open. |
 | 2026-12-10 | #10 done: the audit found all 20 ticked checks have evidence and a results row; no gaps. |
 | 2026-12-11 | #7 done: two simultaneous releases — one paid 4 awards/₱60, the other skipped on the lock; one ledger credit per award. With CRON_KEY set, the LAN URL got 200 with the key and 403 without it. |
+| 2026-12-11 | #1 done: a ₱299.99 order rounded each level up by at most ₱0.001; total 60.00 vs exact 59.998, with one wallet credit per award and matching statements. |

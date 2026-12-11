@@ -1,0 +1,10 @@
+Follow-up 1 — odd money, 2026-12-11
+Order EW26121100005 · Coffee ×1 at ₱299.99 · paid by GCash · delivered
+Base ₱299.99 · exact 20% = ₱59.998
+L1 RYC_L 10.000% · raw 29.9990 → 30.00 · ledger 33
+L2 THC_D  5.000% · raw 14.9995 → 15.00 · ledger 32
+L3 THC_A  3.000% · raw  8.9997 →  9.00 · ledger 31
+L4 THC_R  2.000% · raw  5.9998 →  6.00 · ledger 30
+Award total 60.00 · order unilevel_total 60.00 · ledger 4 credits 60.00
+Wallets: RYC_L 660.00 · THC_D 510.00 · THC_A 1,313.00 · THC_R 5,652.00
+Each statement shows the order and its amount; the admin repeat ledger shows all four rows and 1,530.00 credited.
