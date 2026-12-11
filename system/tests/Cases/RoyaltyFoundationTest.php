@@ -17,7 +17,7 @@ declare(strict_types=1);
  *                  value
  *      parity      a migrated database and a fresh install agree
  *      bundle      install.sql matches its sources and mirrors the
-                 *                  migration's objects (42 tables, 89 settings)
+                 *                  migration's objects (42 tables, 88 settings)
  *      tools       DatabaseInstaller / DatabaseResetService agree
  *                  with the schema (39 tables; two money tables)
  *      vocabulary  WalletService::REF_TYPES, the label and the icon
@@ -100,6 +100,9 @@ $buildFoundation = static function () use (&$foundation, $buildStart, $migration
     /* Phase 28 appends 031: schema.sql now carries the landing fields on
      * products, so the parity comparison needs them too. */
     test_run_sql_file($pdo, $migrationDir . '031_product_landing_fields.sql');
+    /* Phase 29 appends 032: schema.sql now carries the bonus toggles on
+     * products and the saved snapshots on shop_order_items line. */
+    test_run_sql_file($pdo, $migrationDir . '032_bonus_toggles_realtime.sql');
     $foundation = $pdo;
 
     return $pdo;
@@ -542,7 +545,7 @@ return [
     /* ==========================================================
      *  The bundle and the tools (P19A-T9, P19A-T10)
      * ========================================================== */
-    'P19A-T9 the committed install bundle matches its sources and carries 42 tables and 89 settings' => function () use ($appRoot): void {
+    'P19A-T9 the committed install bundle matches its sources and carries 42 tables and 88 settings' => function () use ($appRoot): void {
         require_once $appRoot . '/bin/build_install_sql.php';
 
         $result = build_install_sql_check($appRoot);
@@ -558,11 +561,11 @@ return [
         $bundle = (string) file_get_contents($appRoot . '/database/install.sql');
 
         assert_contains('42 tables', $header);
-        assert_contains('89 settings', $header);
+        assert_contains('88 settings', $header);
         assert_contains('tables_created = 42', $footer);
         assert_contains('settings_rows = 86', $footer);
         assert_contains('42 tables', $bundle);
-        assert_contains('89 settings', $bundle);
+        assert_contains('88 settings', $bundle);
 
         $script = SqlScript::fromFile($appRoot . '/database/install.sql');
         assert_false($script->containsDatabaseSwitch());
@@ -584,9 +587,9 @@ return [
         }
     },
 
-    'P19A-T10 DatabaseInstaller expects 42 tables and 92 settings and installs them' => function (): void {
+    'P19A-T10 DatabaseInstaller expects 42 tables and 91 settings and installs them' => function (): void {
         assert_same(42, DatabaseInstaller::EXPECTED['tables_created']);
-        assert_same(92, DatabaseInstaller::EXPECTED['settings_rows']);
+        assert_same(91, DatabaseInstaller::EXPECTED['settings_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['staff_rows']);
         assert_same(0, DatabaseInstaller::EXPECTED['members_rows']);
         assert_same(12, DatabaseInstaller::EXPECTED['products_rows']);
@@ -626,7 +629,7 @@ return [
             );
 
             assert_same(42, $report['counts']['tables_created']);
-            assert_same(92, $report['counts']['settings_rows']);
+            assert_same(91, $report['counts']['settings_rows']);
             assert_same(2, $report['counts']['staff_rows']);
             assert_same(0, $report['counts']['members_rows']);
             assert_same(12, $report['counts']['products_rows']);
@@ -637,7 +640,7 @@ return [
 
             /* The database itself, not just the report. */
             assert_count(42, test_table_list($pdo, $database));
-            assert_same(92, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
+            assert_same(91, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
             assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM royalty_periods')->fetchColumn());
             assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM royalty_awards')->fetchColumn());
         } finally {

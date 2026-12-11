@@ -70,7 +70,6 @@ INSERT INTO settings (key_name, value) VALUES
   ('unilevel_max_levels',              '10'),
   ('unilevel_requires_active_upline',  '1'),
   ('unilevel_active_threshold',        '500'),
-  ('unilevel_reversal_enabled',        '1'),
   ('unilevel_ledger_since',            DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')),
 
   -- Repeat-purchase bonus escrow (Phase 18). A paid order writes `pending`

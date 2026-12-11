@@ -44,6 +44,7 @@ $migrations    = [
     $migrationDir . '029_general_harvest_activation.sql',
     $migrationDir . '030_harvest_queue_restrict.sql',
     $migrationDir . '031_product_landing_fields.sql',
+    $migrationDir . '032_bonus_toggles_realtime.sql',
 ];
 $fixtureFile   = __DIR__ . '/../fixtures/legacy_phase0_schema.sql';
 
@@ -470,8 +471,8 @@ return [
             'the migrated enum must equal the fresh-install enum'
         );
 
-        /* ---- 4. the eight settings, off by default ------------------- */
-        assert_same(8, (int) $pdo->query(
+        /* ---- 4. the seven settings left after 032 deletes the switch */
+        assert_same(7, (int) $pdo->query(
             "SELECT COUNT(*) FROM settings WHERE key_name LIKE 'unilevel%'"
         )->fetchColumn());
 
@@ -480,7 +481,6 @@ return [
             'unilevel_max_levels'             => '10',
             'unilevel_requires_active_upline' => '1',
             'unilevel_active_threshold'       => '500',
-            'unilevel_reversal_enabled'       => '1',
             /* Phase 18 escrow keys (migration 021). */
             'unilevel_hold_days'              => '7',
             'unilevel_release_enabled'        => '1',
@@ -521,6 +521,10 @@ return [
         $pdo->exec("UPDATE settings SET value = '7' WHERE key_name = 'unilevel_max_levels'");
 
         test_run_sql_file($pdo, $migrationDir . '020_unilevel_repeat_purchase.sql');
+
+        /* 032 deleted the reversal key; replaying 020 must not leave it
+         * behind in a fully migrated schema. */
+        $pdo->exec("DELETE FROM settings WHERE key_name = 'unilevel_reversal_enabled'");
 
         assert_same($before['tables'], test_table_list($pdo), 'a re-run creates no table');
         assert_same($before['settings'], (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn(), 'a re-run adds no setting');
@@ -769,6 +773,89 @@ return [
             (string) $pdo->query("SELECT value FROM settings WHERE key_name = 'shop_cancel_enabled'")->fetchColumn(),
             'the saved switch survives a second run'
         );
+    },
+
+    'P29-T1 migration 032 adds the bonus toggles, backfills once and deletes the reversal setting' => function () use ($migrations, $migrationDir, $fixtureFile): void {
+        $pdo = test_pdo();
+        test_recreate_database($pdo, TEST_MIGRATION_DB);
+        test_run_sql_file($pdo, $fixtureFile);
+
+        foreach ($migrations as $migration) {
+            if (basename($migration) === '032_bonus_toggles_realtime.sql') {
+                break;
+            }
+
+            test_run_sql_file($pdo, $migration);
+        }
+
+        $userId = (int) $pdo->query("SELECT id FROM users WHERE username = 'legacy_user'")->fetchColumn();
+
+        $pdo->exec(
+            "INSERT INTO products (sku, name, slug, price, stock, unilevel_enabled)
+             VALUES ('MIG-032', 'Snapshot product', 'snapshot-product', 25.00, 10, 1)"
+        );
+        $productId = (int) $pdo->lastInsertId();
+
+        $pdo->exec(
+            "INSERT INTO shop_orders
+               (order_no, user_id, status, payment_method, billing_name, shipping_name, shipping_address,
+                subtotal, total, terms_accepted_at)
+             VALUES ('EWT-MIG-032', {$userId}, 'pending', 'gcash', 'Buyer', 'Buyer', 'Address',
+                     25.00, 25.00, NOW())"
+        );
+        $orderId = (int) $pdo->lastInsertId();
+
+        $pdo->exec(
+            "INSERT INTO shop_order_items
+               (order_id, product_id, product_name, quantity, unit_price, line_total, unit_base, base_total)
+             VALUES ({$orderId}, {$productId}, 'Snapshot product', 1, 25.00, 25.00, 25.00, 25.00)"
+        );
+
+        assert_same('1', (string) $pdo->query(
+            "SELECT value FROM settings WHERE key_name = 'unilevel_reversal_enabled'"
+        )->fetchColumn(), 'the reversal switch exists before 032');
+
+        test_run_sql_file($pdo, $migrationDir . '032_bonus_toggles_realtime.sql');
+
+        $line = $pdo->query(
+            "SELECT unilevel_enabled, royalty_enabled FROM shop_order_items WHERE order_id = {$orderId}"
+        )->fetch();
+        assert_same(1, (int) $line['unilevel_enabled'], 'the line copies the product unilevel switch');
+        assert_same(0, (int) $line['royalty_enabled'], 'the line copies the product royalty switch');
+        assert_same(0, (int) $pdo->query(
+            "SELECT royalty_enabled FROM products WHERE id = {$productId}"
+        )->fetchColumn(), 'the new product switch ships off');
+
+        assert_same(0, (int) $pdo->query(
+            "SELECT COUNT(*) FROM settings WHERE key_name = 'unilevel_reversal_enabled'"
+        )->fetchColumn(), 'migration 032 deletes the reversal switch');
+
+        $fresh = test_pdo(['db' => DB_NAME]);
+        assert_same(
+            test_column_list($fresh, DB_NAME)['products'],
+            test_column_list($pdo)['products'],
+            'products columns differ from schema.sql'
+        );
+        assert_same(
+            test_column_list($fresh, DB_NAME)['shop_order_items'],
+            test_column_list($pdo)['shop_order_items'],
+            'shop_order_items columns differ from schema.sql'
+        );
+
+        /* A later switch change never rewrites a saved snapshot, even when
+         * the migration is applied again. */
+        $pdo->exec("UPDATE products SET unilevel_enabled = 0, royalty_enabled = 1 WHERE id = {$productId}");
+        $pdo->exec("INSERT INTO settings (key_name, value) VALUES ('unilevel_reversal_enabled', '1')");
+        test_run_sql_file($pdo, $migrationDir . '032_bonus_toggles_realtime.sql');
+
+        $line = $pdo->query(
+            "SELECT unilevel_enabled, royalty_enabled FROM shop_order_items WHERE order_id = {$orderId}"
+        )->fetch();
+        assert_same(1, (int) $line['unilevel_enabled'], 'a re-run keeps the saved unilevel snapshot');
+        assert_same(0, (int) $line['royalty_enabled'], 'a re-run keeps the saved royalty snapshot');
+        assert_same(0, (int) $pdo->query(
+            "SELECT COUNT(*) FROM settings WHERE key_name = 'unilevel_reversal_enabled'"
+        )->fetchColumn(), 'a re-run deletes the switch again');
     },
 
     'migration guards the ledger enum and the idempotency key' => function () use ($buildMigrated): void {
@@ -1338,7 +1425,7 @@ return [
         sort($list, SORT_STRING);
 
         assert_true(in_array('026_product_binary.sql', $list, true), 'migration 026 is part of the ordered list');
-        assert_same('031_product_landing_fields.sql', end($list), '031 is the last migration');
+        assert_same('032_bonus_toggles_realtime.sql', end($list), '032 is the last migration');
 
         /* The three tables exist and are empty except the ladder and the
          * single unarmed board row (plan 21A Rule 4). */

@@ -126,7 +126,12 @@ final class Order
         return $stmt->fetch() ?: null;
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * Every line travels with its Phase 29 bonus snapshots
+     * (`unilevel_enabled`, `royalty_enabled`) because the query reads `*`.
+     *
+     * @return list<array<string, mixed>>
+     */
     public static function items(int $orderId, ?PDO $pdo = null): array
     {
         if ($orderId <= 0) {
@@ -139,6 +144,29 @@ final class Order
         $stmt->execute([$orderId]);
 
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Does the order carry a line that was bought with a bonus switch on?
+     *
+     * Reads the saved line snapshots, never the product's current
+     * switches: a later switch change cannot change this answer for an
+     * earlier order. Used by the paid-order cancellation block.
+     */
+    public static function hasBonusLine(int $orderId, ?PDO $pdo = null): bool
+    {
+        if ($orderId <= 0) {
+            return false;
+        }
+
+        $stmt = ($pdo ?? db())->prepare(
+            'SELECT 1 FROM shop_order_items
+              WHERE order_id = ? AND (unilevel_enabled = 1 OR royalty_enabled = 1)
+              LIMIT 1'
+        );
+        $stmt->execute([$orderId]);
+
+        return $stmt->fetchColumn() !== false;
     }
 
     /** @return list<array<string, mixed>> */

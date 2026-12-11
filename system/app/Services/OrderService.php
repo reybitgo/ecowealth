@@ -232,6 +232,8 @@ final class OrderService
                         'line_total'   => $lineTotal,
                         'unit_base'    => $base['unit'],
                         'base_total'   => $base['total'],
+                        'unilevel_enabled' => (int) $product['unilevel_enabled'],
+                        'royalty_enabled'  => (int) $product['royalty_enabled'],
                         'unit_points'  => $lp['unit_points'],
                         'points_total' => $lp['points_total'],
                     ];
@@ -541,7 +543,7 @@ final class OrderService
         $marks = implode(',', array_fill(0, count($productIds), '?'));
 
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, sku, price, pv, unilevel_enabled, unilevel_base, binary_enabled, stock, status
+            'SELECT id, name, sku, price, pv, unilevel_enabled, unilevel_base, binary_enabled, royalty_enabled, stock, status
                FROM products
               WHERE id IN (' . $marks . ')
               ORDER BY id ASC
@@ -645,8 +647,9 @@ final class OrderService
         $stmt = $this->pdo->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, product_sku, quantity, unit_price, line_total,
-                unit_base, base_total, unit_points, points_total, reservation_state)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'reserved')"
+                unit_base, base_total, unilevel_enabled, royalty_enabled,
+                unit_points, points_total, reservation_state)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'reserved')"
         );
 
         foreach ($lines as $line) {
@@ -660,6 +663,8 @@ final class OrderService
                 $this->decimal((float) $line['line_total']),
                 $this->decimal((float) ($line['unit_base'] ?? 0)),
                 $this->decimal((float) ($line['base_total'] ?? 0)),
+                (int) ($line['unilevel_enabled'] ?? 0),
+                (int) ($line['royalty_enabled'] ?? 0),
                 (int) ($line['unit_points'] ?? 0),
                 (int) ($line['points_total'] ?? 0),
             ]);

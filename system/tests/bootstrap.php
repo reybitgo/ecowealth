@@ -544,7 +544,7 @@ function test_user(string $username = 'member', string $role = 'member', string 
  * The order tables exist from Phase 6 onward, so cases no longer need
  * local DDL (which would commit the harness transaction).
  *
- * @param list<array{product_id:int, quantity?:int, reservation_state?:string}> $lines
+ * @param list<array{product_id:int, quantity?:int, reservation_state?:string, unilevel_enabled?:int, royalty_enabled?:int}> $lines
  * @param array<string, mixed> $overrides optional column => value overrides
  * @return int the order id
  */
@@ -572,8 +572,9 @@ function test_order(int $userId, array $lines = [], string $status = 'pending', 
     $orderId = (int) db()->lastInsertId();
     $stmt    = db()->prepare(
         "INSERT INTO shop_order_items
-           (order_id, product_id, product_name, product_sku, quantity, unit_price, line_total, reservation_state)
-         VALUES (?, ?, 'Test product', NULL, ?, 0.00, 0.00, ?)"
+           (order_id, product_id, product_name, product_sku, quantity, unit_price, line_total,
+            unilevel_enabled, royalty_enabled, reservation_state)
+         VALUES (?, ?, 'Test product', NULL, ?, 0.00, 0.00, ?, ?, ?)"
     );
 
     foreach ($lines as $line) {
@@ -581,6 +582,8 @@ function test_order(int $userId, array $lines = [], string $status = 'pending', 
             $orderId,
             (int) $line['product_id'],
             (int) ($line['quantity'] ?? 1),
+            (int) ($line['unilevel_enabled'] ?? 0),
+            (int) ($line['royalty_enabled'] ?? 0),
             (string) ($line['reservation_state'] ?? 'reserved'),
         ]);
     }

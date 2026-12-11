@@ -770,21 +770,21 @@ return [
         }
     },
 
-    'P20B-T20 the phase adds no schema: 42 tables, 89 seed settings, ten ladder rows' => function (): void {
+    'P20B-T20 the phase adds no schema: 42 tables, 88 seed settings, ten ladder rows' => function (): void {
         /* 20B is configuration only: the schema is exactly 20A's. The phase
          * badge is not this case's: HardeningTest and the four release guards
          * own it, and a literal here went stale at 24, 26 and 27 (27D).
          * Phase 21A, 22A and 23A later added settings, so the guard follows
-         * the schema it lives in (42 / 89 / 10). */
+         * the schema it lives in (42 / 88 / 10). */
         assert_same(42, count(test_table_list(test_pdo(['db' => DB_NAME]))));
-        assert_same(89, (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn());
+        assert_same(88, (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn());
         assert_same(10, (int) db()->query('SELECT COUNT(*) FROM team_harvest_levels')->fetchColumn());
 
         /* install.sql is untouched by this phase and still matches its
-         * sources; the bundle's own count is 42 / 89 / 10. */
+         * sources; the bundle's own count is 42 / 88 / 10. */
         $install = (string) file_get_contents(dirname(__DIR__, 2) . '/database/install.sql');
         assert_contains('42 tables', $install);
-        assert_contains('89 settings', $install);
+        assert_contains('88 settings', $install);
         assert_contains('10 Team Harvest level amounts', $install);
     },
 

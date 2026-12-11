@@ -16,7 +16,7 @@ declare(strict_types=1);
  *      bundle      install.sql matches its sources and mirrors the
  *                  migration's objects
  *      tools       DatabaseInstaller / DatabaseResetService agree with
- *                  the schema (42 tables, 89 settings)
+ *                  the schema (42 tables, 88 settings)
  *      vocabulary  WalletService::REF_TYPES, the labels and the icons
  *      defaults    a migrated and a fresh database agree; everything off
  *      guards      the cascades, the unique keys and the CHECKs
@@ -255,7 +255,7 @@ return [
     /* ==========================================================
      *  The bundle (P17A-T5)
      * ========================================================== */
-    'P17A-T5 the committed install bundle matches its sources and carries the six settings' => function () use ($appRoot): void {
+    'P17A-T5 the committed install bundle matches its sources and carries the five surviving settings' => function () use ($appRoot): void {
         require_once $appRoot . '/bin/build_install_sql.php';
 
         $result = build_install_sql_check($appRoot);
@@ -272,11 +272,16 @@ return [
             'unilevel_max_levels',
             'unilevel_requires_active_upline',
             'unilevel_active_threshold',
-            'unilevel_reversal_enabled',
             'unilevel_ledger_since',
         ] as $key) {
             assert_contains("'" . $key . "'", $bundle, 'the bundle seeds settings.' . $key);
         }
+
+        assert_not_contains(
+            'unilevel_reversal_enabled',
+            $bundle,
+            'migration 032 removes the reversal switch from a fresh install'
+        );
 
         /* The bundle creates every new table, and nothing runs a database
          * switch (D-IR-02). */
@@ -306,7 +311,7 @@ return [
      * ========================================================== */
     'P17A-T6 the installer and reset expectations match the schema' => function (): void {
         assert_same(42, DatabaseInstaller::EXPECTED['tables_created']);
-        assert_same(92, DatabaseInstaller::EXPECTED['settings_rows']);
+        assert_same(91, DatabaseInstaller::EXPECTED['settings_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['staff_rows']);
         assert_same(12, DatabaseInstaller::EXPECTED['products_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['packages_rows']);

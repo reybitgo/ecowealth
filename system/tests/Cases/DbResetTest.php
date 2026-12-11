@@ -850,9 +850,9 @@ return [
 
         assert_same(2, (int) $pdo->query('SELECT COUNT(*) FROM product_unilevel_levels')->fetchColumn(), 'the ladder survives');
         assert_same(
-            8,
+            7,
             (int) $pdo->query("SELECT COUNT(*) FROM settings WHERE key_name LIKE 'unilevel%'")->fetchColumn(),
-            'the eight settings survive'
+            'the seven settings survive'
         );
 
         $checks = $byKey($report['verification']['checks']);

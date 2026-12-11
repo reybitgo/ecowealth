@@ -27,7 +27,7 @@ return [
         assert_not_contains("assert_same(25, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 25');
     },
 
-    'P23G-T2 measured release counts: 42 tables, 89 seed settings, migration 027, source columns, one Harvest route' => function (): void {
+    'P23G-T2 measured release counts: 42 tables, 88 seed settings, migration 027, source columns, one Harvest route' => function (): void {
         $tables   = (int) db()->query("SELECT COUNT(*) FROM information_schema.tables
                                        WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'")->fetchColumn();
         $settings = (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn();
@@ -35,11 +35,11 @@ return [
         assert_same(42, $tables, 'fresh install must carry 42 tables (no new table in 23G)');
         /* Rule 4: re-measure, never copy. db() queries DB_NAME which is built by
          * test_reset_app_database() from schema.sql + seeds only (no install
-         * footer), so it carries 89 settings (86 base + the 3 package-binary
+         * footer), so it carries 88 settings (85 base + the 3 package-binary
          * settings added by 23A). The +3 install-time footer settings
          * (install_version, install_channel, install_completed_at) bring a
-         * full install to the plan's 92. */
-        assert_same(89, $settings, 'DB_NAME carries 89 settings (seed only, no install footer)');
+         * full install to the plan's 91. */
+        assert_same(88, $settings, 'DB_NAME carries 88 settings (seed only, no install footer)');
 
         assert_true(is_file(dirname(__DIR__, 2) . '/database/migrations/027_package_binary.sql'),
             'migration 027_package_binary.sql must exist');

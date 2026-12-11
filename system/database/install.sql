@@ -23,7 +23,7 @@
 --  This bundle creates the schema and the starter data for a NEW EcoWealth
 --  site:
 --
---      42 tables · 89 settings (+3 install-time metadata = 92 on fresh install) · 2 staff accounts · 7 products
+--      42 tables · 88 settings (+3 install-time metadata = 91 on fresh install) · 2 staff accounts · 7 products
 --      2 packages · 18 ladder levels · 10 package contents
 --      10 Team Harvest level amounts · 10 General Harvest level amounts
 --      1 unarmed General Harvest board row
@@ -108,7 +108,7 @@ SET time_zone = '+08:00';
 
 -- ===========================================================================
 --  SECTION 1/8 — SCHEMA
---  source: database/schema.sql sha256=6c9c5dac274997bb091546874407847d5c16cca391e1445c2e4f39b43c220573
+--  source: database/schema.sql sha256=f9d69ee3faf0e17a1e07465aff2525ee2206eb02972389b33506729fde35af5d
 -- ===========================================================================
 
 -- =============================================================
@@ -298,6 +298,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
 --                    default so a migration never starts paying.
 --  unilevel_base     which base the repeat-purchase ladder prices:
 --                    auto (P.V. when set, else price) | price | pv
+--  royalty_enabled   per-product Royalty switch; off by default, so a
+--                    migration never starts paying.
 --  slug     generated from the name, stable once created.
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS products (
@@ -310,6 +312,7 @@ CREATE TABLE IF NOT EXISTS products (
   unilevel_enabled  TINYINT(1)    NOT NULL DEFAULT 0,
   unilevel_base     ENUM('auto','price','pv') NOT NULL DEFAULT 'auto',
   binary_enabled    TINYINT(1)    NOT NULL DEFAULT 0,
+  royalty_enabled   TINYINT(1)    NOT NULL DEFAULT 0,
   stock             INT UNSIGNED  NOT NULL DEFAULT 0,
   image_url         VARCHAR(255)  NULL,
   short_description VARCHAR(255)  NULL,
@@ -756,6 +759,10 @@ CREATE TABLE IF NOT EXISTS shop_orders (
 --  at placement, so a later product edit cannot rewrite a payout.
 --  They stay NULL for lines created before the migration; the engine
 --  then derives the base from the product (base_source = 'product').
+--
+--  Phase 29: unilevel_enabled / royalty_enabled copy the product's
+--  bonus switches at order creation. A later switch change never
+--  changes an earlier sale, and both bonus streams read the line.
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS shop_order_items (
   id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -768,6 +775,8 @@ CREATE TABLE IF NOT EXISTS shop_order_items (
   line_total        DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   unit_base         DECIMAL(12,2) NULL,
   base_total        DECIMAL(12,2) NULL,
+  unilevel_enabled  TINYINT(1)    NOT NULL DEFAULT 0,
+  royalty_enabled   TINYINT(1)    NOT NULL DEFAULT 0,
   unit_points       INT UNSIGNED  NOT NULL DEFAULT 0,
   points_total      BIGINT UNSIGNED NOT NULL DEFAULT 0,
   reservation_state ENUM('reserved','committed','deducted','released') NOT NULL DEFAULT 'reserved',
@@ -1631,7 +1640,7 @@ ALTER TABLE binary_volume
 
 -- ===========================================================================
 --  SECTION 2/8 — SETTINGS
---  source: database/seeds/001_settings.sql sha256=4307ccc340355ab8739ffd5f2578363fdd2cf9623ef058a9293baa27cbe5d583
+--  source: database/seeds/001_settings.sql sha256=df0ffccea3c113ac7fdc1966950de42f9f6bfd255061262f46b5d21ac4c0c05f
 -- ===========================================================================
 
 -- =============================================================
@@ -1706,7 +1715,6 @@ INSERT INTO settings (key_name, value) VALUES
   ('unilevel_max_levels',              '10'),
   ('unilevel_requires_active_upline',  '1'),
   ('unilevel_active_threshold',        '500'),
-  ('unilevel_reversal_enabled',        '1'),
   ('unilevel_ledger_since',            DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')),
 
   -- Repeat-purchase bonus escrow (Phase 18). A paid order writes `pending`

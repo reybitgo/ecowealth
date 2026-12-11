@@ -32,11 +32,11 @@ return [
         assert_same(42, $tables, 'fresh install must carry 42 tables (39 + the 3 binary tables)');
         /* Rule 4: re-measure, never copy. db() queries DB_NAME which is built by
          * test_reset_app_database() from schema.sql + seeds only (no install
-         * footer), so it carries 89 settings, not 92. The +3 install-time footer
+         * footer), so it carries 88 settings, not 91. The +3 install-time footer
          * settings (install_version, install_channel, install_completed_at) are
          * only present after a full DatabaseInstaller run. Record the measured
          * value here and reconcile the plan figure in docs/phase-log.md. */
-        assert_same(89, $settings, 'DB_NAME carries 89 settings (seed only, no install footer)');
+        assert_same(88, $settings, 'DB_NAME carries 88 settings (seed only, no install footer)');
 
         assert_true(is_file(dirname(__DIR__, 2) . '/database/migrations/026_product_binary.sql'),
             'migration 026_product_binary.sql must exist');
@@ -203,7 +203,7 @@ return [
         assert_same(42, $tables, 'the database must carry 42 tables after migration 026');
 
         $settings = (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn();
-        assert_same(89, $settings, 'DB_NAME carries 89 settings (seed only, no install footer)');
+        assert_same(88, $settings, 'DB_NAME carries 88 settings (seed only, no install footer)');
     },
 
     'P22I-T9 acceptance run: Appendix B 12 steps pass on the scratch database' => function (): void {

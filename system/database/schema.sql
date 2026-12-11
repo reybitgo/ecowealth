@@ -185,6 +185,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
 --                    default so a migration never starts paying.
 --  unilevel_base     which base the repeat-purchase ladder prices:
 --                    auto (P.V. when set, else price) | price | pv
+--  royalty_enabled   per-product Royalty switch; off by default, so a
+--                    migration never starts paying.
 --  slug     generated from the name, stable once created.
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS products (
@@ -197,6 +199,7 @@ CREATE TABLE IF NOT EXISTS products (
   unilevel_enabled  TINYINT(1)    NOT NULL DEFAULT 0,
   unilevel_base     ENUM('auto','price','pv') NOT NULL DEFAULT 'auto',
   binary_enabled    TINYINT(1)    NOT NULL DEFAULT 0,
+  royalty_enabled   TINYINT(1)    NOT NULL DEFAULT 0,
   stock             INT UNSIGNED  NOT NULL DEFAULT 0,
   image_url         VARCHAR(255)  NULL,
   short_description VARCHAR(255)  NULL,
@@ -643,6 +646,10 @@ CREATE TABLE IF NOT EXISTS shop_orders (
 --  at placement, so a later product edit cannot rewrite a payout.
 --  They stay NULL for lines created before the migration; the engine
 --  then derives the base from the product (base_source = 'product').
+--
+--  Phase 29: unilevel_enabled / royalty_enabled copy the product's
+--  bonus switches at order creation. A later switch change never
+--  changes an earlier sale, and both bonus streams read the line.
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS shop_order_items (
   id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -655,6 +662,8 @@ CREATE TABLE IF NOT EXISTS shop_order_items (
   line_total        DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   unit_base         DECIMAL(12,2) NULL,
   base_total        DECIMAL(12,2) NULL,
+  unilevel_enabled  TINYINT(1)    NOT NULL DEFAULT 0,
+  royalty_enabled   TINYINT(1)    NOT NULL DEFAULT 0,
   unit_points       INT UNSIGNED  NOT NULL DEFAULT 0,
   points_total      BIGINT UNSIGNED NOT NULL DEFAULT 0,
   reservation_state ENUM('reserved','committed','deducted','released') NOT NULL DEFAULT 'reserved',

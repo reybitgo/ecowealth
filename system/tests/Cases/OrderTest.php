@@ -761,4 +761,40 @@ return [
         assert_same('line', $rows[0]['base_source']);
         assert_same(90.0, round(array_sum(array_column($rows, 'amount')), 2));
     },
+
+    'P29-T2 placement snapshots both bonus switches and hasBonusLine reads the line' => function () use ($makeProduct, $makeMember, $addToCart, $input): void {
+        $member  = $makeMember();
+        $userId  = (int) $member['id'];
+        $product = $makeProduct(['name' => 'Snapshot Product', 'price' => '25.00', 'stock' => '10']);
+
+        db()->prepare('UPDATE products SET unilevel_enabled = 1, royalty_enabled = 1 WHERE id = ?')
+            ->execute([$product]);
+
+        $addToCart($userId, $product, 1);
+        $orderId = (new OrderService())->placeFromCart($userId, $input(['payment_method' => 'gcash']))['order_id'];
+
+        $line = Order::items($orderId)[0];
+        assert_same(1, (int) $line['unilevel_enabled'], 'the line copies the unilevel switch');
+        assert_same(1, (int) $line['royalty_enabled'], 'the line copies the royalty switch');
+        assert_true(Order::hasBonusLine($orderId), 'an enabled line is a bonus line');
+
+        /* A later switch change never rewrites the saved snapshot. */
+        db()->prepare('UPDATE products SET unilevel_enabled = 0, royalty_enabled = 0 WHERE id = ?')
+            ->execute([$product]);
+
+        $line = Order::items($orderId)[0];
+        assert_same(1, (int) $line['unilevel_enabled'], 'the saved unilevel switch stays on');
+        assert_same(1, (int) $line['royalty_enabled'], 'the saved royalty switch stays on');
+        assert_true(Order::hasBonusLine($orderId), 'the saved line still counts');
+
+        /* The next order snapshots the new product state. */
+        $addToCart($userId, $product, 1);
+        $offId = (new OrderService())->placeFromCart($userId, $input(['payment_method' => 'gcash']))['order_id'];
+        $off   = Order::items($offId)[0];
+
+        assert_same(0, (int) $off['unilevel_enabled']);
+        assert_same(0, (int) $off['royalty_enabled']);
+        assert_false(Order::hasBonusLine($offId), 'a line with both switches off is not a bonus line');
+        assert_false(Order::hasBonusLine(0), 'a missing order is never a bonus order');
+    },
 ];
