@@ -1,0 +1,8 @@
+Follow-up 8 — cleanup
+Run: 2026-12-11 10:29:04
+
+drop_exit=0
+revoke_exit=0
+
+Scratch databases left:
+(empty means dropped)

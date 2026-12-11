@@ -1,0 +1,29 @@
+Follow-up 8 — source copy after the scratch test
+Run: 2026-12-11 10:28:55
+
+== Source royalty periods ==
+period	status	as_of	award_count	paid_count	skipped_count	award_total	paid_total
+2026-10	paid	2026-11-01 00:00:00	3	2	1	240.00	240.00
+2026-11	paid	2026-12-01 00:00:00	3	3	0	1065.00	1065.00
+
+== Source boundary orders ==
+id	order_no	status	total	paid_at
+11	EW26121100011	paid	500.00	2026-12-11 09:44:07
+12	EW26121100012	paid	800.00	2026-12-11 09:44:08
+
+== Source royalty settings ==
+key_name	value
+royalty_director_managers	10
+royalty_director_quota	5000000.00
+royalty_enabled	0
+royalty_leader_directs	10
+royalty_ledger_since	2026-11-01 00:00:00
+royalty_manager_quota	1000000.00
+royalty_manager_supervisors	10
+royalty_pay_enabled	0
+royalty_supervisor_leaders	10
+royalty_supervisor_quota	500000.00
+
+== Source counts ==
+orders	royalty_periods	royalty_awards
+12	2	6

@@ -1,0 +1,33 @@
+Follow-up 8 — month-boundary order, 2026-12-11 10:28
+Scratch database: ecowealth_sneat_boundary_fu8_20261211 (clone of ecowealth_sneat; source not changed).
+November header was removed in the scratch copy, then the month was evaluated again.
+
+Orders:
+  #11 EW26121100011 paid 2026-12-01 00:00:00 total 500.00
+  #12 EW26121100012 paid 2026-11-30 23:59:00 total 800.00
+
+Volume window [2026-11-01 00:00:00, 2026-12-01 00:00:00): RYC_X 3800.00.
+Volume window [2026-12-01 00:00:00, 2027-01-01 00:00:00): RYC_X 2299.99.
+November orders for RYC_X: 
+  #2 EW26121000002 paid 2026-11-15 12:00:00 volume 3000.00
+  #12 EW26121100012 paid 2026-11-30 23:59:00 volume 800.00
+December orders for RYC_X: 
+  #11 EW26121100011 paid 2026-12-01 00:00:00 volume 500.00
+  #4 EW26121100004 paid 2026-12-11 08:28:20 volume 300.00
+  #5 EW26121100005 paid 2026-12-11 08:48:08 volume 299.99
+  #7 EW26121100007 paid 2026-12-11 09:02:56 volume 300.00
+  #8 EW26121100008 paid 2026-12-11 09:24:05 volume 300.00
+  #9 EW26121100009 paid 2026-12-11 09:24:07 volume 300.00
+  #10 EW26121100010 paid 2026-12-11 09:26:06 volume 300.00
+November 3,800.00 = existing order #2 3,000.00 + boundary order #12 800.00. December 2,299.99 = existing 1,799.99 + boundary order #11 500.00.
+The 23:59 order is in November only; the 00:00 order is in December only. Each order is counted once.
+
+November close: status evaluated, as_of 2026-12-01 00:00:00, awards 3, award total 1209.00.
+Awards:
+  user 1409 rank 4 GS 5900.00 PS 0.00 amount 590.00 pending
+  user 1410 rank 3 GS 5900.00 PS 2100.00 amount 505.00 pending
+  user 1413 rank 2 GS 3800.00 PS 0.00 amount 114.00 pending
+
+The close ran late, but its cutoff is the period end (2026-12-01 00:00:00), so it reproduces an on-time close.
+Payment was left off in the scratch copy; no wallet money moved.
+Result: the 23:59 order counts once, in November; the 00:00 order is excluded from November and sits in December.
