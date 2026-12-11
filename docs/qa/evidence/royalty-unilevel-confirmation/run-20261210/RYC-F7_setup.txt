@@ -1,0 +1,17 @@
+Admin signed in
+Shop on
+Repeat-purchase on, hold 0, Active rule off
+Coffee active with 10/5/3/2
+Coffee added to RYC_X cart
+Order EW26121100004 placed, status pending, total 300.00
+Proof submitted: Payment review
+Payment verified
+Order moved to packing
+Order moved to ready_to_ship
+Order shipped
+Order delivered
+Award #14 L1 RYC_L 30.00 pending
+Award #13 L2 THC_D 15.00 pending
+Award #12 L3 THC_A 9.00 pending
+Award #11 L4 THC_R 6.00 pending
+4 pending awards total 60.00

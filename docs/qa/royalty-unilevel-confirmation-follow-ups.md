@@ -4,10 +4,10 @@ Companion to [`royalty-unilevel-confirmation.md`](royalty-unilevel-confirmation.
 worth doing next, ranked by value, including ones the pack does not cover. It is a living list: update the
 **Status** and **Notes** columns as each item is taken up.
 
-- **Run:** `run-20261210` — Phases 0–3 done (S1–S9, A1–A4, B1–B3, C1–C4 pass).
-- **Database:** `ecowealth_sneat`. State after Phase 3: order `EW26121000001` delivered; four Unilevel
-  awards credited for ₱600.00; wallets `RYC_L` 300.00, `THC_D` 150.00, `THC_A` 590.00, `THC_R` 4,860.00,
-  `RYC_X` 0.00.
+- **Run:** `run-20261210` — Phases 0–8 done; **35 / 35 checks pass**. Follow-up 7 done on 2026-12-11.
+- **Database:** `ecowealth_sneat`. State after Phase 8 and follow-up 7: four orders, the last one
+  (`EW26121100004`) paid and delivered; 14 Unilevel awards (13 credited, 1 skipped) for ₱1,470.00; wallets
+  `RYC_L` 630.00, `THC_D` 495.00, `THC_A` 1,304.00, `THC_R` 5,646.00, B/C 500.00 each, E/F/X 0.00.
 - **Why this list exists:** the run proves one configuration and one exact-money order. These items cover
   the branches and failure paths it does not touch.
 
@@ -21,7 +21,7 @@ worth doing next, ranked by value, including ones the pack does not cover. It is
 | 4 | **P.V. base branch.** Buy a product with P.V. > 0, and a mixed cart with Coffee; check the base snapshot per line. | Coffee has P.V. 0, so only the "else the price" half of *Auto — P.V. when set, else the price* is proven. | S | Open | |
 | 5 | **Wallet ledger reconciliation.** Compare `ewallet_ledger` rows, awards, `ledger_id`, balances and the admin statement; look for missing or double entries. | The release credits through the ledger. C3 and C4 check balances and pages, not the ledger rows behind them. | M | Open | |
 | 6 | **Restore rehearsal.** Apply §12, then restore `backups/ecowealth_sneat_backup_101220260437p.sql` to a scratch database and compare table counts. | The restore table lists the shop and Coffee, but no one has proven the restore works or that the backup loads. | M | Open | |
-| 7 | **Cron hardening.** Fire two release runs at the same moment; call the URL from a non-loopback address without `?key=`. | The job is the only creditor. The code has a lock and a `CRON_KEY` check; neither has been exercised. | M | Open | |
+| 7 | **Cron hardening.** Fire two release runs at the same moment; call the URL from a non-loopback address without `?key=`. | The job is the only creditor. The code has a lock and a `CRON_KEY` check; neither has been exercised. | M | **Done** (2026-12-11) | Two loopback runs started together: run A released **1 order · 4 awards · ₱60.00**; run B answered **skipped: another run is already in progress**. Awards 11–14 credited to ledger ids **26–29**, one row per award, total **₱60.00**; wallets L +30, D +15, A +9, R +6. A call from **10.58.104.148** without a key got **403 Forbidden** and wrote nothing. Evidence `RYC-F7_runs.txt`, `RYC-F7_run_a.txt`, `RYC-F7_run_b.txt`, `RYC-F7_dry.txt`, `RYC-F7_remote.txt`, `RYC-F7_setup.txt`, `RYC-F7_restored_settings.html`, `RYC-F7_restored_coffee.html`. Test stock order `EW26121100004` (₱300.00) and its four credits stay on the copy; shop, Coffee and repeat rules were put back |
 | 8 | **Month-boundary order.** Pay at 23:59 on the last day of a month; close just after midnight. Confirm the order counts once, in the right month. | The pack forces dates in the middle of months, so timezone and boundary behaviour is untested. | S | Open | |
 | 9 | **Rank and depth dynamics.** Promote a member between purchase and close; add a 6th upline level to the 5-deep setting. | Ranks were fixed before the run and the tree has 4 levels against a depth of 5, so neither the snapshot rule nor the depth cap is proven. | M | Open | |
 | 10 | **Pack self-audit.** One script that checks every tick has an evidence file and a results row, and every evidence name exists. | The pack is the deliverable and has needed eight corrections. A mechanical check prevents a wrong tick at handover. | S | **Done** (2026-12-10) | One-off audit of the **20 ticked checks** (A1–E4): every one has existing evidence and a results row; no missing or empty files. Every RYC file cited in the results sheet exists. One uncited extra (`RYC-S9_order_unpaid.html`) was an unpaid-order capture with no check behind it; it was deleted as a leftover on 2026-12-10. S1–S9 have no result boxes (setup steps) but do have results rows |
@@ -41,3 +41,4 @@ carry the most money risk.
 |---|---|
 | 2026-12-10 | List created after Phase 3 with ten items, all Open. |
 | 2026-12-10 | #10 done: the audit found all 20 ticked checks have evidence and a results row; no gaps. |
+| 2026-12-11 | #7 done: two simultaneous releases — one paid 4 awards/₱60, the other skipped on the lock; remote call without key got 403; one ledger credit per award. |
