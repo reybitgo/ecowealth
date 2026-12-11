@@ -1,0 +1,20 @@
+HTTP/1.1 200 OK
+Date: Fri, 11 Dec 2026 00:42:37 GMT
+Server: Apache/2.4.62 (Win64) OpenSSL/3.0.15 PHP/8.3.16
+X-Powered-By: PHP/8.3.16
+Cache-Control: no-store, max-age=0
+X-Robots-Tag: noindex
+Content-Length: 345
+Content-Type: text/plain; charset=utf-8
+
+EcoWealth repeat-purchase release
+  database:   ecowealth_sneat (127.0.0.1)
+  trigger:    http
+  hold days:  7
+  candidates: 0
+  released:   0 order(s) · 0 award(s) · ₱0.00
+  skipped:    0
+  errors:     0
+  ids:        —
+  duration:   43ms
+  log:        C:\laragon\www\ecowealth\system/storage\logs\unilevel_release-2026-12.log
