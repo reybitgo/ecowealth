@@ -626,11 +626,17 @@ return [
             'wallet',
             'Royalty reconcile clean',
             'cron key',
-            'not set (loopback only)',
             'The doctor is green.',
         ] as $needle) {
             assert_contains($needle, $run['output']);
         }
+
+        /* config.local.php may carry a CRON_KEY. The doctor must be green
+         * in both states: no key (loopback only) and a configured key. */
+        assert_true(
+            preg_match('/cron key\s+(?:not set \(loopback only\)|set)/', $run['output']) === 1,
+            'the doctor reports the cron key state'
+        );
 
         assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM royalty_periods')->fetchColumn(),
             'the doctor writes no period');

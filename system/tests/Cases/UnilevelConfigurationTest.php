@@ -806,12 +806,15 @@ return [
     },
 
     'P17B-T17 the unilevel filter narrows the list and survives pagination' => function () use ($makeProduct): void {
+        $seededOff   = Product::countAdmin(['unilevel' => 'off']);
+        $seededTotal = Product::countAdmin([]);
+
         $on  = $makeProduct(['name' => 'Filter On', 'unilevel_enabled' => '1', 'pv' => '100'], [1 => '5']);
         $off = $makeProduct(['name' => 'Filter Off', 'unilevel_enabled' => '0']);
 
-        /* One product is on; the seven seeded products and the off one are not. */
+        /* One product is on; the seeded products and the off one are not. */
         assert_same(1, Product::countAdmin(['unilevel' => 'on']));
-        assert_same(8, Product::countAdmin(['unilevel' => 'off']));
+        assert_same($seededOff + 1, Product::countAdmin(['unilevel' => 'off']));
 
         $onRows = Product::adminList(['unilevel' => 'on'], new Paginator(1, 20, 1));
         $ids    = array_map(static fn (array $row): int => (int) $row['id'], $onRows);
@@ -820,8 +823,8 @@ return [
         assert_false(in_array($off, $ids, true));
 
         /* Anything that is not on/off is ignored, never trusted. */
-        assert_same(9, Product::countAdmin(['unilevel' => "on' OR 1=1 --"]));
-        assert_same(9, Product::countAdmin(['unilevel' => 'yes']));
+        assert_same($seededTotal + 2, Product::countAdmin(['unilevel' => "on' OR 1=1 --"]));
+        assert_same($seededTotal + 2, Product::countAdmin(['unilevel' => 'yes']));
 
         /* The filter survives pagination because the pager keeps the query. */
         $_GET = ['unilevel' => 'on', 'per_page' => '5', 'page' => '1'];
