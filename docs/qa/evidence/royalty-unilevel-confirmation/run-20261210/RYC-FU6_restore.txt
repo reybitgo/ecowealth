@@ -1,0 +1,72 @@
+Follow-up 6 — restore rehearsal, 2026-12-11 02:15
+Backup: backups/ecowealth_sneat_backup_101220260437p.sql
+SHA-256: 42eff772e01a7c8340232a3fde7b007ccef146e2ddf56c7de7db65096d2b83f7 *backups/ecowealth_sneat_backup_101220260437p.sql
+Scratch database: ecowealth_sneat_restore_fu6_20261211
+Import: exit 0; log size 0 bytes.
+
+Table count: source 42, scratch 42.
+Table names: identical; 0 missing, 0 extra.
+Column counts: identical for all 42 tables.
+
+Row counts (source / scratch):
+  activations                       9 /      7  differs
+  addresses                         1 /      0  differs
+  audit_log                      4096 /   3991  differs
+  binary_awards                     2 /      0  differs
+  binary_nodes                      2 /      0  differs
+  binary_volume                     4 /      0  differs
+  cart_items                       13 /      0  differs
+  carts                            12 /      0  differs
+  commissions                      13 /     13
+  ewallet_admin_topups              0 /      0
+  ewallet_ledger                   33 /     11  differs
+  ewallet_transfers                 0 /      0
+  general_harvest_awards            1 /      1
+  general_harvest_board             1 /      1
+  general_harvest_levels           10 /     10
+  harvest_queue                     6 /      4  differs
+  impersonation_log                 0 /      0
+  live_revisions                 7015 /   6972  differs
+  package_levels                   18 /     18
+  package_products                 10 /     10
+  packages                          2 /      2
+  payout_requests                   0 /      0
+  product_unilevel_levels          20 /      0  differs
+  products                         12 /     12
+  reg_codes                         9 /      7  differs
+  remember_tokens                   0 /      0
+  royalty_awards                    6 /      0  differs
+  royalty_periods                   2 /      0  differs
+  settings                         91 /     91
+  shop_invoice_items               13 /      0  differs
+  shop_invoices                    12 /      0  differs
+  shop_order_events                61 /      0  differs
+  shop_order_items                 13 /      0  differs
+  shop_orders                      12 /      0  differs
+  shop_payment_proofs              12 /      0  differs
+  shop_shipments                    6 /      0  differs
+  team_harvest_awards               1 /      1
+  team_harvest_levels              10 /     10
+  unilevel_activity                 0 /      0
+  unilevel_awards                  50 /      0  differs
+  unilevel_periods                  0 /      0
+  users                            12 /     10  differs
+
+Total rows: source 11,590, scratch 11,171.
+The backup is older than the current copy, so row counts differ in test tables. The schema is the check here.
+Data gap: the backup has 0 shop orders, 0 Unilevel awards, 0 royalty awards and 0 product-level rows. It predates the shop and royalty tests; this is not a load failure.
+
+Key tables:
+  users                        12 /     10
+  products                     12 /     12
+  shop_orders                  12 /      0
+  shop_order_items             13 /      0
+  unilevel_awards              50 /      0
+  ewallet_ledger               33 /     11
+  settings                     91 /     91
+  royalty_awards                6 /      0
+  binary_awards                 2 /      0
+  shop_payment_proofs          12 /      0
+
+Result: the backup loads into a scratch database with all 42 tables, the same table names and the same column counts.
+Scratch database dropped after the comparison.
