@@ -173,6 +173,7 @@ return [
             'short_description' => 'Short line',
             'description'       => 'Longer copy.',
             'status'            => 'active',
+            'royalty_enabled'   => '0',
         ]);
 
         assert_same([], $errors);
@@ -203,6 +204,7 @@ return [
             'price' => '10.00',
             'stock' => '1',
             'status' => 'active',
+            'royalty_enabled' => '0',
         ], $id));
 
         /* Two products without a SKU are fine (NULL is not unique). */

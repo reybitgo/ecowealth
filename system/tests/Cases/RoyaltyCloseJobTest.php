@@ -72,8 +72,8 @@ $order = static function (PDO $pdo, int $productId, int $userId, float $amount, 
 
     $pdo->prepare(
         "INSERT INTO shop_order_items
-           (order_id, product_id, product_name, quantity, unit_price, line_total, reservation_state)
-         VALUES (?, ?, 'Royalty job product', 1, ?, ?, 'committed')"
+           (order_id, product_id, product_name, quantity, unit_price, line_total, royalty_enabled, reservation_state)
+         VALUES (?, ?, 'Royalty job product', 1, ?, ?, 1, 'committed')"
     )->execute([
         $orderId,
         $productId,

@@ -277,6 +277,7 @@ final class AdminProductController
             'status'            => Request::string('status', 'active'),
             'unilevel_base'     => Request::string('unilevel_base', 'auto'),
             'unilevel_enabled'  => Request::post('unilevel_enabled') === '1' ? '1' : '0',
+            'royalty_enabled'   => Request::post('royalty_enabled') === '1' ? '1' : '0',
             'binary_enabled'    => BinaryService::enabled() && Request::post('binary_enabled') === '1' ? '1' : '0',
         ];
 
@@ -471,6 +472,7 @@ final class AdminProductController
             'image_url'         => null,
             'unilevel_enabled'  => '0',
             'unilevel_base'     => 'auto',
+            'royalty_enabled'   => '0',
             'binary_enabled'    => '0',
         ];
     }

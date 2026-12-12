@@ -169,6 +169,9 @@ $unilevel = $unilevel ?? [];
     'current'  => $current,
     'unilevel' => $unilevel,
 ]) ?>
+<?= View::capture('admin/products/_royalty', [
+    'current' => $current,
+]) ?>
 <?php if (BinaryService::enabled()): ?>
 <?= View::capture('admin/products/_binary', [
     'current' => $current,

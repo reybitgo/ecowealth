@@ -34,6 +34,7 @@ $product = static fn (array $overrides = []): array => $overrides + [
     'short_description' => 'Roasted coffee blend, sold per pack.',
     'description'       => "First line.\nSecond line.",
     'status'            => 'active',
+    'royalty_enabled'   => 0,
     'sort_order'        => 10,
     'created_at'        => '2026-11-03 10:00:00',
     'updated_at'        => '2026-11-03 10:00:00',
@@ -204,7 +205,7 @@ return [
 
         $html = $render('admin', 'admin/products/index', [
             'products'   => [
-                $product(['id' => 1, 'name' => 'Coffee']),
+                $product(['id' => 1, 'name' => 'Coffee', 'royalty_enabled' => 1]),
                 $product(['id' => 2, 'name' => 'Inactive Item', 'status' => 'inactive', 'image_url' => null]),
             ],
             'pager'      => new Paginator(2, 20, 1),
@@ -255,6 +256,7 @@ return [
         assert_contains('data-live-action="status"', $html);
         assert_contains('data-live-action="delete"', $html);
         assert_contains('data-live-status', $html);
+        assert_same(1, substr_count($html, 'class="badge bg-label-info mt-1">Royalty</span>'), 'one Royalty badge');
     },
 
     'P2-T1 the admin form renders values, errors and the upload field' => function () use ($render, $product): void {
@@ -279,6 +281,8 @@ return [
         assert_contains('name="_csrf"', $html);
         assert_contains('Generated from the name', $html);
         assert_contains(url('assets/img/ecowealth-mark.png'), $html, 'new-product preview uses the leaf mark');
+        assert_contains('Product royalty', $html);
+        assert_contains('name="royalty_enabled"', $html);
     },
 
     'P2-T4 the edit form shows the current image and a remove option' => function () use ($render, $product): void {

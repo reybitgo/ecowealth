@@ -81,6 +81,7 @@ return [
             'status'         => 'active',
             'pv'             => '0',
             'binary_enabled' => '0',
+            'royalty_enabled' => '0',
         ]);
 
         assert_same([], $errors);

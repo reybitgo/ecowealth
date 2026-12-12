@@ -132,8 +132,8 @@ $order = static function (int $userId, float $amount, array $options = []) use (
 
     $pdo->prepare(
         "INSERT INTO shop_order_items
-           (order_id, product_id, product_name, quantity, unit_price, line_total, reservation_state)
-         VALUES (?, ?, 'Royalty member product', 1, ?, ?, 'committed')"
+           (order_id, product_id, product_name, quantity, unit_price, line_total, royalty_enabled, reservation_state)
+         VALUES (?, ?, 'Royalty member product', 1, ?, ?, 1, 'committed')"
     )->execute([$orderId, $product(), number_format($amount, 2, '.', ''), number_format($amount, 2, '.', '')]);
 
     return $orderId;

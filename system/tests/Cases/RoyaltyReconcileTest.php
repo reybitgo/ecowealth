@@ -89,8 +89,8 @@ $order = static function (int $userId, float $amount) use ($day): void {
 
     db()->prepare(
         "INSERT INTO shop_order_items
-           (order_id, product_id, product_name, quantity, unit_price, line_total, reservation_state)
-         VALUES (?, ?, 'Royalty reconcile product', 1, ?, ?, 'committed')"
+           (order_id, product_id, product_name, quantity, unit_price, line_total, royalty_enabled, reservation_state)
+         VALUES (?, ?, 'Royalty reconcile product', 1, ?, ?, 1, 'committed')"
     )->execute([
         $orderId,
         $productId,
@@ -305,8 +305,8 @@ return [
 
         $pdo->prepare(
             "INSERT INTO shop_order_items
-               (order_id, product_id, product_name, quantity, unit_price, line_total, reservation_state)
-             VALUES (?, ?, 'Royalty reconcile product', 1, 500000.00, 500000.00, 'committed')"
+               (order_id, product_id, product_name, quantity, unit_price, line_total, royalty_enabled, reservation_state)
+             VALUES (?, ?, 'Royalty reconcile product', 1, 500000.00, 500000.00, 1, 'committed')"
         )->execute([$orderId, $productId]);
 
         /* Close the month through the real CLI so the ledger, the award

@@ -135,8 +135,8 @@ $closeFixture = static function (PDO $pdo, string $period, string $tag = 'a'): a
     $item = $pdo->prepare(
         'INSERT INTO shop_order_items
            (order_id, product_id, product_name, quantity, unit_price, line_total,
-            unit_base, base_total, reservation_state)
-         VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)'
+            unit_base, base_total, royalty_enabled, reservation_state)
+         VALUES (?, ?, ?, 1, ?, ?, ?, ?, 1, ?)'
     );
 
     $put = static function (

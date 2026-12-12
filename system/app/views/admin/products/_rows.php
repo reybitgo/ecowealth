@@ -13,6 +13,9 @@ declare(strict_types=1);
  * `ProductUnilevel::totalsMap()` the form header reads, so the badge
  * can never disagree with the saved ladder (plan §6 Rule 9).
  *
+ * Phase 29 adds the Royalty badge beside it; the switch itself lives on
+ * the product form, and the line snapshot follows each sale.
+ *
  * @var list<array<string, mixed>> $products
  * @var array<int, array{orders:int, carts:int, packages:int, awards:int}> $references
  * @var array<int, int> $available
@@ -109,6 +112,9 @@ $percentLabel = static function (float $value): string {
                                 <span class="badge bg-label-<?= $repeatTotal > 0 ? 'success' : 'warning' ?> mt-1">
                                   Repeat bonus <?= e($percentLabel($repeatTotal)) ?>%
                                 </span>
+<?php endif; ?>
+<?php if ((int) ($product['royalty_enabled'] ?? 0) === 1): ?>
+                                <span class="badge bg-label-info mt-1">Royalty</span>
 <?php endif; ?>
 <?php if ((int) ($product['binary_enabled'] ?? 0) === 1): ?>
                                 <?php $binaryPoints = (int) (($binaryStatus[$id]['points'] ?? 0)); ?>

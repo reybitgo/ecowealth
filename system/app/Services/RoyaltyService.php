@@ -728,6 +728,9 @@ final class RoyaltyService
      * `paid_at` decides the month; a cancelled order never counts;
      * shipping is on the order and is never included; activations,
      * top-ups and transfers are not shop order lines (plan §12.4).
+     * Only a line whose saved `royalty_enabled` snapshot is on counts, so
+     * a mid-month switch change splits the month correctly and never
+     * rewrites an earlier sale (plan §7).
      *
      * @return array<int, int> user id => own volume in cents
      */
@@ -739,6 +742,7 @@ final class RoyaltyService
                JOIN shop_order_items oi ON oi.order_id = o.id
               WHERE o.paid_at >= ? AND o.paid_at < ?
                 AND o.status <> 'cancelled'
+                AND oi.royalty_enabled = 1
               GROUP BY o.user_id"
         );
         $stmt->execute([$start, $end]);

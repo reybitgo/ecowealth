@@ -353,6 +353,7 @@ return [
         $input = [
             'name' => 'Price Based', 'price' => '500.00', 'stock' => '5', 'status' => 'active',
             'pv' => '0', 'unilevel_base' => 'price', 'unilevel_enabled' => '1',
+            'royalty_enabled' => '0',
         ];
 
         assert_same([], Product::validate($input) + ProductUnilevel::validate([1 => '10'], true));
@@ -601,6 +602,7 @@ return [
             'binary_enabled'   => 0,
             'unilevel_enabled' => 1,
             'unilevel_base'    => 'pv',
+            'royalty_enabled'  => 0,
         ], $rows[$a]);
         assert_same(0, $rows[$b]['unilevel_enabled']);
 

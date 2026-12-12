@@ -132,8 +132,8 @@ $order = static function (int $userId, float $amount, array $options = []) use (
 
     $pdo->prepare(
         "INSERT INTO shop_order_items
-           (order_id, product_id, product_name, quantity, unit_price, line_total, reservation_state)
-         VALUES (?, ?, 'Royalty engine product', ?, ?, ?, 'committed')"
+           (order_id, product_id, product_name, quantity, unit_price, line_total, royalty_enabled, reservation_state)
+         VALUES (?, ?, 'Royalty engine product', ?, ?, ?, 1, 'committed')"
     )->execute([
         $orderId,
         $product(),
@@ -841,6 +841,24 @@ return [
         assert_same('500.00', $row['group_volume'], 'only the line total counts');
         assert_same('500.00', $row['personal_volume']);
         assert_same('40.00', $row['amount'], '3% x 500 + 5% x 500; including shipping it would be 47.50');
+    },
+
+    'P29-T1 a line with the royalty snapshot off is not Royalty volume' => function () use ($configure, $tree, $order, $period, $awardsBy): void {
+        $configure();
+
+        $fixture = $tree('supervisor');
+        $top     = $fixture['top'];
+
+        $order($top, 500000.0);
+        db()->prepare('UPDATE shop_order_items SET royalty_enabled = 0')->execute();
+
+        (new RoyaltyService())->evaluate($period);
+
+        $row = $awardsBy($period)[$top];
+
+        assert_same('0.00', $row['group_volume'], 'the switch is on the saved line, not the product');
+        assert_same('skipped', $row['status']);
+        assert_same('group sales below quota', $row['reason']);
     },
 
     'P19C-T21 a package activation is not Royalty volume' => function () use ($configure, $tree, $period, $awardsBy): void {

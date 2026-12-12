@@ -210,6 +210,7 @@ final class Product
             'pv'                => 'nullable|numeric|gte:0|lte:1000000|decimal:2',
             'binary_enabled'    => 'nullable|in:0,1',
             'unilevel_base'     => 'nullable|in:auto,price,pv',
+            'royalty_enabled'   => 'required|in:0,1',
             'stock'             => 'required|integer|min:0|max:1000000',
             'sort_order'        => 'nullable|integer|min:0|max:1000000',
             'short_description' => 'nullable|string|max:255',
@@ -224,6 +225,7 @@ final class Product
             'pv'                => 'Point value (P.V.)',
             'binary_enabled'    => 'Product binary points',
             'unilevel_base'     => 'Bonus base',
+            'royalty_enabled'   => 'Product royalty',
             'stock'             => 'Stock',
             'sort_order'        => 'Sort order',
             'short_description' => 'Short description',
@@ -280,7 +282,7 @@ final class Product
      * what a product that disappeared mid-checkout means.
      *
      * @param list<int|string> $ids
-     * @return array<int, array{id:int, name:string, price:string, pv:string, unilevel_enabled:int, unilevel_base:string}>
+     * @return array<int, array{id:int, name:string, price:string, pv:string, binary_enabled:int, unilevel_enabled:int, unilevel_base:string, royalty_enabled:int}>
      */
     public static function rowsFor(array $ids, ?PDO $pdo = null): array
     {
@@ -296,7 +298,7 @@ final class Product
         $marks = implode(',', array_fill(0, count($ids), '?'));
 
         $stmt  = ($pdo ?? db())->prepare(
-            'SELECT id, name, price, pv, binary_enabled, unilevel_enabled, unilevel_base
+            'SELECT id, name, price, pv, binary_enabled, unilevel_enabled, unilevel_base, royalty_enabled
                FROM products WHERE id IN (' . $marks . ')'
         );
         $stmt->execute($ids);
@@ -312,6 +314,7 @@ final class Product
                 'binary_enabled'   => (int) $row['binary_enabled'],
                 'unilevel_enabled' => (int) $row['unilevel_enabled'],
                 'unilevel_base'    => (string) $row['unilevel_base'],
+                'royalty_enabled'  => (int) $row['royalty_enabled'],
             ];
         }
 
@@ -498,6 +501,10 @@ final class Product
         }
 
         $record['binary_enabled'] = (string) ($data['binary_enabled'] ?? '') === '1' ? 1 : 0;
+
+        /* The royalty switch is copied onto each order line at checkout;
+         * a later change never rewrites an earlier sale (plan §6). */
+        $record['royalty_enabled'] = (string) ($data['royalty_enabled'] ?? '') === '1' ? 1 : 0;
 
         if ($unilevel !== null) {
             $base = (string) ($data['unilevel_base'] ?? 'auto');

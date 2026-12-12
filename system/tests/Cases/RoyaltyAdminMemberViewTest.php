@@ -370,7 +370,7 @@ return [
         /* A paid order in the open month: the panel's month-to-date
          * volume and its quota progress read `paid_at`, not the tree. */
         $productId = (int) db()->query('SELECT id FROM products ORDER BY id LIMIT 1')->fetchColumn();
-        $orderId   = test_order($director, [['product_id' => $productId]], 'paid', [
+        $orderId   = test_order($director, [['product_id' => $productId, 'royalty_enabled' => 1]], 'paid', [
             'paid_at'  => date('Y-m-d H:i:s'),
             'subtotal' => '600000.00',
             'total'    => '600000.00',
@@ -519,7 +519,7 @@ return [
 
         $director  = $directorTree()['director'];
         $productId = (int) db()->query('SELECT id FROM products ORDER BY id LIMIT 1')->fetchColumn();
-        $orderId   = test_order($director, [['product_id' => $productId]], 'paid', [
+        $orderId   = test_order($director, [['product_id' => $productId, 'royalty_enabled' => 1]], 'paid', [
             'paid_at'  => date('Y-m-d H:i:s'),
             'subtotal' => '10000.00',
             'total'    => '10000.00',
