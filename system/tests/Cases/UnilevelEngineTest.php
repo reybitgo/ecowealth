@@ -114,15 +114,16 @@ $insertLine = static function (
     float $unitPrice,
     ?float $unitBase,
     ?float $baseTotal,
-    string $name = 'Fixture product'
+    string $name = 'Fixture product',
+    int $unilevel = 1
 ): int {
     $lineTotal = round($unitPrice * $quantity, 2);
 
     db()->prepare(
         "INSERT INTO shop_order_items
            (order_id, product_id, product_name, product_sku, quantity, unit_price, line_total,
-            unit_base, base_total, reservation_state)
-         VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, 'committed')"
+            unit_base, base_total, unilevel_enabled, reservation_state)
+         VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 'committed')"
     )->execute([
         $orderId,
         $productId,
@@ -132,6 +133,7 @@ $insertLine = static function (
         number_format($lineTotal, 2, '.', ''),
         $unitBase === null ? null : number_format($unitBase, 2, '.', ''),
         $baseTotal === null ? null : number_format($baseTotal, 2, '.', ''),
+        $unilevel,
     ]);
 
     return (int) db()->lastInsertId();
@@ -166,7 +168,8 @@ $paidOrder = static function (int $buyerId, array $lines, string $paidAt) use ($
             (float) $line['unit_price'],
             $line['unit_base'] === null ? null : (float) $line['unit_base'],
             $line['base_total'] === null ? null : (float) $line['base_total'],
-            (string) ($line['name'] ?? 'Fixture product')
+            (string) ($line['name'] ?? 'Fixture product'),
+            (int) ($line['unilevel'] ?? 1)
         );
     }
 
@@ -909,7 +912,7 @@ return [
         $chain = $makeChain(4, 'p17c_t26');
         $order = $paidOrder((int) $chain['buyer']['id'], [[
             'product' => $product, 'quantity' => 2, 'unit_price' => 300.00,
-            'unit_base' => 250.00, 'base_total' => 500.00,
+            'unit_base' => 250.00, 'base_total' => 500.00, 'unilevel' => 0,
         ]], date('Y-m-d H:i:s'));
 
         $summary = $run($order);

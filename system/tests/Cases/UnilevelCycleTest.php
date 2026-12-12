@@ -53,7 +53,7 @@ $makeProduct = static fn (): int => Product::save([
 ], null, ProductUnilevel::referencePreset());
 
 /** A paid order with one priced line; returns its id. */
-$order = static function (int $userId, string $paidAt, float $lineTotal, int $productId = 1): int {
+$order = static function (int $userId, string $paidAt, float $lineTotal, int $productId = 1, int $unilevel = 1): int {
     $orderId = test_order($userId, [], 'paid', [
         'paid_at'  => $paidAt,
         'subtotal' => number_format($lineTotal, 2, '.', ''),
@@ -63,8 +63,8 @@ $order = static function (int $userId, string $paidAt, float $lineTotal, int $pr
     db()->prepare(
         "INSERT INTO shop_order_items
            (order_id, product_id, product_name, quantity, unit_price, line_total,
-            unit_base, base_total, reservation_state)
-         VALUES (?, ?, 'Cycle fixture', 1, ?, ?, ?, ?, 'committed')"
+            unit_base, base_total, unilevel_enabled, reservation_state)
+         VALUES (?, ?, 'Cycle fixture', 1, ?, ?, ?, ?, ?, 'committed')"
     )->execute([
         $orderId,
         $productId,
@@ -72,6 +72,7 @@ $order = static function (int $userId, string $paidAt, float $lineTotal, int $pr
         number_format($lineTotal, 2, '.', ''),
         number_format($lineTotal, 2, '.', ''),
         number_format($lineTotal, 2, '.', ''),
+        $unilevel,
     ]);
 
     return $orderId;
@@ -129,8 +130,8 @@ return [
         db()->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, quantity, unit_price, line_total,
-                unit_base, base_total, reservation_state)
-             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 'committed')"
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 1, 'committed')"
         )->execute([$november, $product]);
 
         (new UnilevelService())->onOrderPaid($november);
@@ -164,8 +165,8 @@ return [
         db()->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, quantity, unit_price, line_total,
-                unit_base, base_total, reservation_state)
-             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 'committed')"
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 1, 'committed')"
         )->execute([$december, $product]);
 
         (new UnilevelService())->onOrderPaid($december);
@@ -194,8 +195,8 @@ return [
         db()->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, quantity, unit_price, line_total,
-                unit_base, base_total, reservation_state)
-             VALUES (?, ?, 'Cycle fixture', 1, 300.00, 300.00, 250.00, 250.00, 'committed')"
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Cycle fixture', 1, 300.00, 300.00, 250.00, 250.00, 1, 'committed')"
         )->execute([$order, $product]);
 
         (new UnilevelService())->onOrderPaid($order);
@@ -218,8 +219,8 @@ return [
         db()->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, quantity, unit_price, line_total,
-                unit_base, base_total, reservation_state)
-             VALUES (?, ?, 'Cycle fixture', 1, 450.00, 450.00, 450.00, 450.00, 'committed')"
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Cycle fixture', 1, 450.00, 450.00, 450.00, 450.00, 1, 'committed')"
         )->execute([$october, $product]);
 
         UnilevelCycle::close('2026-10');
@@ -235,8 +236,8 @@ return [
         db()->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, quantity, unit_price, line_total,
-                unit_base, base_total, reservation_state)
-             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 'committed')"
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 1, 'committed')"
         )->execute([$paid, $product]);
 
         (new UnilevelService())->onOrderPaid($paid);
@@ -268,8 +269,8 @@ return [
         db()->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, quantity, unit_price, line_total,
-                unit_base, base_total, reservation_state)
-             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 'committed')"
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Cycle fixture', 2, 300.00, 600.00, 250.00, 500.00, 1, 'committed')"
         )->execute([$october, $product]);
 
         (new UnilevelService())->onOrderPaid($october);
@@ -394,8 +395,8 @@ return [
         db()->prepare(
             "INSERT INTO shop_order_items
                (order_id, product_id, product_name, quantity, unit_price, line_total,
-                unit_base, base_total, reservation_state)
-             VALUES (?, ?, 'Cycle fixture', 1, 300.00, 300.00, 250.00, 250.00, 'committed')"
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Cycle fixture', 1, 300.00, 300.00, 250.00, 250.00, 1, 'committed')"
         )->execute([$october, $product]);
 
         $summary = (new UnilevelService())->onOrderPaid($october);
@@ -415,5 +416,53 @@ return [
             (int) db()->query('SELECT COUNT(*) FROM users')->fetchColumn(),
             (int) db()->query("SELECT COUNT(*) FROM unilevel_activity WHERE period = '2026-10'")->fetchColumn()
         );
+    },
+
+    'P17C-T51 only a paid unilevel-enabled line counts toward the Active flag' => function () use ($enable, $makeUser, $order): void {
+        $enable();
+
+        $counted   = $makeUser('p17c_t51_on');
+        $uncounted = $makeUser('p17c_t51_off');
+
+        $order((int) $counted['id'], '2026-08-14 10:00:00', 600.00, 1, 1);
+        $order((int) $uncounted['id'], '2026-08-15 10:00:00', 600.00, 1, 0);
+
+        assert_true(UnilevelCycle::isActive((int) $counted['id'], '2026-09'), 'an enabled paid line counts');
+        assert_false(UnilevelCycle::isActive((int) $uncounted['id'], '2026-09'), 'a line whose saved switch is off never counts');
+
+        UnilevelCycle::close('2026-08');
+
+        assert_true(UnilevelCycle::isActive((int) $counted['id'], '2026-09'), 'the close counts the enabled line');
+        assert_false(UnilevelCycle::isActive((int) $uncounted['id'], '2026-09'), 'the close keeps the same rule');
+
+        $snapshot = db()->query(
+            "SELECT personal_purchases, qualified FROM unilevel_activity
+              WHERE period = '2026-08' AND user_id = " . (int) $uncounted['id']
+        )->fetch();
+
+        assert_same(0.0, (float) $snapshot['personal_purchases'], 'no money comes from a switch-off line');
+        assert_same(0, (int) $snapshot['qualified']);
+    },
+
+    'P17C-T52 a mixed month counts only its unilevel-enabled lines' => function () use ($enable, $makeUser, $order): void {
+        $enable();
+
+        $member = $makeUser('p17c_t52');
+        $userId = (int) $member['id'];
+
+        $order($userId, '2026-08-10 10:00:00', 300.00, 1, 1);
+        $order($userId, '2026-08-11 10:00:00', 400.00, 1, 0);
+
+        assert_false(UnilevelCycle::isActive($userId, '2026-09'), 'only the enabled ₱300 counts, below ₱500');
+
+        UnilevelCycle::close('2026-08');
+
+        $snapshot = db()->query(
+            "SELECT personal_purchases, qualified FROM unilevel_activity
+              WHERE period = '2026-08' AND user_id = " . $userId
+        )->fetch();
+
+        assert_same(300.0, (float) $snapshot['personal_purchases'], 'the switch-off ₱400 is not counted');
+        assert_same(0, (int) $snapshot['qualified']);
     },
 ];

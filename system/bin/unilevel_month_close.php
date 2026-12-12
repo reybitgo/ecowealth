@@ -15,7 +15,8 @@ declare(strict_types=1);
  *  last month. One close writes one `unilevel_activity` row per
  *  account and one `unilevel_periods` header, in one transaction
  *  (`UnilevelCycle::close()`, plan §14.8). A closed period is
- *  authoritative and immutable; there is no reopen.
+ *  authoritative and immutable; there is no reopen. Only paid order
+ *  lines whose saved unilevel switch is on count toward the threshold.
  *
  *  It pays no money. The Active resolution already works without any
  *  close (the live fallback of §12.7); this job makes the snapshot
@@ -247,8 +248,9 @@ function close_pending_note(): string
 /**
  * What one period would write, without writing it (dry run).
  *
- * The counts are the same aggregate `UnilevelCycle::close()` writes,
- * so a dry run cannot disagree with the real run.
+ * The counts are the same aggregate `UnilevelCycle::close()` writes —
+ * paid unilevel-enabled lines only — so a dry run cannot disagree with
+ * the real run.
  *
  * @return array{period:string, closed_already:bool, members:int, qualified:int, award_total:float}
  */
@@ -267,6 +269,7 @@ function close_project(string $period): array
                    JOIN shop_order_items oi ON oi.order_id = o.id
                   WHERE o.paid_at >= ? AND o.paid_at < ?
                     AND o.status <> \'cancelled\'
+                    AND oi.unilevel_enabled = 1
                   GROUP BY o.user_id
            ) t ON t.user_id = u.id'
     );
@@ -422,7 +425,7 @@ function close_doctor(CronLock $lock, CronLog $log): array
         'db_now'       => $dbNow . ' (session ' . $dbTz . ')',
         'clocks'       => $clocks,
         'period_now'   => UnilevelCycle::periodOf() . ' — the current month is never closed implicitly',
-        'threshold'    => money(UnilevelCycle::threshold()) . ' personal purchases',
+        'threshold'    => money(UnilevelCycle::threshold()) . ' paid unilevel-enabled purchases',
         'ledger_since' => $since,
         'last_closed'  => $lastClosed,
         'pending'      => $pending,
@@ -537,7 +540,7 @@ try {
             $lines = [
                 'EcoWealth unilevel month close (dry run — nothing is written)',
                 '  database:    ' . DB_NAME . ' (' . DB_HOST . ')',
-                '  threshold:   ' . money(UnilevelCycle::threshold()) . ' personal purchases',
+                '  threshold:   ' . money(UnilevelCycle::threshold()) . ' paid unilevel-enabled purchases',
                 '  would close: ' . ($projected === []
                     ? close_pending_note()
                     : (string) count($projected)),
@@ -631,7 +634,7 @@ try {
                 'EcoWealth unilevel month close',
                 '  database:    ' . DB_NAME . ' (' . DB_HOST . ')',
                 '  trigger:     ' . $trigger,
-                '  threshold:   ' . money(UnilevelCycle::threshold()) . ' personal purchases',
+                '  threshold:   ' . money(UnilevelCycle::threshold()) . ' paid unilevel-enabled purchases',
                 '  closed:      ' . $closed . ($closed === 0 ? ' — nothing was pending' : ''),
                 '  periods:     ' . ($done === [] ? '—' : implode(', ', $done)),
             ];

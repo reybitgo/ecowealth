@@ -8,8 +8,9 @@ declare(strict_types=1);
  *
  *  The reference model's two-clock rule:
  *
- *      The flag used during month M is decided from the personal
- *      purchases of month M−1. A member with no flag yet is Active.
+ *      The flag used during month M is decided from the paid
+ *      unilevel-enabled purchases of month M−1. A member with no flag
+ *      yet is Active.
  *
  *  The snapshot is written by close(): one `unilevel_activity` row per
  *  account for the period, and one `unilevel_periods` header that
@@ -109,7 +110,9 @@ final class UnilevelCycle
     /**
      * The same answer for many accounts with no N+1: a closed previous
      * period is one query (header + snapshots), an open one adds a
-     * single aggregate. Absent accounts are Active.
+     * single aggregate. Absent accounts are Active. Only paid lines
+     * whose saved unilevel switch is on count; an account whose paid
+     * lines are all switched off counts zero, not as absent.
      *
      * @param list<int|string> $userIds
      * @return array<int, bool>
@@ -173,8 +176,12 @@ final class UnilevelCycle
          * at all stays Active (a missing flag means Active). */
         [$start, $end] = self::bounds($previous);
 
+        /* The CASE keeps a member whose paid lines are all switched off
+         * in the result with a zero sum, so they are not mistaken for an
+         * account with no order activity at all (which stays Active). */
         $spentStmt = $pdo->prepare(
-            'SELECT o.user_id, SUM(oi.line_total) AS spent
+            'SELECT o.user_id,
+                    SUM(CASE WHEN oi.unilevel_enabled = 1 THEN oi.line_total ELSE 0 END) AS spent
                FROM shop_orders o
                JOIN shop_order_items oi ON oi.order_id = o.id
               WHERE o.user_id IN (' . $marks . ')
@@ -330,7 +337,8 @@ final class UnilevelCycle
      *
      * One transaction. A closed period is immutable and a second run
      * writes nothing (`closed = 0`). A future period is refused with an
-     * InvalidArgumentException. The award total is a reporting
+     * InvalidArgumentException. Only paid unilevel-enabled lines count
+     * toward a member's Active flag. The award total is a reporting
      * snapshot; it never drives a payout.
      *
      * @return array{
@@ -393,6 +401,7 @@ final class UnilevelCycle
                            JOIN shop_order_items oi ON oi.order_id = o.id
                           WHERE o.paid_at >= ? AND o.paid_at < ?
                             AND o.status <> \'cancelled\'
+                            AND oi.unilevel_enabled = 1
                           GROUP BY o.user_id
                    ) t ON t.user_id = u.id'
             )->execute([$period, $threshold, $start, $end]);

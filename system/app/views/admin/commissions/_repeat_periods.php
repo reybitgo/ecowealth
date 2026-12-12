@@ -21,7 +21,7 @@ $monthLabel = static fn (string $period): string => format_month($period, $perio
                   <div>
                     <h5 class="mb-1">Closed months</h5>
                     <p class="text-body-secondary small mb-0">
-                      The Active snapshot behind the monthly gate. A closed month is never rewritten.
+                      The Active snapshot behind the monthly gate. It counts paid unilevel-enabled purchases only. A closed month is never rewritten.
                     </p>
                   </div>
                   <span class="badge bg-label-secondary"><?= count($periods) ?> closed</span>
@@ -32,7 +32,7 @@ $monthLabel = static fn (string $period): string => format_month($period, $perio
                       <tr>
                         <th scope="col">Month</th>
                         <th scope="col" class="text-end">Members</th>
-                        <th scope="col" class="text-end">Qualified</th>
+                        <th scope="col" class="text-end" title="A member qualified when paid unilevel-enabled purchases reached the monthly minimum.">Qualified</th>
                         <th scope="col" class="text-end">Award total</th>
                         <th scope="col" class="text-end">Closed</th>
                       </tr>

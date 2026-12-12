@@ -263,7 +263,7 @@ final class AdminSettingsController
             'label'  => 'Monthly personal-purchase minimum',
             'rule'   => 'required|numeric|gte:0|lte:1000000|decimal:2',
             'suffix' => ECO_CURRENCY_SYMBOL,
-            'hint'   => 'An upline must have bought at least this much in the month that just ended to be paid, i.e. to be Active for this month. 0 pays every eligible upline.',
+            'hint'   => 'An upline must have paid at least this much on unilevel-enabled products in the month that just ended to be Active for this month. 0 pays every eligible upline.',
             'min'    => 0,
             'max'    => 1000000,
             'step'   => '0.01',

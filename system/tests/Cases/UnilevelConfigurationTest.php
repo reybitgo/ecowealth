@@ -891,6 +891,7 @@ return [
         assert_contains('Repeat-purchase bonus', $card, 'the sub-block has its own heading');
         assert_contains('name="unilevel_max_levels"', $card);
         assert_contains('name="unilevel_active_threshold"', $card);
+        assert_contains('unilevel-enabled products', $card, 'the threshold hint names the new basis');
         assert_contains('name="unilevel_enabled"', $card);
         assert_contains('name="unilevel_requires_active_upline"', $card);
         assert_contains('name="unilevel_reversal_enabled"', $card);

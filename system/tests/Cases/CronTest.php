@@ -135,8 +135,8 @@ $closeFixture = static function (PDO $pdo, string $period, string $tag = 'a'): a
     $item = $pdo->prepare(
         'INSERT INTO shop_order_items
            (order_id, product_id, product_name, quantity, unit_price, line_total,
-            unit_base, base_total, royalty_enabled, reservation_state)
-         VALUES (?, ?, ?, 1, ?, ?, ?, ?, 1, ?)'
+            unit_base, base_total, unilevel_enabled, royalty_enabled, reservation_state)
+         VALUES (?, ?, ?, 1, ?, ?, ?, ?, 1, 1, ?)'
     );
 
     $put = static function (
@@ -792,6 +792,77 @@ return [
         assert_same((string) $json['duration_ms'], rtrim($fields['duration'] ?? '', 'ms'));
     },
 
+    'P17F-T11 the dry run and the close count only unilevel-enabled lines' => function () use ($closeScratch, $closeFixture, $closeBaseline, $runClose, $closeLogDir, $closeCleanup): void {
+        [$pdo, $database] = $closeScratch();
+        $period = UnilevelCycle::previous(UnilevelCycle::periodOf());
+
+        $ids       = $closeFixture($pdo, $period);
+        $productId = (int) $pdo->query("SELECT id FROM products WHERE sku = 'P17F-A'")->fetchColumn();
+
+        $pdo->exec(
+            "INSERT INTO users (username, email, password_hash, full_name, role, member_status, is_active)
+             VALUES ('p17f_off', 'p17f_off@test.local', 'x', 'Off Buyer', 'member', 'active', 1)"
+        );
+        $offId = (int) $pdo->lastInsertId();
+
+        $pdo->prepare(
+            "INSERT INTO shop_orders
+               (order_no, user_id, status, payment_method, subtotal, total, billing_name,
+                shipping_name, shipping_address, paid_at, terms_accepted_at)
+             VALUES ('P17F-OFF', ?, 'paid', 'ewallet', 900.00, 900.00, 'Buyer', 'Buyer', 'Address', ?, NOW())"
+        )->execute([$offId, $period . '-20 10:00:00']);
+        $offOrderId = (int) $pdo->lastInsertId();
+
+        $pdo->prepare(
+            "INSERT INTO shop_order_items
+               (order_id, product_id, product_name, quantity, unit_price, line_total,
+                unit_base, base_total, unilevel_enabled, reservation_state)
+             VALUES (?, ?, 'Switch-off product', 1, 900.00, 900.00, 900.00, 900.00, 0, 'committed')"
+        )->execute([$offOrderId, $productId]);
+
+        $closeBaseline($pdo, $period);
+
+        $logDir = $closeLogDir();
+
+        try {
+            $dry = $runClose($database, ['--dry-run', '--json'], $logDir);
+        } finally {
+            $closeCleanup($logDir);
+        }
+
+        assert_same(0, $dry['exit'], $dry['output']);
+        assert_same(3, (int) $dry['json']['projected'][0]['members'], 'every account is projected a row');
+        assert_same(1, (int) $dry['json']['projected'][0]['qualified'], 'the switch-off line never qualifies in the dry run');
+
+        $logDir = $closeLogDir();
+
+        try {
+            $run = $runClose($database, ['--json'], $logDir);
+        } finally {
+            $closeCleanup($logDir);
+        }
+
+        assert_same(0, $run['exit'], $run['output']);
+        assert_same(1, (int) $run['json']['qualified'], 'the real run agrees with the dry run');
+
+        $find = static function (int $userId) use ($pdo, $period): array {
+            $stmt = $pdo->prepare(
+                'SELECT personal_purchases, qualified FROM unilevel_activity WHERE period = ? AND user_id = ?'
+            );
+            $stmt->execute([$period, $userId]);
+
+            return (array) $stmt->fetch();
+        };
+
+        $on  = $find($ids['paid']);
+        $off = $find($offId);
+
+        assert_same(600.0, (float) $on['personal_purchases'], 'the enabled line counts');
+        assert_same(1, (int) $on['qualified']);
+        assert_same(0.0, (float) $off['personal_purchases'], 'a switch-off line never counts, even when paid');
+        assert_same(0, (int) $off['qualified']);
+    },
+
     'P17F-T10 --doctor reports both clocks, the threshold and the pending months' => function () use ($closeScratch, $closeFixture, $closeBaseline, $runClose, $closeLogDir, $closeCleanup): void {
         [$pdo, $database] = $closeScratch();
         $period = UnilevelCycle::previous(UnilevelCycle::periodOf());
@@ -820,6 +891,7 @@ return [
             'period now',
             'threshold',
             '₱500.00',
+            'paid unilevel-enabled purchases',
             'ledger since',
             $period . '-01',
             'pending',

@@ -1144,7 +1144,7 @@ return [
         $previous  = UnilevelCycle::previous(UnilevelCycle::periodOf());
         [$start]   = UnilevelCycle::bounds($previous);
 
-        $orderId = test_order($userId, [['product_id' => $productId, 'quantity' => 1]], 'paid', [
+        $orderId = test_order($userId, [['product_id' => $productId, 'quantity' => 1, 'unilevel_enabled' => 1]], 'paid', [
             'paid_at'  => $start,
             'subtotal' => '600.00',
             'total'    => '600.00',

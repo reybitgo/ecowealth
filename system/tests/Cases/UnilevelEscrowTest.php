@@ -89,8 +89,8 @@ $paidOrder = static function (int $buyerId, int $productId, array $overrides = [
     db()->prepare(
         "INSERT INTO shop_order_items
            (order_id, product_id, product_name, product_sku, quantity, unit_price, line_total,
-            unit_base, base_total, reservation_state)
-         VALUES (?, ?, 'Fixture product', NULL, ?, ?, ?, ?, ?, 'committed')"
+            unit_base, base_total, unilevel_enabled, reservation_state)
+         VALUES (?, ?, 'Fixture product', NULL, ?, ?, ?, ?, ?, 1, 'committed')"
     )->execute([
         $orderId,
         $productId,
