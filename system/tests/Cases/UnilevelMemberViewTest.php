@@ -1180,4 +1180,85 @@ return [
         assert_false($blocked['active'], 'the closed snapshot wins over the live aggregate');
         assert_same('snapshot', $blocked['previous_source']);
     },
+
+    'P17E-T17 the Active panel counts only unilevel-enabled lines and reads a closed month from the snapshot' => function () use ($enable, $makeProduct): void {
+        $enable();
+
+        $member  = test_user('p17e_counted_' . bin2hex(random_bytes(3)));
+        $userId  = (int) $member['id'];
+        $product = $makeProduct();
+
+        $previous = UnilevelCycle::previous(UnilevelCycle::periodOf());
+        [$start]  = UnilevelCycle::bounds($previous);
+
+        $paidLine = static function (int $unilevel, float $amount, string $paidAt) use ($userId, $product): int {
+            $orderId = test_order($userId, [[
+                'product_id' => $product, 'quantity' => 1, 'unilevel_enabled' => $unilevel,
+            ]], 'paid', [
+                'paid_at'  => $paidAt,
+                'subtotal' => number_format($amount, 2, '.', ''),
+                'total'    => number_format($amount, 2, '.', ''),
+            ]);
+
+            db()->prepare('UPDATE shop_order_items SET unit_price = ?, line_total = ? WHERE order_id = ?')
+                ->execute([
+                    number_format($amount, 2, '.', ''),
+                    number_format($amount, 2, '.', ''),
+                    $orderId,
+                ]);
+
+            return $orderId;
+        };
+
+        /* Last month: ₱600 was paid on a line whose saved switch is off. */
+        $paidLine(0, 600.00, $start);
+
+        $open = UnilevelCycle::memberStatus($userId);
+
+        assert_same(0.0, $open['previous_purchases'], 'the switched-off line is not counted');
+        assert_true($open['previous_seen'], 'the member did pay, so the missing-flag copy does not apply');
+        assert_false($open['active'], 'a paid month with no counted line does not qualify');
+        assert_same('live', $open['previous_source']);
+
+        $openHtml = View::capture('member/earnings/_repeat_status', ['status' => $open]);
+        assert_contains('Your counted purchases were ' . money(0), $openHtml);
+        assert_not_contains('You bought', $openHtml);
+
+        /* This month: ₱300 counted plus ₱400 switched off → 300 counted. */
+        $paidLine(1, 300.00, date('Y-m-d H:i:s'));
+        $paidLine(0, 400.00, date('Y-m-d H:i:s'));
+
+        $status = UnilevelCycle::memberStatus($userId);
+
+        assert_same(300.0, $status['current_purchases'], 'the current month counts the enabled line only');
+        assert_same(200.0, $status['remaining']);
+        assert_same(60, $status['progress']);
+        assert_false($status['next_active']);
+
+        /* Another ₱300 counted → 600, over the threshold. */
+        $paidLine(1, 300.00, date('Y-m-d H:i:s'));
+
+        $status = UnilevelCycle::memberStatus($userId);
+
+        assert_same(600.0, $status['current_purchases']);
+        assert_same(0.0, $status['remaining']);
+        assert_same(100, $status['progress']);
+        assert_true($status['next_active']);
+
+        /* Close last month, then add a backdated counted line. The saved
+         * amount must win: a closed month is never recalculated. */
+        UnilevelCycle::close($previous);
+        $paidLine(1, 900.00, $start);
+
+        $closed = UnilevelCycle::memberStatus($userId);
+
+        assert_same(0.0, $closed['previous_purchases'], 'the closed month keeps the saved amount');
+        assert_same('snapshot', $closed['previous_source']);
+        assert_false($closed['active']);
+
+        $closedHtml = View::capture('member/earnings/_repeat_status', ['status' => $closed]);
+        assert_contains('saved result', $closedHtml);
+        assert_contains('counted purchases', $closedHtml);
+        assert_contains(money(0), $closedHtml);
+    },
 ];

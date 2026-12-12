@@ -7,8 +7,8 @@ declare(strict_types=1);
  *
  * The reference model's two clocks, explained as one picture:
  *
- *      the flag used this month    ← last month's personal purchases
- *      the flag used next month    ← this month's personal purchases
+ *      the flag used this month    ← last month's counted purchases
+ *      the flag used next month    ← this month's counted purchases
  *
  * Member copy is **Team chain directed**: the member's own purchases do
  * not pay them; they keep the member Active so the repeat-purchase
@@ -56,29 +56,44 @@ $nextActive   = (bool) $status['next_active'];
 $source       = (string) $status['previous_source'];
 
 $previousCopy = match (true) {
-    $threshold <= 0 => sprintf(
-        'The monthly threshold is %s, so every account is Active.',
-        money($threshold)
-    ),
     $source === 'missing' => sprintf(
         'Your account has no snapshot for %s, so you count as Active for %s.',
         $previousLabel,
         $currentLabel
     ),
+    $source === 'snapshot' => $active
+        ? sprintf(
+            'The saved result for %s records %s in counted purchases and qualifies you for %s.',
+            $previousLabel,
+            money($previousPaid),
+            $currentLabel
+        )
+        : sprintf(
+            'The saved result for %s records %s in counted purchases and does not qualify you for %s. '
+                . 'A Team chain purchase that reaches your level in %s is skipped and never moved to another member.',
+            $previousLabel,
+            money($previousPaid),
+            $currentLabel,
+            $currentLabel
+        ),
+    $threshold <= 0 => sprintf(
+        'The monthly threshold is %s, so every account is Active.',
+        money($threshold)
+    ),
     !$previousSeen => sprintf(
-        'You have no counted purchases in %s, so no flag was set — a missing flag counts as Active for %s.',
+        'You have no paid purchases in %s, so no flag was set — a missing flag counts as Active for %s.',
         $previousLabel,
         $currentLabel
     ),
     $active => sprintf(
-        'You bought %s in %s and reached the %s threshold, so you are Active for %s.',
+        'Your counted purchases were %s in %s and reached the %s threshold, so you are Active for %s.',
         money($previousPaid),
         $previousLabel,
         money($threshold),
         $currentLabel
     ),
     default => sprintf(
-        'You bought %s in %s, below the %s threshold, so you are not Active for %s. '
+        'Your counted purchases were %s in %s, below the %s threshold, so you are not Active for %s. '
             . 'A Team chain purchase that reaches your level in %s is skipped and never moved to another member.',
         money($previousPaid),
         $previousLabel,
@@ -89,17 +104,15 @@ $previousCopy = match (true) {
 };
 
 $nextCopy = match (true) {
-    $threshold <= 0 => sprintf('Every purchase counts, so you are Active for %s.', $nextLabel),
+    $threshold <= 0 => sprintf('Every counted purchase counts, so you are Active for %s.', $nextLabel),
     $nextActive => sprintf(
-        'You have already bought %s in %s — that meets the threshold, so you will be Active for %s.',
+        'Your counted purchases this month are %s — that meets the threshold, so you will be Active for %s.',
         money($currentPaid),
-        $currentLabel,
         $nextLabel
     ),
     default => sprintf(
-        'You have bought %s in %s. Reach %s this month and you will be Active for %s.',
+        'Your counted purchases this month are %s. Reach %s this month and you will be Active for %s.',
         money($currentPaid),
-        $currentLabel,
         money($threshold),
         $nextLabel
     ),
@@ -129,7 +142,7 @@ $nextCopy = match (true) {
 
                   <div class="row g-4">
                     <div class="col-md-6">
-                      <div class="small text-body-secondary"><?= e($previousLabel) ?> purchases</div>
+                      <div class="small text-body-secondary">Counted purchases · <?= e($previousLabel) ?></div>
                       <div class="h4 mb-1"><?= e(money($previousPaid)) ?></div>
                       <div class="small text-body-secondary mb-2">
                         Threshold <?= e(money($threshold)) ?>
@@ -145,7 +158,7 @@ $nextCopy = match (true) {
                     </div>
 
                     <div class="col-md-6">
-                      <div class="small text-body-secondary"><?= e($currentLabel) ?> purchases so far</div>
+                      <div class="small text-body-secondary">Counted purchases so far · <?= e($currentLabel) ?></div>
                       <div class="h4 mb-1"><?= e(money($currentPaid)) ?></div>
                       <div class="small text-body-secondary mb-2">Counts toward <?= e($nextLabel) ?></div>
                       <div
@@ -165,9 +178,10 @@ $nextCopy = match (true) {
 
                   <p class="small text-body-secondary border-top pt-3 mt-4 mb-0">
                     <i class="icon-base bx bx-info-circle me-1"></i>
-                    These are your own purchases: they never pay you a repeat-purchase bonus. Your
-                    awards come from your <strong>Team chain</strong>'s paid orders. Your purchases
-                    keep you Active, and that is what lets your level income be paid.
+                    Your counted purchases are paid lines from products with the repeat-purchase bonus on;
+                    they never pay you a repeat-purchase bonus. Your awards come from your
+                    <strong>Team chain</strong>'s paid orders. Your counted purchases keep you Active, and
+                    that is what lets your level income be paid.
                   </p>
                 </div>
               </div>

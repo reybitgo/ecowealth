@@ -205,7 +205,9 @@ final class UnilevelCycle
     }
 
     /**
-     * One member's paid personal purchases in `$period`.
+     * One member's counted purchases in `$period`: paid lines whose saved
+     * unilevel switch is on. This is the amount the Active flag is
+     * decided from while the month is open.
      *
      * Shipping and the bonus itself are excluded by construction: the
      * total is the sum of the order lines, and cancelled orders never
@@ -213,23 +215,29 @@ final class UnilevelCycle
      */
     public static function personalPurchases(int $userId, string $period, ?PDO $pdo = null): float
     {
-        $value = self::personalPurchasesOrNull($userId, $period, $pdo);
-
-        return $value === null ? 0.0 : $value;
+        return self::livePurchases($userId, $period, $pdo)['spent'];
     }
 
-    /** @return float|null null when the member placed no counted order */
-    private static function personalPurchasesOrNull(int $userId, string $period, ?PDO $pdo = null): ?float
+    /**
+     * The live counted total and whether the member paid anything at all.
+     *
+     * `seen` separates "no paid order" (missing flag → Active) from
+     * "paid lines, none of them unilevel-enabled" (counted total 0).
+     *
+     * @return array{spent:float, seen:bool}
+     */
+    private static function livePurchases(int $userId, string $period, ?PDO $pdo = null): array
     {
         if ($userId <= 0) {
-            return null;
+            return ['spent' => 0.0, 'seen' => false];
         }
 
         $pdo ??= db();
         [$start, $end] = self::bounds($period);
 
         $stmt = $pdo->prepare(
-            "SELECT SUM(oi.line_total)
+            "SELECT SUM(CASE WHEN oi.unilevel_enabled = 1 THEN oi.line_total ELSE 0 END) AS spent,
+                    COUNT(oi.id) AS paid_lines
                FROM shop_orders o
                JOIN shop_order_items oi ON oi.order_id = o.id
               WHERE o.user_id = ?
@@ -237,13 +245,30 @@ final class UnilevelCycle
                 AND o.status <> 'cancelled'"
         );
         $stmt->execute([$userId, $start, $end]);
-        $value = $stmt->fetchColumn();
+        $row = $stmt->fetch() ?: [];
 
-        if ($value === false || $value === null) {
+        return [
+            'spent' => round((float) ($row['spent'] ?? 0), 2),
+            'seen'  => (int) ($row['paid_lines'] ?? 0) > 0,
+        ];
+    }
+
+    /** One saved snapshot row for a month, or null when the account has none. */
+    private static function activityRow(int $userId, string $period, ?PDO $pdo = null): ?array
+    {
+        if ($userId <= 0) {
             return null;
         }
 
-        return round((float) $value, 2);
+        $pdo ??= db();
+
+        $stmt = $pdo->prepare(
+            'SELECT qualified, personal_purchases FROM unilevel_activity WHERE period = ? AND user_id = ? LIMIT 1'
+        );
+        $stmt->execute([$period, $userId]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : (array) $row;
     }
 
     /**
@@ -252,11 +277,14 @@ final class UnilevelCycle
      * Both lines travel together, because the member page explains
      * them together and must never show one without the other:
      *
-     *      this month's flag  ← last month's purchases
-     *      next month's flag  ← this month's purchases
+     *      this month's flag  ← last month's counted purchases
+     *      next month's flag  ← this month's counted purchases
      *
      * `active` is the same resolution the engine uses (§12.7), so the
-     * page cannot promise a status the payout path disagrees with.
+     * page cannot promise a status the payout path disagrees with. The
+     * amounts follow the same rule: a closed month reads its saved
+     * `personal_purchases`, an open month sums only paid
+     * unilevel-enabled lines.
      * `previous_source` says where last month's line came from:
      * `snapshot` (a closed month's stored row), `missing` (a closed
      * month without a row for this account → Active), or `live` (the
@@ -279,36 +307,38 @@ final class UnilevelCycle
         $map    = self::activeMap([$userId], $period, $pdo);
         $active = (bool) ($map[$userId] ?? true);
 
-        $closed   = self::isClosed($previous, $pdo);
-        $snapshot = null;
+        $previousClosed = self::isClosed($previous, $pdo);
+        $currentClosed  = self::isClosed($period, $pdo);
 
-        if ($userId > 0) {
-            $stmt = $pdo->prepare(
-                'SELECT qualified FROM unilevel_activity WHERE period = ? AND user_id = ? LIMIT 1'
-            );
-            $stmt->execute([$previous, $userId]);
-            $value = $stmt->fetchColumn();
+        $previousSnapshot = $previousClosed ? self::activityRow($userId, $previous, $pdo) : null;
+        $currentSnapshot  = $currentClosed ? self::activityRow($userId, $period, $pdo) : null;
 
-            if ($value !== false) {
-                $snapshot = (int) $value === 1;
-            }
-        }
+        /* A closed month is authoritative: its saved amount, not a live
+         * sum that a backdated sale could change. An open month counts
+         * paid unilevel-enabled lines only. */
+        $previousLive = $previousSnapshot === null
+            ? self::livePurchases($userId, $previous, $pdo)
+            : ['spent' => 0.0, 'seen' => true];
 
-        $lastMonth  = self::personalPurchasesOrNull($userId, $previous, $pdo);
-        $thisMonth  = self::personalPurchasesOrNull($userId, $period, $pdo);
-        $previousSeen = $lastMonth !== null;
-        $lastMonth    = $lastMonth ?? 0.0;
-        $thisMonth    = $thisMonth ?? 0.0;
-        $nextActive   = $thisMonth >= $threshold;
+        $lastMonth    = $previousSnapshot !== null
+            ? round((float) $previousSnapshot['personal_purchases'], 2)
+            : $previousLive['spent'];
+        $previousSeen = $previousLive['seen'];
+
+        $thisMonth = $currentSnapshot !== null
+            ? round((float) $currentSnapshot['personal_purchases'], 2)
+            : self::livePurchases($userId, $period, $pdo)['spent'];
+
+        $nextActive = $thisMonth >= $threshold;
 
         $progress = $threshold <= 0
             ? 100
             : (int) max(0, min(100, floor(($thisMonth / $threshold) * 100)));
 
         $source = match (true) {
-            !$closed           => 'live',
-            $snapshot === null => 'missing',
-            default            => 'snapshot',
+            !$previousClosed           => 'live',
+            $previousSnapshot === null => 'missing',
+            default                    => 'snapshot',
         };
 
         return [
