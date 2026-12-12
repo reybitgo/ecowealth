@@ -417,13 +417,30 @@ return [
     /* ==========================================================
      *  The defaults (P17A-T11)
      * ========================================================== */
-    'P17A-T11 a migrated database and a fresh install carry the same six defaults' => function () use ($buildFoundation, $newSettings, $setting): void {
+    'P17A-T11 a migrated database and a fresh install carry the same surviving defaults' => function () use ($buildFoundation, $migrationDir, $newSettings, $setting): void {
         $migrated = $buildFoundation();
-        $fresh    = test_pdo(['db' => DB_NAME]);
+
+        /* Apply every later migration so the migrated side reaches the
+         * current sources, as the fresh side does. 032 needs the products
+         * columns added by 026 and 031. */
+        $later = glob($migrationDir . '0[23][0-9]_*.sql') ?: [];
+        sort($later, SORT_STRING);
+
+        foreach ($later as $migration) {
+            if (preg_match('/^(?:02[1-9]|03[0-2])_/', basename($migration)) === 1) {
+                test_run_sql_file($migrated, $migration);
+            }
+        }
+
+        $fresh = test_pdo(['db' => DB_NAME]);
 
         foreach ($newSettings as $key) {
             if ($key === 'unilevel_ledger_since') {
                 continue;   // written with NOW() on each side; the shape is checked below
+            }
+
+            if ($key === 'unilevel_reversal_enabled') {
+                continue;   // migration 032 removes it; checked below
             }
 
             assert_same(
@@ -435,6 +452,14 @@ return [
 
         assert_same('0', $setting($migrated, 'unilevel_enabled'), 'D-11: the migrated master starts off');
         assert_same('0', $setting($fresh, 'unilevel_enabled'), 'D-11: the fresh master starts off');
+
+        /* The reversal switch is gone from both sides: step 1 removes it. */
+        foreach ([$migrated, $fresh] as $pdo) {
+            assert_null(
+                $setting($pdo, 'unilevel_reversal_enabled'),
+                'migration 032 removes the reversal switch'
+            );
+        }
 
         foreach ([$migrated, $fresh] as $pdo) {
             assert_same(
