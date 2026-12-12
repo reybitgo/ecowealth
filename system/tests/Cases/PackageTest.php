@@ -32,7 +32,7 @@ $nineLevels = static fn (array $overrides = []): array => $overrides + [
     10 => '5',
 ];
 
-$coffeeId = static fn (): int => (int) (Product::findBySlug('coffee')['id'] ?? 0);
+$activeId = static fn (): int => (int) (Product::findBySlug('spirulina')['id'] ?? 0);
 $immuneId = static fn (): int => (int) (Product::findBySlug('immune-booster')['id'] ?? 0);
 
 return [
@@ -68,7 +68,7 @@ return [
         $quantities = array_column($contents, 'quantity', 'name');
         assert_same(1, $quantities['Coffee']);
         assert_same(1, $quantities['Immune Booster']);
-        assert_same(2, $quantities['Spirulina']);
+        assert_same(2, $quantities['Spirulina Capsule']);
         assert_same(1, $quantities['Serpentina']);
         assert_same(2, $quantities['Kojic Soap']);
 
@@ -107,9 +107,11 @@ return [
         $map = Package::contentsMap([(int) $a['id']]);
 
         assert_count(1, $map);
-        $first = $map[(int) $a['id']][0];
-        assert_true(isset($first['name'], $first['quantity'], $first['status']));
-        assert_same('active', $first['status']);
+        $rows   = array_column($map[(int) $a['id']], null, 'name');
+        $coffee = $rows['Coffee'];
+        assert_true(isset($coffee['quantity'], $coffee['status']));
+        assert_same('inactive', $coffee['status'], 'a delisted product stays linked to its package');
+        assert_same('active', $rows['Immune Booster']['status']);
     },
 
     'P3-T1 stats count packages by status' => function (): void {
@@ -134,9 +136,9 @@ return [
 
     /* ---------- Create / update ------------------------------------ */
 
-    'P3-T1 creating a package writes the ladder and contents' => function () use ($packageData, $nineLevels, $coffeeId, $immuneId): void {
+    'P3-T1 creating a package writes the ladder and contents' => function () use ($packageData, $nineLevels, $activeId, $immuneId): void {
         $contents = Package::normalizeContents([
-            ['product_id' => $coffeeId(), 'quantity' => 2],
+            ['product_id' => $activeId(), 'quantity' => 2],
             ['product_id' => $immuneId(), 'quantity' => 1],
         ]);
         assert_same([], $contents['errors']);
@@ -276,16 +278,16 @@ return [
 
     /* ---------- Contents (P3-T4) ----------------------------------- */
 
-    'P3-T4 blank rows are dropped and duplicates merged' => function () use ($coffeeId): void {
+    'P3-T4 blank rows are dropped and duplicates merged' => function () use ($activeId): void {
         $result = Package::normalizeContents([
-            ['product_id' => $coffeeId(), 'quantity' => 2],
+            ['product_id' => $activeId(), 'quantity' => 2],
             ['product_id' => 0, 'quantity' => 1],
-            ['product_id' => $coffeeId(), 'quantity' => 3],
+            ['product_id' => $activeId(), 'quantity' => 3],
         ]);
 
         assert_same([], $result['errors']);
         assert_count(1, $result['rows']);
-        assert_same($coffeeId(), $result['rows'][0]['product_id']);
+        assert_same($activeId(), $result['rows'][0]['product_id']);
         assert_same(5, $result['rows'][0]['quantity']);
     },
 
@@ -325,11 +327,11 @@ return [
         }
     },
 
-    'P3-T4 content quantities must be between 1 and 1000' => function () use ($coffeeId): void {
-        $zero = Package::normalizeContents([['product_id' => $coffeeId(), 'quantity' => 0]]);
+    'P3-T4 content quantities must be between 1 and 1000' => function () use ($activeId): void {
+        $zero = Package::normalizeContents([['product_id' => $activeId(), 'quantity' => 0]]);
         assert_true(isset($zero['errors']['contents']));
 
-        $tooMany = Package::normalizeContents([['product_id' => $coffeeId(), 'quantity' => 1001]]);
+        $tooMany = Package::normalizeContents([['product_id' => $activeId(), 'quantity' => 1001]]);
         assert_true(isset($tooMany['errors']['contents']));
     },
 
@@ -337,11 +339,16 @@ return [
         $options = PackageService::contentOptions();
 
         $names = array_column($options, 'name');
-        assert_true(in_array('Coffee', $names, true));
+        assert_true(in_array('Immune Booster', $names, true));
+        assert_false(in_array('Coffee', $names, true), 'an inactive product is not in the plain catalogue');
         assert_false(in_array('Retired Product', $names, true));
 
         $linked = PackageService::contentOptions((int) (Package::findBySlug('package-a')['id'] ?? 0));
         assert_true($linked !== []);
+        assert_true(
+            in_array('Coffee', array_column($linked, 'name'), true),
+            'a linked inactive product stays selectable in its package'
+        );
     },
 
     /* ---------- Status + public cards (P3-T6) ---------------------- */

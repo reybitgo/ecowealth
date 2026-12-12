@@ -63,15 +63,37 @@ $settingsKeys = static function (string $file): array {
     return $keys;
 };
 
+/**
+ * Every settings key a migration deletes.
+ *
+ * @return list<string>
+ */
+$removedSettingsKeys = static function (string $file): array {
+    $keys = [];
+
+    foreach (SqlScript::fromFile($file)->statements() as $statement) {
+        if (preg_match("/^\s*DELETE\s+FROM\s+`?settings`?\s+WHERE\s+key_name\s*=\s*'((?:[^']|'')+)'/i", $statement['sql'], $match) === 1) {
+            $keys[] = str_replace("''", "'", $match[1]);
+        }
+    }
+
+    return $keys;
+};
+
 $seedKeys = static fn (): array => $settingsKeys($databaseDir . 'seeds/001_settings.sql');
 
 return [
-    'every settings key a migration introduces exists in seed 001 (F-01)' => function () use ($databaseDir, $settingsKeys, $seedKeys): void {
+    'every settings key a migration introduces exists in seed 001 (F-01)' => function () use ($databaseDir, $settingsKeys, $removedSettingsKeys, $seedKeys): void {
         $introduced = [];
+        $removed    = [];
 
         foreach (glob($databaseDir . 'migrations/*.sql') ?: [] as $migration) {
             foreach ($settingsKeys($migration) as $key) {
                 $introduced[$key] = basename($migration);
+            }
+
+            foreach ($removedSettingsKeys($migration) as $key) {
+                $removed[$key] = basename($migration);
             }
         }
 
@@ -83,6 +105,13 @@ return [
         $missing = [];
 
         foreach ($introduced as $key => $migration) {
+            /* A later migration can delete a key an earlier one added
+             * (032 removes the reversal switch), so the seed must mirror
+             * the final state, not the historical one. */
+            if (isset($removed[$key])) {
+                continue;
+            }
+
             if (!in_array($key, $keys, true)) {
                 $missing[] = $key . ' (' . $migration . ')';
             }
@@ -93,6 +122,13 @@ return [
             $missing,
             'seed 001 is missing migration settings keys: ' . implode(', ', $missing)
         );
+
+        foreach ($removed as $key => $migration) {
+            assert_false(
+                in_array($key, $keys, true),
+                'seed 001 must not carry ' . $key . ' (deleted by ' . $migration . ')'
+            );
+        }
 
         assert_true(
             in_array('commission_ledger_since', $keys, true),
@@ -171,7 +207,7 @@ return [
 
         assert_contains('GENERATED FILE', $sql);
         assert_contains('ecowealth_install_requires_an_empty_database', $sql);
-        assert_contains('SECTION 7/7', $sql);
+        assert_contains('SECTION 8/8', $sql);
         assert_not_contains('DEMO-PKGA', $sql, 'F-07: the production bundle carries no demo codes');
         assert_not_contains("'juan'", $sql, 'F-07: the production bundle carries no demo members');
 
