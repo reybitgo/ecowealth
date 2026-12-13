@@ -52,7 +52,7 @@ $pendingTotal = round((float) ($pending_repeat['total'] ?? 0), 2);
 <?php if ($pendingTotal > 0): ?>
                         <p class="small text-body-secondary mb-0 mt-1">
                           <i class="icon-base bx bx-time-five me-1"></i>
-                          <?= e(money($pendingTotal)) ?> pending release — not withdrawable yet.
+                          <?= e(money($pendingTotal)) ?> in older pending-release awards — not withdrawable yet.
                           <a href="<?= e(url('earnings?ledger=repeat')) ?>">Repeat-purchase statement</a>
                         </p>
 <?php endif; ?>

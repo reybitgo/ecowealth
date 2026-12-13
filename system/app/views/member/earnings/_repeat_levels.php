@@ -12,9 +12,9 @@ declare(strict_types=1);
  *     breadth-first Team chain the genealogy "Team by level" card
  *     shows.
  *   · what did that level earn? Each member row carries the repeat-
- *     purchase money their purchases earned at that level, split into
- *     **credited** (in the wallet) and **pending release** (earned, not
- *     in the wallet yet). The level header carries both totals.
+ *     purchase money their purchases credited at that level. A legacy
+ *     row still waiting is shown as **pending release** beside it. The
+ *     level header carries both totals.
  *
  * The ladder is still one ladder (D-17): there is no direct/indirect
  * split and the level number is the whole label. A level with no Team
@@ -70,8 +70,9 @@ for ($level = UnilevelAward::LEVEL_MIN; $level <= UnilevelAward::LEVEL_MAX; $lev
                     <p class="text-body-secondary mb-0 small">
                       Your <strong>Team chain</strong> by level — Level 1 is the members you personally
                       sponsored, Level 2 their recruits, and so on. Each row shows what that member's
-                      repeat purchases earned you at that depth, credited and pending release; the level
-                      total is the Unilevel Repeat-purchase Bonus you earned there.
+                      repeat purchases credited you at that depth; the level total is the Unilevel
+                      Repeat-purchase Bonus you earned there. An older award still waiting is shown as
+                      pending release.
                     </p>
                   </div>
                   <span class="badge bg-label-info">
@@ -192,8 +193,8 @@ for ($level = UnilevelAward::LEVEL_MIN; $level <= UnilevelAward::LEVEL_MAX; $lev
 <?php endfor; ?>
                   </div>
                   <p class="small text-body-secondary mt-3 mb-0">
-                    The level total counts credited awards, with the pending release shown beside it. A
-                    member with neither has not had a paid repeat purchase credited to you; skipped and
+                    The level total counts credited awards; a legacy pending release is shown beside it.
+                    A member with neither has not had a paid repeat purchase credited to you; skipped and
                     voided awards stay in your statement below. A level with no members simply means your
                     <strong>Team chain</strong> is not that deep yet.
                   </p>

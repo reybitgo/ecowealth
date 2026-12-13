@@ -333,7 +333,7 @@ changes or claims a bonus; every number comes from the same engine and ledger th
 |---|---|---|
 | **Product page panel** | all ten levels with the per-unit rate and amount on the product's bonus base, the "up to" total, the monthly minimum, and the sentence that the member's own purchase does not pay them; the level income is **earned when the order is paid** | any product whose switch is on |
 | **Catalogue badge** | *Up to 29% repeat-purchase bonus* on a card whose ladder is on | Shop |
-| **Checkout preview** | the whole cart's ladder in one line ("up to ₱X is earned by the members above you when this order is paid"), then the Team chain pivot | Checkout |
+| **Checkout preview** | the whole cart's ladder in one line ("up to ₱X is credited to the members above you when this order is paid"), then the Team chain pivot | Checkout |
 | **Order page card** | the order's total for the members above the buyer and its current state; never which member received which amount | `/orders/{id}` |
 | **Earnings → Repeat-purchase bonus** | the member's own awards, the credited total, the Team chain by level and a two-clock Active panel | `/earnings?ledger=repeat` |
 | **Dashboard tile** | **Credited** and **Total earned** from the Team chain, plus **Pending release** while a legacy row waits and the current Active status | `/dashboard` |

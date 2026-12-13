@@ -76,8 +76,8 @@ $kpis = [
                 <div class="col-12">
                   <p class="small text-body-secondary mb-0 mt-2">
                     <i class="icon-base bx bx-time-five me-1"></i>
-                    <strong><?= e(money($pendingTotal)) ?> pending release</strong> — repeat-purchase bonus that is
-                    not withdrawable yet.
+                    <strong><?= e(money($pendingTotal)) ?> pending release</strong> — an older repeat-purchase
+                    award that is not withdrawable yet.
                     <a href="<?= e(url('earnings?ledger=repeat')) ?>">See the statement</a>.
                   </p>
                 </div>

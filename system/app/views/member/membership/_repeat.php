@@ -12,11 +12,10 @@ declare(strict_types=1);
  * Team chain directed — the member's own purchases keep them Active;
  * the income comes from their Team chain's paid orders.
  *
- * Phase 18 shows the earned figure as **credited + pending release**
- * (`total_awarded`), because an award is earned at payment and only the
- * cash event waits for the return window. The two-clock Active
- * explanation is unchanged: the escrow changes when money reaches the
- * wallet, never when a month counts.
+ * A new award is **credited** at payment, so the earned figure is
+ * normally the credited total. Only a **legacy** award adds **pending
+ * release** (`total_awarded`) and its return-window note. The two-clock
+ * Active explanation is unchanged.
  *
  * The region element is always rendered, even when the paragraph is
  * empty, so a live refresh can add it once an operator switches the
@@ -57,8 +56,8 @@ $requires    = (bool) ($status['requires_active'] ?? true);
                           regardless of their purchases.
 <?php elseif ($active): ?>
                           You are <strong>Active for <?= e($periodLabel) ?></strong>: a
-                          <strong>Team chain</strong> purchase that reaches your level this month pays your
-                          share into your e-wallet.
+                          <strong>Team chain</strong> purchase that reaches your level this month credits
+                          your share to your e-wallet when it is paid.
 <?php else: ?>
                           You are <strong>not Active for <?= e($periodLabel) ?></strong>: a
                           <strong>Team chain</strong> purchase that reaches your level this month is skipped
@@ -78,8 +77,8 @@ $requires    = (bool) ($status['requires_active'] ?? true);
 <?php if ($pending > 0): ?>
                         <div class="small text-body-secondary mt-1">
                           <?= e(money($credited)) ?> credited
-                          + <?= e(money($pending)) ?> pending release.
-                          Pending amounts become withdrawable after the return window.
+                          + <?= e(money($pending)) ?> in older pending-release awards.
+                          A pending amount becomes withdrawable after its return window.
                         </div>
 <?php endif; ?>
                       </div>

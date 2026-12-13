@@ -1423,28 +1423,27 @@ Read-only and scoped to the session member; no page offers a repeat-purchase act
   global master is off.
 - **The catalogue badge** (`Up to 29% repeat-purchase bonus`) reads the batched `totalsMap()` — one query for the
   page, not one per card.
-- **The checkout line** (`/checkout`) previews the cart's whole ladder — "up to ₱X is earned by the
-  members above you when this order is paid. It is released to their e-wallets after the return
-  window." — then pivots to the reader's Team chain income, and is
+- **The checkout line** (`/checkout`) previews the cart's whole ladder — "up to ₱X is credited to the
+  members above you when this order is paid" — then pivots to the reader's Team chain income, and is
   absent when no cart product has a payable ladder. It is a live region that follows the shared `config`
   revision, so toggling the master switch on the settings page adds or removes it without a reload.
 - **The order card** (`/orders/{id}`) shows the total that is **reserved** for the members above (or
-  **was released** once every award is credited), never which member received what, then points the
-  buyer at their own Team chain statement; it is a live region, so a verification or a release appears
+  **was credited** when the order was paid), never which member received what, then points the
+  buyer at their own Team chain statement; it is a live region, so a verification or a credit appears
   without a reload.
-- **The repeat tab** (`/earnings?ledger=repeat`) carries five counters (including **Pending release**),
-  a **Next release** line,
+- **The repeat tab** (`/earnings?ledger=repeat`) carries four counters, plus **Pending release** only
+  while a legacy award waits, a **Next release** line,
   the **two-clock Active panel**
   (this month's status, the previous month it is computed from, the threshold and the missing-flag
   sentence), the 1–10 **Team chain** breakdown — each level card lists its members and paginates on its
   own, ten rows by default with the usual 5/10/15… control under its own `?levelN_page` /
-  `?levelN_per_page` keys, so one crowded level never moves the others — the rows (pending rows say
-  when they release, cancelled rows say no money was paid, credited rows carry the release date),
+  `?levelN_per_page` keys, so one crowded level never moves the others — the rows (a legacy pending
+  row says when it releases, cancelled rows say no money was paid, credited rows carry the credit date),
   filters and a **15-column** CSV.
 - **The dashboard tile** and the **membership paragraph** read the same `UnilevelCycle::memberStatus()`
-  and say **Team chain**, never "sponsor chain"; the tile splits **Credited / Pending release / Total
-  earned**, and the wallet page adds **Pending release** and **Total funds** (wallet + pending, a
-  presentation figure only) when something is pending.
+  and say **Team chain**, never "sponsor chain"; the tile splits **Credited / Total earned**, adding
+  **Pending release** only for a legacy award, and the wallet page adds **Pending release** and **Total
+  funds** (wallet + pending, a presentation figure only) only when something is pending.
 - The package earnings tab is unchanged (P17E-T10); `?user_id=` is ignored (P17E-T11).
 
 ```bash

@@ -8,11 +8,9 @@ declare(strict_types=1);
  * pays it), a new downline line and a new activation all re-render the
  * card in place. The card has no form, so it is replaced freely.
  *
- * Phase 18 splits the repeat-purchase figure into what is **credited**
- * (already in the wallet), what is **pending release** (earned, not in
- * the wallet yet) and the **total** the member has earned as an upline
- * (plan §10.2, ESC-08). The pending line is hidden at zero so an
- * ordinary dashboard is unchanged.
+ * A new award is **credited** when its order is paid. Only a **legacy**
+ * award still shows **pending release**, and that line is hidden at zero
+ * so an ordinary dashboard is unchanged (plan §10.2, ESC-08).
  *
  * @var array{count:int, credited:float, this_month:float, last_at:?string} $commissions
  * @var array{direct:int, team:int, levels:int} $team
@@ -43,10 +41,10 @@ $repeatPeriod = (string) ($repeatStatus['period'] ?? UnilevelCycle::periodOf());
 $repeatMonth  = format_month($repeatPeriod, $repeatPeriod);
 $repeatActive = (bool) ($repeatStatus['active'] ?? true);
 
-/* The escrow totals carry the next promised release; without one the
- * copy stays at "after the return window" (plan §10.6). */
+/* The legacy pending total carries the next promised release; without
+ * one the copy stays at "after the return window" (plan §10.6). */
 $repeatNext        = $repeatTotals['next_release_at'] ?? null;
-$repeatPendingNote = 'Pending amounts become withdrawable after the return window';
+$repeatPendingNote = 'An older pending amount becomes withdrawable after the return window';
 
 if ($repeatNext !== null && trim((string) $repeatNext) !== '') {
     $repeatPendingNote .= ' — next release ' . format_date((string) $repeatNext);
@@ -151,7 +149,7 @@ $repeatPendingNote .= '.';
                       </ul>
                       <p class="small text-body-secondary mt-2 mb-0">
 <?php if ($repeatAwards === 0): ?>
-                        No awards yet — a <strong>Team chain</strong> order earns your level when it is paid.
+                        No awards yet — a <strong>Team chain</strong> order credits your level when it is paid.
 <?php else: ?>
                         <?= $repeatAwards ?> award<?= $repeatAwards === 1 ? '' : 's' ?> at levels 1–10 from your
                         <strong>Team chain</strong>'s paid orders.

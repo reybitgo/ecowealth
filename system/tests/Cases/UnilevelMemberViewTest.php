@@ -194,7 +194,7 @@ return [
         assert_contains('Your own purchase does not pay you', $card);
         assert_contains('monthly minimum', $card);
         assert_contains(money(500), $card, 'the monthly minimum amount is stated');
-        assert_contains('when that order is paid', $card);
+        assert_contains('credited to your e-wallet when that', $card);
         assert_not_contains('sponsor chain', $card);
         assert_not_contains('direct bonus', $card);
         assert_not_contains('indirect ladder', $card);
@@ -349,10 +349,11 @@ return [
 
         assert_contains('data-bonus-preview', $summary);
         assert_contains('Up to ' . money(145), $summary);
-        /* Phase 18: earned when paid, released after the return window. */
-        assert_contains('is earned by the members above you', $summary);
+        /* Real-time credit: the upline's share is credited at payment. */
+        assert_contains('is credited to the members above you', $summary);
         assert_contains('when this order is paid', $summary);
-        assert_contains('released', $summary);
+        assert_contains('credited to your e-wallet when their order is paid', $summary);
+        assert_not_contains('after the return window', $summary);
         assert_contains('<strong>Team chain</strong>', $summary);
         assert_contains('monthly minimum', $summary);
         assert_not_contains('sponsor chain', $summary);
@@ -519,7 +520,8 @@ return [
         assert_contains('data-live-region="member-order-bonus"', $html);
         assert_contains('Repeat-purchase bonus', $html);
         assert_contains(money(90), $html, 'the order total');
-        assert_contains('was released to the members above you', $html);
+        assert_contains('was credited to the members above you when the', $html);
+        assert_contains('order was paid', $html);
         assert_contains('Your <strong>Team chain</strong>', $html);
         assert_contains('monthly minimum', $html);
         assert_contains('earnings?ledger=repeat', $html, 'the card links to the Team chain statement');

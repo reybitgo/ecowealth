@@ -4098,7 +4098,7 @@ try {
     $p17eCheckout = Invoke-App -Path '/checkout' -Session 'member'
     Assert-That 'P17E-T4' ($p17eCheckout.Status -eq 200 `
             -and $p17eCheckout.Body -match 'data-bonus-preview' `
-            -and $p17eCheckout.Body -match 'Up to [^<]{0,4}145\.00 is earned by the members above you' `
+            -and $p17eCheckout.Body -match 'Up to [^<]{0,4}145\.00 is credited to the members above you' `
             -and $p17eCheckout.Body -match 'when this order is paid' `
             -and $p17eCheckout.Body -match 'Team chain' `
             -and $p17eCheckout.Body -match 'monthly minimum' `

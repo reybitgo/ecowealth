@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Member repeat-purchase statement — the counters (Phase 17E, plan §9;
- * Phase 18 escrow tile, plan §10.3).
+ * real-time credit tile, plan §10.3).
  *
  * Team chain directed: every counter describes the income the member
  * earned from their Team chain's paid orders. There is deliberately
@@ -12,11 +12,11 @@ declare(strict_types=1);
  * be a lie. Their purchases appear in the two-clock status panel
  * instead, where they belong.
  *
- * Phase 18 splits the money in two: **Total credited** is released
- * money (in the wallet), **Pending release** is earned money that is
- * still outside it. The footer line names the next promised release
- * date when one exists, and otherwise the hold the member can expect
- * (plan §10.3) — never an invented date before delivery.
+ * Every new award is **credited** when its order is paid, so **Total
+ * credited** is the normal tile. **Pending release** is shown only for
+ * a **legacy** award that still waits outside the wallet. The footer
+ * line names the next promised release date when one exists (plan
+ * §10.3) — never an invented date before delivery.
  *
  * @var array{
  *   count:int, credited:float, this_month:float, skipped:int, last_at:?string,
@@ -56,11 +56,9 @@ $cards = [
         'tone'  => 'success',
     ],
     [
-        'label' => 'Pending release',
+        'label' => 'Pending release (legacy)',
         'value' => money($pending),
-        'hint'  => $pendingCount === 0
-            ? 'Nothing pending'
-            : $pendingCount . ' award' . ($pendingCount === 1 ? '' : 's') . ' · not withdrawable yet',
+        'hint'  => $pendingCount . ' old award' . ($pendingCount === 1 ? '' : 's') . ' · not withdrawable yet',
         'icon'  => 'bx-time-five',
         'tone'  => 'info',
     ],
@@ -90,6 +88,13 @@ $cards = [
         'tone'  => 'warning',
     ],
 ];
+
+/* The pending tile exists only while a legacy award still waits. A new
+ * order credits at payment, so an everyday statement shows no pending
+ * figure at all. */
+if ($pendingCount === 0) {
+    unset($cards[1]);
+}
 ?>
               <div class="row g-6 mb-6" data-live-region="earnings-repeat-stats">
 <?php foreach ($cards as $card): ?>
@@ -104,10 +109,10 @@ $cards = [
 <?php if ($hasNext): ?>
                     Next release: <strong><?= e(format_date((string) $nextRelease)) ?></strong>.
 <?php else: ?>
-                    Pending awards on orders still in transit are released after delivery
+                    A legacy pending award on an order still in transit is released after delivery
                     + <strong><?= UnilevelService::holdDays() ?> days</strong>.
 <?php endif; ?>
-                    Pending amounts become withdrawable after the return window.
+                    The pending amount becomes withdrawable after the return window.
                   </p>
                 </div>
 <?php endif; ?>

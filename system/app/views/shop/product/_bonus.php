@@ -16,9 +16,9 @@ declare(strict_types=1);
  *   · say "Team chain", never "sponsor chain";
  *   · say "repeat-purchase bonus" and version the level incomes;
  *   · say "up to", never "you will earn" a fixed total;
- *   · state the monthly minimum and that the money is **earned** when
- *     the order is paid and **released** to the e-wallet after the
- *     return window — never an exact date before delivery;
+ *   · state the monthly minimum and that the money is **credited to the
+ *     e-wallet when the order is paid** — there is no hold and no
+ *     delivery wait for a new award;
  *   · all ten levels are always listed, and a level with no rate reads
  *     "—" instead of "0.000%";
  *   · never tell the member they earn on their own purchase.
@@ -39,9 +39,6 @@ $payingLevels = (int) ($bonus['paying_levels'] ?? 0);
 $base         = (float) ($bonus['base'] ?? 0);
 $baseSource   = (string) ($bonus['base_source'] ?? 'price');
 $baseLabel    = $baseSource === 'pv' ? 'P.V.' : 'price';
-
-$holdDays = UnilevelService::holdDays();
-$holdCopy = $holdDays > 0 ? 'delivery + ' . $holdDays . ' days' : 'delivery';
 
 $requiresActive = (bool) ($bonus['requires_active'] ?? true);
 $threshold      = (float) ($bonus['active_threshold'] ?? 0.0);
@@ -118,9 +115,8 @@ if (!$requiresActive) {
                         <p class="text-body-secondary small mb-0 mt-2">
                           <i class="icon-base bx bx-wallet me-1"></i>
                           Across all ten levels. Your own share is the rate on the level where your
-                          Team chain member sits. It is <strong>earned when that order is paid</strong>
-                          and released to your e-wallet <strong>after the return window</strong>
-                          (<?= e($holdCopy) ?>), to an eligible member who is Active for the month.
+                          Team chain member sits. It is <strong>credited to your e-wallet when that
+                          order is paid</strong>, to an eligible member who is Active for the month.
                         </p>
                         <p class="text-body-secondary small mb-0 mt-2">
                           <i class="icon-base bx bx-calendar-check me-1"></i>

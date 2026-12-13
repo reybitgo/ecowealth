@@ -82,7 +82,7 @@ $cards = [
                   <?= View::partial('stat_card', [
                       'label' => 'Pending release',
                       'value' => money($pendingTotal),
-                      'hint'  => 'Repeat-purchase bonus that is not withdrawable yet.'
+                      'hint'  => 'An older repeat-purchase award that is not withdrawable yet.'
                           . ($pendingMeta !== '' ? '<span class="d-block mt-1">' . e($pendingMeta) . '</span>' : '')
                           . '<a href="' . e($statement) . '" class="d-inline-block mt-1">See the repeat-purchase statement</a>',
                       'icon'  => 'bx-time-five',

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Member order — the repeat-purchase outcome card (Phase 17E, plan §9;
- * Phase 18 escrow wording, plan §10.4, Appendix C.8).
+ * real-time credit wording, plan §10.4, Appendix C.8).
  *
  * Member copy is **Team chain directed**: the card states the order's
  * fact once (the total earned by the members above the buyer; which
@@ -12,13 +12,11 @@ declare(strict_types=1);
  * Team chain buys these products, provided they keep the monthly minimum
  * and stay Active.
  *
- * Phase 18 changes the verb. The award is earned when the order is paid
- * but released to the upline's e-wallet only after the return window, so
- * the card says **reserved** while any award is pending and **was
- * released** once they are all credited (Appendix C.8). The estimated
- * date is printed only when the order was actually delivered — before
- * delivery the copy states the rule ("after the return window") and never
- * promises a date (plan §10.6).
+ * A new order credits its awards at payment, so the card says **was
+ * credited** as soon as they are credited (Appendix C.8). Only a legacy
+ * `pending` row keeps the old **reserved** wording, with the delivery +
+ * hold rule and a date once the order was actually delivered; before
+ * delivery it never promises a date (plan §10.6).
  *
  * The figure comes from the order's stamp (`unilevel_total`, recomputed
  * after a cancellation), so it always equals the awarded total the
@@ -129,8 +127,8 @@ if ($estimateTs !== null && $estimateTs > time()) {
                           <h6 class="mb-1">Repeat-purchase bonus</h6>
 <?php if ($released): ?>
                           <p class="mb-2">
-                            <strong><?= e(money($total)) ?></strong> was released to the members above you when
-                            the return window closed.
+                            <strong><?= e(money($total)) ?></strong> was credited to the members above you when the
+                            order was paid.
                           </p>
 <?php else: ?>
                           <p class="mb-2">
@@ -138,7 +136,7 @@ if ($estimateTs !== null && $estimateTs > time()) {
                             released to their e-wallets after the return window<?= $timingHtml ?>.
 <?php if ($creditedTotal > 0): ?>
                             <span class="d-block small text-body-secondary mt-1">
-                              <?= e(money($creditedTotal)) ?> of it has already been released.
+                              <?= e(money($creditedTotal)) ?> of it has already been credited.
                             </span>
 <?php endif; ?>
                           </p>

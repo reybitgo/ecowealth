@@ -7,11 +7,11 @@ declare(strict_types=1);
  * A live region: every wallet movement bumps the per-member dashboard
  * surface, so both buckets and the spend-only note refresh in place.
  *
- * Phase 18 adds the escrow tiles (plan §10.2): repeat-purchase money
- * pending release is shown beside the buckets, together with the
- * presentation-only "Total funds" sum. It is neither spendable nor
- * withdrawable, so it never changes the balance or the withdrawable
- * figure above it (ESC-09).
+ * A legacy repeat-purchase award that is still pending release is shown
+ * beside the buckets (plan §10.2), together with the presentation-only
+ * "Total funds" sum. It is neither spendable nor withdrawable, so it
+ * never changes the balance or the withdrawable figure above it
+ * (ESC-09). A new award is already in the wallet.
  *
  * `$pending_repeat` is the controller's summary. `member/dashboard.php`
  * (outside this work package) does not pass it into the capture yet, so
@@ -83,9 +83,9 @@ $pendingWhen = $pendingNext !== null && trim((string) $pendingNext) !== ''
                           refunds stay withdrawable.
 <?php if ($pendingShown): ?>
                           <span class="d-block mt-1">
-                            <strong><?= e(money($pendingTotal)) ?> pending release</strong> is repeat-purchase bonus
-                            that is not withdrawable yet — <?= e($pendingWhen) ?>. It becomes spendable and
-                            withdrawable only when it is released.
+                            <strong><?= e(money($pendingTotal)) ?> pending release</strong> is an older
+                            repeat-purchase award that is not withdrawable yet — <?= e($pendingWhen) ?>. It
+                            becomes spendable and withdrawable only when it is released.
                           </span>
 <?php endif; ?>
                         </div>

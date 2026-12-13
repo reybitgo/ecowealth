@@ -11,8 +11,8 @@ declare(strict_types=1);
  * a link — the order belongs to the buyer and is not the recipient's
  * to open (Rule 8, admin-only detail).
  *
- * Phase 18 adds the escrow states and dates, so the member can tell
- * **when** an award becomes money (plan §10.3, Appendix C.7):
+ * A new award is credited at payment; only a legacy row is still
+ * covered by these states and dates (plan §10.3, Appendix C.7):
  *
  *   pending    "Pending release" — available after the delivery date
  *              plus the award's snapshotted hold, or after delivery +
@@ -110,8 +110,8 @@ $rowNote = static function (array $award) use ($releaseEnabled): string {
         'text'         => $hasFilters
             ? 'Try a different level, status, product or date range.'
             : 'When someone in your Team chain buys a product with a repeat-purchase ladder and the '
-                . 'order is paid, your level\'s share is earned here. It is released to your e-wallet after '
-                . 'the return window. Your own purchase counts toward your monthly minimum, not your income.',
+                . 'order is paid, your level\'s share is credited to your e-wallet here. Your own purchase '
+                . 'counts toward your monthly minimum, not your income.',
         'action_href'  => $hasFilters ? 'earnings?ledger=repeat' : 'shop',
         'action_label' => $hasFilters ? 'Clear filters' : 'Open the shop',
     ]);
