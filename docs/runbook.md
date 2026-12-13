@@ -7,7 +7,8 @@ admin and the developer on call. It is the day-to-day companion to
 
 **Scope:** the Phase 20 build — shop, orders, payments, fulfilment, registration and codes, the
 dual-balance e-wallet, commissions, transfers, payouts, super-login, the reports/audit desk, the
-repeat-purchase bonus (earn, escrow and release), the monthly Royalty bonus and the Team Harvest bonus.
+repeat-purchase bonus (credit at payment and legacy release), the monthly Royalty bonus and the Team
+Harvest bonus.
 
 ---
 
@@ -21,7 +22,7 @@ repeat-purchase bonus (earn, escrow and release), the monthly Royalty bonus and 
 | 4 | Payout hold | **Admin → Dashboard → Held for payout** / **Payouts** | every open request has a reason to wait; none older than a day |
 | 5 | Audit desk | **Admin → Audit log** | today's settings changes, exports and S-Login exits are the ones you made |
 | 6 | Cron log | `system\storage\logs\*.log` | one line per run for each job; no `[ERROR]` |
-| 7 | Repeat-purchase release | `php bin\unilevel_release.php --doctor` | free lock, writable log, `cancelled_due` **0**, `due_now` 0 after the last run; pending is the only figure that should be non-zero on a normal day |
+| 7 | Repeat-purchase release | `php bin\unilevel_release.php --doctor` | free lock, writable log, `cancelled_due` **0**, `due_now` 0 after the last run; `pending` is 0 on a normal day — a new award is credited at payment, so a pending figure means a legacy row is still waiting |
 
 If check 1 or 2 fails, stop and read §5 before touching money. Nothing in this app repairs a
 balance automatically; a mismatch means a write happened outside its service.
@@ -39,16 +40,16 @@ and log formats are in [`cron.md`](cron.md) (see §5 for the Task Scheduler bloc
 | Delivered-order auto-complete | hourly | `bin\order_autocomplete.php` |
 | Transfer-limit reset | daily at 00:00 | `bin\reset_transfer_limits.php` |
 | Unilevel month close (the Active snapshot) | monthly, 00:15 on the 1st | `bin\unilevel_month_close.php` |
-| Unilevel release (credits pending repeat-purchase awards) | hourly at :20 | `bin\unilevel_release.php --limit=200` |
+| Unilevel release (credits **legacy** pending repeat-purchase awards) | hourly at :20 | `bin\unilevel_release.php --limit=200` |
 | Royalty month close (evaluates and pays the Royalty bonus) | monthly, 00:30 on the 1st | `bin\royalty_month_close.php --max-batches=20` |
 
 All six are idempotent, take an advisory lock, write one monthly log line and have a `--doctor`
 mode. A second overlapping run logs `[SKIP ]` and exits 0. The unilevel month close pays no money and
 has no kill switch: it must snapshot a month even while the repeat-purchase stream is off. It catches
 up on any month it missed, oldest first. The release job **does** have a switch
-(`unilevel_release_enabled`): turning it off pauses the credits but keeps every pending award, and
-cancelling an order still cancels its pending awards — provided **Enable Cancel of Order** is on
-(it ships off; see §“Order cancellation is off by default” in the admin guide).
+(`unilevel_release_enabled`): turning it off pauses the credits but keeps every legacy pending award.
+A new award is not affected — it was credited when its order was paid, and that paid order cannot be
+cancelled (see §4, *Reversing a payout*).
 
 **If a job misses a day:** the expiry and auto-complete jobs catch up on their next run (they act on
 stored deadlines); the month close closes every pending month on its next run; every due release is
@@ -757,28 +758,37 @@ Checks 1–3, 7 and 8 are also the five service reconciliations behind
 6. Re-run the reconciliation and the Reports health card; both must be clean before the incident is
    closed. Record what happened in the phase log.
 
-### Repeat-purchase awards — escrow and release (Phases 17C–17F + 18)
+### Repeat-purchase awards — real-time credit and legacy release (Phases 17C–17F + 18 + step 4)
 
 **What it pays.** A paid shop order awards the product's 1–10 ladder to the buyer's sponsor chain:
-level 1 is the direct sponsor, level 10 the tenth upline. The buyer earns nothing. Since the escrow
-change (Phase 18) the award is written as **`pending`** and **no money moves** at payment; the release
-job later credits the upline's **withdrawable** wallet (`ref_type = 'unilevel'`,
-`ref_id = unilevel_awards.id`) once the order is delivered and the award's snapshotted
-`hold_days` window has passed. The stream is off until **both** `settings.unilevel_enabled = 1` and
-the product's `products.unilevel_enabled = 1`; an order paid with either off is stamped with a zero
-total and can never be paid later.
+level 1 is the direct sponsor, level 10 the tenth upline. The buyer earns nothing. Each paid order now
+credits the upline's **withdrawable** wallet (`ref_type = 'unilevel'`,
+`ref_id = unilevel_awards.id`) in the **payment transaction**: there is no hold and no delivery wait for
+a new award. The hourly release job serves only **legacy** `pending` rows written before real-time
+credit; those still wait for delivery plus their snapshotted `hold_days`.
+
+The stream is off until **both** `settings.unilevel_enabled = 1` and the product's
+`products.unilevel_enabled = 1` was on **when the order was created**: both switches are copied onto the
+order line, so a later change never affects an earlier sale. An order paid with either off is stamped
+with a zero total and can never be paid later.
 
 The award states are the whole operational picture:
 
 | `status` | Money | Meaning |
 |---|---|---|
-| `pending` | none | earned at payment; **not** in a wallet; releases after delivery + its hold |
-| `credited` | one `unilevel` credit | released; `credited_at` and `ledger_id` set |
-| `cancelled` | none | the order was cancelled before release; never paid, **no shortfall** |
-| `voided` | one reversal debit | released then reversed; `reversed_amount` may be less than `amount` |
+| `pending` | none | **legacy only**: earned at payment under the old escrow; releases after delivery + its hold |
+| `credited` | one `unilevel` credit | the normal state — credited at payment; `credited_at` and `ledger_id` set |
+| `cancelled` | none | a **legacy** order was cancelled before release; never paid, **no shortfall** |
+| `voided` | one reversal debit | released then reversed by the safety net; `reversed_amount` may be less than `amount` |
 | `skipped` | none | the recipient was ineligible; an audit note, never money |
 
-`shop_orders.unilevel_total` is the **awarded** total — `pending + credited`, not the released total.
+`shop_orders.unilevel_total` is the **awarded** total — `pending + credited`. For a new order the two
+are the same figure.
+
+**A paid order with a bonus line cannot be cancelled.** `PaymentService::cancelByAdmin()` refuses it and
+the order page shows a locked card. The money is already in the recipients' wallets, and there is no
+replacement-order flow. An **unpaid** order can still be cancelled, and a paid order whose lines carry
+no bonus switch can be cancelled when **Enable Cancel of Order** is on.
 
 **Weekly checks.**
 
@@ -790,7 +800,7 @@ SELECT o.id, o.order_no, o.paid_at FROM shop_orders o
    AND o.unilevel_processed_at IS NULL
    AND EXISTS (SELECT 1 FROM shop_order_events e WHERE e.order_id = o.id AND e.to_status = 'paid');
 
--- Award status counts and money by period (a quick finance read: pending is earned, not yet paid).
+-- Award status counts and money by period (a quick finance read: pending is legacy, not yet paid).
 SELECT DATE_FORMAT(paid_at, '%Y-%m') AS period, status, COUNT(*) AS n, SUM(amount) AS amount
   FROM unilevel_awards GROUP BY period, status ORDER BY period DESC, status;
 
@@ -799,7 +809,7 @@ SELECT order_id, user_id, amount, reversed_amount, amount - reversed_amount AS s
   FROM unilevel_awards WHERE status = 'voided' AND reversed_amount < amount ORDER BY id DESC;
 ```
 
-**The escrow checks (weekly, and whenever a member asks about a pending bonus).**
+**The legacy pending checks (weekly, and whenever a member asks about an old pending bonus).**
 
 ```sql
 -- 1. Pending total and count: the liability that is earned and not yet in a wallet.
@@ -856,7 +866,7 @@ trusted; any other caller needs `?key=`). The HTTP form works when there is no t
 **If a release is wrong.**
 
 1. **Do not hand-edit `unilevel_awards`, `unilevel_periods` or any wallet row.** The award row *is* the
-   escrow ledger; changing a status or a `ledger_id` by SQL breaks the reconcile and the audit trail.
+   money ledger; changing a status or a `ledger_id` by SQL breaks the reconcile and the audit trail.
 2. `--doctor` first: `cancelled_due` must be `0`; `due_now` should be `0` right after a run; a large
    `undelivered`/`stuck_shipped` figure is a fulfilment problem, not a release bug.
 3. `errors>0` in the log (exit 1) means the order's transaction rolled back: the awards are still
@@ -867,19 +877,17 @@ trusted; any other caller needs `?key=`). The HTTP form works when there is no t
    `UPDATE`.
 
 **Pausing releases.** Set `settings.unilevel_release_enabled = 0`. The job then exits 0, logs a
-`WARN` and credits nothing; pending awards stay pending with their due dates unchanged, so they release
-on the first run after the switch is back on. When **Enable Cancel of Order** is on, cancelling an
-order still cancels its pending awards while releases are paused; with the cancellation switch off
-(the default) there is no cancellation to make. Do not “pause” by turning off the master switch —
-`unilevel_enabled = 0` stops *new* awards and still lets the pending ones release.
+`WARN` and credits nothing; legacy pending awards keep their due dates, so they release on the first
+run after the switch is back on. A new award is not affected: it was credited when its order was paid.
+Do not “pause” by turning off the master switch — `unilevel_enabled = 0` stops *new* awards at payment
+and still lets the legacy pending ones release.
 
 **Rollback and roll-forward.** The release is safe to pause (`unilevel_release_enabled = 0`) and safe
-to resume; there is no lost money either way. Do **not** revert the cancellation path: when an order is
-cancelled, pending awards must always be cancelled with it, before the `unilevel_reversal_enabled`
-check. Do not bypass **Enable Cancel of Order** with a direct SQL status change either; turning the
-switch on is the supported way to open the path. If a bad release must be undone, that is a reversal
-decision for the developer and finance, not an `UPDATE`; the supported lever is to pause releases and
-fix the cause.
+to resume; there is no lost money either way. A paid order with a bonus line cannot be cancelled, so a
+new credit is never reached by a cancellation. A legacy `pending` award is always cancelled with its
+order, with no wallet movement. Do not bypass the gates with a direct SQL status change. If a credited
+award must be undone, that is a reversal decision for the developer and finance, not an `UPDATE`; the
+only tool is `UnilevelService::reverseForOrder()` under its own approval.
 
 **The month clock (weekly, and on the 1st).** The Active rule reads the month that just ended. Confirm
 the snapshot exists before you trust a "not Active" complaint:
@@ -930,20 +938,21 @@ clock it reads.
    cancellation recomputes it; a manual correction is a developer script, never an
    `UPDATE … SET unilevel_total`.
 
-**Reversing a payout.** Turn on **Settings → Shop → Enable Cancel of Order** for the special case,
-then admin-cancel the paid order (`/admin/orders/{id}`). Turn the switch back off afterwards.
+**Reversing a payout is not a supported operator action.** A **paid** order that includes a product
+with the unilevel or royalty switch on is **locked**: `PaymentService::cancelByAdmin()` refuses it and
+the order page shows a locked card. There is no replacement-order flow yet, so do not try to work
+around the block.
 
-- **Before release**, its `pending` awards become `cancelled`: **no wallet debit, no reversal row, no
-  shortfall**. The buyer is refunded as usual and the order's `unilevel_total` drops to `0`. This is
-  the normal path for a new order.
-- **After release** (legacy awards, or a future returns module), the `credited` awards are voided and
-  each upline's wallet is debited only as far as its withdrawable balance allows; the rest is recorded
-  on the award as a shortfall and shown as *Unrecovered*. `unilevel_reversal_enabled = 0` leaves those
-  credited awards alone — a business decision, not a repair path. In the current lifecycle an order
-  cannot be cancelled after it ships, so this path is legacy.
+- An **unpaid** order can still be cancelled; it never produced an award.
+- A paid order whose lines carry **no** bonus switch can be cancelled when **Settings → Shop →
+  Enable Cancel of Order** is on (it ships off). Turn the switch back off afterwards.
+- **Legacy** `pending` awards are cancelled with their order, with no wallet debit and no shortfall.
+- **Credited** awards are only reached by the developer safety net (`UnilevelService::reverseForOrder()`,
+  run outside the order screen). It debits only the withdrawable balance and records the rest as a
+  shortfall. There is no setting that turns this on or off.
 
-A negative balance is impossible. A wallet rule never blocks a cancellation; the only gate is the
-operator's **Enable Cancel of Order** switch, which ships off.
+A negative balance is impossible. A wallet rule never blocks a cancellation; the gates are **Enable
+Cancel of Order** (off) and the paid-order bonus lock (permanent).
 
 **Turning it off.** Set `settings.unilevel_enabled = 0` first; new payments are stamped and pay
 nothing immediately. Existing `pending` awards still release unless `unilevel_release_enabled` is also
@@ -977,9 +986,9 @@ Full instructions are in [`deploy.md`](deploy.md). The short version:
 1. Back up the database (§3) and the current files.
 2. Copy the files; keep `config.local.php` and `uploads/` from the server.
 3. Apply migrations in order — the current build is at
-   **023_royalty_bonus.sql** (the Royalty bonus tables and its sixteen settings, stream off; the
-   order-cancellation kill switch was `022`, the repeat-purchase escrow `021` and the Phase 17 build
-   `020`).
+   **032_bonus_toggles_realtime.sql** (the product royalty switch, the two order-line snapshots and the
+   removal of `unilevel_reversal_enabled`; the landing-page fields were `031`, the Royalty bonus `023`, the
+   order-cancellation kill switch `022`, the repeat-purchase escrow `021` and the Phase 17 build `020`).
    `php bin` has no migration runner; import with the MySQL client, then compare with
    `database\schema.sql` (`php tests\run.php Migration` does that automatically on a scratch
    schema). Never import `database/install.sql` into an existing database: it is fresh-install

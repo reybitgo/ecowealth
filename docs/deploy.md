@@ -1115,6 +1115,9 @@ editable on `/admin/settings` → **Commissions** → *Repeat-purchase bonus*:
 The sixth key, `unilevel_ledger_since`, is a reconciliation baseline written by the migration and is
 never rendered or editable.
 
+> **Step 4 removes `unilevel_reversal_enabled`.** The current build has no reversal switch; see the
+> [Step 4 addendum](#step-4-addendum--real-time-repeat-purchase-credit-and-the-paid-order-lock).
+
 > **Phase 18 adds two more repeat-purchase keys** (`unilevel_hold_days`, `unilevel_release_enabled`), so
 > the current build has **eight** `unilevel%` settings and seven editable controls. See the
 > [Phase 18 addendum](#phase-18-addendum--repeat-purchase-bonus-escrow-post-17-point-release).
@@ -1388,6 +1391,10 @@ Automatic expiry is unaffected: it keeps its own `shop_expiry_enabled` switch an
 reason by both `OrderService::cancelByMember()` and `PaymentService::cancelByAdmin()`; when the switch
 is on, the escrow contract in the Phase 18 addendum still applies (pending awards are always
 cancelled, credited ones follow `unilevel_reversal_enabled`).
+
+> **Step 4 changes this.** `unilevel_reversal_enabled` is removed, and a **paid** order with a
+> bonus-earning line cannot be cancelled at all. See the
+> [Step 4 addendum](#step-4-addendum--real-time-repeat-purchase-credit-and-the-paid-order-lock).
 
 ### Counts after 022
 
@@ -2145,3 +2152,33 @@ alternative is a business reset and a fresh arm.
 ### Rollback
 
 Revert the code. The column is nullable and no older build selects it by name, so it may stay.
+
+---
+
+## Step 4 addendum — real-time repeat-purchase credit and the paid-order lock
+
+Apply `database/migrations/032_bonus_toggles_realtime.sql` after the current build, then rebuild the
+install bundle with `php bin/build_install_sql.php`. There is **no new cron entry** and no new hosting
+requirement.
+
+- A paid order now credits the repeat-purchase ladder in the **payment transaction**. There is no hold
+  and no delivery wait. `unilevel_hold_days` and `unilevel_release_enabled` apply only to legacy
+  `pending` awards written before this release; the hourly release job has nothing to do for a new
+  order.
+- `unilevel_reversal_enabled` is **removed**: the migration deletes its row and the settings page no
+  longer renders it. A paid order that includes a product with the unilevel or the royalty switch on
+  **cannot be cancelled**, so there is nothing for a reversal switch to govern.
+- The migration adds `products.royalty_enabled` and the two order-line snapshots. It backfills every
+  `shop_order_items` row from the product's **current** switches, then deletes the setting row.
+- `install.sql` is regenerated from the schema and seeds; a fresh install needs no extra step and no
+  longer carries the removed setting.
+
+Upgrade check after applying it:
+
+```sql
+SHOW COLUMNS FROM products LIKE 'royalty_enabled';
+SHOW COLUMNS FROM shop_order_items LIKE '%_enabled';
+SELECT COUNT(*) FROM settings WHERE key_name = 'unilevel_reversal_enabled';  -- must be 0
+```
+
+Then run `php bin/build_install_sql.php --check` and `php bin/wallet_reconcile.php`; both must exit 0.

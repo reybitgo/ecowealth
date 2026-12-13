@@ -156,14 +156,14 @@ Order actions are recorded in the order timeline with the actor and time.
 
 Each row shows the level, recipient, product, base, rate, amount and status, and the footer reads
 **Awarded … · Released … · Pending …**. The buyer is never a recipient. A skipped level keeps its number
-(no compression); a voided row shows how much was recovered and, in red, the shortfall. The escrow states
-are explicit:
+(no compression); a voided row shows how much was recovered and, in red, the shortfall. A new paid order
+credits its rows at once, so the normal state is **Credited**:
 
 | Order | Badge | Rows | Wallet link |
 |---|---|---|---|
-| paid, nothing released yet | **₱25.00 pending release** | **Pending release** with the due date, or "after delivery + N days" | none — no money has moved |
-| released | **₱25.00 released** | **Credited** with the release date | wallet icon to the movement |
-| cancelled before release | **No bonus released** | **Cancelled before release** — "no money moved" | none |
+| paid (new) | **₱25.00 released** | **Credited** with the credit date | wallet icon to the movement |
+| paid, legacy pending | **₱25.00 pending release** | **Pending release** — an old award, released after delivery + its hold | none — no money has moved yet |
+| cancelled before release (legacy) | **No bonus released** | **Cancelled before release** — "no money moved" | none |
 | paid, mixed (legacy) | both totals | pending rows and credited rows together | only on the credited rows |
 
 The rows stay visible after a cancellation even though the order is no longer paid: the audit trail is
@@ -174,9 +174,10 @@ the point. This card is read-only — there is no "release now" button and no wa
 ## 7. E-wallet, transfers and payouts
 
 **Admin → E-wallet monitor** shows every member's two buckets, the float, the top-up history, the
-transfers tab and the full ledger. The KPI row adds **Pending repeat bonuses** — repeat-purchase money
-that is earned and outside both buckets, shown as a separate liability (**not** part of the float). A
-member's wallet page repeats the line as **Repeat-purchase pending release (not in wallet balance)**.
+transfers tab and the full ledger. The KPI row adds **Pending repeat bonuses** — a **legacy**
+repeat-purchase liability outside both buckets, shown separately (**not** part of the float) and hidden
+when nothing is pending. A member's wallet page repeats the line as **Repeat-purchase pending release
+(not in wallet balance)** only while a legacy award waits.
 **Admin → Wallets → a member** is where an **admin top-up** is
 made: it credits the non-withdrawable bucket, writes one ledger row and one audit row.
 
@@ -208,7 +209,7 @@ log with a before/after per key.
 | **Payout methods** | Minimum withdrawal, USDT rate, each channel's fee and switch, network fees |
 | **Payment windows** | Payment deadline, correction window, proof attempts per order, expiry kill switch |
 | **Fulfilment & invoices** | Auto-complete days and switch, seller name/TIN/phone/address on invoices |
-| **Commissions** | Direct switch, unilevel switch and depth, active-sponsor rule, free registration; the *Repeat-purchase bonus* block: global switch, upline depth, monthly personal-purchase minimum, Active rule, **release delay after delivery**, **release repeat-purchase bonuses**, reversal rule; the *Royalty bonus* block: earning and payment switches, the five-rank ladder, quotas and rates (§16); the *Team Harvest bonus* block: the enable switch, the qualification gate, the payable depth and the ten flat amounts (§17) |
+| **Commissions** | Direct switch, unilevel switch and depth, active-sponsor rule, free registration; the *Repeat-purchase bonus* block: global switch, upline depth, monthly personal-purchase minimum, Active rule, and the two **legacy** controls **release delay after delivery** and **release repeat-purchase bonuses** (new awards credit at payment); the *Royalty bonus* block: earning and payment switches, the five-rank ladder, quotas and rates (§16); the *Team Harvest bonus* block: the enable switch, the qualification gate, the payable depth and the ten flat amounts (§17) |
 | **Transfers** | Fee, minimum, daily and weekly caps (0 = unlimited) |
 
 Rules that the page enforces: a weekly limit cannot be below the daily limit, a minimum cannot
@@ -238,14 +239,14 @@ A failed save shows the field errors and writes nothing.
 **Export CSV** offers one file per report for the selected window. Every download is audited.
 
 **The repeat-purchase ledger** is **Finance → Commissions → Repeat-purchase bonus**
-(`/admin/commissions?ledger=repeat`). Its eight tiles are **Total credited** (released money),
-**Pending release** (earned, not in a wallet), **This month**, **Awards**, **Recipients**, **Skipped**,
-**Cancelled before release** and **Unrecovered**. Its filters are recipient/buyer/product/order (`q`),
-level 1–10, status (**pending**, **credited**, **skipped**, **voided**, **cancelled**), product and date.
-The rows carry the same states as the order card: **Pending release** with its due date and no wallet
-movement, **Cancelled before release** with "no money moved", **Credited** with a wallet link, and
-**Skipped** with the reason. A skipped row is an audit note, never money: it shows what was due and why
-it was not paid.
+(`/admin/commissions?ledger=repeat`). Its eight tiles are **Total credited** (paid money),
+**Pending release** (legacy rows only: earned, not in a wallet), **This month**, **Awards**,
+**Recipients**, **Skipped**, **Cancelled before release** and **Unrecovered**. Its filters are
+recipient/buyer/product/order (`q`), level 1–10, status (**pending**, **credited**, **skipped**,
+**voided**, **cancelled**), product and date. The rows carry the same states as the order card:
+**Credited** with a wallet link (every new award), **Pending release** with its due date and no wallet
+movement (legacy only), **Cancelled before release** with "no money moved", and **Skipped** with the
+reason. A skipped row is an audit note, never money: it shows what was due and why it was not paid.
 
 **Unrecovered means `voided` only** — the part of a *released* award the wallet could not return after a
 post-release reversal. A **cancelled** award was never paid, so it is not a shortfall and never appears in
@@ -330,12 +331,12 @@ changes or claims a bonus; every number comes from the same engine and ledger th
 
 | Surface | What it shows | Where |
 |---|---|---|
-| **Product page panel** | all ten levels with the per-unit rate and amount on the product's bonus base, the "up to" total, the monthly minimum, and the sentence that the member's own purchase does not pay them; it says the level income is **earned when the order is paid** and **released after the return window** | any product whose switch is on |
+| **Product page panel** | all ten levels with the per-unit rate and amount on the product's bonus base, the "up to" total, the monthly minimum, and the sentence that the member's own purchase does not pay them; the level income is **earned when the order is paid** | any product whose switch is on |
 | **Catalogue badge** | *Up to 29% repeat-purchase bonus* on a card whose ladder is on | Shop |
-| **Checkout preview** | "Up to ₱145.00 is earned by the members above you when this order is paid. It is released to their e-wallets after the return window." — the whole cart's ladder, one line — then the Team chain pivot | Checkout |
-| **Order page card** | the order's total that is **reserved** (or **was released**) for the members above the buyer, with the estimated release date once the order is delivered; never which member received which amount | `/orders/{id}` |
-| **Earnings → Repeat-purchase bonus** | the member's own awards, a **Pending release** tile and a **Next release** line, pending/cancelled notes, the Team chain by level and a two-clock Active panel | `/earnings?ledger=repeat` |
-| **Dashboard tile** | **Credited**, **Pending release** and **Total earned** from the Team chain, plus the current Active status | `/dashboard` |
+| **Checkout preview** | the whole cart's ladder in one line ("up to ₱X is earned by the members above you when this order is paid"), then the Team chain pivot | Checkout |
+| **Order page card** | the order's total for the members above the buyer and its current state; never which member received which amount | `/orders/{id}` |
+| **Earnings → Repeat-purchase bonus** | the member's own awards, the credited total, the Team chain by level and a two-clock Active panel | `/earnings?ledger=repeat` |
+| **Dashboard tile** | **Credited** and **Total earned** from the Team chain, plus **Pending release** while a legacy row waits and the current Active status | `/dashboard` |
 | **Membership paragraph** | the same status, in one sentence, with the credited + pending split | `/membership` |
 
 The tiles, the panel and the preview are **absent** while the global repeat-purchase master is off or
@@ -364,84 +365,91 @@ Team chain produces can be credited. This is the sentence to use in support repl
 1. **Global switch** — `unilevel_enabled` on **Settings → Commissions**.
 2. **Product switch and rates** — the product's ladder card; a zero rate at a level means that level
    pays nothing.
-3. **Was the order paid?** — a `pending` order pays nothing. On a paid order the award is written
-   **Pending release**; the wallet is credited only after the order is **delivered** and the award's
-   hold window has passed (see §15).
+3. **Was the order paid?** — a `pending` order pays nothing. On a paid order the award is credited to
+   the withdrawable wallet at once (see §15). A legacy row shows **Pending release** until the order is
+   delivered and its hold has passed.
 4. **Chain depth** — the buyer's sponsor chain may be shorter than the level in question.
 5. **Active flag** — the monthly rule above; the admin ledger's **Skipped** rows show the reason.
 6. **Membership** — an inactive/suspended recipient is skipped, exactly like a not-Active one.
 
 The admin ledger is **Finance → Commissions → Repeat-purchase bonus** (§9). Copy rules for support:
 say **repeat-purchase bonus**, say **Team chain** (never "sponsor chain" to a member), say **up to**,
-say **earned when the order is paid and released after the return window** (never "credited at
-checkout"), state the **monthly minimum**, and never call it a rebate or cashback — the member's own
-purchase pays the members above them, not the member. For a "where is my bonus?" question, open
-**Admin → Orders → the order** and read the card: **Pending release** names the due date,
-**Cancelled before release** means the order was cancelled, and **Credited** links to the movement.
+say **earned when the order is paid and credited to the upline's wallet**, state the **monthly
+minimum**, and never call it a rebate or cashback — the member's own purchase pays the members above
+them, not the member. For a "where is my bonus?" question, open **Admin → Orders → the order** and read
+the card: **Credited** links to the movement. **Pending release** is a legacy row that waits for
+delivery and its hold; **Cancelled before release** means an old order was cancelled before its bonus
+was credited.
 
 ---
 
-## 15. Repeat-purchase escrow: award, release and cancellation (Phase 18)
+## 15. Repeat-purchase bonus: credit at payment and the paid-order lock
 
-Since the escrow change, the repeat-purchase bonus is **earned at payment but paid at release**. This
-is the section to read before answering any "my bonus is missing" or "why is my payout limited?"
-question.
+The repeat-purchase bonus is **credited at payment**. A paid order writes one award per paying level and
+credits each upline's **withdrawable** wallet in the same transaction. There is no hold, no pending
+stage and no delivery wait. This is the section to read before answering any "my bonus is missing" or
+"why can't I cancel this order?" question.
 
 ### The money path
 
 | Step | What happens | Where to see it |
 |---|---|---|
-| Order **paid** | a **`pending`** award row per level; **no wallet movement, no ledger row** | `/admin/orders/{id}` → **Repeat-purchase bonus**: **₱X pending release** |
-| Order **delivered** + the award's **hold** | the release job (hourly) credits the upline's **withdrawable** wallet once, sets `credited_at` and links `ledger_id` | the row becomes **Credited**; the upline's statement shows **Repeat-purchase bonus** |
-| Order **cancelled before release** | the pending awards become **`cancelled`**: no debit, no reversal row, **no shortfall** | the card badge reads **No bonus released**; the rows read **Cancelled before release** |
-| Order cancelled **after release** | legacy path: `credited` rows are voided and debited only as far as the withdrawable balance allows; the rest is a shortfall | **Unrecovered** on the ledger |
+| Order **paid** | one award per paying level, then one `unilevel` wallet credit each, in the payment transaction; `credited_at` and `ledger_id` are set | `/admin/orders/{id}` → **Repeat-purchase bonus**: **Credited** rows with wallet links |
+| Wallet credit **fails** | the whole payment rolls back: no award, no credit, no stamp; retry the payment step | the order is still unpaid |
+| Product switch **changed later** | no effect on an earlier sale: the line keeps the switches it was bought with | the order card's rows never move |
+| Paid order **with a bonus line** | **cannot be cancelled** — see the next section | a locked card, no form |
 
-`shop_orders.unilevel_total` is the **awarded** total — `pending + credited`. It does not fall when a
-pending award is released (no money “arrives” twice) and it does fall to `0` when an order is cancelled
-before release.
+The saved line switch decides which lines pay. `shop_order_items.unilevel_enabled` is copied from the
+product at **order creation**, so a later switch change never affects an earlier sale.
 
-### Order cancellation is off by default
+`shop_orders.unilevel_total` is the **awarded** total — for a new order it equals the credited total.
 
-**Admin → Settings → Shop → Enable Cancel of Order** ships **off**. While it is off:
+### The paid-order cancel block
 
-- neither a member nor an administrator can cancel an order;
-- no e-wallet refund is issued and no `refund` ledger row is written;
-- no repeat-purchase award can become `cancelled` or `voided` through a cancellation — pending awards
-  simply stay pending and release after delivery + the hold.
+A paid order that includes a product with the unilevel switch **or** the royalty switch on is **locked**.
+The money is already in the recipients' wallets, and no replacement-order flow exists, so
+`PaymentService::cancelByAdmin()` refuses with *"This order is paid and includes a product that pays a
+bonus, so it cannot be cancelled."* The order page shows a locked **Cancel order** card with no form.
 
-Turn the switch on only for a special case that genuinely needs an order cancelled; the normal
-operation leaves it off. Automatic expiry of unpaid orders is **not** affected: it keeps its own
-**Expire unpaid orders automatically** switch on the Payment windows card, and an expired unpaid order
-never produced an award or a refund.
+**Admin → Settings → Shop → Enable Cancel of Order** still ships **off**, and it still governs every
+other order:
 
-### The two settings
+- while it is off, neither a member nor an administrator can cancel an order;
+- a paid order **without** a bonus line (for example, only non-bonus products) can be cancelled when the
+  switch is on; the usual wallet refund and stock release apply;
+- an **unpaid** order can still be cancelled: it never produced an award;
+- the block is permanent for that order — turning the switch on does not open it.
 
-Both live on **Admin → Settings → Commissions → Repeat-purchase bonus**:
+Automatic expiry of unpaid orders is **not** affected: it keeps its own **Expire unpaid orders
+automatically** switch on the Payment windows card, and an expired unpaid order never produced an award
+or a refund.
+
+### The two legacy settings
+
+Both live on **Admin → Settings → Commissions → Repeat-purchase bonus** and apply **only to awards
+written before real-time credit**. A new award ignores them.
 
 | Setting | Default | Label and hint |
 |---|---:|---|
-| `unilevel_hold_days` | `7` | **Release delay after delivery** — “Days after delivery before a repeat-purchase bonus becomes withdrawable. 0 releases at delivery. Applies to new awards only; each award keeps the value it was given at payment.” Range 0–365. |
-| `unilevel_release_enabled` | `1` | **Release repeat-purchase bonuses** — “Off pauses the release job; pending bonuses stay pending. Cancelling an order still cancels its pending awards; order cancellation itself is off by default (Shop → Enable Cancel of Order).” |
+| `unilevel_hold_days` | `7` | **Legacy release delay after delivery** — “Applies only to bonuses written before real-time credit. Those release after delivery plus this delay, and each keeps the value it was given at payment. New bonuses credit at payment.” Range 0–365. |
+| `unilevel_release_enabled` | `1` | **Release legacy pending bonuses** — “Off pauses the release job; bonuses written before real-time credit stay pending. New bonuses credit at payment and are not affected.” |
 
-The two hints that changed with them:
+`unilevel_reversal_enabled` is **removed**. It has no job left: a paid bonus order cannot be cancelled,
+so there is no credited award for a switch to claw back.
 
-- `unilevel_enabled` (master): “Off hides the offer and stops new awards. Bonuses already pending still
-  release unless **Release repeat-purchase bonuses** is also off.”
-- `unilevel_reversal_enabled`: “On: cancelling an order after its bonus was released claws the bonus
-  back. Off: a released bonus stays. Pending bonuses are always cancelled when an order is cancelled;
-  order cancellation itself is off by default (Shop → Enable Cancel of Order).”
+- `unilevel_enabled` (master): “Off hides the offer and stops new awards. Bonuses already credited stay
+  in the wallet.”
 
-**The hold is snapshotted per award.** Changing the setting moves no existing award's promised date; it
-applies to awards created after the change. `0` releases at delivery (useful for a no-returns business
-and for QA).
+**The hold is snapshotted per legacy award.** Changing the setting moves no existing award's promised
+date; it applies to legacy awards created after the change. `0` releases at delivery (useful for a
+no-returns business and for QA).
 
-### The release job and its doctor
+### The release job (legacy rows)
 
 `bin/unilevel_release.php` runs hourly at `:20` (see [`cron.md` §6](cron.md)) and has its own switch.
-When it is off, runs exit 0 and log a `WARN`; pending awards keep their dates and release on the first
-run after it is switched back on. When **Enable Cancel of Order** is on, cancelling an order still
-cancels its pending awards while the release job is paused; with the cancellation switch off (the
-default) there is no cancellation to make.
+It only sees awards written before real-time credit: a new paid order has nothing pending, so the job
+reports nothing due. When the switch is off, runs exit 0 and log a `WARN`; legacy pending awards keep
+their dates and release on the first run after it is switched back on.
 
 The quickest health check, from the admin desk or with a terminal:
 
@@ -457,29 +465,32 @@ days, `cancelled_due` (**must be 0**), the lock and the log folder. `--dry-run` 
 awards the next run would credit and changes nothing; `--order=ID` tries one order under the normal due
 rule (it is a diagnostic, not a force). There is **no “release now” button** on any screen.
 
-**An undelivered order never releases.** Its award stays `Pending release` indefinitely; that is the
-delivery-based return policy working. Deliver the order, or turn on **Enable Cancel of Order** for the
-special case and cancel it — that cancellation moves no money.
+**An undelivered order never releases a legacy award.** Its row stays `Pending release` indefinitely;
+that is the delivery-based rule it was written with. Deliver the order so the row can release. A paid
+order with a bonus line cannot be cancelled, so cancellation is not a way out.
 
 ### No retroactive lock
 
-Awards that were already `credited` when the escrow shipped stay credited and withdrawable. They are
-not re-opened, not moved back to pending and not held. Only awards created after the change have a hold
-window. Do not “fix” an older award by editing its status.
+Awards that were already `credited` stay credited and withdrawable. A legacy `pending` award keeps its
+hold and is not moved. Do not “fix” an older award by editing its status.
 
 ### The member's side: “Total funds” and the payout reminder
 
 - The **wallet** page adds **Pending release** and **Total funds** (= wallet balance + pending release,
   presentation only — not a third bucket, not spendable) and hides both lines when nothing is pending.
-- The **dashboard** repeat tile shows **Credited / Pending release / Total earned**.
-- The **payout** page shows `Pending release` in the balance card, an informational (non-blocking)
-  alert on the request form, and names the pending amount in the over-limit refusal and in the success
-  flash. There is no modal and no checkbox: the only limit is still the withdrawable balance.
+  A new bonus never appears there: it is already in the wallet.
+- The **dashboard** repeat tile shows **Credited / Total earned**, and **Pending release** only while a
+  legacy row waits.
+- The **payout** page shows `Pending release` in the balance card **only while a legacy award waits**,
+  an informational (non-blocking) alert on the request form, and names the pending amount in the
+  over-limit refusal and in the success flash. There is no modal and no checkbox: the only limit is
+  still the withdrawable balance.
 - **Never withdrawable.** Pending money is not spendable in the shop and is never part of the payout
   maximum. If a member asks why their payout is capped, read the pending figure on `/payouts` first.
 
-Support summary: the bonus is **earned when the order is paid**, **released after the return window**,
-and **never paid on a cancelled order**.
+Support summary: the bonus is **credited when the order is paid** to the upline's wallet. A **paid**
+order that pays a bonus **cannot be cancelled**. A legacy **Pending release** row waits for delivery and
+its hold.
 
 ---
 

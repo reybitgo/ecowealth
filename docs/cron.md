@@ -8,7 +8,7 @@ Six scheduled jobs keep the platform moving without an administrator watching it
 | **Order auto-complete** | completes delivered orders after *n* days when the member never confirms receipt | `bin/order_autocomplete.php` | this page, §2 |
 | **Transfer-limit reset** | zeroes the daily transfer counters every midnight (and the weekly ones on Monday) | `bin/reset_transfer_limits.php` | this page, §3 |
 | **Unilevel month close** | writes the monthly Active snapshot for the repeat-purchase bonus | `bin/unilevel_month_close.php` | this page, §4 |
-| **Unilevel release** | credits due `pending` repeat-purchase awards to the uplines' withdrawable wallets after delivery + the hold window | `bin/unilevel_release.php` | this page, §6 |
+| **Unilevel release** | credits **legacy** `pending` repeat-purchase awards to the uplines' withdrawable wallets after delivery + the hold; new awards credit at payment | `bin/unilevel_release.php` | this page, §6 |
 | **Royalty month close** | evaluates every completed month and pays the rank-gated Royalty bonus to the withdrawable wallets | `bin/royalty_month_close.php` | this page, §7 |
 
 All are idempotent, safe to run twice, log one line per run and share the same access rules, lock and
@@ -209,8 +209,8 @@ the lock state, whether the log folder is writable and whether `CRON_KEY` is set
 | Orders are not expiring | kill switch off, no overdue orders, or deadlines in the future | `--doctor`, then `--dry-run` |
 | Delivered orders are not completing | auto-complete switch off, days not reached, or no delivered orders | `--doctor`, then `--dry-run` |
 | No period was closed on the 1st | nothing was pending, the ledger baseline is later than last month, or the month was already closed | `--doctor`, then `--dry-run` |
-| Repeat-purchase bonuses are not being released | the release switch is off, the order is not delivered, or its hold has not elapsed | `bin/unilevel_release.php --doctor`, then `--dry-run` |
-| An order's pending awards never release | the order was never delivered, so it has no `delivered_at`/`completed_at` | deliver it, or turn on **Enable Cancel of Order** and cancel it — cancellation cancels the pending awards and moves no money. There is no auto-release |
+| A repeat-purchase bonus did not reach the wallet | a **new** award credits at payment, so first read the order card; only a **legacy** pending award waits for this job | open the order; for a legacy row run `bin/unilevel_release.php --doctor`, then `--dry-run` |
+| A legacy pending award never releases | the order was never delivered, so it has no `delivered_at`/`completed_at`, or the release switch is off | deliver the order; there is no auto-release. A paid order with a bonus line cannot be cancelled |
 | `db now` differs from `timezone` | MySQL session time zone drifted | check `DB_TIMEZONE` in `app/config.php` (default `+08:00`) |
 | 500 on the URL entry | a PHP fatal — the response hides details by design | run the CLI version, or check the Apache error log |
 
@@ -660,12 +660,13 @@ schedule is harmless.
 
 ---
 
-# 6. Unilevel release
+# 6. Unilevel release (legacy pending awards)
 
-The job that **credits the repeat-purchase bonus to the upline's withdrawable e-wallet**. Since the
-escrow change (Phase 18, a post-17 point release; plan §6–§7 and §17) a paid order writes **`pending`**
-awards and moves **no money**. This job is the only place that money enters a wallet, and it does so
-once per award, after the order is delivered and the award's snapshotted hold window has passed.
+The job that **credits a legacy `pending` repeat-purchase award to the upline's withdrawable e-wallet**.
+A paid order no longer writes `pending` rows: since the real-time credit change, `onOrderPaid()` writes
+each award and credits it in the **same payment transaction** — no hold, no delivery wait. This job
+stays for awards written before that change. It credits them once, after the order is delivered and
+the award's snapshotted hold window has passed.
 
 | Entry | Path | Use |
 |---|---|---|
@@ -674,7 +675,8 @@ once per award, after the order is delivered and the award's snapshotted hold wi
 | **Windows** | `system/bin/unilevel_release.cmd` | Task Scheduler, double-click, Laragon terminal |
 
 The logic lives in `UnilevelService::releaseDue()` and `UnilevelService::releaseForOrder()`; every entry
-calls them, so they cannot disagree.
+calls them, so they cannot disagree. The two paths share one private `creditAwards()` loop with the
+payment hook, so a release and a payment credit a wallet the same way.
 
 ## What it does
 
@@ -703,14 +705,16 @@ and the wallet's `(user, ref_type, ref_id, type)` key is the final guard against
 
 | Setting | Default | Role |
 |---|---|---|
-| `unilevel_hold_days` | `7` | days after delivery before release (0–365; 0 releases at delivery) |
-| `unilevel_release_enabled` | `1` | **kill switch** — when `0`, every run is skipped and pending stays pending |
-| `unilevel_enabled` | `0` | master switch — off stops **new** awards, but pending ones still release |
-| `unilevel_reversal_enabled` | `1` | governs awards **already credited** only; pending awards are always cancelled with the order when cancellation is enabled (Enable Cancel of Order, off by default) |
+| `unilevel_hold_days` | `7` | **legacy only** — days after delivery before an old pending award releases (0–365; 0 releases at delivery) |
+| `unilevel_release_enabled` | `1` | **legacy only** — kill switch for this job; when `0`, every run is skipped and old pending awards stay pending |
+| `unilevel_enabled` | `0` | master switch — off stops **new** awards at payment; old pending awards still release |
 
-> **The hold is a snapshot.** Every award stores the `unilevel_hold_days` value that was in force when
-> the order was **paid**, so changing the setting moves no existing award's promised date. The setting
-> applies to new awards only.
+There is no reversal switch. A paid order that includes a bonus-earning line cannot be cancelled, so a
+new credit is never clawed back through a cancellation.
+
+> **The hold is a snapshot.** Every legacy award stores the `unilevel_hold_days` value that was in force
+> when the order was **paid**, so changing the setting moves no existing award's promised date. The
+> setting has no effect on a new award: real-time credit applies no hold.
 >
 > **The window is day-granular.** Release happens on the first run after `delivery + hold_days`, so
 > hourly is plenty; every 15 minutes buys nothing but log lines.
@@ -720,15 +724,14 @@ and the wallet's `(user, ref_type, ref_id, type)` key is the final guard against
 `unilevel_release_enabled = 0` pauses **this job only**:
 
 - each run exits `0` and logs a `WARN`; nothing is credited;
-- pending awards stay `pending` — they are an obligation, not a loss, and they release on the first run
-  after the switch is back on (the due date is unchanged);
-- **when Enable Cancel of Order is on, cancelling an order still cancels its pending awards.** The
-  release switch never makes a cancelled order payable (ESC-06/ESC-07); with the cancellation switch
-  off (the default) there is no cancellation to make.
-- the member-facing reminder says **“Release is currently paused by the administrator.”**
+- legacy pending awards stay `pending` — they are an obligation, not a loss, and they release on the
+  first run after the switch is back on (the due date is unchanged);
+- a new bonus is not affected: it was credited when its order was paid;
+- the member-facing reminder says **“Release is currently paused by the administrator.”** only while an
+  old award is waiting.
 
-Turning the global master `unilevel_enabled` off is different: it stops new awards (a paid order is
-stamped with a zero total) but does **not** pause this job.
+Turning the global master `unilevel_enabled` off is different: it stops new awards at payment (the order
+is stamped with a zero total) but does **not** pause this job.
 
 ## Running it locally
 
@@ -831,20 +834,18 @@ member says a bonus never arrived. It prints:
 | `released_awards=0` and `candidates>0` | an award stopped being due between the candidate query and the lock (or a wallet refusal rolled the order back) | read the log's `errors`; the order is retried on the next run |
 | `errors>0` (exit 1) | a wallet or database failure for at least one order | the log names the order; the award stays `pending` and is retried. Do not edit award rows |
 | pending never falls on a delivered order | the order has no `delivered_at`/`completed_at`, or the hold is longer than expected | `--doctor`; a delivered order always carries the stamp |
-| pending on an undelivered order | the order is still `shipped` (or older) | **no auto-release by design.** Deliver it, or turn on **Enable Cancel of Order** and cancel it — cancellation cancels the award with no money moved |
+| pending on an undelivered order | a **legacy** award on an order that is still `shipped` (or older) | **no auto-release by design.** Deliver the order so the old award can release. A paid order with a bonus line cannot be cancelled |
 | `cancelled_due` is not 0 | a cancelled order kept a pending award — a real money bug | stop releases (`unilevel_release_enabled=0`), take a backup, run `php bin/wallet_reconcile.php` and escalate; never hand-edit the row |
 
-> **Undelivered orders never release.** Their pending awards stay pending forever, and that is correct
-> under a delivery-based return window. `--doctor` and the admin repeat ledger are how they stay
-> visible; there is no auto-release and no manual “release now” button.
+> **Undelivered orders never release.** Their legacy pending awards stay pending, and that is correct
+> under the delivery-based rule those rows were written with. `--doctor` and the admin repeat ledger
+> are how they stay visible; there is no auto-release and no manual “release now” button.
 
 ## QA
 
-The escrow walkthrough (v2) in [`qa-unilevel-product.md`](qa-unilevel-product.md) covers this job from
-the browser and the terminal: C1a (payment moves no money), the fulfilment step, C1b (delivery +
-release credits exactly once), E4 (cancellation before release pays nothing — turn on **Enable Cancel
-of Order** for the check, then turn it back off) and E6 (the hold actually
-holds).
+The escrow walkthrough (v2) in [`qa-unilevel-product.md`](qa-unilevel-product.md) covers the legacy
+rows this job still releases: the fulfilment step, the delivery + release credit, and the hold. A new
+order is different — its payment credits the wallets at once and its cancel card is locked.
 
 ---
 

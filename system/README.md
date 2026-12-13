@@ -20,16 +20,17 @@ the paid-order hook on both payment paths, the monthly Active gate, best-effort 
 repeat-purchase reconciliation; 17D and 17E the admin and member surfaces; 17F the unattended
 month-close job (doctor, dry run, log, lock and catch-up); and 17G the release (documentation, QA pack,
 `APP_PHASE` 17 and the acceptance pass). Phase 18
-(`dmp/plan-ecowealth-unilevel-bonus-escrow.md`, a **post-17 point release**) moves the cash event from
-payment to release: a paid order writes **`pending`** awards and moves no money, an hourly release job
-credits the upline's withdrawable wallet after delivery + the award's snapshotted hold, cancellation
-before release cancels the awards with no shortfall, and the member/admin surfaces show **Pending
-release** and **Total funds**. The stream ships **off** and pays nothing until an operator configures
-a product and turns the global master on. A Phase 18 follow-up adds the **order-cancellation kill
-switch**: `shop_cancel_enabled` (**Settings → Shop → Enable Cancel of Order**) ships **off**, so
-neither a member nor an administrator can cancel an order — and therefore no wallet refund or
-repeat-purchase escrow reversal runs — until an operator opens it for a special case. Automatic
-expiry keeps its own switch and still closes unpaid orders.
+(`dmp/plan-ecowealth-unilevel-bonus-escrow.md`, a **post-17 point release**) made the bonus an escrow:
+a paid order wrote **`pending`** awards and moved no money, and an hourly release job credited the
+upline's withdrawable wallet after delivery + the award's snapshotted hold. **Real-time credit now
+supersedes that for new awards**: a paid order credits each upline's withdrawable wallet in the
+payment transaction, and the release job and the hold serve only legacy `pending` rows. The stream
+ships **off** and pays nothing until an operator configures a product and turns the global master on.
+A Phase 18 follow-up adds the **order-cancellation kill switch**: `shop_cancel_enabled` (**Settings →
+Shop → Enable Cancel of Order**) ships **off**, so neither a member nor an administrator can cancel an
+order — and therefore no wallet refund runs — until an operator opens it for a special case. A **paid
+order that includes a bonus-earning line cannot be cancelled at all**, even with the switch on.
+Automatic expiry keeps its own switch and still closes unpaid orders.
 
 The third workstream — **Phase 19, the Royalty bonus**
 (`dmp/plan-ecowealth-royalty.md`) — is **released**: a rank-gated monthly bonus that pays
@@ -1452,7 +1453,7 @@ php tests/run.php UnilevelConfiguration   # 24 configuration cases (17B)
 php tests/run.php UnilevelEngine          # 38 engine cases (17C)
 php tests/run.php UnilevelCycle           # 11 monthly-clock cases (17C)
 php tests/run.php UnilevelMemberView      # 17 member-surface cases (17E)
-php tests/run.php UnilevelEscrow          # the Phase 18 escrow suite: pending, release, cancellation
+php tests/run.php UnilevelRealtime        # real-time credit, the line snapshot and the paid-order lock
 php tests/run.php Cron                    # 18 job cases, 10 of them the month close (17F)
 php bin/wallet_reconcile.php              # six sections, exit 0 when clean
 ```
