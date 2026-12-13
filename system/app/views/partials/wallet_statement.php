@@ -56,7 +56,8 @@ $columns = $show_member ? 6 : 5;
                   <div>
                     <h5 class="mb-1"><?= e($statement_title) ?></h5>
                     <p class="text-body-secondary mb-0 small">
-                      Every movement is one immutable ledger row; the balance after each row is recorded with it.
+                      Every movement is recorded once and cannot be changed; the balance after each
+                      movement is saved with it.
                     </p>
                   </div>
                   <span class="badge bg-label-primary"><?= (int) $totals['rows'] ?> movement<?= (int) $totals['rows'] === 1 ? '' : 's' ?></span>
