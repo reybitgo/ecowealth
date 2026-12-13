@@ -19,8 +19,8 @@ $skipped = (int) ($totals['skipped'] ?? 0);
                   <i class="icon-base bx bx-info-circle fs-4"></i>
                   <div class="small">
                     <strong><?= $skipped ?> award<?= $skipped === 1 ? ' was' : 's were' ?> skipped.</strong>
-                    Your upline position was not eligible (no active package) when the activation happened, so no
-                    money moved. Skipped awards are kept for the audit trail and never paid later.
+                    You were not eligible (no active package) when the activation happened, so no money
+                    moved. Skipped awards are kept for the record and never paid later.
                   </div>
                 </div>
 <?php endif; ?>

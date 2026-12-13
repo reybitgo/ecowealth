@@ -109,7 +109,7 @@ $cards = [
         'tone'  => 'info',
     ],
     [
-        'label' => 'Your self bonus',
+        'label' => 'Your own-purchase bonus',
         'value' => money($selfTotal),
         'hint'  => $selfCount === 0
             ? 'You earn on your own purchase: 5% of its points'
@@ -118,11 +118,11 @@ $cards = [
         'tone'  => 'primary',
     ],
     [
-        'label' => 'Your pairs',
+        'label' => 'Your team pairs',
         'value' => money($pairTotal),
         'hint'  => $pairCount === 0
-            ? 'No pair matched yet'
-            : $pairCount . ' pair' . ($pairCount === 1 ? '' : 's') . ' · 1,000 points each side',
+            ? 'No team pair matched yet'
+            : $pairCount . ' team pair' . ($pairCount === 1 ? '' : 's') . ' · 1,000 points each side',
         'icon'  => 'bx-git-compare',
         'tone'  => 'info',
     ],

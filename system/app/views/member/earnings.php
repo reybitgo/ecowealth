@@ -833,8 +833,8 @@ foreach ($moreStatements as $moreStatement) {
                   <i class="icon-base bx bx-user-x text-body-muted mb-3" style="font-size: 2.25rem;"></i>
                   <h5 class="mb-2">You are not placed in the binary tree yet</h5>
                   <p class="text-body-secondary mb-3">
-                    Your purchases will not place points until you are placed. Ask your upline or an
-                    administrator to place you in the tree.
+                    Your purchases will not place points until you are placed. Ask the member who
+                    sponsored you or an administrator to place you in the tree.
                   </p>
                   <a href="<?= e(url('shop')) ?>" class="btn btn-primary">
                     <i class="icon-base bx bx-store me-1"></i> Keep shopping
@@ -888,8 +888,8 @@ foreach ($moreStatements as $moreStatement) {
                       <label class="form-label" for="binary-filter-kind">Kind</label>
                       <select name="kind" id="binary-filter-kind" class="form-select">
                         <option value="">All kinds</option>
-                        <option value="self" <?= $binaryFilters['kind'] === 'self' ? 'selected' : '' ?>>Self bonus</option>
-                        <option value="pair" <?= $binaryFilters['kind'] === 'pair' ? 'selected' : '' ?>>Pair</option>
+                        <option value="self" <?= $binaryFilters['kind'] === 'self' ? 'selected' : '' ?>>Own purchase</option>
+                        <option value="pair" <?= $binaryFilters['kind'] === 'pair' ? 'selected' : '' ?>>Team pair</option>
                       </select>
                     </div>
 

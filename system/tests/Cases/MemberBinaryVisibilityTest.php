@@ -961,7 +961,7 @@ return [
         /* No binary tab content leaked into the repeat tab. The nav pill
          * is shared across all tabs, so we check the binary content that
          * only lives in the binary tab's own region. */
-        assert_not_contains('Your self bonus', $html);
+        assert_not_contains('Your own-purchase bonus', $html);
         assert_not_contains('Left team', $html);
         assert_not_contains('Right team', $html);
         assert_not_contains('binary_position', $html);
@@ -1006,7 +1006,7 @@ return [
         /* No binary tab content leaked into the royalty tab. The nav pill
          * is shared across all tabs, so we check the binary content that
          * only lives in the binary tab's own region. */
-        assert_not_contains('Your self bonus', $html);
+        assert_not_contains('Your own-purchase bonus', $html);
         assert_not_contains('Left team', $html);
         assert_not_contains('Right team', $html);
         assert_not_contains('binary_position', $html);

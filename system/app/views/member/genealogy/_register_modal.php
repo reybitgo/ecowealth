@@ -57,7 +57,7 @@ if (!array_key_exists($mode, $modes)) { $mode = array_key_first($modes) ?: 'code
           <i class="icon-base bx bx-info-circle mt-1"></i>
           <div>
             <strong class="d-block">Placement locked</strong>
-            <span id="binaryModalPlacement" class="text-body-secondary">Upline: <span class="fw-bold">—</span> &middot; Side: <span class="fw-badge">—</span></span>
+            <span id="binaryModalPlacement" class="text-body-secondary">Member above you: <span class="fw-bold">—</span> &middot; Side: <span class="fw-badge">—</span></span>
           </div>
         </div>
 
@@ -102,7 +102,7 @@ if (!array_key_exists($mode, $modes)) { $mode = array_key_first($modes) ?: 'code
 
           <!-- Sponsor / upline (prefilled by JS, read-only) -->
           <div class="mb-4">
-            <label class="form-label" for="binaryModalSponsor">Sponsor / upline</label>
+            <label class="form-label" for="binaryModalSponsor">Sponsor</label>
             <div class="input-group">
               <span class="input-group-text"><i class="icon-base bx bx-user-check"></i></span>
               <input

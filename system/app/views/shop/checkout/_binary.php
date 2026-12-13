@@ -63,7 +63,7 @@ $positionError = $hasError ? e(error_for('binary_position')) : '';
                     <h6 class="mb-1">Product binary</h6>
                     <p class="text-body-secondary mb-2">
                         You are not placed in the binary tree yet, so this order will not place points.
-                        Ask your upline or an administrator to place you.
+                        Ask the member who sponsored you or an administrator to place you.
                     </p>
                     <p class="small text-body-secondary mb-0">
                         Once you are placed, every repeat purchase can go on the left or the right of

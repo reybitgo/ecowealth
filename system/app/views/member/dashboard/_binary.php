@@ -85,12 +85,12 @@ $pairValue = money(round($pairPoints * (float) setting_float('binary_pair_pct', 
                 </div>
                 <div class="row g-3 mt-3">
                     <div class="col-6 col-lg-4">
-                        <div class="small text-body-secondary">Your self bonus</div>
+                        <div class="small text-body-secondary">Your own-purchase bonus</div>
                         <div class="h5 mb-0 commission-num"><?= e(money($selfTotal)) ?></div>
                         <div class="small text-body-secondary"><?= e((string) $selfPct) ?>% of your purchase points</div>
                     </div>
                     <div class="col-6 col-lg-4">
-                        <div class="small text-body-secondary">Your pairs</div>
+                        <div class="small text-body-secondary">Your team pairs</div>
                         <div class="h5 mb-0 commission-num"><?= e(money($pairTotal)) ?></div>
                         <div class="small text-body-secondary"><?= e((string) $pairPoints) ?> pts per side, per pair</div>
                     </div>

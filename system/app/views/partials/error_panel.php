@@ -57,7 +57,7 @@ $brand_mark        = false;
 <?php if (APP_DEBUG && is_string($detail) && $detail !== ''): ?>
     <div class="error-debug">
       <div class="alert alert-warning mb-0">
-        <div class="fw-semibold mb-1">Debug detail (APP_DEBUG is on)</div>
+        <div class="fw-semibold mb-1">Technical details (development mode)</div>
         <pre class="mb-0 small" style="white-space: pre-wrap; word-break: break-word"><?= e($detail) ?></pre>
       </div>
     </div>

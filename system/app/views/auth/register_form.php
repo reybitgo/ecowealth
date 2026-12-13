@@ -433,14 +433,14 @@ $feedback = static function (string $field, string $attributes = ''): string {
           <span class="binary-placement-icon" aria-hidden="true"><i class="icon-base bx bx-git-branch"></i></span>
           <div class="binary-placement-heading">
             <h6 class="binary-placement-title" id="binary-placement-title">Binary placement</h6>
-            <p class="binary-placement-subtitle">Every member joins one side of an upline’s tree. Set the upline, then pick an open side — if both of your sponsor’s sides are full, the nearest open slot is chosen for you.</p>
+            <p class="binary-placement-subtitle">Every member joins one side of another member’s tree. Set the member above you, then pick an open side — if both of your sponsor’s sides are full, the nearest open slot is chosen for you.</p>
           </div>
           <span class="binary-placement-badge">Required</span>
         </div>
 
         <div class="mb-4">
           <label class="form-label" for="binary_upline">
-            Your upline in the binary tree
+            The member above you in the binary tree
             <span class="text-body-secondary">(optional)</span>
           </label>
           <div class="input-group">
@@ -464,7 +464,7 @@ $feedback = static function (string $field, string $attributes = ''): string {
           </div>
           <?= $feedback('binary_upline', ' data-upline-feedback') ?>
           <div class="form-text" id="binary-upline-hint" data-binary-upline-hint aria-live="polite">
-            Leave blank to place under your sponsor’s node, or type another member to choose a different upline.
+            Leave blank to place under your sponsor’s node, or type another member to sit under them.
             When the sponsor’s left and right slots are both taken, the next open slot is used automatically.
           </div>
         </div>
@@ -486,7 +486,7 @@ $feedback = static function (string $field, string $attributes = ''): string {
               <span class="binary-tree-node">
                 <span class="binary-tree-avatar"><i class="icon-base bx bx-user"></i></span>
                 <span class="binary-tree-node-text">
-                  <span class="binary-tree-node-label">Upline</span>
+                  <span class="binary-tree-node-label">Above you</span>
                   <span class="binary-tree-node-name" data-upline-name><?= e($binary_upline_display) ?></span>
                 </span>
                 <span class="binary-tree-node-tag" data-upline-tag><?= $binary_upline_is_default ? 'Default' : 'Selected' ?></span>

@@ -266,8 +266,8 @@ if ($binary_unavailable === '') {
                     <p class="text-body-secondary mb-4 mx-auto" style="max-width: 34rem;">
 <?php if ($notPlaced): ?>
                       A binary tree shows the members placed under you — left and right legs, points and pairs.
-                      Your node appears here once your sponsor or an administrator places you under a binary
-                      upline; nothing else about your membership changes.
+                      Your node appears here once your sponsor or an administrator places you under a
+                      member above you; nothing else about your membership changes.
 <?php else: ?>
                       <?= e($binary_unavailable_message) ?>
 <?php endif; ?>

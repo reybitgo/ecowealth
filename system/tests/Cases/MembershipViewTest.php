@@ -220,7 +220,7 @@ return [
         assert_contains('value="left"', $html);
         assert_contains('value="right"', $html);
         assert_contains('required', $html);
-        assert_contains('Your upline in the binary tree', $html);
+        assert_contains('The member above you in the binary tree', $html);
     },
 
     'the register form hides the binary placement block while both binary streams are off' => function () use ($renderRegister): void {

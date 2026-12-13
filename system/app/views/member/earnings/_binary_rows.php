@@ -98,7 +98,7 @@ $rowNote = static function (array $award) use ($releaseEnabled): string {
         'title'        => $hasFilters ? 'No awards match these filters' : 'No Product binary awards yet',
         'text'         => $hasFilters
             ? 'Try a different kind, status, side, product, source or date range.'
-            : 'Your Self Bonus and your team’s pairs appear here once an order is paid. The awards '
+            : 'Your own-purchase bonus and your team’s pairs appear here once an order is paid. The awards '
                 . 'are released to your e-wallet after delivery and the hold window.',
         'action_href'  => $hasFilters ? 'earnings?ledger=binary' : 'shop',
         'action_label' => $hasFilters ? 'Clear filters' : 'Open the shop',
@@ -111,6 +111,7 @@ $rowNote = static function (array $award) use ($releaseEnabled): string {
 <?php
     $id        = (int) $award['id'];
     $kind      = (string) $award['kind'];
+    $kindLabel = $kind === 'self' ? 'Own purchase' : ($kind === 'pair' ? 'Team pair' : ucfirst($kind));
     $status    = (string) $award['status'];
     $amount    = (float) $award['amount'];
     $isCredited = $status === 'credited';
@@ -131,7 +132,7 @@ $rowNote = static function (array $award) use ($releaseEnabled): string {
                           <div class="small text-body-secondary"><?= e(format_time((string) $award['created_at'])) ?></div>
                         </td>
                         <td class="commission-col-kind">
-                          <span class="badge bg-label-secondary text-capitalize"><?= e($kind) ?></span>
+                          <span class="badge bg-label-secondary"><?= e($kindLabel) ?></span>
                         </td>
                         <td class="commission-col-buyer">
                           <span class="fw-medium">@<?= e($buyer) ?></span>

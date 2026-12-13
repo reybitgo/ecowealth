@@ -40,12 +40,12 @@ $selfCount = (int) $totals['self_count'];
                     <div>
                       <h5 class="mb-1">You earn on your own purchase</h5>
                       <p class="text-body-secondary mb-2">
-                        Your Self Bonus is <strong>5% of your order's points</strong>, paid once per
+                        Your own-purchase bonus is <strong>5% of your order's points</strong>, paid once per
                         order with no Active gate. It lands here pending and is released to your
                         e-wallet after delivery + <?= BinaryService::holdDays() ?> days.
                       </p>
                       <p class="mb-0 small text-body-secondary">
-                        <strong><?= money($selfTotal) ?></strong> self bonus across
+                        <strong><?= money($selfTotal) ?></strong> own-purchase bonus across
                         <strong><?= $selfCount ?></strong> order<?= $selfCount === 1 ? '' : 's' ?>.
                       </p>
                     </div>

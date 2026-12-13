@@ -132,7 +132,7 @@
         if (positionGroup.classList.contains('is-unavailable')) {
           setHint(
             positionHint,
-            'No open side under this upline. Choose another upline first.',
+            'No open side under this member. Choose another member first.',
             'danger'
           );
 
@@ -615,7 +615,7 @@
 
       setHint(
         positionHint,
-        'Both sides under @' + (data.username || 'this upline') + ' are full. '
+        'Both sides under @' + (data.username || 'this member') + ' are full. '
           + 'The next open slot is under @' + (auto.upline || 'the next member')
           + ' on the ' + auto.side + ' — it will be used automatically.',
         ''
@@ -633,7 +633,7 @@
 
       setHint(
         positionHint,
-        'No open side under @' + (data.username || 'that upline') + '. Choose another upline.',
+        'No open side under @' + (data.username || 'that member') + '. Choose another member.',
         'danger'
       );
       updateSummary();
@@ -808,7 +808,7 @@
         uplineHint,
         upline.value.trim() === ''
           ? 'Using your sponsor’s placement — checking…'
-          : 'Looking up this upline…',
+          : 'Looking up this member…',
         ''
       );
       uplineTimer = window.setTimeout(checkPlacement, 450);

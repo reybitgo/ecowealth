@@ -256,7 +256,7 @@ return [
         assert_contains('Product binary', $html);
         assert_contains('aria-current="page"', $html, 'the binary tab pill is active');
         assert_not_contains('Package commissions'.' aria-current', $html);
-        assert_contains('Your self bonus', $html);
+        assert_contains('Your own-purchase bonus', $html);
         assert_contains(money(50.00), $html);
         assert_contains('You earn on your own purchase', $html);
         assert_contains('not yet in your wallet', $html);
@@ -354,7 +354,7 @@ return [
 
         assert_contains('You are not placed in the binary tree yet', $html);
         assert_contains('Your purchases will not place points until you are placed', $html);
-        assert_not_contains('Your self bonus', $html);
+        assert_not_contains('Your own-purchase bonus', $html);
         assert_not_contains('data-live-region="earnings-binary-rows"', $html);
     },
 
@@ -535,7 +535,7 @@ return [
         $rows  = $payload['fragments']['earnings-binary-rows'];
 
         assert_contains('data-live-region="earnings-binary-stats"', $stats);
-        assert_contains('Your self bonus', $stats);
+        assert_contains('Your own-purchase bonus', $stats);
         assert_contains(money(50.00), $stats);
         assert_contains('data-live-region="earnings-binary-self"', $self);
         assert_contains('You earn on your own purchase', $self);

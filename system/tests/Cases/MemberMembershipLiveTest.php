@@ -341,7 +341,7 @@ return [
         ]);
 
         assert_contains('Binary placement', $card);
-        assert_contains('Binary upline', $card);
+        assert_contains('Member above you', $card);
         assert_contains('name="binary_position"', $card);
     },
 ];

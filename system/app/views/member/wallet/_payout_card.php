@@ -39,8 +39,8 @@ $pendingTotal = round((float) ($pending_repeat['total'] ?? 0), 2);
                         <h5 class="mb-1">Withdraw earnings</h5>
                         <p class="text-body-secondary small mb-0">
 <?php if (is_array($open)): ?>
-                          You have a <?= e((string) $open['status']) ?> request for
-                          <?= e(money((float) $open['amount'])) ?> — the amount is held until it is processed.
+                          You have a payout request for <?= e(money((float) $open['amount'])) ?> — the amount
+                          is held until it is processed.
 <?php elseif ($canRequest): ?>
                           Take out up to <?= e(money($withdrawable)) ?> by GCash, Maya or USDT.
                           Minimum <?= e(money($min)) ?>.

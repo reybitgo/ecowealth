@@ -46,7 +46,7 @@
     if (positionInput) { positionInput.value = side; }
 
     if (placement) {
-      placement.innerHTML = 'Upline: <span class="fw-bold">@' + upline + '</span> &middot; Side: <span class="fw-badge">' + side.charAt(0).toUpperCase() + side.slice(1) + '</span>';
+      placement.innerHTML = 'Member above you: <span class="fw-bold">@' + upline + '</span> &middot; Side: <span class="fw-badge">' + side.charAt(0).toUpperCase() + side.slice(1) + '</span>';
     }
 
     if (fullForm && registerUrl) {
