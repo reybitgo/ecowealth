@@ -311,6 +311,12 @@
   var positionGroup = form.querySelector('[data-binary-slots]');
   var positionHint = form.querySelector('[data-binary-position-hint]');
   var positionFeedback = form.querySelector('[data-binary-position-feedback]');
+  /* The server checks rules the live lookup does not know, such as the
+   * registrar's subtree. Keep its placement error on screen until the
+   * member edits the placement; the automatic check would remove it and
+   * leave only the generic alert. */
+  var serverPlacementError = (uplineFeedback && uplineFeedback.textContent.trim() !== '')
+    || (positionFeedback && positionFeedback.textContent.trim() !== '');
   var positionRadios = form.querySelectorAll('[data-binary-position]');
   var summary = form.querySelector('[data-placement-summary]');
   var summaryUpline = form.querySelector('[data-summary-upline]');
@@ -843,9 +849,13 @@
 
     /* Resolve the default (sponsor/company) placement on load. The slots
      * are locked first, so the 100 ms before the first answer cannot be
-     * used to click a side whose availability is still unknown. */
-    setSlotsChecking();
-    window.setTimeout(checkPlacement, 100);
+     * used to click a side whose availability is still unknown. Skip the
+     * check when the server already reported a placement error, so that
+     * message stays visible. */
+    if (!serverPlacementError) {
+      setSlotsChecking();
+      window.setTimeout(checkPlacement, 100);
+    }
   }
 
   /* ---------- Registration code ----------------------------- */
