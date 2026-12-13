@@ -240,7 +240,7 @@ return [
             );
 
             assert_same('open_request', $error->reason);
-            assert_contains('pending', $error->getMessage());
+            assert_contains('payout request in progress', $error->getMessage());
             assert_same(1, count($payoutRows()));
 
             /* An approved request still holds the money: still refused. */
@@ -253,7 +253,7 @@ return [
             );
 
             assert_same('open_request', $approvedRefusal->reason);
-            assert_contains('approved', $approvedRefusal->getMessage());
+            assert_contains('payout request in progress', $approvedRefusal->getMessage());
 
             /* Once it completes, the member may ask again. */
             $service->complete((int) $first['payout_id'], (int) $admin['id']);

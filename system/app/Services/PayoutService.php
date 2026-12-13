@@ -483,7 +483,7 @@ final class PayoutService
             $open = Payout::openFor($userId, $this->pdo);
 
             if ($open !== null) {
-                throw PayoutException::openRequest((string) $open['status']);
+                throw PayoutException::openRequest();
             }
 
             /* 3. The request row first: the hold points at its id. */

@@ -505,7 +505,7 @@ final class RegistrationService
 
         if ($upline === null) {
             throw RegistrationException::validation([
-                'binary_upline' => 'Choose a valid binary upline.',
+                'binary_upline' => 'Choose a member who places you in the binary tree.',
             ]);
         }
 

@@ -763,7 +763,7 @@ final class ActivationService
         $resolved = $this->resolveUpline($upline);
         if ($resolved === null) {
             throw ActivationException::validation([
-                'binary_upline' => 'That upline could not be found.',
+                'binary_upline' => 'That member could not be found.',
             ]);
         }
 

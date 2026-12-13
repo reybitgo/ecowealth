@@ -93,13 +93,10 @@ final class PayoutException extends InvalidArgumentException
         return new self($message, 'withdrawable');
     }
 
-    public static function openRequest(string $status = 'pending'): self
+    public static function openRequest(): self
     {
         return new self(
-            sprintf(
-                'You already have a %s payout request. Wait for it to be processed before requesting another.',
-                $status === 'approved' ? 'approved' : 'pending'
-            ),
+            'You already have a payout request in progress. Wait for it to be paid before requesting another.',
             'open_request'
         );
     }

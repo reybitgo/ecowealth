@@ -522,7 +522,7 @@ $feedback = static function (string $field, string $attributes = ''): string {
                     <span class="binary-slot-check" aria-hidden="true"><i class="icon-base bx bx-check"></i></span>
                   </span>
                   <span class="binary-slot-status is-neutral" id="binary-slot-left-status" data-slot-status>Select</span>
-                  <span class="binary-slot-meta" id="binary-slot-left-meta" data-slot-meta>Availability appears after the upline is checked.</span>
+                  <span class="binary-slot-meta" id="binary-slot-left-meta" data-slot-meta>Availability appears after the member above you is checked.</span>
                 </span>
               </label>
 
@@ -546,7 +546,7 @@ $feedback = static function (string $field, string $attributes = ''): string {
                     <span class="binary-slot-check" aria-hidden="true"><i class="icon-base bx bx-check"></i></span>
                   </span>
                   <span class="binary-slot-status is-neutral" id="binary-slot-right-status" data-slot-status>Select</span>
-                  <span class="binary-slot-meta" id="binary-slot-right-meta" data-slot-meta>Availability appears after the upline is checked.</span>
+                  <span class="binary-slot-meta" id="binary-slot-right-meta" data-slot-meta>Availability appears after the member above you is checked.</span>
                 </span>
               </label>
             </div>

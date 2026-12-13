@@ -381,7 +381,7 @@ final class BinaryPlacementService
             $target = $this->firstOpenSlot($rootId, $userId, $context, true);
 
             if ($target === null) {
-                throw BinaryException::state('No open slot is available under that upline.');
+                throw BinaryException::state('No open slot is available under that member.');
             }
 
             try {
@@ -732,7 +732,7 @@ final class BinaryPlacementService
 
         /* Staff accounts are not in the tree; the company root excepted. */
         if ((string) ($uplineUser['role'] ?? 'member') !== 'member' && $uplineId !== $rootUserId) {
-            throw BinaryException::state('Staff accounts cannot be a binary upline.');
+            throw BinaryException::state('Staff accounts cannot be the member above you.');
         }
 
         if ($uplineId === $newMemberId) {
@@ -768,7 +768,7 @@ final class BinaryPlacementService
                 }
 
                 if (!$legal) {
-                    throw BinaryException::state('That upline is outside your subtree.');
+                    throw BinaryException::state('That member is outside your subtree.');
                 }
             }
         }

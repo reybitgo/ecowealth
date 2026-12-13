@@ -184,7 +184,7 @@ final class RegistrationController
                 json_response([
                     'ok'      => true,
                     'valid'   => false,
-                    'message' => 'Enter a sponsor first, or choose an upline.',
+                    'message' => 'Enter a sponsor first, or choose the member above you.',
                 ]);
             }
 
@@ -195,7 +195,7 @@ final class RegistrationController
             json_response([
                 'ok'      => true,
                 'valid'   => false,
-                'message' => 'That account could not be used as an upline.',
+                'message' => 'That account cannot be the member above you.',
             ]);
         }
 
@@ -225,7 +225,7 @@ final class RegistrationController
             json_response([
                 'ok'      => true,
                 'valid'   => false,
-                'message' => 'Staff accounts cannot be a binary upline.',
+                'message' => 'Staff accounts cannot be the member above you.',
             ]);
         }
 
@@ -269,7 +269,7 @@ final class RegistrationController
         json_response([
             'ok'        => true,
             'valid'     => true,
-            'message'   => 'Upline found.',
+            'message'   => 'Member found.',
             'username'  => (string) $upline['username'],
             'defaulted' => $defaulted,
             'slots'     => $slots,
