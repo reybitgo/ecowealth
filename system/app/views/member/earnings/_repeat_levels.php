@@ -193,7 +193,7 @@ for ($level = UnilevelAward::LEVEL_MIN; $level <= UnilevelAward::LEVEL_MAX; $lev
 <?php endfor; ?>
                   </div>
                   <p class="small text-body-secondary mt-3 mb-0">
-                    The level total counts credited awards; a legacy pending release is shown beside it.
+                    The level total counts credited awards; an older pending release is shown beside it.
                     A member with neither has not had a paid repeat purchase credited to you; skipped and
                     voided awards stay in your statement below. A level with no members simply means your
                     <strong>Team chain</strong> is not that deep yet.

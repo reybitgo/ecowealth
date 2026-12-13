@@ -56,7 +56,7 @@ $cards = [
         'tone'  => 'success',
     ],
     [
-        'label' => 'Pending release (legacy)',
+        'label' => 'Pending release (older award)',
         'value' => money($pending),
         'hint'  => $pendingCount . ' old award' . ($pendingCount === 1 ? '' : 's') . ' · not withdrawable yet',
         'icon'  => 'bx-time-five',
@@ -109,7 +109,7 @@ if ($pendingCount === 0) {
 <?php if ($hasNext): ?>
                     Next release: <strong><?= e(format_date((string) $nextRelease)) ?></strong>.
 <?php else: ?>
-                    A legacy pending award on an order still in transit is released after delivery
+                    An older pending award on an order still in transit is released after delivery
                     + <strong><?= UnilevelService::holdDays() ?> days</strong>.
 <?php endif; ?>
                     The pending amount becomes withdrawable after the return window.
