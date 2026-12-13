@@ -70,9 +70,8 @@ for ($level = UnilevelAward::LEVEL_MIN; $level <= UnilevelAward::LEVEL_MAX; $lev
                     <p class="text-body-secondary mb-0 small">
                       Your <strong>Team chain</strong> by level — Level 1 is the members you personally
                       sponsored, Level 2 their recruits, and so on. Each row shows what that member's
-                      repeat purchases credited you at that depth; the level total is the Unilevel
-                      Repeat-purchase Bonus you earned there. An older award still waiting is shown as
-                      pending release.
+                      repeat purchases credited you at that depth; the level total is the repeat-purchase
+                      bonus you earned there. An older award still waiting is shown as pending release.
                     </p>
                   </div>
                   <span class="badge bg-label-info">

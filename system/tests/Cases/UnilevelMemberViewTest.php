@@ -758,7 +758,7 @@ return [
         assert_contains('data-live-region="earnings-stats"', $html);
         assert_contains('data-live-region="earnings-levels"', $html);
         assert_contains('data-live-region="earnings-rows"', $html);
-        assert_contains('Unilevel breakdown', $html);
+        assert_contains('Level breakdown', $html);
         assert_not_contains('data-live-region="earnings-repeat-', $html);
         assert_not_contains('data-live-config', $html, 'the package tab does not depend on the team revision');
         assert_not_contains('Repeat-purchase by level', $html);

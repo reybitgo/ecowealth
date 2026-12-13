@@ -41,7 +41,7 @@ $cards = [
     [
         'label' => 'Indirect referral',
         'value' => money($totals['indirect']),
-        'hint'  => 'Levels 2–10 of the unilevel ladder',
+        'hint'  => 'Levels 2–10 of the repeat-purchase ladder',
         'icon'  => 'bx-git-branch',
         'tone'  => 'warning',
     ],

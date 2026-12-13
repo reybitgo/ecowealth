@@ -68,7 +68,7 @@ $live = $live ?? [
 
 <?= View::partial('page_header', [
     'title'       => 'E-wallet',
-    'description' => 'Every peso comes from one ledger. Nothing here can be edited — corrections are new entries.'
+    'description' => 'Every peso movement is recorded in one place. Nothing here can be edited — corrections are new entries.'
         . ' <span class="small text-body-secondary" data-live-status aria-live="polite"></span>',
     'actions'     => '<span class="badge bg-label-primary fs-6">'
         . '<i class="icon-base bx bx-user-circle me-1"></i> ' . e((string) $account['username']) . '</span>',

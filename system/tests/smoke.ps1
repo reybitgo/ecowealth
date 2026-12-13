@@ -2436,7 +2436,7 @@ try {
     $p11CsvGuest = Invoke-App -Path '/earnings/export' -Session 'guest'
     $p11JuanEarningsValue = [double]((Invoke-MySql "SELECT COALESCE(SUM(amount), 0) FROM commissions WHERE user_id = $p9JuanId AND status = 'credited';" | Out-String).Trim())
     $p11JuanEarnings = $p11JuanEarningsValue.ToString('N2', [System.Globalization.CultureInfo]::InvariantCulture)
-    $p11EarningsOk = ($p11Earnings.Status -eq 200) -and ($p11Earnings.Body -match 'Unilevel breakdown') `
+    $p11EarningsOk = ($p11Earnings.Status -eq 200) -and ($p11Earnings.Body -match 'Level breakdown') `
         -and ($p11Earnings.Body -match 'Level 3') -and ($p11Earnings.Body -match [regex]::Escape($p11JuanEarnings)) `
         -and ($p11Earnings.Body -match 'Export CSV')
     $p11CsvOk = ($p11Csv.Status -eq 200) -and ($p11CsvType -match 'text/csv') `

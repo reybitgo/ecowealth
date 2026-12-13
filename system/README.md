@@ -1260,7 +1260,7 @@ withdrawable wallet money.
 - **Withdrawable.** Every wallet credit is earnings, so it raises both buckets. `totalsFor()` and the
   statements count only `credited` rows as money.
 - **Reporting.** `/earnings` (member, own rows only) shows total/month/direct/indirect, the
-  **Unilevel breakdown** (levels 1–10 with counts, amounts and share bars), filters, the award drawer
+  **Level breakdown** (levels 1–10 with counts, amounts and share bars), filters, the award drawer
   and a filtered **CSV export**. `/admin/commissions` shows the whole ledger with
   member/source/type/level/status/date filters, the totals finance needs and its own filtered CSV
   export (audited as `commission.export`). Both reward rows carry a JSON record that

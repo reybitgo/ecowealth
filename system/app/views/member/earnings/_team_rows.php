@@ -78,8 +78,8 @@ $hasFilters = (string) $filters['level'] !== ''
                           <a
                             href="<?= e($walletHref) ?>"
                             class="btn btn-sm btn-icon btn-label-secondary"
-                            title="Open the wallet movement (ledger #<?= $ledgerId ?>)"
-                            aria-label="Open the wallet movement"
+                            title="Open wallet entry #<?= $ledgerId ?>"
+                            aria-label="Open wallet entry"
                           ><i class="icon-base bx bx-wallet"></i></a>
 <?php else: ?>
                           <span class="text-body-secondary small" title="Recorded before go-live: no wallet movement">—</span>

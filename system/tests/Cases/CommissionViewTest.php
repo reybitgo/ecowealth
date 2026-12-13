@@ -142,7 +142,7 @@ return [
         assert_contains('Export CSV', $html);
 
         /* The level breakdown is always rendered, even with one level paid. */
-        assert_contains('Unilevel breakdown', $html);
+        assert_contains('Level breakdown', $html);
         assert_contains('data-live-region="earnings-levels"', $html);
         assert_contains('Level 1 · Direct', $html);
         assert_contains('Level 10', $html);

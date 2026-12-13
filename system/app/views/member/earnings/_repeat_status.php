@@ -57,7 +57,7 @@ $source       = (string) $status['previous_source'];
 
 $previousCopy = match (true) {
     $source === 'missing' => sprintf(
-        'Your account has no snapshot for %s, so you count as Active for %s.',
+        'Your account has no saved result for %s, so you count as Active for %s.',
         $previousLabel,
         $currentLabel
     ),
@@ -151,7 +151,7 @@ $nextCopy = match (true) {
 <?php elseif ($source === 'snapshot'): ?>
                         · closed month
 <?php else: ?>
-                        · no snapshot for your account
+                        · no saved result for your account
 <?php endif; ?>
                       </div>
                       <p class="small mb-0"><?= e($previousCopy) ?></p>

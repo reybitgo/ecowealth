@@ -331,7 +331,7 @@ $statusAtIssue = (string) ($invoice['status_at_issue'] ?? '');
     </div>
 
     <footer class="foot">
-      <div>This invoice is a frozen snapshot of order <?= e((string) ($order['order_no'] ?? '')) ?>; its prices and totals do not change.</div>
+      <div>This invoice is a saved copy of order <?= e((string) ($order['order_no'] ?? '')) ?>; its prices and totals do not change.</div>
 <?php if ($voided): ?>
       <div><strong>This invoice has been voided.</strong> The document is kept for the record only.</div>
 <?php else: ?>

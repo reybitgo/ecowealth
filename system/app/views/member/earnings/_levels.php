@@ -33,7 +33,7 @@ for ($level = Commission::LEVEL_MIN; $level <= Commission::LEVEL_MAX; $level++) 
               <div class="card mb-6" data-live-region="earnings-levels">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
                   <div>
-                    <h5 class="mb-1">Unilevel breakdown</h5>
+                    <h5 class="mb-1">Level breakdown</h5>
                     <p class="text-body-secondary mb-0 small">
                       Level 1 is your direct referral; levels 2–10 are the indirect ladder.
                       One award can be paid at every level, up to ten.

@@ -474,7 +474,7 @@ return [
             $html = (string) ob_get_clean();
         }
 
-        assert_contains('Unilevel breakdown', $html);
+        assert_contains('Level breakdown', $html);
         assert_contains('Level 1 · Direct', $html);
         assert_contains('Level 5', $html);
         assert_contains(money(500.0), $html);

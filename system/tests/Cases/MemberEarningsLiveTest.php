@@ -197,7 +197,7 @@ return [
         assert_contains('Indirect referral', $stats);
 
         assert_contains('data-live-region="earnings-levels"', $levels);
-        assert_contains('Unilevel breakdown', $levels);
+        assert_contains('Level breakdown', $levels);
         assert_contains('Level 1 · Direct', $levels);
         assert_contains('Level 10', $levels);
         assert_contains('6 awards', $levels, 'the direct level carries all six awards');
