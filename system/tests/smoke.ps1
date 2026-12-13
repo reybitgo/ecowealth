@@ -3037,7 +3037,7 @@ try {
         'commission_direct_enabled', 'commission_indirect_enabled', 'commission_requires_active_sponsor',
         'commission_compression', 'free_registration_enabled', 'commission_indirect_max_levels',
         'unilevel_enabled', 'unilevel_max_levels', 'unilevel_requires_active_upline',
-        'unilevel_active_threshold', 'unilevel_reversal_enabled',
+        'unilevel_active_threshold',
         'unilevel_hold_days', 'unilevel_release_enabled',
         'royalty_enabled', 'royalty_pay_enabled',
         'royalty_leader_directs', 'royalty_supervisor_leaders',
@@ -3235,10 +3235,10 @@ try {
         -and $p17bSettings.Body -match 'name="unilevel_active_threshold"' `
         -and $p17bSettings.Body -match 'name="unilevel_enabled"' `
         -and $p17bSettings.Body -match 'name="unilevel_requires_active_upline"' `
-        -and $p17bSettings.Body -match 'name="unilevel_reversal_enabled"' `
+        -and $p17bSettings.Body -notmatch 'unilevel_reversal_enabled' `
         -and $p17bSettings.Body -notmatch 'unilevel_ledger_since'
     Assert-That 'P17B-T18' $p17bCard `
-        'the Commissions card holds the five repeat-purchase keys and never the ledger baseline'
+        'the Commissions card holds the five repeat-purchase keys, never the removed switch or the ledger baseline'
 
     $p17bCommissionForm = @{ '_csrf' = $p17bToken; 'section' = 'commissions' }
     foreach ($key in $p17bCommissionKeys) { $p17bCommissionForm[$key] = [string] $settingsSnapshot[$key] }
@@ -4347,8 +4347,7 @@ try {
         'unilevel_active_threshold'        = '500'
         'unilevel_enabled'                 = '0'
         'unilevel_requires_active_upline'  = '1'
-        'unilevel_reversal_enabled'        = '1'
-        # Phase 18: the card also owns the escrow hold and the release switch.
+        # The card also owns the legacy hold and the release switch.
         'unilevel_hold_days'               = '7'
 'unilevel_release_enabled'         = '1'
         # Phase 20B: the card also owns the Team Harvest switch and its two

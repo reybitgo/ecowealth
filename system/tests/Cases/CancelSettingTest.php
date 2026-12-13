@@ -109,7 +109,6 @@ $enableEscrow = static function (): void {
         'unilevel_active_threshold'       => '500',
         'unilevel_hold_days'              => '0',
         'unilevel_release_enabled'        => '1',
-        'unilevel_reversal_enabled'       => '1',
     ] as $key => $value) {
         setting_set($key, $value);
     }
@@ -229,7 +228,7 @@ return [
 
     /* ---------- The admin + escrow path ----------------------------- */
 
-    'an admin cancellation is refused while the switch is off and the escrow stays pending' => function () use ($makeChain, $makeRepeatProduct, $placeOrder, $enableEscrow): void {
+    'a paid bonus order is refused while the cancellation switch is off and keeps its credit' => function () use ($makeChain, $makeRepeatProduct, $placeOrder, $enableEscrow): void {
         $enableEscrow();
         $chain   = $makeChain();
         $buyerId = (int) $chain['buyer']['id'];
@@ -245,7 +244,7 @@ return [
         $awards = UnilevelAward::forOrder($orderId);
         assert_count(2, $awards);
         foreach ($awards as $award) {
-            assert_same('pending', $award['status']);
+            assert_same('credited', $award['status'], 'real-time credit lands at payment');
         }
         assert_same(25.0, (float) $order['unilevel_total']);
         assert_same(700.0, (new WalletService())->balance($buyerId));
@@ -258,8 +257,8 @@ return [
             static fn () => (new PaymentService())->cancelByAdmin((int) $admin['id'], $orderId, 'admin_cancel'),
             PaymentException::class
         );
-        assert_same('cancel_disabled', $error->reason);
-        assert_contains('Enable Cancel of Order', $error->getMessage());
+        assert_same('cancel_bonus_locked', $error->reason, 'the paid-bonus lock is the first guard');
+        assert_contains('paid and includes a product that pays a bonus', $error->getMessage());
 
         assert_same('paid', (string) Order::find($orderId)['status'], 'the order is untouched');
         assert_same(700.0, (new WalletService())->balance($buyerId), 'nothing was refunded');
@@ -270,19 +269,15 @@ return [
         assert_same(0, $count, 'no refund ledger row');
 
         foreach (UnilevelAward::forOrder($orderId) as $award) {
-            assert_same('pending', $award['status'], 'the escrow is untouched');
+            assert_same('credited', $award['status'], 'the credit is untouched');
+            assert_same(0.0, (float) $award['reversed_amount']);
         }
 
-        /* The escrow keeps working while cancellation is closed: delivery
-         * plus the zero hold releases the pending awards to the uplines. */
-        test_deliver_order($orderId, date('Y-m-d H:i:s'));
-        $release = (new UnilevelService())->releaseForOrder($orderId);
-        assert_same(2, $release['released']);
         assert_same(12.5, (new WalletService())->withdrawable((int) $chain['levels'][1]['id']));
         assert_same(12.5, (new WalletService())->withdrawable((int) $chain['levels'][2]['id']));
     },
 
-    'with the switch on an admin cancellation still cancels the pending escrow awards' => function () use ($makeChain, $makeRepeatProduct, $placeOrder, $enableEscrow): void {
+    'with the switch on a paid bonus order is still refused and keeps every credit' => function () use ($makeChain, $makeRepeatProduct, $placeOrder, $enableEscrow): void {
         test_enable_order_cancel();
         $enableEscrow();
 
@@ -294,19 +289,22 @@ return [
         $orderId = $placeOrder($buyerId, $product, 'ewallet');
         assert_same(25.0, (float) Order::find($orderId)['unilevel_total']);
 
-        $admin  = test_user('cxl_admin', 'admin');
-        $result = (new PaymentService())->cancelByAdmin((int) $admin['id'], $orderId, 'admin_cancel', 'Special case');
+        $admin = test_user('cxl_admin', 'admin');
+        $error = assert_throws(
+            static fn () => (new PaymentService())->cancelByAdmin((int) $admin['id'], $orderId, 'admin_cancel', 'Special case'),
+            PaymentException::class
+        );
 
-        assert_same('cancelled', $result['status']);
-        assert_same(300.0, $result['refunded']);
-        assert_same(1000.0, (new WalletService())->balance($buyerId), 'the wallet is refunded');
+        assert_same('cancel_bonus_locked', $error->reason);
+        assert_same('paid', (string) Order::find($orderId)['status'], 'the order stays paid');
+        assert_same(700.0, (new WalletService())->balance($buyerId), 'the buyer is not refunded');
 
         foreach (UnilevelAward::forOrder($orderId) as $award) {
-            assert_same('cancelled', $award['status'], 'pending awards are cancelled before the reversal switch is read');
+            assert_same('credited', $award['status'], 'the credit stays');
             assert_same(0.0, (float) $award['reversed_amount']);
         }
 
-        assert_same('0.00', number_format((float) Order::find($orderId)['unilevel_total'], 2, '.', ''));
+        assert_same(25.0, (float) Order::find($orderId)['unilevel_total']);
     },
 
     /* ---------- Expiry keeps its own switch ------------------------- */

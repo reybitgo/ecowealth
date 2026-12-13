@@ -877,8 +877,10 @@ return [
 
         $orderId = $placeOrder((int) $member['id'], $product, 'gcash');
 
-        db()->prepare("UPDATE shop_orders SET status = 'paid', paid_at = NOW() WHERE id = ?")->execute([$orderId]);
-        (new UnilevelService())->onOrderPaid($orderId);
+        db()->prepare("UPDATE shop_orders SET status = 'paid', paid_at = NOW(),
+                unilevel_processed_at = NOW(), unilevel_total = 12.50 WHERE id = ?")->execute([$orderId]);
+        /* Legacy pending row: the card's pending state is step 4 history. */
+        test_legacy_pending_unilevel($orderId, (int) $upline['id'], 12.5, 7);
 
         test_signed_in_as(test_user('p18_card_admin', 'admin'));
 
@@ -920,7 +922,6 @@ return [
         setting_set('unilevel_max_levels', '10');
         setting_set('unilevel_requires_active_upline', '0');
         setting_set('unilevel_hold_days', '7');
-        setting_set('unilevel_reversal_enabled', '1');
 
         $member = test_user('p18_ccard_buyer_' . bin2hex(random_bytes(3)));
         $upline = test_user('p18_ccard_u1_' . bin2hex(random_bytes(3)));
@@ -929,10 +930,13 @@ return [
 
         $orderId = $placeOrder((int) $member['id'], $product, 'gcash');
 
-        db()->prepare("UPDATE shop_orders SET status = 'paid', paid_at = NOW() WHERE id = ?")->execute([$orderId]);
-        (new UnilevelService())->onOrderPaid($orderId);
-
-        (new PaymentService())->cancelByAdmin((int) Member::primaryAdmin()['id'], $orderId, 'admin_cancel');
+        db()->prepare("UPDATE shop_orders SET status = 'paid', paid_at = NOW(),
+                unilevel_processed_at = NOW(), unilevel_total = 12.50 WHERE id = ?")->execute([$orderId]);
+        $awardId = test_legacy_pending_unilevel($orderId, (int) $upline['id'], 12.5, 7);
+        db()->prepare("UPDATE shop_orders SET status = 'cancelled', cancelled_at = NOW() WHERE id = ?")
+            ->execute([$orderId]);
+        UnilevelAward::cancel($awardId, 'Order cancelled before release');
+        UnilevelAward::recomputeOrderTotal($orderId);
 
         test_signed_in_as(test_user('p18_cancel_card_admin', 'admin'));
 
@@ -950,6 +954,46 @@ return [
         assert_contains('Cancelled before release', $card);
         assert_contains('This order was cancelled before any repeat-purchase bonus was released', $card);
         assert_not_contains('admin/wallets/', $card);
+    },
+
+    'P29-T11 a paid bonus order shows the locked cancel card and no form' => function () use ($placeOrder): void {
+        test_enable_order_cancel();
+
+        $product = Product::save([
+            'name'             => 'P29 Locked ' . bin2hex(random_bytes(3)),
+            'sku'              => 'P29-LOCK-' . strtoupper(bin2hex(random_bytes(3))),
+            'price'            => '300.00',
+            'pv'               => '250.00',
+            'unilevel_enabled' => '1',
+            'unilevel_base'    => 'auto',
+            'stock'            => '10',
+            'status'           => 'active',
+        ], null, ProductUnilevel::referencePreset());
+
+        setting_set('unilevel_enabled', '1');
+
+        $member  = test_user('p29_locked_buyer_' . bin2hex(random_bytes(3)));
+        $orderId = $placeOrder((int) $member['id'], $product, 'gcash');
+
+        db()->prepare("UPDATE shop_orders SET status = 'paid', paid_at = NOW() WHERE id = ?")
+            ->execute([$orderId]);
+
+        test_signed_in_as(test_user('p29_locked_admin', 'admin'));
+
+        $controller = new AdminOrderController();
+        $context    = $controller->orderContext(Order::find($orderId));
+
+        assert_same(false, (bool) $context['can_cancel'], 'the lock wins over the shop switch');
+        assert_same(true, (bool) $context['cancel_blocked']);
+        assert_contains('cannot be cancelled', (string) $context['cancel_block_reason']);
+
+        $card = $controller->detailFeedPayload(5, '"x"', $context)['fragments']['order-cancel'];
+
+        assert_contains('order-cancel-card', $card);
+        assert_contains('This order cannot be cancelled', $card);
+        assert_contains('pays a bonus', $card);
+        assert_not_contains('<form', $card, 'the locked card has no form');
+        assert_not_contains('Cancel order</button>', $card);
     },
 
     /* ==========================================================

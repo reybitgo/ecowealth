@@ -816,7 +816,7 @@ page is the complete settings surface — **eight independent cards**, each with
 | **Payout methods** | `min_payout`, `usdt_rate`, `service_fee_<method>`, `usdt_*_gas_fee`, `payout_<method>_enabled` |
 | **Payment windows** | `shop_payment_deadline_hours`, `shop_correction_window_hours`, `shop_max_proof_attempts`, `shop_expiry_enabled` |
 | **Fulfilment & invoices** | `seller_*`, `shop_autocomplete_days`, `shop_autocomplete_enabled` |
-| **Commissions** | `commission_direct_enabled`, `commission_indirect_enabled`, `commission_indirect_max_levels`, `commission_requires_active_sponsor`, `commission_compression` (reserved), `free_registration_enabled`; the **Repeat-purchase bonus** sub-block: `unilevel_enabled`, `unilevel_max_levels` (1–10), `unilevel_requires_active_upline`, `unilevel_active_threshold`, `unilevel_reversal_enabled`, `unilevel_hold_days`, `unilevel_release_enabled`; the **Royalty bonus** sub-block: `royalty_enabled`, `royalty_pay_enabled`, four rank thresholds, three quotas and six rates; the **Team Harvest bonus** sub-block: `team_harvest_enabled`, `team_harvest_qualify_directs`, `team_harvest_max_levels` and the ten `team_harvest_levels` amounts (table rows, not settings); the **General Harvest bonus** sub-block: `general_harvest_enabled`, `general_harvest_max_levels` and the ten `general_harvest_levels` amounts (table rows, not settings); the **Product binary** sub-block (22B, inert until 22D): `binary_enabled` (off), `binary_self_pct` (`5.000`), `binary_pair_points` (`1000`), `binary_pair_pct` (`10.000`), `binary_daily_pair_cap` (`20`, 0 = unlimited), `binary_requires_active` (`1`), `binary_hold_days` (`7`), `binary_release_enabled` (`1`), `binary_reversal_enabled` (`1`); `binary_ledger_since` is the reconciliation baseline and is never rendered |
+| **Commissions** | `commission_direct_enabled`, `commission_indirect_enabled`, `commission_indirect_max_levels`, `commission_requires_active_sponsor`, `commission_compression` (reserved), `free_registration_enabled`; the **Repeat-purchase bonus** sub-block: `unilevel_enabled`, `unilevel_max_levels` (1–10), `unilevel_requires_active_upline`, `unilevel_active_threshold`, `unilevel_hold_days` and `unilevel_release_enabled` (both for legacy pending awards only); the **Royalty bonus** sub-block: `royalty_enabled`, `royalty_pay_enabled`, four rank thresholds, three quotas and six rates; the **Team Harvest bonus** sub-block: `team_harvest_enabled`, `team_harvest_qualify_directs`, `team_harvest_max_levels` and the ten `team_harvest_levels` amounts (table rows, not settings); the **General Harvest bonus** sub-block: `general_harvest_enabled`, `general_harvest_max_levels` and the ten `general_harvest_levels` amounts (table rows, not settings); the **Product binary** sub-block (22B, inert until 22D): `binary_enabled` (off), `binary_self_pct` (`5.000`), `binary_pair_points` (`1000`), `binary_pair_pct` (`10.000`), `binary_daily_pair_cap` (`20`, 0 = unlimited), `binary_requires_active` (`1`), `binary_hold_days` (`7`), `binary_release_enabled` (`1`), `binary_reversal_enabled` (`1`); `binary_ledger_since` is the reconciliation baseline and is never rendered |
 | **Transfers** | `ewallet_transfer_fee`, `ewallet_min_transfer`, `ewallet_transfer_daily_limit`, `ewallet_transfer_weekly_limit` (0 = unlimited) |
 
 The controller only validates, writes and audits the submitted card's keys (`settings.update`, with
@@ -1284,12 +1284,11 @@ php bin/wallet_reconcile.php --json
 A **per-product unilevel ladder** that pays the buyer's sponsor chain on every **paid shop order**:
 level 1 is the direct sponsor, level 10 the tenth upline. The work is split into phases: 17A ships the
 schema and the wallet vocabulary, 17B the configuration, **17C the money engine**, 17D/17E the admin
-and member surfaces, 17F the month-close job and 17G the release. Phase 18 (a **post-17 point
-release**) makes the bonus an **escrow**: paying an order **earns** the awards but moves no money; the
-release job credits the wallet after delivery + the hold. Paying an order awards the ladder only when
-both masters are on — the global `unilevel_enabled` and the product's `products.unilevel_enabled` — so
-deploying this code changes nothing until an operator configures a product **and** turns the global
-switch on.
+and member surfaces, 17F the month-close job and 17G the release. Phase 18 made the bonus an
+escrow; the real-time release credits it **at payment** instead (see *The real-time credit* below).
+A paid order awards the ladder only when both masters are on — the global `unilevel_enabled` and the
+line's saved `shop_order_items.unilevel_enabled` snapshot — so deploying this code changes nothing
+until an operator configures a product **and** turns the global switch on.
 
 ### The engine (17C)
 
@@ -1317,28 +1316,35 @@ switch on.
   see [Cron jobs](#cron-jobs). An operator can relax the monthly rule with
   `unilevel_requires_active_upline = 0`; the account and membership checks always apply, and the
   company account is never paid.
-- **Wallet and reconciliation.** A `pending` award has **no** wallet movement and no ledger row. At
-  release the job writes exactly one withdrawable credit per award (`ref_type = 'unilevel'`,
-  `ref_id = unilevel_awards.id`) and marks the award `credited` with `ledger_id` and `credited_at`.
+- **Wallet and reconciliation.** A new award is written `pending`, then credited in the same
+  payment transaction: exactly one withdrawable credit per award (`ref_type = 'unilevel'`,
+  `ref_id = unilevel_awards.id`), then the row is marked `credited` with `ledger_id` and
+  `credited_at`. A legacy `pending` row has no wallet movement and no ledger row until the release
+  job pays it.
   `bin/wallet_reconcile.php` gained a **Repeat-purchase** section: award credits and their ledger
   rows, reversal debits against `reversed_amount`, pending/cancelled rows (no ledger), the order
   headline totals (`pending + credited`) and the idempotency stamp. An award that was paid and then
   reversed keeps its amount and ledger id; only the reversal columns change.
-- **The release (18).** `UnilevelService::releaseDue()` finds orders whose `pending` awards are due
-  (`delivered`/`completed`, not cancelled, `COALESCE(delivered_at, completed_at) + hold_days <= NOW()`)
-  and `releaseForOrder()` credits them in one transaction per order, with the order row locked first
-  and the award status re-checked. `bin/unilevel_release.php` runs it hourly (`:20`; CLI, guarded URL
-  or `.cmd`) with `--limit`, `--order`, `--dry-run`, `--json`, `--doctor`, `--log-dir`, `--quiet` and
-  `--help`. **No force path**: an undelivered order never releases, and there is no “release now”
-  button. `unilevel_hold_days` (0–365, default 7) is snapshotted on every award at payment;
-  `unilevel_release_enabled = 0` pauses the job and leaves pending awards pending.
-- **Cancellation.** `PaymentService::cancelByAdmin()` calls `UnilevelService::reverseForOrder()`
-  after the buyer's refund. It **always** cancels the order's `pending` awards first (no debit, no
-  reversal row, no shortfall), then — only when `unilevel_reversal_enabled` — voids the `credited`
-  awards and debits what the wallet still holds as `ref_type = 'unilevel_reversal'`. The credited
-  reversal is **best effort** (D-13): a partly spent wallet is debited only up to its withdrawable
-  balance, the shortfall is recorded on the award, balances never go negative, and a cancellation is
-  never blocked.
+- **The release (legacy).** `UnilevelService::releaseDue()` finds orders whose **legacy** `pending`
+  awards are due (`delivered`/`completed`, not cancelled, `COALESCE(delivered_at, completed_at) +
+  hold_days <= NOW()`) and `releaseForOrder()` credits them in one transaction per order, with the
+  order row locked first and the award status re-checked. `bin/unilevel_release.php` runs it hourly
+  (`:20`; CLI, guarded URL or `.cmd`). `unilevel_hold_days` (0–365, default 7) applies to those old
+  rows only; `unilevel_release_enabled = 0` pauses the job. New awards are not written to this queue.
+- **The real-time credit (step 4).** `UnilevelService::onOrderPaid()` skips a line whose saved
+  `unilevel_enabled` is 0, inserts each award as `pending`, credits it with
+  `WalletService::credit(..., true)` and marks it `credited`. Both paths share one private
+  `creditAwards()` loop. A wallet failure throws, so the payment transaction rolls back and the
+  operator retries the payment step. `unilevel_reversal_enabled` is removed; its row is deleted by
+  migration 032.
+- **Cancellation.** A **paid** order that carries a bonus-earning line cannot be cancelled
+  (`PaymentService::cancelByAdmin()` refuses; the order page shows a locked card). An unpaid order
+  never produced a bonus, so it can still be cancelled. `UnilevelService::reverseForOrder()` still
+  runs for a paid order that reaches cancellation through another path: it cancels `pending` awards
+  and always voids `credited` ones, debiting what the wallet still holds as
+  `ref_type = 'unilevel_reversal'`. The reversal is **best effort** (D-13): a partly spent wallet is
+  debited only up to its withdrawable balance, the shortfall is recorded on the award, and balances
+  never go negative.
 - **Idempotency.** Four layers: the order stamp, a per-(line, recipient, level) pre-check, the
   `uq_unilevel_award` unique key and the wallet's own `(user, ref_type, ref_id, type)` replay. A
   second `onOrderPaid()` returns `replayed` and moves nothing.
@@ -1374,10 +1380,10 @@ switch on.
   0%` when it is on with an empty ladder (a configuration error the operator can see), and no badge when
   it is off. `?unilevel=on|off` filters the catalogue table and survives pagination.
 - **The settings block** lives in the **Commissions** card, under *Repeat-purchase bonus*: `Upline depth`
-  (1–10), `Monthly personal-purchase minimum` (₱), `Release delay after delivery` (0–365 days), and the
-  four switches `unilevel_enabled`, `unilevel_requires_active_upline`, `unilevel_release_enabled`,
-  `unilevel_reversal_enabled`. The eighth key, `unilevel_ledger_since`, is a reconciliation baseline and
-  is never rendered. Saving the card validates
+  (1–10), `Monthly personal-purchase minimum` (₱), `Legacy release delay after delivery` (0–365 days),
+  and the three switches `unilevel_enabled`, `unilevel_requires_active_upline` and
+  `unilevel_release_enabled`. The seventh key, `unilevel_ledger_since`, is a reconciliation baseline
+  and is never rendered. Saving the card validates
   and audits exactly like the Phase 15 cards (`settings.update`). The save also bumps the shared `config`
   live revision, and the checkout page follows it (`data-live-config="config"`), so toggling
   **Repeat-purchase bonus enabled** removes or restores an open checkout's preview line without a reload.

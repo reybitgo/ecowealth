@@ -11,7 +11,7 @@ declare(strict_types=1);
  *
  *  Covers: the dry run, the doctor, the real run's idempotency and log
  *  line, the kill switch, a held lock, the --order diagnostic and the
- *  JSON payload. The money rules themselves are UnilevelEscrowTest's.
+ *  JSON payload. The money rules themselves are UnilevelRealtimeTest's.
  *
  *  Phase 22H adds --stream=unilevel|binary|all: P22H-T1..T7 and P22H-T15
  *  cover the shared release job's binary stream. P18-T29..T36 are pinned

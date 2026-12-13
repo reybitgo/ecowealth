@@ -83,7 +83,6 @@ $enable = static function (): void {
     setting_set('unilevel_max_levels', '10');
     setting_set('unilevel_requires_active_upline', '1');
     setting_set('unilevel_active_threshold', '500');
-    setting_set('unilevel_reversal_enabled', '1');
 };
 
 $awards = static fn (int $orderId): array => UnilevelAward::forOrder($orderId);
@@ -141,7 +140,7 @@ return [
         assert_same('skipped', $rows[0]['status']);
         assert_same('recipient is not Active for 2026-10', $rows[0]['reason']);
         assert_same(2, (int) $rows[1]['level']);
-        assert_same('pending', $rows[1]['status'], 'Phase 18 records the award as pending release');
+        assert_same('credited', $rows[1]['status'], 'real-time credit lands at payment');
         assert_same(65.0, $sum($rows));
     },
 
@@ -173,7 +172,7 @@ return [
         $rows = $awards($december);
 
         assert_count(4, $rows);
-        assert_same('pending', $rows[0]['status'], 'Phase 18 records the award as pending release');
+        assert_same('credited', $rows[0]['status'], 'real-time credit lands at payment');
         assert_same(90.0, $sum($rows));
     },
 
@@ -203,7 +202,7 @@ return [
         $rows = UnilevelAward::forOrder($order);
 
         assert_count(1, $rows);
-        assert_same('pending', $rows[0]['status'], 'Phase 18 records the award as pending release');
+        assert_same('credited', $rows[0]['status'], 'real-time credit lands at payment');
         assert_same(12.5, (float) $rows[0]['amount']);
     },
 
@@ -250,11 +249,11 @@ return [
 
         assert_same($before, $after, 'a closed period is immutable');
 
-        /* Phase 18: the award was pending (no money had moved), so the
-         * cancellation marks it `cancelled` and writes no reversal. */
+        /* Real-time credit: the award was already in the wallets, so the
+         * reversal voids it and records what came back. */
         foreach (UnilevelAward::forOrder($paid) as $row) {
-            assert_same('cancelled', $row['status'], 'a pending award is cancelled, never voided');
-            assert_same(0.0, (float) $row['reversed_amount'], 'nothing was paid, so nothing is recovered');
+            assert_same('voided', $row['status'], 'a credited award is voided');
+            assert_same((float) $row['amount'], (float) $row['reversed_amount'], 'the credit came back');
         }
     },
 

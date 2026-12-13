@@ -591,7 +591,6 @@ return [
             [
                 'unilevel_enabled',
                 'unilevel_requires_active_upline',
-                'unilevel_reversal_enabled',
                 'unilevel_release_enabled',
             ],
             $sectionMethod('sectionToggles', 'commissions-repeat')

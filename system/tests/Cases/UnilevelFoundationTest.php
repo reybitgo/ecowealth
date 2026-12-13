@@ -87,13 +87,12 @@ $index = static function (PDO $pdo, string $table, string $name): ?array {
     return null;
 };
 
-/** The six Phase 17 settings, in the order the migration writes them. */
+/** The Phase 17 settings that migration 032 leaves in place. */
 $newSettings = [
     'unilevel_enabled',
     'unilevel_max_levels',
     'unilevel_requires_active_upline',
     'unilevel_active_threshold',
-    'unilevel_reversal_enabled',
     'unilevel_ledger_since',
 ];
 
@@ -189,6 +188,8 @@ return [
         assert_same('10', $setting($pdo, 'unilevel_max_levels'));
         assert_same('1', $setting($pdo, 'unilevel_requires_active_upline'));
         assert_same('500', $setting($pdo, 'unilevel_active_threshold'));
+        /* Migration 020 seeds the switch; migration 032 deletes it, and
+         * the parity case below proves the removal. */
         assert_same('1', $setting($pdo, 'unilevel_reversal_enabled'));
         assert_same(
             1,
@@ -437,10 +438,6 @@ return [
         foreach ($newSettings as $key) {
             if ($key === 'unilevel_ledger_since') {
                 continue;   // written with NOW() on each side; the shape is checked below
-            }
-
-            if ($key === 'unilevel_reversal_enabled') {
-                continue;   // migration 032 removes it; checked below
             }
 
             assert_same(

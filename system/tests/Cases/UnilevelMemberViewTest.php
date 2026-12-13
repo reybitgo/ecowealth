@@ -51,8 +51,7 @@ $enable = static function (): void {
     setting_set('unilevel_max_levels', '10');
     setting_set('unilevel_requires_active_upline', '1');
     setting_set('unilevel_active_threshold', '500');
-    setting_set('unilevel_reversal_enabled', '1');
-    /* Phase 18: the fixture releases at delivery, so the hold is 0. */
+    /* The legacy fixture releases at delivery; new awards credit at payment. */
     setting_set('unilevel_hold_days', '0');
     setting_set('unilevel_release_enabled', '1');
 };

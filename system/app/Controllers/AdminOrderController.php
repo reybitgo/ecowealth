@@ -283,6 +283,11 @@ final class AdminOrderController
         $proofs   = PaymentProof::forOrder($orderId);
         $latest   = $proofs === [] ? null : $proofs[count($proofs) - 1];
         $isSelf   = $adminId > 0 && (int) $order['user_id'] === $adminId;
+        /* A paid order with a bonus-earning line is locked: real-time
+         * credit has already moved the money (rule 6). */
+        $cancelBlocked = !$isSelf
+            && Order::isPaid($order)
+            && Order::hasBonusLine($orderId);
         $shipment = Shipment::latestFor($orderId);
         $invoice  = Invoice::latestFor($orderId);
 
@@ -364,9 +369,12 @@ final class AdminOrderController
                 && $status === 'payment_review'
                 && $latest !== null
                 && (string) $latest['status'] === 'pending',
-            'can_cancel'       => !$isSelf && Order::canAdminCancel($order),
+            'can_cancel'       => !$isSelf && !$cancelBlocked && Order::canAdminCancel($order),
             'cancel_enabled'   => Order::cancelEnabled(),
+            'cancel_blocked'   => $cancelBlocked,
+            'cancel_block_reason' => $cancelBlocked ? PaymentException::BONUS_LOCK_MESSAGE : '',
             'cancel_disabled'  => !$isSelf
+                && !$cancelBlocked
                 && !Order::cancelEnabled()
                 && Order::isAdminCancellableStatus($order),
             'refund_on_cancel' => !$isSelf && Order::isRefundable($order),

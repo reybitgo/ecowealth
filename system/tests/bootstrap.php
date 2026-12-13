@@ -578,12 +578,27 @@ function test_order(int $userId, array $lines = [], string $status = 'pending', 
     );
 
     foreach ($lines as $line) {
+        $productId = (int) $line['product_id'];
+
+        /* Any line without an explicit switch snapshots the product's
+         * current switches, exactly like OrderService does at checkout.
+         * The real-time credit and the royalty volume both read these
+         * saved flags, so a fixture that leaves them out would look like
+         * a non-bonus sale. */
+        if (!array_key_exists('unilevel_enabled', $line) || !array_key_exists('royalty_enabled', $line)) {
+            $product = Product::find($productId);
+        }
+
         $stmt->execute([
             $orderId,
-            (int) $line['product_id'],
+            $productId,
             (int) ($line['quantity'] ?? 1),
-            (int) ($line['unilevel_enabled'] ?? 0),
-            (int) ($line['royalty_enabled'] ?? 0),
+            array_key_exists('unilevel_enabled', $line)
+                ? (int) $line['unilevel_enabled']
+                : (int) ($product['unilevel_enabled'] ?? 0),
+            array_key_exists('royalty_enabled', $line)
+                ? (int) $line['royalty_enabled']
+                : (int) ($product['royalty_enabled'] ?? 0),
             (string) ($line['reservation_state'] ?? 'reserved'),
         ]);
     }
@@ -657,6 +672,54 @@ function test_legacy_credit_unilevel(int $orderId): void
 
         UnilevelAward::markCredited((int) $row['id'], (int) $movement['ledger_id']);
     }
+}
+
+/**
+ * Write one legacy `pending` unilevel award for a paid order.
+ *
+ * Real-time credit no longer produces pending rows, but the release job
+ * and the pending/cancelled reader surfaces still read the rows written
+ * before step 4. Cases that prove those surfaces call this instead of
+ * onOrderPaid(). The amount is arbitrary: the award is a legacy record,
+ * not a recomputation of the ladder.
+ *
+ * @return int the award id
+ */
+function test_legacy_pending_unilevel(
+    int $orderId,
+    int $userId,
+    float $amount = 12.5,
+    int $holdDays = 7,
+    int $level = 1
+): int {
+    $order = Order::find($orderId);
+
+    if ($order === null) {
+        throw new RuntimeException('A legacy award needs an existing order.');
+    }
+
+    $items = Order::items($orderId);
+    $item  = $items[0] ?? null;
+
+    if ($item === null) {
+        throw new RuntimeException('A legacy award needs an order line.');
+    }
+
+    return UnilevelAward::create([
+        'order_id'      => $orderId,
+        'order_item_id' => (int) $item['id'],
+        'product_id'    => (int) $item['product_id'],
+        'buyer_id'      => (int) $order['user_id'],
+        'user_id'       => $userId,
+        'level'         => $level,
+        'base_amount'   => 250.00,
+        'base_source'   => 'line',
+        'rate_pct'      => 5.000,
+        'amount'        => $amount,
+        'hold_days'     => $holdDays,
+        'status'        => 'pending',
+        'paid_at'       => (string) ($order['paid_at'] ?? date('Y-m-d H:i:s')),
+    ]);
 }
 
 /**

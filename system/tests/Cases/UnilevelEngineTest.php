@@ -276,7 +276,7 @@ $legacyCredit = static function (int $orderId): void {
  * state these cases were written against. Phase 18 split that into two
  * events (pending at payment, credited at release); a case that needs
  * the pre-release state calls onOrderPaid() directly instead — see
- * UnilevelEscrowTest.
+ * UnilevelRealtimeTest.
  *
  * @return array<string, mixed> the onOrderPaid() result
  */
@@ -299,9 +299,7 @@ $enable = static function (int $maxLevels = 10, bool $requiresActive = true) use
         'unilevel_max_levels'             => $maxLevels,
         'unilevel_requires_active_upline' => $requiresActive ? 1 : 0,
         'unilevel_active_threshold'       => 500,
-        'unilevel_reversal_enabled'       => 1,
-        /* Phase 18: the engine test releases immediately, so the hold is
-         * 0. The escrow test file proves the hold itself. */
+        /* Real-time credit: the hold applies only to legacy pending rows. */
         'unilevel_hold_days'              => 0,
         'unilevel_release_enabled'        => 1,
     ]);
@@ -1189,8 +1187,7 @@ return [
      *  Reversal (T36 … T39)
      * ========================================================== */
 
-    'P17C-T36 cancelling a paid order voids every award and debits the wallets' => function () use ($enable, $p1, $makeChain, $fund, $place, $legacyCredit, $awards, $withdrawable, $balance, $repeatLedger): void {
-        test_enable_order_cancel();
+    'P17C-T36 a credited award is voided and the wallets are debited' => function () use ($enable, $p1, $makeChain, $fund, $place, $legacyCredit, $awards, $withdrawable, $repeatLedger): void {
         $enable();
         $chain   = $makeChain(4, 'p17c_t36');
         $buyerId = (int) $chain['buyer']['id'];
@@ -1200,17 +1197,12 @@ return [
         $orderId = $place($buyerId, [['product' => $p1(), 'quantity' => 2]]);
         assert_same(90.0, (float) Order::find($orderId)['unilevel_total']);
 
-        /* Phase 18: the post-release reversal path is only reachable for
-         * legacy awards (an order cancelled after delivery is a future
-         * returns flow). Reproduce the Phase 17 shape: credited rows on a
-         * still-cancellable paid order. */
-        $legacyCredit($orderId);
-
-        $adminId = (int) Member::primaryAdmin()['id'];
-        (new PaymentService())->cancelByAdmin($adminId, $orderId, 'admin_cancel');
+        /* The paid-order cancel block means cancelByAdmin() never reaches
+         * this path now. reverseForOrder() stays as the safety net; the
+         * awards are already credited by real-time payment. */
+        (new UnilevelService())->reverseForOrder($orderId, 'Safety-net reversal');
 
         $order = Order::find($orderId);
-        assert_same('cancelled', $order['status']);
         assert_same('0.00', number_format((float) $order['unilevel_total'], 2, '.', ''));
 
         foreach ($awards($orderId) as $row) {
@@ -1224,8 +1216,6 @@ return [
             assert_same(0.0, $withdrawable((int) $upline['id']), 'the wallet is debited back to zero');
         }
 
-        assert_same(1000.0, $balance($buyerId), 'the buyer is refunded the order total');
-
         $reversals = $repeatLedger($orderId, 'unilevel_reversal');
         assert_count(4, $reversals);
 
@@ -1237,7 +1227,6 @@ return [
     },
 
     'P17C-T37 a partly spent wallet reverses only what it still holds' => function () use ($enable, $p1, $makeChain, $makeUser, $fund, $place, $legacyCredit, $awards, $withdrawable, $balance): void {
-        test_enable_order_cancel();
         $enable();
         $chain   = $makeChain(4, 'p17c_t37');
         $buyerId = (int) $chain['buyer']['id'];
@@ -1246,7 +1235,7 @@ return [
         $fund($buyerId, '1000.00');
         $orderId = $place($buyerId, [['product' => $p1(), 'quantity' => 2]]);
 
-        /* Phase 18: a legacy credited award (see T36). */
+        /* Real-time credit has already paid the row (see T36). */
         $legacyCredit($orderId);
 
         assert_same(25.0, $withdrawable($cId));
@@ -1261,8 +1250,7 @@ return [
         $place($cId, [['product' => $tiny, 'quantity' => 1]]);
         assert_same(15.0, $withdrawable($cId));
 
-        $adminId = (int) Member::primaryAdmin()['id'];
-        (new PaymentService())->cancelByAdmin($adminId, $orderId, 'admin_cancel');
+        (new UnilevelService())->reverseForOrder($orderId, 'Safety-net reversal');
 
         $cAward = null;
 
@@ -1280,7 +1268,7 @@ return [
         assert_same(0.0, $balance($cId), 'no negative balance');
     },
 
-    'P17C-T38 the reversal switch off leaves the awards credited' => function () use ($enable, $p1, $makeChain, $fund, $place, $legacyCredit, $awards, $settings, $withdrawable, $repeatLedger): void {
+    'P17C-T38 a paid bonus order cannot be cancelled and keeps every credit' => function () use ($enable, $p1, $makeChain, $fund, $place, $awards, $withdrawable, $repeatLedger): void {
         test_enable_order_cancel();
         $enable();
         $chain   = $makeChain(4, 'p17c_t38');
@@ -1289,12 +1277,18 @@ return [
         $fund($buyerId, '1000.00');
         $orderId = $place($buyerId, [['product' => $p1(), 'quantity' => 2]]);
 
-        /* Phase 18: the switch only governs money that was released. */
-        $legacyCredit($orderId);
+        $error = assert_throws(
+            static fn (): array => (new PaymentService())->cancelByAdmin(
+                (int) Member::primaryAdmin()['id'],
+                $orderId,
+                'admin_cancel'
+            ),
+            PaymentException::class
+        );
 
-        $settings(['unilevel_reversal_enabled' => 0]);
-
-        (new PaymentService())->cancelByAdmin((int) Member::primaryAdmin()['id'], $orderId, 'admin_cancel');
+        assert_same('cancel_bonus_locked', $error->reason);
+        assert_contains('cannot be cancelled', $error->getMessage());
+        assert_same('paid', (string) Order::find($orderId)['status'], 'the order is untouched');
 
         foreach ($awards($orderId) as $row) {
             assert_same('credited', $row['status']);

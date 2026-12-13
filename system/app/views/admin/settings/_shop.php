@@ -51,10 +51,10 @@ $cancelChecked = $value('shop_cancel_enabled') === '1';
                       </div>
                       <p class="text-body-secondary small mb-0 mt-2">
                         <strong>Off by default.</strong> Members and administrators cannot cancel an order, so no
-                        cancellation, wallet refund or repeat-purchase escrow reversal is issued. Turn it on only
-                        for a special case that needs an order cancelled. Pending repeat-purchase bonuses still
-                        release after delivery; automatic expiry of unpaid orders is controlled separately on the
-                        Payment windows card.
+                        cancellation or wallet refund is issued. Turn it on only for a special case that needs an
+                        order cancelled. This switch never applies to a paid order that includes a bonus-earning
+                        product: that order is locked. Automatic expiry of unpaid orders is controlled separately
+                        on the Payment windows card.
                       </p>
 <?php if (has_error('shop_cancel_enabled')): ?>
                       <div class="text-danger small mt-1"><?= e(error_for('shop_cancel_enabled')) ?></div>

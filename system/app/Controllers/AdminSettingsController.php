@@ -238,11 +238,12 @@ final class AdminSettingsController
      * The repeat-purchase bonus (Phase 17B keys, exposed in 17B;
      * Phase 18 adds the release delay).
      *
-     * Seven of the eight `unilevel*` keys are operator-facing; the
-     * eighth, `unilevel_ledger_since`, is a reconciliation baseline
+     * Six of the seven `unilevel*` keys are operator-facing; the
+     * seventh, `unilevel_ledger_since`, is a reconciliation baseline
      * written by migration 020 and is deliberately never rendered
-     * (plan §13.5). Phase 18's two keys: `unilevel_hold_days` here and
-     * `unilevel_release_enabled` in REPEAT_TOGGLES.
+     * (plan §13.5). `unilevel_hold_days` and `unilevel_release_enabled`
+     * now serve only legacy `pending` awards: real-time credit moves the
+     * money at payment, and `unilevel_reversal_enabled` is removed.
      *
      * Same `{key,label,rule,suffix,hint}` shape as COMMISSION_FIELDS, plus
      * the input attributes the view needs (`min`, `max`, `step`).
@@ -270,10 +271,10 @@ final class AdminSettingsController
         ],
         [
             'key'    => 'unilevel_hold_days',
-            'label'  => 'Release delay after delivery',
+            'label'  => 'Legacy release delay after delivery',
             'rule'   => 'required|integer|gte:0|lte:365',
             'suffix' => 'days',
-            'hint'   => 'Days after delivery before a repeat-purchase bonus becomes withdrawable. 0 releases at delivery. Applies to new awards only; each award keeps the value it was given at payment.',
+            'hint'   => 'Applies only to bonuses written before real-time credit. Those release after delivery plus this delay, and each keeps the value it was given at payment. New bonuses credit at payment.',
             'min'    => 0,
             'max'    => 365,
             'step'   => '1',
@@ -284,19 +285,15 @@ final class AdminSettingsController
     private const REPEAT_TOGGLES = [
         'unilevel_enabled' => [
             'label' => 'Repeat-purchase bonus enabled',
-            'hint'  => 'Off hides the offer and stops new awards. Bonuses already pending still release unless Release repeat-purchase bonuses is also off.',
+            'hint'  => 'Off hides the offer and stops new awards. Bonuses already credited stay in the wallet.',
         ],
         'unilevel_requires_active_upline' => [
             'label' => 'Require the monthly Active rule',
             'hint'  => 'Off: uplines are paid without the monthly personal-purchase check. The account and membership checks still apply.',
         ],
-        'unilevel_reversal_enabled' => [
-            'label' => 'Reverse awards when a paid order is cancelled',
-            'hint'  => 'On: cancelling an order after its bonus was released claws the bonus back. Off: a released bonus stays. Pending bonuses are always cancelled when an order is cancelled; order cancellation itself is off by default (Shop → Enable Cancel of Order).',
-        ],
         'unilevel_release_enabled' => [
-            'label' => 'Release repeat-purchase bonuses',
-            'hint'  => 'Off pauses the release job; pending bonuses stay pending. Cancelling an order still cancels its pending awards.',
+            'label' => 'Release legacy pending bonuses',
+            'hint'  => 'Off pauses the release job; bonuses written before real-time credit stay pending. New bonuses credit at payment and are not affected.',
         ],
     ];
 

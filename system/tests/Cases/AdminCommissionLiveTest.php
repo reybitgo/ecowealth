@@ -55,7 +55,6 @@ $repeatFixture = static function (bool $deactivateLevel2 = false): array {
     setting_set('unilevel_max_levels', '10');
     setting_set('unilevel_requires_active_upline', '1');
     setting_set('unilevel_active_threshold', '500');
-    setting_set('unilevel_reversal_enabled', '1');
     /* Phase 18: the fixture wants the released state, so the hold is 0. */
     setting_set('unilevel_hold_days', '0');
     setting_set('unilevel_release_enabled', '1');
@@ -803,9 +802,10 @@ return [
 
         $fixture = $repeatFixture();
 
-        /* Phase 18: two events bump the surface — the award being recorded
-         * as pending at payment, then the release that credits it. */
-        assert_same($before + 2, Live::revision('admin.commissions'), 'a paid order and its release bump the ledger surface');
+        /* Real-time credit bumps the surface once, at payment: the award
+         * is recorded and credited in the same transaction, so no later
+         * release event follows. */
+        assert_same($before + 1, Live::revision('admin.commissions'), 'a paid order bumps the ledger surface at payment');
 
         /* The two tabs never share an ETag: their query strings differ. */
         $revision = Live::revision('admin.commissions');
@@ -837,7 +837,7 @@ return [
 
         foreach ([
             'unilevel_enabled' => '1', 'unilevel_max_levels' => '10',
-            'unilevel_requires_active_upline' => '0', 'unilevel_reversal_enabled' => '1',
+            'unilevel_requires_active_upline' => '0',
             'unilevel_hold_days' => '7', 'unilevel_release_enabled' => '1',
         ] as $key => $value) {
             setting_set($key, $value);
@@ -869,7 +869,9 @@ return [
                     unit_base = 250.00, base_total = 500.00 WHERE id = ?'
         )->execute(['P18 Pending Coffee', $itemId]);
 
-        (new UnilevelService())->onOrderPaid($orderId);
+        /* A legacy pending row: new payments credit at once, but the
+         * pending-release view still reads the rows step 4 left behind. */
+        test_legacy_pending_unilevel($orderId, (int) $upline['id'], 25.0, 7);
 
         $stats = UnilevelAward::stats();
         assert_same(25.0, $stats['pending_total']);
@@ -902,7 +904,7 @@ return [
 
         foreach ([
             'unilevel_enabled' => '1', 'unilevel_max_levels' => '10',
-            'unilevel_requires_active_upline' => '0', 'unilevel_reversal_enabled' => '1',
+            'unilevel_requires_active_upline' => '0',
             'unilevel_hold_days' => '7', 'unilevel_release_enabled' => '1',
         ] as $key => $value) {
             setting_set($key, $value);
@@ -934,8 +936,11 @@ return [
                     unit_base = 250.00, base_total = 500.00 WHERE id = ?'
         )->execute(['P18 Cancel Coffee', $itemId]);
 
-        (new UnilevelService())->onOrderPaid($orderId);
-        (new PaymentService())->cancelByAdmin((int) Member::primaryAdmin()['id'], $orderId, 'admin_cancel');
+        /* Legacy pending state, then the cancellation the old code wrote. */
+        $awardId = test_legacy_pending_unilevel($orderId, (int) $upline['id'], 25.0, 7);
+        db()->prepare("UPDATE shop_orders SET status = 'cancelled', cancelled_at = NOW() WHERE id = ?")
+            ->execute([$orderId]);
+        UnilevelAward::cancel($awardId, 'Order cancelled before release');
 
         $stats = UnilevelAward::stats();
 

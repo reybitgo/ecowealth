@@ -495,7 +495,7 @@ return [
 
         /* A pending award outside the wallet: the fixture writes the row
          * directly because this case is about presentation, not the
-         * engine (UnilevelEscrowTest proves the engine). */
+         * engine (UnilevelRealtimeTest proves the engine). */
         $buyer = test_user('p18_wallet_buyer_' . bin2hex(random_bytes(3)));
         $productId = (int) db()->query('SELECT id FROM products ORDER BY id LIMIT 1')->fetchColumn();
         $orderId = test_order((int) $buyer['id'], [['product_id' => $productId]], 'delivered', [

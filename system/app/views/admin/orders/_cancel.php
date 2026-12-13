@@ -4,12 +4,14 @@ declare(strict_types=1);
 /**
  * Admin order page — cancel order.
  *
- * The card exists while the order's status is cancellable. It has two
- * states: a form when Settings → Shop → **Enable Cancel of Order** is on,
- * and a short explanatory card when that switch is off (the default). The
- * hidden wrapper keeps the region in the DOM so another administrator's
- * change replaces it on the next refresh instead of leaving a stale form
- * behind. Only the form card carries data-live-hold="dirty".
+ * The card exists while the order's status is cancellable. It has three
+ * states: a locked card when the order is paid and carries a
+ * bonus-earning line, a form when Settings → Shop → **Enable Cancel of
+ * Order** is on, and a short explanatory card when that switch is off
+ * (the default). The hidden wrapper keeps the region in the DOM so
+ * another administrator's change replaces it on the next refresh instead
+ * of leaving a stale form behind. Only the form card carries
+ * data-live-hold="dirty".
  *
  * @var array<string, mixed> $ctx
  */
@@ -22,8 +24,21 @@ $cancelDisabled = (bool) ($ctx['cancel_disabled']
     ?? (!$canCancel && !$cancelEnabled && Order::isAdminCancellableStatus($order)));
 $refundOnCancel = (bool) $ctx['refund_on_cancel'];
 $cancelReasons  = $ctx['cancel_reasons'];
+$cancelBlocked  = (bool) ($ctx['cancel_blocked'] ?? false);
+$cancelReason   = trim((string) ($ctx['cancel_block_reason'] ?? ''));
 ?>
-<?php if (!$canCancel && !$cancelDisabled): ?>
+<?php if ($cancelBlocked): ?>
+                  <div class="card order-cancel-card" data-live-region="order-cancel">
+                    <div class="card-header"><h5 class="mb-0">Cancel order</h5></div>
+                    <div class="card-body">
+                      <p class="text-body-secondary small mb-3">
+                        <i class="icon-base bx bx-lock-alt me-1"></i>
+                        <strong>This order cannot be cancelled.</strong>
+                        <?= e($cancelReason !== '' ? $cancelReason : PaymentException::BONUS_LOCK_MESSAGE) ?>
+                      </p>
+                    </div>
+                  </div>
+<?php elseif (!$canCancel && !$cancelDisabled): ?>
                   <div class="card" data-live-region="order-cancel" hidden></div>
 <?php elseif ($cancelDisabled): ?>
                   <div class="card order-cancel-card" data-live-region="order-cancel">

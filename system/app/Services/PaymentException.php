@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 final class PaymentException extends RuntimeException
 {
+    /** The paid-order bonus lock, shared by the service and the order page. */
+    public const BONUS_LOCK_MESSAGE = 'This order is paid and includes a product that pays a bonus, so it cannot be cancelled. Contact support if the order has a problem.';
+
     /** @param array<string, string> $fieldErrors */
     public function __construct(
         string $message,
@@ -140,6 +143,15 @@ final class PaymentException extends RuntimeException
             'Order cancellation is turned off. Turn on “Enable Cancel of Order” under Settings → Shop before cancelling an order.',
             'cancel_disabled'
         );
+    }
+
+    /**
+     * A paid order with a bonus-earning line cannot be cancelled (rule 6).
+     * The message names the rule; no replacement flow exists yet.
+     */
+    public static function cancelBonusLocked(): self
+    {
+        return new self(self::BONUS_LOCK_MESSAGE, 'cancel_bonus_locked');
     }
 
     public static function userMissing(): self

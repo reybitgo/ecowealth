@@ -555,10 +555,15 @@ final class PaymentService
      *
      * The operator can close this path with `shop_cancel_enabled = 0`
      * (the default, Settings → Shop → **Enable Cancel of Order**). The
-     * status guard runs first, then the policy guard; once cancellation
-     * is open the escrow contract is unchanged: pending repeat-purchase
-     * awards are always cancelled (plan §8, ESC-06) and credited ones are
-     * only reversed while `unilevel_reversal_enabled` is on.
+     * status guard runs first, then two policy guards:
+     *
+     *   • a paid order that carries a bonus-earning line is locked. Its
+     *     repeat-purchase credit is real-time, and no replacement-order
+     *     flow exists yet, so cancellation refuses (rule 6).
+     *   • otherwise the operator's cancellation switch decides.
+     *
+     * An unpaid order never produced a bonus, so the lock does not
+     * apply to it.
      *
      * @return array{order_id:int, status:string, refunded:float, reason:string}
      */
@@ -595,6 +600,13 @@ final class PaymentService
 
             if (!in_array($status, Order::ADMIN_CANCELLABLE, true)) {
                 throw PaymentException::status('cancelled', $status);
+            }
+
+            /* Real-time credit makes a paid bonus order a finished sale:
+             * the money is already in the recipients' wallets and there
+             * is no replacement flow, so the order cannot be cancelled. */
+            if (Order::isPaid($order) && Order::hasBonusLine($orderId, $this->pdo)) {
+                throw PaymentException::cancelBonusLocked();
             }
 
             if (!Order::cancelEnabled()) {

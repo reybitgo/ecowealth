@@ -24,12 +24,13 @@ declare(strict_types=1);
  *      rate   = the product's ladder at payment time (D-06)
  *      amount = round(base × rate / 100, 2), per level, per line
  *
- *  Phase 18 changes *when* the money moves, never *what* is earned:
- *  the award is written as `pending` at payment with a snapshotted
- *  `hold_days`, and the wallet credit happens at release, after the
- *  order is delivered and the return window has closed (plan ESC-02,
- *  ESC-03). No wallet movement, no ledger row and no shortfall exists
- *  while an award is pending.
+ *  Step 4 of the real-time plan changes *when* the money moves: the
+ *  award is written as `pending` and credited to the withdrawable
+ *  wallet in the same payment transaction. There is no hold and no
+ *  delivery wait. The release job stays for legacy `pending` rows
+ *  written before this change; a paid order that carries a bonus line
+ *  can no longer be cancelled, so a credited award cannot be reached
+ *  by a cancellation.
  *
  *  Rules this service owns:
  *
@@ -43,10 +44,10 @@ declare(strict_types=1);
  *      per-item pre-check, the unique key and the wallet's own replay
  *    • wallet locks are taken in ascending recipient order (§14.6)
  *    • a wallet failure propagates — never swallowed, never hidden as
- *      a `skipped` row; a release failure rolls the whole order back
- *    • cancellation ALWAYS cancels pending awards, whatever the
- *      reversal switch says (ESC-06); the switch only governs awards
- *      that were already credited (ESC-07)
+ *      a `skipped` row; a credit failure rolls the payment back
+ *    • cancellation ALWAYS cancels pending awards and reverses
+ *      credited ones; the old `unilevel_reversal_enabled` switch is
+ *      removed, so the reversal path runs unconditionally
  *    • a credited reversal is best effort: only the withdrawable
  *      balance is clawed back; the shortfall is recorded (D-13)
  *    • no backfill: the hook runs on the transition only (D-16)
@@ -78,11 +79,18 @@ final class UnilevelService
      * ---------------------------------------------------------- */
 
     /**
-     * Record the ladder for one paid order. Idempotent, transaction-safe.
+     * Record the ladder for one paid order and credit it immediately.
+     * Idempotent, transaction-safe.
      *
-     * Phase 18: this writes `pending` awards and moves no money. The
-     * wallet is credited by releaseForOrder()/releaseDue() after the
-     * order is delivered and the snapshotted hold window has elapsed.
+     * The order is written `pending`, then each award is credited to the
+     * recipient's withdrawable wallet and marked `credited` with its
+     * ledger id. All of this runs inside the caller's payment
+     * transaction: if a wallet credit throws, the payment verification
+     * rolls back and the operator retries the payment step.
+     *
+     * The saved line switch (`shop_order_items.unilevel_enabled`) gates
+     * each line, not the product's current switch, so a later switch
+     * change never affects an earlier sale.
      *
      * @return array{
      *   order_id:int, processed:bool, replayed:bool, reason?:string,
@@ -145,10 +153,10 @@ final class UnilevelService
             ]);
         }
 
-        /* One hold window for the whole order, snapshotted on every row
-         * it creates (plan ESC-04). A later setting change moves only
-         * future awards. */
-        $holdDays = self::holdDays();
+        /* Real-time credit: no hold applies to a new award. The column
+         * stays for legacy `pending` rows, which still snapshot their
+         * own release delay. */
+        $holdDays = 0;
         $period   = UnilevelCycle::periodOf((string) ($order['paid_at'] ?? ''));
         $buyerId  = (int) $order['user_id'];
 
@@ -181,7 +189,10 @@ final class UnilevelService
                 continue;
             }
 
-            if ((int) $product['unilevel_enabled'] !== 1) {
+            /* The saved line snapshot gates the award, not the product's
+             * current switch: a later switch change never affects an
+             * earlier sale (rule 3). */
+            if ((int) ($item['unilevel_enabled'] ?? 0) !== 1) {
                 continue;
             }
 
@@ -252,6 +263,8 @@ final class UnilevelService
             [$a['user_id'], $a['order_item_id'], $a['level']]
             <=> [$b['user_id'], $b['order_item_id'], $b['level']]);
 
+        $pendingIds = [];
+
         foreach ($drafts as $draft) {
             /* Layer 2: a retried in-transaction write returns the
              * existing decision instead of inserting a second one. */
@@ -271,11 +284,15 @@ final class UnilevelService
                 continue;
             }
 
-            /* Phase 18: `pending`, no wallet credit, no ledger row. The
-             * release job is the only writer of the unilevel credit
-             * (plan ESC-02). */
-            UnilevelAward::create($draft + ['status' => 'pending'], $this->pdo);
+            /* Written `pending` first, then credited below: the credit
+             * needs the award id as its ledger ref_id. */
+            $pendingIds[] = UnilevelAward::create($draft + ['status' => 'pending'], $this->pdo);
         }
+
+        /* Real-time credit. A failure here throws, so the caller's
+         * payment transaction rolls the awards and the credit back.
+         * The operator retries the payment step. */
+        $credited = $this->creditAwards($pendingIds, (string) ($order['order_no'] ?? ''));
 
         /* The headline figure is read back from the ledger, so a
          * partially retried call can never under-report the order. It
@@ -295,9 +312,9 @@ final class UnilevelService
             'processed' => true,
             'replayed'  => false,
             'awards'    => UnilevelAward::forOrder($orderId, $this->pdo),
-            'credited'  => $awarded,
+            'credited'  => $credited['amount'],
             'awarded'   => $awarded,
-            'pending'   => $awarded,
+            'pending'   => 0.0,
             'skipped'   => $skipped,
             'levels'    => count($chain),
         ]);
@@ -395,38 +412,17 @@ final class UnilevelService
                 [(int) $a['user_id'], (int) $a['id']]
                 <=> [(int) $b['user_id'], (int) $b['id']]);
 
-            $released = 0;
-            $amount   = 0.0;
+            /* One shared credit loop with the real-time payment hook:
+             * wallet first, then the award points at its ledger id. A
+             * thrown movement rolls the order transaction back. */
+            $credited = $this->creditAwards(
+                array_map(static fn (array $award): int => (int) $award['id'], $due),
+                (string) ($order['order_no'] ?? '')
+            );
 
-            foreach ($due as $award) {
-                /* The wallet credit is written first because its ledger id
-                 * is what the award points at. If the award cannot be
-                 * marked (a status race we did not expect under the order
-                 * lock), throw: the order transaction rolls the credit
-                 * back, so the wallet and the ledger never disagree. */
-                $movement = $this->wallet->credit(
-                    (int) $award['user_id'],
-                    (float) $award['amount'],
-                    'unilevel',
-                    (int) $award['id'],
-                    $this->note($award, (string) $award['order_no']),
-                    true
-                );
-
-                if (!UnilevelAward::markCredited((int) $award['id'], (int) $movement['ledger_id'], $this->pdo)) {
-                    throw new RuntimeException(sprintf(
-                        'Repeat-purchase award #%d could not be marked credited; the order was rolled back.',
-                        (int) $award['id']
-                    ));
-                }
-
-                $result['awards'][] = (int) $award['id'];
-                $released++;
-                $amount = round($amount + (float) $award['amount'], 2);
-            }
-
-            $result['released'] = $released;
-            $result['amount']   = $amount;
+            $result['awards']   = $credited['awards'];
+            $result['released'] = count($credited['awards']);
+            $result['amount']   = $credited['amount'];
 
             AuditLog::record([
                 'action'       => 'unilevel.release',
@@ -436,8 +432,8 @@ final class UnilevelService
                 'meta'         => [
                     'order'    => (string) $order['order_no'],
                     'awards'   => $result['awards'],
-                    'released' => $released,
-                    'amount'   => number_format($amount, 2, '.', ''),
+                    'released' => $result['released'],
+                    'amount'   => number_format((float) $result['amount'], 2, '.', ''),
                     'force'    => $force,
                     'reason'   => mb_substr(trim($reason), 0, 160),
                 ],
@@ -663,18 +659,19 @@ final class UnilevelService
     /**
      * The cancellation path for a paid order.
      *
-     * Phase 18 order of operations (plan §8.2):
+     * Order of operations:
      *
      *   1. ALWAYS cancel the order's pending awards — no money moved, so
-     *      this is safe and mandatory whatever the switch says. A
-     *      cancelled order must never release a bonus later (ESC-06).
-     *   2. Only reverse awards that were already credited, and only when
-     *      `unilevel_reversal_enabled` allows it (ESC-07). That path is
-     *      best effort: debit only the withdrawable balance, record the
-     *      shortfall (D-13).
-     *   3. Recompute the order total and audit on every path — including
-     *      the switch-off path — so a cancelled order never keeps its
-     *      awarded total (plan §16.4).
+     *      this is safe. A cancelled order must never release a bonus
+     *      later (ESC-06).
+     *   2. ALWAYS reverse awards that were already credited. The old
+     *      `unilevel_reversal_enabled` switch is removed: it has no job
+     *      left now that a paid bonus order cannot be cancelled. The
+     *      path stays as a safety net and is best effort: debit only the
+     *      withdrawable balance and record the shortfall (D-13).
+     *   3. Recompute the order total and audit whenever anything
+     *      changed, so a cancelled order never keeps its awarded total
+     *      (plan §16.4).
      *
      * Called inside PaymentService::cancelByAdmin()'s transaction, after
      * the buyer's refund and before the status update.
@@ -710,14 +707,10 @@ final class UnilevelService
         $pending = $this->cancelPendingForOrder($orderId, $reason);
         $result['pending_cancelled'] = $pending['count'];
 
-        /* 2. Credited reversal only when the operator allows it. */
-        $credited = ['voided' => 0, 'recovered' => 0.0, 'shortfall' => 0.0, 'recipients' => []];
-
-        if (self::reversalEnabled()) {
-            $credited = $this->reverseCreditedForOrder($orderId, $reason, (string) ($order['order_no'] ?? ''));
-        } else {
-            $result['disabled'] = true;
-        }
+        /* 2. Credited reversal runs unconditionally: it is the safety
+         * net for legacy pending rows (credited later by the release
+         * job) and for any award credited before the paid-order block. */
+        $credited = $this->reverseCreditedForOrder($orderId, $reason, (string) ($order['order_no'] ?? ''));
 
         $result['voided']         = (int) ($credited['voided'] ?? 0);
         $result['credited_voided'] = $result['voided'];
@@ -1518,9 +1511,10 @@ final class UnilevelService
     }
 
     /**
-     * The default hold window for a NEW award (plan ESC-05): 7 days,
-     * clamped to the column's 0–365 range. Each award snapshots its own
-     * value at payment, so a later change moves only future awards.
+     * The hold window for a legacy `pending` award (plan ESC-05): 7
+     * days, clamped to the column's 0–365 range. Each legacy award
+     * snapshots its own value at payment, so a later change moves only
+     * future awards. Real-time credit writes 0 and needs no hold.
      */
     public static function holdDays(): int
     {
@@ -1535,16 +1529,6 @@ final class UnilevelService
     public static function releaseEnabled(): bool
     {
         return setting_bool('unilevel_release_enabled', true);
-    }
-
-    /**
-     * Should a cancelled order claw back awards that were already
-     * credited? Pending awards are cancelled whatever this says
-     * (plan ESC-06/ESC-07).
-     */
-    public static function reversalEnabled(): bool
-    {
-        return setting_bool('unilevel_reversal_enabled', true);
     }
 
     /**
@@ -1669,6 +1653,76 @@ final class UnilevelService
                 SET unilevel_processed_at = NOW(), unilevel_total = ?
               WHERE id = ?'
         )->execute([number_format(round($total, 2), 2, '.', ''), $orderId]);
+    }
+
+    /**
+     * Credit a set of pending awards: one withdrawable wallet movement
+     * per award, then mark it credited with that ledger id.
+     *
+     * Both callers run inside a transaction that has already locked the
+     * order: the payment hook (real-time credit) and releaseForOrder()
+     * (legacy pending rows). The wallet movement is written first
+     * because the award points at its ledger id. A thrown movement rolls
+     * the caller's transaction back, so the wallet and the ledger never
+     * disagree; the operator then retries the payment or the release.
+     * Rows are credited in ascending recipient, then award id — the
+     * wallet-lock order (§14.6).
+     *
+     * @param list<int> $awardIds
+     * @return array{awards:list<int>, amount:float, recipients:list<int>}
+     */
+    private function creditAwards(array $awardIds, string $orderNo): array
+    {
+        $ids = array_values(array_filter(
+            array_map('intval', $awardIds),
+            static fn (int $id): bool => $id > 0
+        ));
+
+        if ($ids === []) {
+            return ['awards' => [], 'amount' => 0.0, 'recipients' => []];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $stmt = $this->pdo->prepare(
+            "SELECT a.*, p.name AS product_name
+               FROM unilevel_awards a
+               LEFT JOIN products p ON p.id = a.product_id
+              WHERE a.id IN ($placeholders) AND a.status = 'pending'
+              ORDER BY a.user_id ASC, a.id ASC
+              FOR UPDATE"
+        );
+        $stmt->execute($ids);
+        $rows = $stmt->fetchAll();
+
+        $amount     = 0.0;
+        $recipients = [];
+
+        foreach ($rows as $award) {
+            $movement = $this->wallet->credit(
+                (int) $award['user_id'],
+                (float) $award['amount'],
+                'unilevel',
+                (int) $award['id'],
+                $this->note($award, $orderNo),
+                true
+            );
+
+            if (!UnilevelAward::markCredited((int) $award['id'], (int) $movement['ledger_id'], $this->pdo)) {
+                throw new RuntimeException(sprintf(
+                    'Repeat-purchase award #%d could not be marked credited; the order was rolled back.',
+                    (int) $award['id']
+                ));
+            }
+
+            $amount = round($amount + (float) $award['amount'], 2);
+            $recipients[(int) $award['user_id']] = true;
+        }
+
+        return [
+            'awards'     => array_map(static fn (array $award): int => (int) $award['id'], $rows),
+            'amount'     => $amount,
+            'recipients' => array_keys($recipients),
+        ];
     }
 
     /**
