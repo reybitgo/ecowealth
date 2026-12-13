@@ -529,7 +529,10 @@ return [
             $payload['fragments']['earnings-repeat-levels']
         );
 
-        assert_contains('Pending release', $payload['fragments']['earnings-repeat-stats']);
+        /* New awards credit at payment, so a member with no older pending
+         * award gets the normal tiles and no pending figure. */
+        assert_not_contains('Pending release', $payload['fragments']['earnings-repeat-stats']);
+        assert_contains('Total credited', $payload['fragments']['earnings-repeat-stats']);
         assert_same(url('earnings/export?ledger=repeat'), $data['export_url']);
 
         /* The repeat tab never renders a Royalty region. */
