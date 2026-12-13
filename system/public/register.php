@@ -55,7 +55,7 @@ if (is_post()) {
             redirect('login');
         }
 
-        $errors = $e->fieldErrors === [] ? ['_form' => $e->getMessage()] : $e->fieldErrors;
+        $errors = registration_form_errors($e->fieldErrors, $e->getMessage());
     } catch (CodeException $e) {
         $errors = $e->fieldErrors === [] ? ['reg_code' => $e->getMessage()] : $e->fieldErrors;
     } catch (Throwable $e) {

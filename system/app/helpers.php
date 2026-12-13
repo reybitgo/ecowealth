@@ -1021,6 +1021,27 @@ function invalid_class(string $field, string $extra = ''): string
     return has_error($field) ? trim('is-invalid ' . $extra) : $extra;
 }
 
+/**
+ * Map a registration exception's field errors onto the register form.
+ * The form has no payment-method field, so a wallet refusal carried
+ * under `method` moves above the form instead of leaving only the
+ * generic field prompt.
+ *
+ * @param array<string, string> $fieldErrors
+ * @return array<string, string>
+ */
+function registration_form_errors(array $fieldErrors, string $fallback): array
+{
+    $errors = $fieldErrors === [] ? ['_form' => $fallback] : $fieldErrors;
+
+    if (isset($errors['method'])) {
+        $errors['_form'] = $errors['method'];
+        unset($errors['method']);
+    }
+
+    return $errors;
+}
+
 /* ==============================================================
  *  JSON + redirect helpers
  * ============================================================== */

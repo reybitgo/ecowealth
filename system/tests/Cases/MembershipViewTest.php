@@ -151,6 +151,29 @@ return [
         assert_not_contains('Please fix the highlighted field', $html);
     },
 
+    'P9-T4 a wallet refusal shows its reason above the form' => function () use ($renderRegister): void {
+        $message = 'The e-wallet balance (' . money(660.00) . ') does not cover the package price ('
+            . money(4498.00) . '). Top up or pay by code / proof.';
+
+        $errors = registration_form_errors(['method' => $message], 'fallback');
+
+        assert_same(['_form' => $message], $errors, 'the method error moves above the form');
+
+        errors_set($errors);
+
+        try {
+            $html = $renderRegister([
+                'mode'      => 'ewallet',
+                'registrar' => test_user('mv_registrar_wallet_' . bin2hex(random_bytes(3)), 'member'),
+            ]);
+        } finally {
+            errors_set([]);
+        }
+
+        assert_same(1, substr_count($html, $message), 'the reason is shown once');
+        assert_not_contains('Please fix the highlighted field', $html);
+    },
+
     'P9-T1 the register form pre-fills a referral sponsor' => function () use ($renderRegister): void {
         $html = $renderRegister(['mode' => 'pending', 'prefill_sponsor' => 'juan']);
 
