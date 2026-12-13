@@ -436,7 +436,7 @@
 
     if (parts.meta) {
       if (unavailable) {
-        parts.meta.textContent = 'Fix the upline first.';
+        parts.meta.textContent = 'Fix the member above you first.';
       } else if (open) {
         parts.meta.textContent = suggested === true
           ? 'Open — suggested by the system. You can pick either side.'
@@ -477,7 +477,7 @@
       }
 
       if (parts.meta) {
-        parts.meta.textContent = message || 'Availability appears after the upline is checked.';
+        parts.meta.textContent = message || 'Availability appears after the member above you is checked.';
       }
     });
 
@@ -691,7 +691,7 @@
       positionGroup.removeAttribute('aria-busy');
     }
 
-    setHint(positionHint, 'Check the upline to see which sides are open.', '');
+    setHint(positionHint, 'Check the member above you to see which sides are open.', '');
     updateSummary();
   }
 
@@ -739,7 +739,7 @@
     setSlotsChecking();
     setHint(
       uplineHint,
-      value === '' ? 'Checking your sponsor’s placement…' : 'Checking the upline and open sides…',
+      value === '' ? 'Checking your sponsor’s placement…' : 'Checking the member above you and open sides…',
       ''
     );
 
@@ -762,7 +762,7 @@
           resetSlots();
           setHint(
             uplineHint,
-            'Could not check the upline. You can still submit; the server will confirm.',
+            'Could not check the member above you. You can still submit; the server will confirm.',
             ''
           );
         }
@@ -787,7 +787,7 @@
           ? (value === ''
             ? 'Using @' + (data.username || 'your sponsor') + ' — leave this blank to keep your sponsor’s placement.'
             : 'Using @' + (data.username || value) + ' — this is your sponsor’s placement.')
-          : 'Upline found: @' + (data.username || value) + '.',
+          : 'Member found: @' + (data.username || value) + '.',
         'success'
       );
 
