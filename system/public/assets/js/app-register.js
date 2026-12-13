@@ -318,6 +318,18 @@
   var serverPlacementError = (uplineFeedback && uplineFeedback.textContent.trim() !== '')
     || (positionFeedback && positionFeedback.textContent.trim() !== '');
   var positionRadios = form.querySelectorAll('[data-binary-position]');
+  /* A member can edit the field before the script finishes loading. If so,
+   * the server error is already stale and the first check must run. */
+  var placementEditedSinceServer = upline
+    ? upline.value.trim() !== String(upline.defaultValue || '').trim()
+    : false;
+
+  Array.prototype.forEach.call(positionRadios, function (radio) {
+    if (radio.checked !== radio.defaultChecked) {
+      placementEditedSinceServer = true;
+    }
+  });
+
   var summary = form.querySelector('[data-placement-summary]');
   var summaryUpline = form.querySelector('[data-summary-upline]');
   var summarySide = form.querySelector('[data-summary-side]');
@@ -845,6 +857,16 @@
         setSlotsChecking();
         uplineTimer = window.setTimeout(checkPlacement, 550);
       });
+    }
+
+    /* If the member edited the placement before this script loaded, the
+     * server error no longer matches the field. Clear it and check the
+     * current value instead of leaving a stale message and stale slots. */
+    if (serverPlacementError && placementEditedSinceServer) {
+      clearUplineError();
+      clearPositionError();
+      setUplineState('');
+      serverPlacementError = false;
     }
 
     /* Resolve the default (sponsor/company) placement on load. The slots
