@@ -98,7 +98,7 @@ return [
             $live[$route['method'] . ' ' . $route['path']] = $route['guard'];
         }
 
-        assert_count(91, $live);
+        assert_count(92, $live);
         assert_same('any', $live['GET /']);
         assert_same('member', $live['GET /search']);
         assert_same('member', $live['GET /shop']);

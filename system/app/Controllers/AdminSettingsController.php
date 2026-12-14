@@ -1376,6 +1376,7 @@ final class AdminSettingsController
                 'subject_id'   => null,
                 'meta'         => [
                     'trigger'          => 'web',
+                    'ok'               => true,
                     'skipped'          => $summary['skipped'],
                     'unilevel_closed'  => (int) ($unilevel['closed'] ?? 0),
                     'unilevel_periods' => $unilevel['periods'] ?? [],
@@ -1391,13 +1392,48 @@ final class AdminSettingsController
             flash_set($type, $message);
         } catch (Throwable $e) {
             error_log('[ecowealth] month close failed: ' . $e->getMessage());
-            flash_set(
-                'danger',
-                'The month close failed. The month it stopped on stays open; see the job log and press the button again.'
-            );
+            $this->monthCloseFailure($e, $admin);
         }
 
         redirect($back);
+    }
+
+    /**
+     * The failure trail of a manual month close: the audit row first,
+     * then the danger flash.
+     *
+     * A failed money action must leave a record even though no month was
+     * closed. The audit write is best effort: if the database is the
+     * reason the close failed, the operator must still see the flash.
+     *
+     * Public so MonthCloseSettingsTest can prove the trail without the
+     * controller's redirect; monthClose() is the only production caller.
+     *
+     * @param array<string, mixed>|null $admin
+     */
+    public function monthCloseFailure(Throwable $e, ?array $admin): void
+    {
+        try {
+            AuditLog::record([
+                'action'       => 'month_close.run',
+                'actor_id'     => $admin === null ? null : (int) $admin['id'],
+                'actor_role'   => $admin === null ? null : (string) $admin['role'],
+                'subject_type' => 'settings',
+                'subject_id'   => null,
+                'meta'         => [
+                    'trigger' => 'web',
+                    'ok'      => false,
+                    'error'   => mb_substr($e->getMessage(), 0, 500),
+                ],
+            ]);
+        } catch (Throwable $auditError) {
+            error_log('[ecowealth] month close failure audit could not be written: ' . $auditError->getMessage());
+        }
+
+        flash_set(
+            'danger',
+            'The month close failed. The month it stopped on stays open; see the job log and press the button again.'
+        );
     }
 
     /**

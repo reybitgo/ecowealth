@@ -64,11 +64,12 @@ return [
 
         /* D-14 held at the 23G release: 23G itself added no route. The
          * 2026-11-28 Harvest go-live card is the one phase-23 extension
-         * since then; the 22 placement route remains the earlier one. */
+         * since then; the 22 placement route and the 27 manual month
+         * close remain the other two. */
         $inventory  = require dirname(__DIR__, 2) . '/app/routes_inventory.php';
         $extensions = $inventory['extensions'] ?? [];
         $late       = array_filter($extensions, static fn (array $e): bool => (int) ($e['phase'] ?? 0) >= 22);
-        assert_same(2, count($late), 'the 22 placement route and the later Harvest go-live route');
+        assert_same(3, count($late), 'the 22 placement, the Harvest go-live and the month close routes');
         $phase23 = array_values(array_filter($extensions, static fn (array $e): bool => (int) ($e['phase'] ?? 0) === 23));
         assert_same(1, count($phase23), 'exactly one phase-23 route extension (the Harvest go-live card)');
         assert_same('POST', $phase23[0]['method'] ?? '', 'the phase-23 extension is a POST');

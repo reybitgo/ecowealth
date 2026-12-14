@@ -288,4 +288,41 @@ return [
             assert_contains('Nothing was open', $againMessage);
         });
     },
+
+    'a failed close audits ok=false with the error before the danger flash' => function (): void {
+        $admin = test_user('mc_fail', 'admin');
+
+        test_signed_in_as($admin);
+
+        unset($_SESSION['_flash']);
+
+        $error = 'Wallet credit refused for award 9 (test)';
+
+        (new AdminSettingsController())->monthCloseFailure(new RuntimeException($error), $admin);
+
+        $row = db()->query(
+            "SELECT actor_id, actor_role, action, meta_json
+               FROM audit_log
+              WHERE action = 'month_close.run'
+              ORDER BY id DESC
+              LIMIT 1"
+        )->fetch();
+
+        assert_true($row !== false, 'a failed close writes the audit row');
+        assert_same((int) $admin['id'], (int) $row['actor_id'], 'the row names the admin');
+        assert_same('admin', (string) $row['actor_role']);
+
+        $meta = json_decode((string) $row['meta_json'], true);
+
+        assert_true(is_array($meta), 'the audit meta is JSON');
+        assert_same(false, $meta['ok'] ?? null, 'the row says the close failed');
+        assert_same($error, $meta['error'] ?? null, 'the row carries the error');
+        assert_same('web', $meta['trigger'] ?? null);
+
+        $flash = end($_SESSION['_flash']);
+
+        assert_same('danger', $flash['type'] ?? null, 'the operator sees a danger flash');
+        assert_contains('The month close failed', (string) ($flash['message'] ?? ''));
+        assert_same(1, count($_SESSION['_flash']), 'one flash for one failure');
+    },
 ];
