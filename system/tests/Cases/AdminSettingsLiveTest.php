@@ -52,7 +52,7 @@ return [
         assert_not_same($etag, $nextEtag, 'a config move changes a membership ETag');
     },
 
-    'the settings feed renders the notice and fourteen held card bodies' => function () use ($makeAdmin): void {
+    'the settings feed renders the notice and fifteen held card bodies' => function () use ($makeAdmin): void {
         $admin = $makeAdmin();
 
         test_signed_in_as($admin);
@@ -77,6 +77,7 @@ return [
                 'settings-commissions',
                 'settings-commissions-repeat',
                 'settings-commissions-royalty',
+                'settings-month-close',
                 'settings-commissions-team-harvest',
                 'settings-commissions-general-harvest',
                 'settings-commissions-product-binary',
@@ -96,6 +97,7 @@ return [
         $commissions = $payload['fragments']['settings-commissions'];
         $repeat      = $payload['fragments']['settings-commissions-repeat'];
         $royalty     = $payload['fragments']['settings-commissions-royalty'];
+        $monthClose  = $payload['fragments']['settings-month-close'];
         $teamHarvest = $payload['fragments']['settings-commissions-team-harvest'];
         $generalHarvest = $payload['fragments']['settings-commissions-general-harvest'];
         $productBinary  = $payload['fragments']['settings-commissions-product-binary'];
@@ -156,6 +158,11 @@ return [
         assert_contains('data-live-hold="dirty"', $royalty);
         assert_contains('Royalty bonus', $royalty);
         assert_contains('name="royalty_enabled"', $royalty);
+
+        assert_contains('data-live-region="settings-month-close"', $monthClose);
+        assert_contains('name="_csrf"', $monthClose);
+        assert_contains('Run month close', $monthClose);
+        assert_not_contains('name="section"', $monthClose, 'the month close is not a settings save');
         assert_contains('name="royalty_pay_enabled"', $royalty);
         assert_contains('name="royalty_leader_directs"', $royalty);
         assert_contains('name="royalty_director_personal_pct"', $royalty);

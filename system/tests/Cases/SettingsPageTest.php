@@ -322,7 +322,7 @@ return [
         $menu = $menu[1] ?? '';
 
         assert_true($menu !== '', 'the section menu must render');
-        assert_same(15, substr_count($menu, 'data-settings-tab="'), 'one tab per settings card');
+        assert_same(16, substr_count($menu, 'data-settings-tab="'), 'one tab per settings card');
 
         $tabs = [
             'settings-general'     => 'General',
@@ -334,6 +334,7 @@ return [
             'settings-commissions' => 'Commissions',
             'settings-commissions-repeat' => 'Repeat-purchase bonus',
             'settings-commissions-royalty' => 'Royalty bonus',
+            'settings-month-close' => 'Month close',
             'settings-commissions-team-harvest' => 'Team Harvest bonus',
             'settings-commissions-general-harvest' => 'General Harvest bonus',
             'harvest-go-live' => 'Harvest go-live',
@@ -349,7 +350,7 @@ return [
             assert_contains('id="' . $id . '"', $html, $id . ' card must exist');
         }
 
-        /* The Commissions entry is a drop-down holding its eight cards. */
+        /* The Commissions entry is a drop-down holding its nine cards. */
         assert_contains('data-settings-dropdown', $menu, 'the Commissions tab is a drop-down');
         assert_contains('data-settings-group-toggle="settings-commissions"', $menu);
         assert_contains('Commissions', $menu);

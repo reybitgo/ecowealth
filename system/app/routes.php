@@ -113,6 +113,7 @@ return [
     ['GET',  '/admin/settings',                  [AdminSettingsController::class, 'index'],    'admin'],    // admin_settings
     ['POST', '/admin/settings',                  [AdminSettingsController::class, 'save'],     'admin'],    // admin_save_settings
     ['POST', '/admin/settings/harvest',          [AdminSettingsController::class, 'harvest'],  'superadmin'], // harvest_go_live (superadmin-only)
+    ['POST', '/admin/settings/month-close',      [AdminSettingsController::class, 'monthClose'], 'admin'],     // month_close (manual unilevel + Royalty close)
 
     /* ---------- Phase 8 — fulfilment & invoices ---------------------
      * Reference: shop_confirm_receipt, shop_invoice, admin_order_shipment,

@@ -7,8 +7,9 @@ declare(strict_types=1);
  *  in Phase 15; reference AdminController::settings/saveSettings)
  *
  *  Routes:
- *      GET  /admin/settings   every settings card
- *      POST /admin/settings   validated save + audit entry
+ *      GET  /admin/settings               every settings card
+ *      POST /admin/settings               validated save + audit entry
+ *      POST /admin/settings/month-close   the manual month close (a job, not a save)
  *
  *  Every write is audited (`settings.update`, with the before/after
  *  value per key) because these values decide where buyers send
@@ -829,6 +830,7 @@ final class AdminSettingsController
             'royalty_fields'    => self::ROYALTY_FIELDS,
             'royalty_toggles'   => self::ROYALTY_TOGGLES,
             'royalty_ladder'    => RoyaltyRank::ladder(),
+            'month_close'       => $this->monthCloseContext(),
             /* The Team Harvest card (Phase 20B, plan §6): the two knobs, the
              * switch, the ten amounts as the form shows them, the generated
              * ladder table, the four-state status strip and the preset that
@@ -1307,12 +1309,105 @@ final class AdminSettingsController
     }
 
     /**
+     * The month-close card's read model: the last log line of both jobs
+     * and the two Royalty switches (plan §12).
+     *
+     * Nothing here writes or closes a month. The log files live outside
+     * public/, and a missing file is a normal first-run state.
+     *
+     * @return array<string, mixed>
+     */
+    public function monthCloseContext(): array
+    {
+        $unilevelLast = null;
+        $royaltyLast  = null;
+
+        try {
+            $unilevelLast = (new CronLog(null, 'unilevel_month_close'))->latestLine();
+            $royaltyLast  = (new CronLog(null, 'royalty_month_close'))->latestLine();
+        } catch (Throwable $e) {
+            error_log('[ecowealth] month close card could not read a log: ' . $e->getMessage());
+        }
+
+        return [
+            'available'          => true,
+            'unilevel_last'      => $unilevelLast,
+            'royalty_last'       => $royaltyLast,
+            'royalty_enabled'    => setting_bool('royalty_enabled', false),
+            'royalty_pay_enabled' => setting_bool('royalty_pay_enabled', true),
+        ];
+    }
+
+    /**
+     * POST /admin/settings/month-close — the manual month close.
+     *
+     * One press runs the unilevel close, then the Royalty close, through
+     * `MonthCloseService`. The service takes the same two `CronLock`
+     * names as the scheduled jobs, so a manual press and a timer run
+     * never overlap. The controller records one `month_close.run` audit
+     * row and returns to the card with the summary as a flash message.
+     *
+     * A failure is not hidden: the lock is released, the months already
+     * closed stay closed, and the operator can press again.
+     *
+     * @param array<string, string> $params
+     */
+    public function monthClose(array $params = []): void
+    {
+        $back  = 'admin/settings#settings-month-close';
+        $admin = auth_user();
+        $actorId = $admin === null ? null : (int) $admin['id'];
+
+        try {
+            $summary = (new MonthCloseService())->run(
+                MonthCloseService::DEFAULT_LIMIT,
+                MonthCloseService::DEFAULT_MAX_BATCHES,
+                $actorId
+            );
+
+            $unilevel = is_array($summary['unilevel'] ?? null) ? $summary['unilevel'] : [];
+            $royalty  = is_array($summary['royalty'] ?? null) ? $summary['royalty'] : [];
+
+            AuditLog::record([
+                'action'       => 'month_close.run',
+                'actor_id'     => $actorId,
+                'actor_role'   => $admin === null ? null : (string) $admin['role'],
+                'subject_type' => 'settings',
+                'subject_id'   => null,
+                'meta'         => [
+                    'trigger'          => 'web',
+                    'skipped'          => $summary['skipped'],
+                    'unilevel_closed'  => (int) ($unilevel['closed'] ?? 0),
+                    'unilevel_periods' => $unilevel['periods'] ?? [],
+                    'royalty_closed'   => (int) ($royalty['closed'] ?? 0),
+                    'royalty_periods'  => $royalty['periods'] ?? [],
+                    'royalty_paid'     => (int) ($royalty['paid'] ?? 0),
+                    'royalty_amount'   => (float) ($royalty['amount'] ?? 0),
+                    'duration_ms'      => (int) ($summary['duration_ms'] ?? 0),
+                ],
+            ]);
+
+            [$type, $message] = MonthCloseService::flashFor($summary);
+            flash_set($type, $message);
+        } catch (Throwable $e) {
+            error_log('[ecowealth] month close failed: ' . $e->getMessage());
+            flash_set(
+                'danger',
+                'The month close failed. The month it stopped on stays open; see the job log and press the button again.'
+            );
+        }
+
+        redirect($back);
+    }
+
+    /**
      * JSON feed for the open settings page.
      *
      * The 304 check runs before settingsContext(), so an unchanged page
      * costs one revision lookup and no settings reads. The card-body
-     * fragments hold no form/CSRF field (the form wraps the whole card),
-     * so the session lock is released immediately.
+     * fragments hold no settings field (the form wraps the whole card).
+     * The month-close fragment owns a job form instead: it has its own
+     * CSRF field and button, and no `section` field.
      */
     private function feed(): void
     {
@@ -1396,6 +1491,9 @@ final class AdminSettingsController
                     'royalty_fields'  => $data['royalty_fields'],
                     'royalty_toggles' => $data['royalty_toggles'],
                     'royalty_ladder'  => $data['royalty_ladder'],
+                ]),
+                'settings-month-close' => View::capture('admin/settings/_month_close', [
+                    'month_close' => $data['month_close'],
                 ]),
                 'settings-commissions-team-harvest' => View::capture('admin/settings/_team_harvest', [
                     'settings'             => $data['settings'],

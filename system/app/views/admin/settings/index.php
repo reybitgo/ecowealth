@@ -57,6 +57,7 @@ declare(strict_types=1);
  * @var bool $maintenance_mode
  * @var bool $manual_open
  * @var array<string, mixed> $harvest_go_live
+ * @var array<string, mixed> $month_close
  * @var array{surface:string, enabled:bool, revision:int, etag:string, interval:int} $live
  */
 
@@ -75,6 +76,7 @@ $repeatToggles    = $repeat_toggles ?? [];
 $royaltyFields    = $royalty_fields ?? [];
 $royaltyToggles   = $royalty_toggles ?? [];
 $royaltyLadder    = $royalty_ladder ?? [];
+$monthClose       = $month_close ?? [];
 $teamFields       = $team_harvest_fields ?? [];
 $teamToggles      = $team_harvest_toggles ?? [];
 $teamAmounts      = $team_harvest_amounts ?? [];
@@ -361,6 +363,11 @@ $action = url('admin/settings');
                       </button>
                     </div>
                   </form>
+
+                  <!-- Month close — its own job form, outside every settings card -->
+<?= View::capture('admin/settings/_month_close', [
+    'month_close' => $monthClose,
+]) ?>
 
                   <!-- Team Harvest bonus -->
                   <form method="POST" action="<?= e($action) ?>" id="settings-commissions-team-harvest" class="card mb-6 settings-form">
