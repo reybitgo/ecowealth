@@ -1,6 +1,6 @@
 # Plan — real-time unilevel, royalty product toggle and manual month close
 
-**Status:** agreed design, not implemented. No code has been changed.
+**Status:** implemented on branch `p27-sweep`. Steps 1–5 shipped in code and step 6 added the tests and docs (2026-12-14). See [`phase-log.md`](phase-log.md), *Phase 29 — real-time unilevel, product royalty toggle and manual month close*.
 **Date:** 2026-12-11
 **Related:** [`cron.md`](cron.md), [`admin-guide.md`](admin-guide.md), [`runbook.md`](runbook.md), [`comp-plan_addons.md`](comp-plan_addons.md)
 
