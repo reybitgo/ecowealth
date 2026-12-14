@@ -385,6 +385,16 @@ if ((Invoke-MySql "SELECT COUNT(*) FROM users WHERE username = 'juan';" | Out-St
 }
 $p29JuanId = [int]((Invoke-MySql "SELECT id FROM users WHERE username = 'juan' LIMIT 1;" | Out-String).Trim())
 
+# P13 needs the demo starting balance: after the 500 hold, the separate 600
+# rejection must still fit. The adjustment row keeps wallet_reconcile clean;
+# deleting juan cascades the row.
+if ($p29JuanCreated) {
+    Invoke-MySql "UPDATE users SET ewallet_balance = 500.00, withdrawable_balance = 500.00 WHERE id = $p29JuanId;" | Out-Null
+    Invoke-MySql ("INSERT INTO ewallet_ledger (user_id, type, amount, balance_after, withdrawable_after, " +
+        "ref_type, ref_id, note) VALUES ($p29JuanId, 'credit', 500.00, 500.00, 500.00, 'adjustment', NULL, " +
+        "'Demo starting balance (smoke fixture)');") | Out-Null
+}
+
 if ((Invoke-MySql "SELECT COUNT(*) FROM users WHERE username = 'maria';" | Out-String).Trim() -eq '0') {
     $p29MariaCode = 'MARIA' + (Get-Random -Minimum 100 -Maximum 999)
     Invoke-MySql ("INSERT INTO users (username, email, password_hash, full_name, role, member_status, " +
