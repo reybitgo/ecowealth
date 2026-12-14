@@ -806,7 +806,7 @@ route or a later-phase route is registered early.
 `setting_int()` / `setting_float()` and written with `setting_set()`. The Phase 1 seeds
 cover payment accounts, shop windows, commission toggles, payout fees, USDT rates and
 e-wallet transfer limits; later phases read them without further migrations. Since Phase 15 the
-page is the complete settings surface — **eight independent cards**, each with its own form and
+page is the complete settings surface — **independent cards**, each with its own form and
 **Save settings** button, so one save can never overwrite another card's values:
 
 | Card | Keys |
@@ -817,8 +817,14 @@ page is the complete settings surface — **eight independent cards**, each with
 | **Payout methods** | `min_payout`, `usdt_rate`, `service_fee_<method>`, `usdt_*_gas_fee`, `payout_<method>_enabled` |
 | **Payment windows** | `shop_payment_deadline_hours`, `shop_correction_window_hours`, `shop_max_proof_attempts`, `shop_expiry_enabled` |
 | **Fulfilment & invoices** | `seller_*`, `shop_autocomplete_days`, `shop_autocomplete_enabled` |
-| **Commissions** | `commission_direct_enabled`, `commission_indirect_enabled`, `commission_indirect_max_levels`, `commission_requires_active_sponsor`, `commission_compression` (reserved), `free_registration_enabled`; the **Repeat-purchase bonus** sub-block: `unilevel_enabled`, `unilevel_max_levels` (1–10), `unilevel_requires_active_upline`, `unilevel_active_threshold`, `unilevel_hold_days` and `unilevel_release_enabled` (both for legacy pending awards only); the **Royalty bonus** sub-block: `royalty_enabled`, `royalty_pay_enabled`, four rank thresholds, three quotas and six rates; the **Team Harvest bonus** sub-block: `team_harvest_enabled`, `team_harvest_qualify_directs`, `team_harvest_max_levels` and the ten `team_harvest_levels` amounts (table rows, not settings); the **General Harvest bonus** sub-block: `general_harvest_enabled`, `general_harvest_max_levels` and the ten `general_harvest_levels` amounts (table rows, not settings); the **Product binary** sub-block (22B, inert until 22D): `binary_enabled` (off), `binary_self_pct` (`5.000`), `binary_pair_points` (`1000`), `binary_pair_pct` (`10.000`), `binary_daily_pair_cap` (`20`, 0 = unlimited), `binary_requires_active` (`1`), `binary_hold_days` (`7`), `binary_release_enabled` (`1`), `binary_reversal_enabled` (`1`); `binary_ledger_since` is the reconciliation baseline and is never rendered |
+| **Commissions** | `commission_direct_enabled`, `commission_indirect_enabled`, `commission_indirect_max_levels`, `commission_requires_active_sponsor`, `commission_compression` (reserved), `free_registration_enabled`; the **Repeat-purchase bonus** sub-block: `unilevel_enabled`, `unilevel_max_levels` (1–10), `unilevel_requires_active_upline`, `unilevel_active_threshold`, `unilevel_hold_days` and `unilevel_release_enabled` (both for legacy pending awards only); the **Royalty bonus** sub-block: `royalty_enabled`, `royalty_pay_enabled`, four rank thresholds, three quotas and six rates (`royalty_enabled` is the **global** earning switch; `products.royalty_enabled` is the separate per-product switch, copied onto each order line); `unilevel_reversal_enabled` is removed in Phase 29, because a paid bonus order cannot be cancelled; the **Team Harvest bonus** sub-block: `team_harvest_enabled`, `team_harvest_qualify_directs`, `team_harvest_max_levels` and the ten `team_harvest_levels` amounts (table rows, not settings); the **General Harvest bonus** sub-block: `general_harvest_enabled`, `general_harvest_max_levels` and the ten `general_harvest_levels` amounts (table rows, not settings); the **Product binary** sub-block (22B, inert until 22D): `binary_enabled` (off), `binary_self_pct` (`5.000`), `binary_pair_points` (`1000`), `binary_pair_pct` (`10.000`), `binary_daily_pair_cap` (`20`, 0 = unlimited), `binary_requires_active` (`1`), `binary_hold_days` (`7`), `binary_release_enabled` (`1`), `binary_reversal_enabled` (`1`); `binary_ledger_since` is the reconciliation baseline and is never rendered |
 | **Transfers** | `ewallet_transfer_fee`, `ewallet_min_transfer`, `ewallet_transfer_daily_limit`, `ewallet_transfer_weekly_limit` (0 = unlimited) |
+
+The page also carries the **Month close** card, after the Royalty block. It is not a settings card: it
+has its own form, a CSRF token, no `section` field and one button, **Run month close**. One press runs
+the unilevel close, then the Royalty close, and writes one `month_close.run` audit row. Its log lines
+say `trigger=admin`. A press while a scheduled run holds a lock changes nothing, and a Royalty payment
+stopped at its batch limit resumes on the next press. See [`docs/cron.md`](../docs/cron.md) §8.
 
 The controller only validates, writes and audits the submitted card's keys (`settings.update`, with
 the before/after value per key). Money values keep their column precision (`decimal:2` for the floor
@@ -1309,8 +1315,9 @@ until an operator configures a product **and** turns the global switch on.
   `skipped` row with the reason and keeps its level number, so the next upline is paid at its own
   rate. A zero rate writes no row and still consumes the level.
 - **The monthly Active gate.** `UnilevelCycle` decides the flag from the previous calendar month
-  (Asia/Manila): the close writes one `unilevel_activity` row per account and one `unilevel_periods`
-  header, and a member with no row is Active. An unclosed previous month is computed live from the
+  (Asia/Manila) and counts **paid lines whose saved `unilevel_enabled` is 1** only: the close writes
+  one `unilevel_activity` row per account and one `unilevel_periods` header, and a member with no row
+  is Active. An unclosed previous month is computed live from the
   same order aggregate, so the midnight-to-cron window is correct with no snapshot. The close runs
   unattended through `bin/unilevel_month_close.php` (00:15 on the 1st; CLI, guarded URL or `.cmd`),
   which owns the schedule, the lock, the monthly log, `--dry-run`, `--doctor` and the catch-up —
@@ -1354,6 +1361,12 @@ until an operator configures a product **and** turns the global switch on.
 - **Delete guard.** A product with ladder rows is deleted with them (`ON DELETE CASCADE`); a product
   that paid a repeat-purchase award cannot be deleted (`ON DELETE RESTRICT`, reported by the list).
 
+- **The royalty line snapshot (Phase 29).** `products.royalty_enabled` is copied to
+  `shop_order_items.royalty_enabled` when the order is created. `RoyaltyService::volumes()` sums only
+  paid lines (`paid_at` in the month, cancelled orders excluded) whose saved flag is 1, so a mid-month
+  product change splits the month and never rewrites an earlier sale. `shop_order_items.unilevel_enabled`
+  is written the same way and gates the Active rule and the payout.
+
 ### The configuration (17B)
 
 - **One ladder, ten equal rows (D-17).** Levels 1–10 in `product_unilevel_levels`, each a percentage of
@@ -1365,6 +1378,9 @@ until an operator configures a product **and** turns the global switch on.
     price**, stored in `products.unilevel_base`;
   - ten rate inputs `unilevel_levels[1…10]` (`min 0`, `max 100`, `step 0.001`) and the per-product switch
     `products.unilevel_enabled`;
+  - the **Product royalty** card — one switch, `products.royalty_enabled`, off by default, and no ladder
+    (the rates are global). It only decides whether this product's paid lines count toward the monthly
+    Royalty volume; the list shows a **Royalty** badge when it is on;
   - the running total and each level's per-unit amount, recomputed live by
     `assets/js/app-product-unilevel.js` (progressive enhancement — the same numbers are rendered
     server-side, so the form saves and validates with JavaScript off);
@@ -2051,6 +2067,12 @@ Six scheduled jobs, each with a CLI runner, a guarded URL entry and a Windows la
 | Unilevel month close (monthly Active snapshot) | `bin/unilevel_month_close.php` | `/system/cron/unilevel_month_close.php` | `bin/unilevel_month_close.cmd` |
 | Unilevel release (credits due pending bonus) | `bin/unilevel_release.php` | `/system/cron/unilevel_release.php` | `bin/unilevel_release.cmd` |
 | Royalty month close (monthly rank-gated bonus) | `bin/royalty_month_close.php` | `/system/cron/royalty_month_close.php` | `bin/royalty_month_close.cmd` |
+
+**The month close also has a manual button.** **Admin → Settings → Month close** runs the unilevel close
+and then the Royalty close from one CSRF-protected form. Use it for a host without cron, a demo, or a
+Royalty payment that stopped at its batch limit. Its log lines say `trigger=admin` (a scheduled run says
+`trigger=cli` or `trigger=http`), and a timed-out press resumes on the next press. The operator text is
+[`docs/cron.md`](../docs/cron.md) §8.
 
 **General Harvest adds no scheduled job.** Its engine settles one position inline on every queue
 append (`ActivationService::complete()` → `GeneralHarvestService::onQueueChanged()`, inside the

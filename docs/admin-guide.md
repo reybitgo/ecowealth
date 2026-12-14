@@ -68,6 +68,17 @@ filters the list.
 > The global half lives on **Settings → Commissions → Repeat-purchase bonus** (§8). **Both** the global
 > master and the product switch must be on before an order can pay.
 
+### The product royalty card (Phase 29)
+
+The product form also carries **Product royalty** below the repeat-purchase card. It has **one switch and
+no ladder**: the rates belong to the global five-rank ladder (§16). **Count this product's sales toward
+Royalty** is **off by default**. When it is on, the product's **paid** shop lines count toward the
+monthly Royalty volume, and the product list shows a **Royalty** badge.
+
+The switch is copied onto each order line when the order is created. Turning it off later never changes
+an earlier sale: that order still counts at the royalty close. Both this switch and the global
+**Enable the Royalty bonus** switch on Settings must be on before anything is paid.
+
 ---
 
 ## 3. Packages
@@ -198,8 +209,8 @@ its ledger legs.
 
 ## 8. Settings
 
-**Admin → Settings** has eight cards; each saves on its own and every change is written to the audit
-log with a before/after per key.
+**Admin → Settings** has one card per settings area; each saves on its own and every change is written
+to the audit log with a before/after per key.
 
 | Card | What it controls |
 |---|---|
@@ -215,6 +226,26 @@ log with a before/after per key.
 Rules that the page enforces: a weekly limit cannot be below the daily limit, a minimum cannot
 exceed the daily limit, percentages stop at 100, and money keeps the precision of its column.
 A failed save shows the field errors and writes nothing.
+
+### The Month close card
+
+The **Month close** card sits after the Royalty bonus card and before Team Harvest. It saves no
+setting. It closes finished months by hand when cron cannot run — for example on a free host that
+does not allow scheduled jobs — or when a close failed.
+
+1. Read the two badges. **Stream** says `On — may earn` or `Off — skipped months`; **Payouts** says
+   `On — may pay` or `Off — stays evaluated`. They are read-only here; change them in the Royalty
+   bonus card.
+2. Press **Run month close** once.
+
+One press runs the unilevel close first, then the Royalty close — the same order as the schedule. It
+pays real money, so press it only when you mean to close the month. It writes one `month_close.run`
+audit row. A second press changes nothing: a closed month is never rewritten.
+
+Both log lines say `trigger=admin`; a scheduled run says `trigger=cli` or `trigger=http`. The card
+shows the last line of each job. If a free host times out during the Royalty payment, reload the page
+and press again. The month stays `evaluated`, the batches already paid stay paid, and the next press
+resumes the remaining rows. The full procedure is in [`cron.md`](cron.md) §8.
 
 ---
 
@@ -572,13 +603,30 @@ flash-only message:
 Every successful save writes one `settings.update` audit row with the before/after of each changed key
 and the section `commissions`. A save writes no period, award, wallet or other money row.
 
-### What this build does not do
+### The product switch and the line snapshot (Phase 29)
 
-There is still no **Run close** button: closing a month is the scheduled job
-(`bin/royalty_month_close.php`, its URL entry or the Windows launcher), never a page — an HTTP button
-would need CSRF, a long-running request and a retry story, and a retry story for money is a bug. The
-Royalty ledger, the operations panel, the member panel and every member surface are **read-only** — no
-screen can evaluate, pay, edit or reverse an award. The scheduled close, the doctor, the URL entry,
+`products.royalty_enabled` is the per-product switch on the product form (§2). It is **off by default**
+and has no ladder: the rates are the global ladder above. The switch is copied onto
+`shop_order_items.royalty_enabled` when the order is created, and only that saved copy decides whether
+the line counts. The monthly volume therefore reads paid lines (`paid_at` in the month, cancelled orders
+excluded) whose snapshot is 1: a mid-month change splits the month and never rewrites an earlier sale.
+The product list shows a **Royalty** badge while the switch is on.
+
+### The manual close (Phase 29)
+
+**Admin → Settings → Month close** can close the months by hand. Use it when cron cannot run (for
+example on a free host), after a missed close, or when a Royalty payment stopped at its batch limit. One
+press runs the unilevel close first, then the Royalty close, with the same locks and the same code as
+the scheduled jobs, so the two can never overlap. The card has CSRF, and a press while a close is
+running changes nothing.
+
+The press writes one `month_close.run` audit row. Both log lines say `trigger=admin`; a scheduled run
+says `trigger=cli` or `trigger=http`. A Royalty payment that times out keeps the batches already paid
+and leaves the month `evaluated`; the next press resumes it. The procedure is in
+[`cron.md`](cron.md) §8 and the drill in [`runbook.md`](runbook.md) §2.
+
+The Royalty ledger, the operations panel, the member panel and every member surface are still
+**read-only** — no screen can edit or reverse an award. The scheduled close, the doctor, the URL entry,
 the Windows launcher and the operations panel ship with **19F** (see *The operations panel* below).
 
 The money is real and already visible in the member's wallet statement as a **Royalty bonus** credit

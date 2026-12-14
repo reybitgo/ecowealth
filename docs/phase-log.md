@@ -9854,3 +9854,47 @@ one that was 27's (`P22I-TT`).
 ### Next
 
 The Phase 27 report, then the phase-28 kickoff (same "step 0 → gates → 28A…" sequence as 27's).
+
+---
+
+## Phase 29 — real-time unilevel, product royalty toggle and manual month close (2026-12-14)
+
+Built from `docs/plan-realtime-unilevel-royalty.md`, on branch `p27-sweep`. The release lands in
+`f6b7a89` (migration 032 and the line snapshots), `b06c1dc` (the Active filter), `f08a962` (the product
+switch and volume filter), `d0e6c2f` (real-time credit and the paid-order lock), `886986a` (the
+operator docs for that change), `ed9ae9a` (the month-close card) and `8a3d2ef` (the failed-close audit
+and the route-count tests). None is pushed.
+
+### What changed
+
+- **Migration 032** adds `products.royalty_enabled` and the two order-line snapshots
+  (`shop_order_items.unilevel_enabled`, `royalty_enabled`), backfills every line from the product's
+  current switches, and deletes the `unilevel_reversal_enabled` setting. `schema.sql` and the
+  regenerated `install.sql` carry the columns.
+- **Product royalty toggle.** The product form has a **Product royalty** card (one switch, no ladder),
+  off by default; the product list shows a **Royalty** badge, and `RoyaltyService::volumes()` counts
+  only paid lines whose saved flag is 1.
+- **Real-time credit.** `UnilevelService::onOrderPaid()` credits each award inside the payment
+  transaction; the release job and `unilevel_hold_days` serve legacy pending rows only.
+- **Paid-order lock.** A paid order with a bonus-earning line cannot be cancelled. The reversal switch
+  is removed; the safety-net reversal stays unconditional.
+- **Active rule.** `UnilevelCycle` counts only paid, unilevel-enabled lines, in both the live query and
+  the close.
+- **Manual month close.** `MonthCloseService` and the Settings card run the unilevel close, then the
+  Royalty close, under the same locks as cron. Log lines say `trigger=admin`; the press audits
+  `month_close.run` (with `ok=false` and the error on a failure); a timed-out Royalty payment resumes
+  on the next press.
+
+### Tests
+
+`MonthCloseSettingsTest` passes 6/6. The full suite ran **1973 cases · 1972 passed · 1 failed**:
+`P17C-T3` hit a MySQL deadlock while building its fixture. The `UnilevelEngine` group then passed
+**38 / 38** alone, including that case, so the deadlock was a database timing problem, not a product
+failure.
+
+### Docs
+
+Written in the same release: `cron.md` §8 (new) and the filter wording in §4 and §7; `admin-guide.md`
+§2, §8 and §16; `runbook.md` §2 and the month clock; `comp-plan_addons.md` §6 and §7;
+`system/README.md`'s settings table and repeat-purchase notes; the Step 5 addendum in `deploy.md`; and
+this entry.

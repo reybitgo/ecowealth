@@ -574,6 +574,10 @@ money is paid only at **Advance month**, to Supervisor, Manager and Director, an
 month's group sales reach the rank's quota. It is completely independent of Harvest qualification
 and of purchases made after the month closes.
 
+**Only Royalty products count.** A paid shop line adds to the month's group and personal sales only
+when the product's royalty switch was on **when the order was created**: the switch is copied onto the
+line, and a later change never rewrites an earlier sale.
+
 ### 6.2 The ladder
 
 Ranks are self-prerequisite: to be a Manager you must already be a Supervisor, and so on. That
@@ -638,7 +642,8 @@ These are minima, not requirements: the ten rank holders may sit anywhere below.
 **Group sales (GS)** is the sum of **this month's** personal purchases of the member **plus** every
 member below them at any depth. The member's own purchases are included — the rollup adds `fn(i)`
 to `out[i]` ([`groupSalesAll()`](../simulator.html#L182), [`rollup()`](../simulator.html#L159-L163)).
-**Personal sales (PS)** is the member's own purchases this month.
+**Personal sales (PS)** is the member's own purchases this month. Both sums read **paid shop lines
+only**, and only lines whose saved royalty switch is on; a cancelled order never counts.
 
 For a royalty-eligible member at month end:
 
@@ -707,6 +712,11 @@ A real-time override on **every recorded purchase**, paid along the buyer's **sp
 being **Active**. It has no rank requirement, no Harvest requirement and no monthly payout step;
 the money is credited the instant the purchase is recorded. **Advance month** does not pay
 Unilevel — it only decides who is Active for the *next* month.
+
+The money is credited **when the order is paid**, into the withdrawable wallet; there is no pending
+stage and no delivery wait for a new award. A paid order that carries a unilevel-enabled line cannot be
+cancelled, and the old reversal switch is gone. Only paid lines whose saved `unilevel_enabled` snapshot
+is 1 pay the ladder, and the monthly Active rule counts only those lines too.
 
 ### 7.2 The rate ladder
 
@@ -784,7 +794,7 @@ The flag is `unilevelFlag[id]`; `true` = Active, `false` = Inactive, absent = Ac
 | Question | Answer |
 |---|---|
 | Who decides it? | **Advance month**, for every member at once |
-| From what? | that month's **personal purchases** (`sales[id]`), manual or Auto-purchase |
+| From what? | that month's **paid, unilevel-enabled purchases** (`sales[id]`), manual or Auto-purchase |
 | Threshold | `sales[id] ≥ ₱500` — exactly ₱500 qualifies |
 | Effect | whether that member receives levels 1–10 from downline purchases next month |
 | Not affected | their own level-0 rebate; their ability to buy; their rank; their Harvest position |

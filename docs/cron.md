@@ -442,8 +442,9 @@ The logic lives in `UnilevelCycle::close()`; every entry calls it, so they canno
 
 - **The schedule is 00:15 on the first of the month, `Asia/Manila`.** Fifteen minutes is enough for
   the last payments of the month to commit; the live fallback covers a late or missed run.
-- A member is **Active** for month M when their personal purchases in M−1 reached
-  `unilevel_active_threshold` (₱500 by default). The close freezes that answer for the month.
+- A member is **Active** for month M when their **paid, unilevel-enabled** purchases in M−1 reached
+  `unilevel_active_threshold` (₱500 by default). A paid line whose saved `unilevel_enabled` is 0 adds
+  nothing. The close freezes that answer for the month.
 - **One transaction per period**: the `unilevel_activity` rows first (one per account, including
   members with zero purchases), then the `unilevel_periods` header. A crash rolls the period back
   and the next run redoes it.
@@ -463,7 +464,7 @@ The logic lives in `UnilevelCycle::close()`; every entry calls it, so they canno
 
 | Setting | Default | Role |
 |---|---|---|
-| `unilevel_active_threshold` | 500 | monthly personal purchases (₱) that make a member Active |
+| `unilevel_active_threshold` | 500 | monthly paid unilevel-enabled purchases (₱) that make a member Active |
 | `unilevel_ledger_since` | install time | the baseline: every month from here through last month is closed |
 
 > **The threshold is snapshotted, not recomputed.** Every closed header stores the threshold that was
@@ -882,7 +883,7 @@ by the next run with no operator action.
 
 | Fact | Where it comes from |
 |---|---|
-| Personal sales (PS) | the member's paid order line totals in the month (`paid_at`, cancelled orders excluded) |
+| Personal sales (PS) | the member's paid order line totals in the month (`paid_at`, cancelled orders excluded), **only on lines whose saved `royalty_enabled` is 1** |
 | Group sales (GS) | PS plus every member descendant's PS |
 | Rank | derived from the sponsor tree **as of the period end** (`users.created_at < end`), so a late close reproduces the same ranks |
 | Amount | `round_once(group% x GS + personal% x PS)`, in integer centavos |
@@ -903,6 +904,11 @@ by the next run with no operator action.
 | `royalty_pay_enabled` | `1` | the payment switch: `0` evaluates but leaves every award `pending` |
 | `royalty_ledger_since` | install time | the baseline: months before the first payable month are never paid |
 | the four thresholds / three quotas / six rates | 10 / 10 / 10 / 10, 500k / 1M / 5M, 3/5, 5/10, 10/15 | the ladder the close snapshots onto the header and every row |
+
+> **Two switches share the name `royalty_enabled`.** `settings.royalty_enabled` is the global earning
+> switch above. `products.royalty_enabled` is the per-product switch on the product form; it is copied
+> onto each order line at checkout (`shop_order_items.royalty_enabled`), and that saved copy decides
+> which lines count. A later product change never rewrites an earlier sale.
 
 > **The ladder is snapshotted.** Every period header stores the four thresholds, the three quotas and
 > the six rates that were in force, and every award row stores the quota and the two rates it was
@@ -1057,6 +1063,98 @@ The Phase 19F gate (`docs/qa/phase-19-royalty.md` section F, `QA19F-01` ... `QA1
 the URL entry, a dry run, the real close, a second run, a held lock and the Task Scheduler launcher. The
 automated cases are `P19F-T1` ... `T16` in `tests/Cases/RoyaltyCronTest.php`; the operations panel is
 `P19F-T13` and the health check `P19F-T14`.
+
+---
+
+# 8. Run the month close by hand
+
+The unilevel close (§4) and the Royalty close (§7) also run from one button on **Admin → Settings**.
+Use it when:
+
+- you test or demonstrate a close and do not want to wait for the 1st;
+- the host does not allow cron or CLI commands (some free hosts);
+- the schedule missed a month;
+- a Royalty payment stopped at its batch limit.
+
+The button is not a test mode. It closes real months, pays real money and writes real audit rows.
+
+## How to press it
+
+1. Sign in as an admin and open **Admin → Settings**.
+2. Find the **Month close** card. It sits after the Royalty bonus card and before Team Harvest.
+3. Read the two badges. **Stream** shows `On — may earn` or `Off — skipped months`. **Payouts** shows
+   `On — may pay` or `Off — stays evaluated`. They are read-only here; change them in the Royalty
+   bonus card.
+4. Press **Run month close** once.
+
+The card has its own form and CSRF token. It saves no setting and does not touch the settings forms.
+The page returns with one flash message:
+
+| Flash | Meaning |
+|---|---|
+| `Month close finished: N unilevel month(s) and M Royalty month(s) closed.` | the run finished; any money paid is named in the same message |
+| `Nothing was open: every finished month is already closed. Nothing was changed.` | nothing to do |
+| `Another month close is already running...` | a lock was held; nothing changed, press again later |
+| `The unilevel close finished, but another Royalty close is running...` | the first job finished; press again to finish Royalty |
+| `The Royalty payment stopped at its batch limit; press Run month close again to finish it.` | see *A timed-out press* |
+
+## What one press does
+
+It runs the same two jobs as the schedule, in the same order:
+
+1. **Unilevel close.** It takes the `unilevel_month_close` lock and closes every finished month that is
+   still open, oldest first. A held lock stops the press here, with a warning, and nothing changes.
+2. **Royalty close.** It releases the first lock, takes `royalty_month_close`, resumes every
+   `evaluated` month, then closes every finished month with no header.
+
+A month that is already closed is never rewritten. An award that is already paid is never paid again.
+A press while a cron run holds a lock writes `[SKIP ]` and does no work.
+
+## The log lines say `trigger=admin`
+
+Each job writes its usual one line, in its usual monthly log, with `trigger=admin` instead of the
+`trigger=cli` or `trigger=http` of a scheduled run:
+
+```
+system/storage/logs/unilevel_month_close-YYYY-MM.log
+[OK   ] trigger=admin closed=1 period=2026-11 members=12 qualified=0 award_total=810.00 duration=112ms
+
+system/storage/logs/royalty_month_close-YYYY-MM.log
+[INFO ] trigger=admin closed=0 periods=- paid=0 amount=0.00 paused=0 duration=22ms
+```
+
+So the log answers "who closed this month?" without opening the audit log. The press also writes one
+`month_close.run` audit row: `ok=true` with the summary, or `ok=false` with the error. A failed press
+still writes that row before the danger flash.
+
+## A timed-out press resumes on the next press
+
+A free host often kills a long request. The press is built for that:
+
+- The unilevel close commits each month on its own. A month it already closed stays closed.
+- The Royalty close pays in batches (500 rows per batch, 20 batches per press by default) and commits
+  one batch at a time. A timeout keeps the batches already paid and leaves the month `evaluated`,
+  with the rest of its rows `pending`.
+- The lock uses `flock`, which the system releases when the process ends. A killed request cannot
+  leave a permanent lock.
+
+After a timeout, reload **Admin → Settings** and press **Run month close** again. The run resumes the
+`evaluated` month first and pays the remaining rows. No row can credit twice: the wallet's own key
+refuses a second credit. The flash after a finished resume names the money.
+
+If the **Payouts** switch is off, the month stays `evaluated` by design, not because of a timeout.
+Turn the switch on, then press again.
+
+Check the result with `php bin/royalty_month_close.php --doctor` and `php bin/wallet_reconcile.php`.
+
+## When not to use it
+
+- Do not replace a working schedule with it. Cron needs no browser session and no admin password. If
+  the host gives you a shell, run the two CLIs; they stream progress and print the summary.
+- Do not press it while a close is running. The lock makes the press a no-op, but the warning is not
+  progress.
+- Never close a month twice to "make sure". The second press is a no-op, because a closed month is
+  final.
 
 ---
 

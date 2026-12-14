@@ -2182,3 +2182,19 @@ SELECT COUNT(*) FROM settings WHERE key_name = 'unilevel_reversal_enabled';  -- 
 ```
 
 Then run `php bin/build_install_sql.php --check` and `php bin/wallet_reconcile.php`; both must exit 0.
+
+---
+
+## Step 5 addendum — the manual month close
+
+No schema change, no new setting and **no new cron entry**. The settings page gains the **Month close**
+card, which runs `UnilevelCycle::close()` and then `RoyaltyService::close()` from one CSRF-protected
+form. Use it for a host without cron, a demo, or a Royalty payment stopped at its batch limit.
+
+- Both log lines say `trigger=admin`; a scheduled run says `trigger=cli` or `trigger=http`.
+- A timed-out press is safe: the unilevel months already closed stay closed, the paid Royalty batches
+  stay paid, and the month stays `evaluated`. The next press resumes it.
+- Both jobs keep their `CronLock` names, so a press and a cron run cannot overlap.
+
+Upgrade check: open **Admin → Settings**, confirm the card sits after the Royalty block, and press it
+once on a copy. A second press must say that nothing was open. The database checks above still apply.

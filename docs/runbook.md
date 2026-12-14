@@ -58,6 +58,26 @@ weekly transfer counter keeps yesterday's usage until the next Monday, and a lim
 *stricter* in the meantime, never wider. Run `php bin\reset_transfer_limits.php --week` once to clear
 it by hand.
 
+### Run the month close by hand
+
+Use this when cron cannot run (a free host with no scheduler), when the schedule missed a close, or
+when a Royalty payment stopped at its batch limit. If the host gives you a shell, the two CLIs are
+still the first choice; the button runs the same two jobs.
+
+1. Sign in as an admin and open **Admin → Settings**.
+2. Find the **Month close** card after the Royalty bonus card. The two badges (`Stream` and
+   `Payouts`) are read-only.
+3. Press **Run month close** once. The unilevel close runs first, then the Royalty close.
+4. Read the flash. `Nothing was open` means every finished month is already closed.
+5. Confirm with `php bin\royalty_month_close.php --doctor` and `php bin\wallet_reconcile.php`.
+
+Both log lines say `trigger=admin`; a scheduled run says `trigger=cli` or `trigger=http`.
+
+If the request times out, reload the page and press again. The Royalty month stays `evaluated`, the
+batches already paid stay paid, and the next press resumes the rest — no award can credit twice. Do
+not run the Royalty close before the unilevel close. The button and its log format are documented in
+[`cron.md`](cron.md) §8.
+
 ### The monthly Royalty close drill
 
 Royalty is the other monthly stream: one award per member per **closed calendar month**, paid to the
@@ -913,6 +933,10 @@ closed month is final — there is no reopen, so never hand-edit `unilevel_activ
 `unilevel_periods`. If the doctor reports a clock drift, fix `DB_TIMEZONE`/the host time before the
 close runs: the snapshot decides who is Active, and the engine's live fallback is only as good as the
 clock it reads.
+
+If cron cannot run, press **Run month close** on **Admin → Settings**. It runs this job and the Royalty
+close in the same order, and a timed-out Royalty payment resumes on the next press (see §2,
+*Run the month close by hand*).
 
 > **The month close's `award_total` is the month's EARNED repeat-purchase money: `pending + credited`.**
 > A bonus that was still pending at close is included, and a later cancellation does not rewrite the
