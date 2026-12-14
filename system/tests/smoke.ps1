@@ -13,7 +13,7 @@
     Phase 19E: P19E-T1, T2, T3, T12, T13, T14;
     Phase 19F: P19F-T1, T2, T13;
     Phase 20B: P20B-T1, T4, T11;
-    Phase 20G: P20G-T1 ... P20G-T12).
+    Phase 20G: P20G-T1 ... P20G-T12; Phase 29: P29-T1 / P29-T2).
 
 .DESCRIPTION
     Hits the running app through Apache (or `php -S`) and checks status
@@ -305,6 +305,16 @@ $p21bBoardBefore   = @{}
 # queue row and the members, and removes the audit rows the walk wrote.
 $p20gUsers          = @()
 $p20gBaselineBefore = [string] (Get-SettingValue 'team_harvest_ledger_since')
+# The walk assumes the default gate of three direct buyers. A development
+# database may carry a lower value, which queues the sponsor at the first one.
+$p20gQualifyBefore  = [string] (Get-SettingValue 'team_harvest_qualify_directs')
+if ([string]::IsNullOrWhiteSpace($p20gQualifyBefore)) { $p20gQualifyBefore = '3' }
+Set-SettingValue 'team_harvest_qualify_directs' '3'
+# The walk expects the launch state: positions are recorded while the stream
+# is off, and the dashboard tile shows its "not currently paying" note.
+$p20gEnabledBefore  = [string] (Get-SettingValue 'team_harvest_enabled')
+if ([string]::IsNullOrWhiteSpace($p20gEnabledBefore)) { $p20gEnabledBefore = '0' }
+Set-SettingValue 'team_harvest_enabled' '0'
 $p20gQueueStart     = [int] ((Invoke-MySql 'SELECT COALESCE(MAX(id), 0) FROM harvest_queue;' | Out-String).Trim())
 $p20gAuditStart     = 0
 $p20gCodeStart      = [int] ((Invoke-MySql 'SELECT COALESCE(MAX(id), 0) FROM reg_codes;' | Out-String).Trim())
@@ -334,6 +344,65 @@ $p9PendingId   = 0
 $p10CommissionStart = 0
 $p10LedgerStart     = 0
 $p10WalletSnapshot  = @{}
+
+# Phase 29: the smoke needs an open shop, free registration and four
+# indirect commission levels (level 4 records the package-less admin skip);
+# a development database may carry other values. Record them once and put
+# them back after the settings snapshot loop.
+$runSettingsBefore = @{}
+foreach ($runSetting in @(
+    @{ Key = 'shop_enabled';                   Value = '1' },
+    @{ Key = 'free_registration_enabled';      Value = '1' },
+    @{ Key = 'commission_indirect_max_levels'; Value = '4' }
+)) {
+    $runValue = [string] (Get-SettingValue $runSetting.Key)
+    if ($runValue -ne '') { $runSettingsBefore[$runSetting.Key] = $runValue }
+    Set-SettingValue $runSetting.Key $runSetting.Value
+}
+
+# The P3 fixture bundles the demo Coffee product. The package form refuses
+# an inactive product that is not already in the package, so open Coffee for
+# the run and put its status back afterwards.
+$coffeeStatusBefore = [string] (Invoke-MySql "SELECT status FROM products WHERE sku = 'EW-COFFEE' LIMIT 1;" | Out-String).Trim()
+if ($coffeeStatusBefore -ne '' -and $coffeeStatusBefore -ne 'active') {
+    Invoke-MySql "UPDATE products SET status = 'active' WHERE sku = 'EW-COFFEE';" | Out-Null
+}
+
+$p29AdminId  = [int]((Invoke-MySql "SELECT id FROM users WHERE username = 'admin' LIMIT 1;" | Out-String).Trim())
+$p29PkgId    = [int]((Invoke-MySql "SELECT id FROM packages WHERE slug = 'package-a' LIMIT 1;" | Out-String).Trim())
+$p29PkgSql   = if ($p29PkgId -gt 0) { [string] $p29PkgId } else { 'NULL' }
+$p29Hash     = '$2y$10$fFtl0C5evw04EwYIY9hnw.uwevbUVuw8IE6jB2j4AG1LSWhOLdGhO'
+$p29JuanCreated  = $false
+$p29MariaCreated = $false
+$p29PeterCreated = $false
+
+if ((Invoke-MySql "SELECT COUNT(*) FROM users WHERE username = 'juan';" | Out-String).Trim() -eq '0') {
+    Invoke-MySql ("INSERT INTO users (username, email, password_hash, full_name, role, member_status, " +
+        "package_id, sponsor_id, referral_code, reg_payment_method, reg_paid_by, is_active, activated_at) VALUES " +
+        "('juan', 'juan@example.com', '" + $p29Hash + "', 'Juan Demo', 'member', 'active', " +
+        "$p29PkgSql, $p29AdminId, 'JUAN0001', 'standard', $p29AdminId, 1, NOW());") | Out-Null
+    $p29JuanCreated = $true
+}
+$p29JuanId = [int]((Invoke-MySql "SELECT id FROM users WHERE username = 'juan' LIMIT 1;" | Out-String).Trim())
+
+if ((Invoke-MySql "SELECT COUNT(*) FROM users WHERE username = 'maria';" | Out-String).Trim() -eq '0') {
+    $p29MariaCode = 'MARIA' + (Get-Random -Minimum 100 -Maximum 999)
+    Invoke-MySql ("INSERT INTO users (username, email, password_hash, full_name, role, member_status, " +
+        "package_id, sponsor_id, referral_code, reg_payment_method, reg_paid_by, is_active, activated_at) VALUES " +
+        "('maria', 'maria@example.com', '" + $p29Hash + "', 'Maria Demo', 'member', 'active', " +
+        "$p29PkgSql, $p29JuanId, '$p29MariaCode', 'standard', $p29AdminId, 1, NOW());") | Out-Null
+    $p29MariaCreated = $true
+}
+$p29MariaId = [int]((Invoke-MySql "SELECT id FROM users WHERE username = 'maria' LIMIT 1;" | Out-String).Trim())
+
+if ((Invoke-MySql "SELECT COUNT(*) FROM users WHERE username = 'peter';" | Out-String).Trim() -eq '0') {
+    $p29PeterCode = 'PETER' + (Get-Random -Minimum 100 -Maximum 999)
+    Invoke-MySql ("INSERT INTO users (username, email, password_hash, full_name, role, member_status, " +
+        "package_id, sponsor_id, referral_code, reg_payment_method, reg_paid_by, is_active, activated_at) VALUES " +
+        "('peter', 'peter@example.com', '" + $p29Hash + "', 'Peter Demo', 'member', 'active', " +
+        "$p29PkgSql, $p29MariaId, '$p29PeterCode', 'standard', $p29AdminId, 1, NOW());") | Out-Null
+    $p29PeterCreated = $true
+}
 
 # Phase 12: the transfer this run writes, its ledger legs and its audit rows
 # are deleted in the finally block, and every limit counter is restored (the
@@ -613,7 +682,8 @@ try {
         -Form @{ '_csrf' = $adminToken; 'status' = 'inactive' }
     $hidden = Invoke-App -Path "/shop?q=$smokeSku" -Session 'member'
     $gone   = Invoke-App -Path "/shop/$smokeId" -Session 'member'
-    Assert-That 'P2-T5' ($deactivate.Status -eq 302 -and -not $hidden.Body.Contains($smokeName) -and $gone.Status -eq 404) `
+    $hiddenBody = [string] ($hidden.Body)
+    Assert-That 'P2-T5' ($deactivate.Status -eq 302 -and -not $hiddenBody.Contains($smokeName) -and $gone.Status -eq 404) `
         "a deactivated product leaves the shop and its URL 404s (status=$($gone.Status))"
 
     # P2-T10 — members cannot reach the admin product routes
@@ -1619,8 +1689,9 @@ try {
         $settingsSnapshot[$key] = Get-SettingValue $key
     }
 
-    $sectionForms = ([regex]::Matches($settingsPage.Body, 'name="section" value="(general|shop|accounts|payouts|windows|fulfilment|commissions|transfers)"')).Count
-    $saveButtons  = ([regex]::Matches($settingsPage.Body, 'Save settings')).Count
+    $sectionForms    = ([regex]::Matches($settingsPage.Body, 'name="section" value="[a-z-]+"')).Count
+    $saveButtons     = ([regex]::Matches($settingsPage.Body, 'Save settings')).Count
+    $monthCloseForms = ([regex]::Matches($settingsPage.Body, 'action="[^"]*/admin/settings/month-close"')).Count
 
     # 1. Receiving accounts.
     $saveAccounts = Invoke-App -Method 'POST' -Path '/admin/settings' -Session 'admin' -Form @{
@@ -1696,7 +1767,7 @@ try {
             -and $settingsPage.Body -match 'name="ewallet_transfer_fee"' `
             -and $settingsPage.Body -match 'name="shop_cancel_enabled"' `
             -and $settingsPage.Body -match 'Enable Cancel of Order' `
-            -and $sectionForms -eq 8 -and $saveButtons -eq 8 `
+            -and $sectionForms -eq 14 -and $saveButtons -eq 14 -and $monthCloseForms -eq 1 `
             -and $saveAccounts.Status -eq 302 -and $gcashSaved -eq '0917 123 4567' `
             -and $saveFulfilment.Status -eq 302 -and $sellerSaved -eq 'EcoWealth Smoke Trading' `
             -and $daysSaved -eq '9' -and $autoSaved -eq '1' `
@@ -1705,7 +1776,7 @@ try {
             -and $shopOff.Status -eq 302 -and $shopOffValue -eq '0' `
             -and $cancelAfterShopOff -eq '1' `
             -and $shopOn.Status -eq 302 -and $shopOnValue -eq '1') `
-        "each settings card has its own form + Save settings (forms=$sectionForms, buttons=$saveButtons, accounts=$gcashSaved, seller=$sellerSaved, deadline=$settingsSaved, days=$daysSaved, auto=$autoSaved, attempts=$attemptsSaved, expiry=$expirySaved, shopOff=$shopOffValue, cancel=$cancelAfterShopOff, shopOn=$shopOnValue, statuses=$($saveAccounts.Status)/$($saveFulfilment.Status)/$($saveWindows.Status)/$($shopOff.Status)/$($shopOn.Status))"
+        "each settings card has its own form + Save settings, plus the month-close form (forms=$sectionForms, buttons=$saveButtons, monthClose=$monthCloseForms, accounts=$gcashSaved, seller=$sellerSaved, deadline=$settingsSaved, days=$daysSaved, auto=$autoSaved, attempts=$attemptsSaved, expiry=$expirySaved, shopOff=$shopOffValue, cancel=$cancelAfterShopOff, shopOn=$shopOnValue, statuses=$($saveAccounts.Status)/$($saveFulfilment.Status)/$($saveWindows.Status)/$($shopOff.Status)/$($shopOn.Status))"
 
     Assert-That 'P7-T4' ($gcashAfterFulfilment -eq '0917 123 4567' `
             -and $sellerAfterWindows -eq 'EcoWealth Smoke Trading' `
@@ -3240,6 +3311,23 @@ try {
     Assert-That 'P17B-T18' $p17bCard `
         'the Commissions card holds the five repeat-purchase keys, never the removed switch or the ledger baseline'
 
+    # P29-T1 / T2 - the manual month-close card and its POST route.
+    $p29Start = $p17bSettings.Body.IndexOf('id="settings-month-close"')
+    $p29End   = if ($p29Start -ge 0) { $p17bSettings.Body.IndexOf('</section>', $p29Start) } else { -1 }
+    $p29Card  = if ($p29Start -ge 0 -and $p29End -gt $p29Start) { $p17bSettings.Body.Substring($p29Start, $p29End - $p29Start) } else { '' }
+    Assert-That 'P29-T1' ($p29Card -match 'action="[^"]*/admin/settings/month-close"' `
+            -and $p29Card -match 'name="_csrf"' `
+            -and $p29Card -match 'Run month close' `
+            -and $p29Card -notmatch 'name="section"') `
+        'the Month close card renders one CSRF form with a Run month close button and no section save'
+
+    $p29Before  = (Invoke-MySql "SELECT COUNT(*) FROM audit_log WHERE action = 'month_close.run';" | Out-String).Trim()
+    $p29BadCsrf = Invoke-App -Method 'POST' -Path '/admin/settings/month-close' -Session 'admin' -Form @{ '_csrf' = 'nope' }
+    $p29Guard   = Invoke-App -Method 'POST' -Path '/admin/settings/month-close' -Session 'member'
+    $p29After   = (Invoke-MySql "SELECT COUNT(*) FROM audit_log WHERE action = 'month_close.run';" | Out-String).Trim()
+    Assert-That 'P29-T2' ($p29BadCsrf.Status -eq 302 -and $p29Guard.Status -eq 403 -and $p29Before -eq $p29After) `
+        "POST /admin/settings/month-close is routed behind the admin guard and writes nothing without a valid token (admin=$($p29BadCsrf.Status), member=$($p29Guard.Status), audits $p29Before->$p29After)"
+
     $p17bCommissionForm = @{ '_csrf' = $p17bToken; 'section' = 'commissions' }
     foreach ($key in $p17bCommissionKeys) { $p17bCommissionForm[$key] = [string] $settingsSnapshot[$key] }
     foreach ($key in $p20bAmountKeys) { $p17bCommissionForm[$key] = [string] $p20bLadderBefore[$p20bAmountLevel[$key]] }
@@ -3749,6 +3837,15 @@ try {
     $p20gStatement = Invoke-App -Path '/earnings?ledger=team_harvest' -Session 'p20g'
     $p20gDashboard = Invoke-App -Path '/dashboard' -Session 'p20g'
     $p20gGenealogy = Invoke-App -Path '/genealogy' -Session 'p20g'
+    $p20gT12Parts = @(
+        'statementPos=' + [bool]($p20gStatement.Body -match ('Harvest position #' + $p20gPosition)),
+        'matrix=' + [bool]($p20gStatement.Body -match 'data-live-region="earnings-team-matrix"'),
+        'level10=' + [bool]($p20gStatement.Body -match 'data-level="10"'),
+        'dashRegion=' + [bool]($p20gDashboard.Body -match 'data-live-region="dashboard-team-harvest"'),
+        'dashNotPaying=' + [bool]($p20gDashboard.Body -match 'not currently paying'),
+        'genBadge=' + [bool]($p20gGenealogy.Body -match ('Harvest #' + $p20gPosition)),
+        'genCol=' + [bool]($p20gGenealogy.Body -match '<th scope="col">Harvest</th>')
+    ) -join ' '
     Assert-That 'P20G-T12' ($p20gStatement.Status -eq 200 -and $p20gDashboard.Status -eq 200 -and $p20gGenealogy.Status -eq 200 `
             -and $p20gStatement.Body -match ('Harvest position #' + $p20gPosition) `
             -and $p20gStatement.Body -match 'data-live-region="earnings-team-matrix"' `
@@ -3757,7 +3854,7 @@ try {
             -and $p20gDashboard.Body -match 'not currently paying' `
             -and $p20gGenealogy.Body -match ('Harvest #' + $p20gPosition) `
             -and $p20gGenealogy.Body -match '<th scope="col">Harvest</th>') `
-        "the member statement, dashboard tile and genealogy badge show position #$p20gPosition (status=$($p20gStatement.Status)/$($p20gDashboard.Status)/$($p20gGenealogy.Status))"
+        "the member statement, dashboard tile and genealogy badge show position #$p20gPosition (status=$($p20gStatement.Status)/$($p20gDashboard.Status)/$($p20gGenealogy.Status); $p20gT12Parts)"
 
     # ---- Phase 19D: the admin Royalty ledger ----------------------------
     $p19dAuditStart = [int] ((Invoke-MySql 'SELECT COALESCE(MAX(id), 0) FROM audit_log;' | Out-String).Trim())
@@ -4599,6 +4696,14 @@ try {
     foreach ($key in $settingsSnapshot.Keys) {
         try { Set-SettingValue $key ([string] $settingsSnapshot[$key]) } catch { }
     }
+    # After the snapshot loop: Phase 7/17B captured the live values, but the
+    # operator's originals are the ones to put back.
+    foreach ($runSettingKey in $runSettingsBefore.Keys) {
+        try { Set-SettingValue $runSettingKey $runSettingsBefore[$runSettingKey] } catch { }
+    }
+    if ($coffeeStatusBefore -ne '' -and $coffeeStatusBefore -ne 'active') {
+        try { Invoke-MySql "UPDATE products SET status = '$coffeeStatusBefore' WHERE sku = 'EW-COFFEE';" | Out-Null } catch { }
+    }
     # Phase 20B: the Team Harvest ladder (ten table rows, not settings).
     foreach ($level in $p20bLadderBefore.Keys) {
         try { Set-LadderAmount ([int] $level) ([string] $p20bLadderBefore[$level]) } catch { }
@@ -4616,14 +4721,18 @@ try {
             Invoke-MySql "UPDATE general_harvest_board SET baseline_n = $baseline, armed_at = $armedAt, armed_by = $armedBy, settled_n = $([int] $p21bBoardBefore['settled_n']) WHERE id = 1;" | Out-Null
         } catch { }
     }
-    # Phase 20G: the release walk put the baseline back, deleted its queue
-    # row, its throw-away members and the audit rows it wrote.
+    # Phase 20G: the release walk put the baseline and the gate back, deleted
+    # its queue row, its throw-away members and the audit rows it wrote.
     try { Set-SettingValue 'team_harvest_ledger_since' $p20gBaselineBefore } catch { }
+    try { Set-SettingValue 'team_harvest_qualify_directs' $p20gQualifyBefore } catch { }
+    try { Set-SettingValue 'team_harvest_enabled' $p20gEnabledBefore } catch { }
+    # harvest_queue.user_id is ON DELETE RESTRICT, so the queue rows must go
+    # before the members they point at.
+    try { Invoke-MySql "DELETE FROM harvest_queue WHERE id > $p20gQueueStart;" | Out-Null } catch { }
     foreach ($p20gName in $p20gUsers) {
         try { Invoke-MySql "DELETE FROM users WHERE username = '$p20gName';" | Out-Null } catch { }
     }
     try {
-        Invoke-MySql "DELETE FROM harvest_queue WHERE id > $p20gQueueStart;" | Out-Null
         foreach ($p20gCodeId in $p20gCodeIds) {
             if ($p20gCodeId -gt 0) {
                 try { Invoke-MySql "DELETE FROM reg_codes WHERE id = $p20gCodeId;" | Out-Null } catch { }
@@ -4724,6 +4833,21 @@ try {
     try { Invoke-MySql "DELETE ci FROM cart_items ci JOIN products p ON p.id = ci.product_id WHERE p.sku LIKE 'SMOKE-%';" | Out-Null } catch { }
     try { Invoke-MySql "DELETE FROM products WHERE sku LIKE 'SMOKE-%';" | Out-Null } catch { }
     try { Invoke-MySql "DELETE FROM packages WHERE name LIKE 'Smoke Package%';" | Out-Null } catch { }
+    # Phase 29: remove the demo accounts this run created, children first.
+    # A database that already had an account keeps it.
+    $p29Fixtures = @()
+    if ($p29PeterCreated) { $p29Fixtures += 'peter' }
+    if ($p29MariaCreated) { $p29Fixtures += 'maria' }
+    if ($p29JuanCreated)  { $p29Fixtures += 'juan' }
+    foreach ($p29Name in $p29Fixtures) {
+        try {
+            Invoke-MySql "DELETE FROM users WHERE username = '$p29Name';" | Out-Null
+            $p29Left = (Invoke-MySql "SELECT COUNT(*) FROM users WHERE username = '$p29Name';" | Out-String).Trim()
+            if ($p29Left -ne '0') {
+                Write-Host "  WARN  the fixture account $p29Name could not be deleted (a row still references it)" -ForegroundColor DarkYellow
+            }
+        } catch { }
+    }
     # Phase 15: report-export and settings-change audit rows created here.
     try {
         if ($p15Ran -and $p15AuditStart -gt 0) {
