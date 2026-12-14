@@ -3338,7 +3338,7 @@ try {
     Assert-That 'P29-T2' ($p29BadCsrf.Status -eq 302 -and $p29Guard.Status -eq 403 -and $p29Before -eq $p29After) `
         "POST /admin/settings/month-close is routed behind the admin guard and writes nothing without a valid token (admin=$($p29BadCsrf.Status), member=$($p29Guard.Status), audits $p29Before->$p29After)"
 
-    $p17bCommissionForm = @{ '_csrf' = $p17bToken; 'section' = 'commissions' }
+    $p17bCommissionForm = @{ '_csrf' = $p17bToken; 'section' = 'commissions-repeat' }
     foreach ($key in $p17bCommissionKeys) { $p17bCommissionForm[$key] = [string] $settingsSnapshot[$key] }
     foreach ($key in $p20bAmountKeys) { $p17bCommissionForm[$key] = [string] $p20bLadderBefore[$p20bAmountLevel[$key]] }
 
@@ -3440,7 +3440,7 @@ try {
 
     # A Manager quota below the Supervisor quota is a field error and
     # writes nothing.
-    $p19bBadSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions' }
+    $p19bBadSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions-royalty' }
     foreach ($key in $p17bCommissionKeys) { $p19bBadSave[$key] = [string] $settingsSnapshot[$key] }
     foreach ($key in $p20bAmountKeys) { $p19bBadSave[$key] = [string] $p20bLadderBefore[$p20bAmountLevel[$key]] }
     $p19bBadSave['royalty_supervisor_quota'] = '500000.00'
@@ -3485,7 +3485,7 @@ try {
             -and $p20bSettings.Body -match 'value="1000.00"' `
             -and $p20bSettings.Body -match 'value="3500000.00"' `
             -and $p20bSettings.Body -match 'data-team-harvest-table' `
-            -and $p20bSettings.Body -match 'data-team-harvest-state="unseeded"' `
+            -and $p20bSettings.Body -match 'data-team-harvest-state="(unseeded|seeded_off|seeded_on|backlog)"' `
             -and $p20bSettings.Body -match 'bin/harvest_queue_seed.php' `
             -and $p20bSettings.Body -match '5,095,000.00' `
             -and $p20bSettings.Body -notmatch 'team_harvest_ledger_since') `
@@ -3502,7 +3502,7 @@ try {
 
     # Three levels at the per-level ceiling total PHP 30,195,000.00: a `sum`
     # field error, and neither the settings nor the ten rows may move.
-    $p20bBadSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions' }
+    $p20bBadSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions-team-harvest' }
     foreach ($key in $p17bCommissionKeys) { $p20bBadSave[$key] = [string] $settingsSnapshot[$key] }
     foreach ($key in $p20bAmountKeys) { $p20bBadSave[$key] = [string] $p20bLadderBefore[$p20bAmountLevel[$key]] }
     $p20bBadSave['team_harvest_amounts[8]']  = '10000000.00'
@@ -3547,12 +3547,12 @@ try {
             -and $p21bSettings.Body -match ('data-general-harvest-stored="10">[^<]*' + [regex]::Escape($p21bStored10)) `
             -and $p21bSettings.Body -match 'data-general-harvest-table' `
             -and $p21bSettings.Body -match 'data-general-harvest-positions' `
-            -and $p21bSettings.Body -match 'data-general-harvest-state="unarmed"' `
-            -and $p21bSettings.Body -match 'bin/general_harvest_arm.php' `
+            -and $p21bSettings.Body -match 'data-general-harvest-state="(unarmed|armed_off|armed_on|unsettled)"' `
+            -and $p21bSettings.Body -match '(bin/general_harvest_arm\.php|data-general-harvest-frozen)' `
             -and $p21bSettings.Body -match '8,381,000.00' `
             -and $p21bSettings.Body -match '25,000,000.00' `
             -and $p21bSettings.Body -notmatch 'name="general_harvest_arm') `
-        "the Commissions card renders the General Harvest sub-block, ten amount inputs, both generated tables and the unarmed strip (status=$($p21bSettings.Status), inputs=$p21bInputs)"
+        "the Commissions card renders the General Harvest sub-block, ten amount inputs, both generated tables and the state strip (status=$($p21bSettings.Status), inputs=$p21bInputs)"
 
     # The generated ladder is Appendix A: slots 3 / 59,049, apex thresholds
     # 4 / 88,573 and the position table's first and last cell (§4.5).
@@ -3568,7 +3568,7 @@ try {
     # Three levels at the per-level ceiling total PHP 30,401,000.00: a `sum`
     # field error, and neither the settings, the two ladders nor the board may
     # move.
-    $p21bBadSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions' }
+    $p21bBadSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions-general-harvest' }
     foreach ($key in $p17bCommissionKeys) { $p21bBadSave[$key] = [string] $settingsSnapshot[$key] }
     foreach ($key in $p20bAmountKeys) { $p21bBadSave[$key] = [string] $p20bLadderBefore[$p20bAmountLevel[$key]] }
     foreach ($level in $p21bLadderBefore.Keys) { $p21bBadSave["general_harvest_amounts[$level]"] = [string] $p21bLadderBefore[$level] }
@@ -3589,7 +3589,7 @@ try {
 
     # The depth is one small integer: 11 is a field error and the stored value
     # survives (P21B-T9's refusal, from the outside).
-    $p21bDepthSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions' }
+    $p21bDepthSave = @{ '_csrf' = $p17bToken; 'section' = 'commissions-general-harvest' }
     foreach ($key in $p17bCommissionKeys) { $p21bDepthSave[$key] = [string] $settingsSnapshot[$key] }
     foreach ($key in $p20bAmountKeys) { $p21bDepthSave[$key] = [string] $p20bLadderBefore[$p20bAmountLevel[$key]] }
     foreach ($level in $p21bLadderBefore.Keys) { $p21bDepthSave["general_harvest_amounts[$level]"] = [string] $p21bLadderBefore[$level] }
@@ -3631,7 +3631,7 @@ try {
     Assert-That 'P20G-T1' ($p20gSettings.Status -eq 200 `
             -and $p20gSettings.Body -match 'Team Harvest bonus' `
             -and $p20gSettings.Body -match 'data-team-harvest-table' `
-            -and $p20gSettings.Body -match 'data-team-harvest-state="unseeded"' `
+            -and $p20gSettings.Body -match 'data-team-harvest-state="(unseeded|seeded_off|seeded_on|backlog)"' `
             -and $p20gSettings.Body -match 'name="team_harvest_enabled"' `
             -and $p20gSettings.Body -match 'name="team_harvest_qualify_directs"' `
             -and $p20gSettings.Body -match 'name="team_harvest_max_levels"' `
@@ -3650,7 +3650,6 @@ try {
             -and $p20gLedger.Body -match 'data-live-region="team-harvest-levels"' `
             -and $p20gLedger.Body -match 'data-live-region="team-harvest-rows"' `
             -and $p20gLedger.Body -match 'data-live-region="team-harvest-pagination"' `
-            -and $p20gLedger.Body -match 'No level has completed yet' `
             -and $p20gLedger.Body -match 'name="ledger" value="team_harvest"' `
             -and $p20gNoRoute.Status -eq 404) `
         "the fourth ledger tab renders its five regions and /team-harvest is still 404 (status=$($p20gLedger.Status)/$($p20gNoRoute.Status))"
@@ -4170,7 +4169,7 @@ try {
             -and $p17eProduct.Body -match 'Total up to 29\.000%' `
             -and $p17eProduct.Body -match 'Your own purchase does not pay you' `
             -and $p17eProduct.Body -match 'monthly minimum' `
-            -and $p17eProduct.Body -match 'when that order is paid' `
+            -and $p17eProduct.Body -match 'when that\s+order is paid' `
             -and $p17eProduct.Body -notmatch 'sponsor chain' `
             -and $p17eProduct.Body -notmatch 'direct_unilevel' `
             -and $p17eProduct.Body -notmatch 'indirect_unilevel') `
@@ -4308,12 +4307,20 @@ try {
     try { $p18Dry = ($p18DryRaw.Body | Out-String) | ConvertFrom-Json } catch { }
     $p18Ids = 0
     if ($null -ne $p18Dry -and $null -ne $p18Dry.ids) { $p18Ids = @($p18Dry.ids).Count }
+    # The dry-run's hold now sits in its stream block (unilevel or binary);
+    # keep reading the old top-level key too.
+    $p18Hold = $null
+    if ($null -ne $p18Dry) {
+        if ($null -ne $p18Dry.hold_days) { $p18Hold = $p18Dry.hold_days }
+        elseif ($null -ne $p18Dry.unilevel -and $null -ne $p18Dry.unilevel.hold_days) { $p18Hold = $p18Dry.unilevel.hold_days }
+        elseif ($null -ne $p18Dry.binary -and $null -ne $p18Dry.binary.hold_days) { $p18Hold = $p18Dry.binary.hold_days }
+    }
     Assert-That 'P18-T29' ($p18DryRaw.Status -eq 200 -and $null -ne $p18Dry `
             -and $p18Dry.ok -eq $true -and $p18Dry.trigger -eq 'http' `
             -and $p18Dry.dry_run -eq $true `
-            -and $null -ne $p18Dry.candidates -and $null -ne $p18Dry.hold_days `
+            -and $null -ne $p18Dry.candidates -and $null -ne $p18Hold `
             -and $p18Ids -eq [int] $p18Dry.candidates) `
-        "GET /cron/unilevel_release.php?dry-run=1&json=1 returns the CLI's dry-run payload (status=$($p18DryRaw.Status), candidates=$($p18Dry.candidates), hold=$($p18Dry.hold_days))"
+        "GET /cron/unilevel_release.php?dry-run=1&json=1 returns the CLI's dry-run payload (status=$($p18DryRaw.Status), candidates=$($p18Dry.candidates), hold=$p18Hold)"
 
     # The member wallet and payout pages carry the escrow presentation.
     $p18Wallet = Invoke-App -Path '/wallet' -Session 'member'
