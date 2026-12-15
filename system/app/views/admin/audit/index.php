@@ -35,77 +35,31 @@ $metaSummary = static function (array $meta, string $action = ''): string {
         return '';
     }
 
-    /* The manual month close stores its result as counts and period lists.
-     * The list needs one readable line; the full payload stays in meta_json. */
+    /* One readable line for the manual month close; meta_json is unchanged. */
     if ($action === 'month_close.run') {
-        $ok = array_key_exists('ok', $meta) ? (bool) $meta['ok'] : !isset($meta['error']);
+        if (!($meta['ok'] ?? true)) {
+            $error = trim((string) ($meta['error'] ?? '')) ?: 'no error recorded';
 
-        if (!$ok) {
-            $rawError = $meta['error'] ?? '';
-            $error    = is_scalar($rawError) ? trim((string) $rawError) : '';
-
-            if ($error === '') {
-                $error = 'no error recorded';
-            } elseif (mb_strlen($error) > 120) {
-                $error = rtrim(mb_substr($error, 0, 119)) . '…';
-            }
-
-            return 'Failed — ' . $error;
+            return 'Failed — ' . mb_strimwidth($error, 0, 120, '…');
         }
 
-        $parts   = ['OK'];
-        $rawSkip = $meta['skipped'] ?? '';
-        $skipped = is_scalar($rawSkip) ? trim((string) $rawSkip) : '';
+        $closed = [];
 
-        if ($skipped !== '') {
-            $parts[] = 'Skipped (' . $skipped . ')';
-        }
+        foreach (['unilevel_periods' => 'unilevel', 'royalty_periods' => 'Royalty'] as $key => $label) {
+            $periods = array_map('strval', (array) ($meta[$key] ?? []));
 
-        $periods = static function (mixed $value): array {
-            if (!is_array($value)) {
-                return [];
-            }
-
-            return array_values(array_filter(array_map(
-                static fn (mixed $period): string => is_scalar($period) ? trim((string) $period) : '',
-                $value
-            ), static fn (string $period): bool => $period !== ''));
-        };
-
-        $unilevel = $periods($meta['unilevel_periods'] ?? []);
-        $royalty  = $periods($meta['royalty_periods'] ?? []);
-
-        if ($unilevel !== [] && $unilevel === $royalty) {
-            $parts[] = 'Closed ' . implode(', ', $unilevel) . ' (unilevel + Royalty)';
-        } else {
-            if ($unilevel !== []) {
-                $parts[] = 'Closed ' . implode(', ', $unilevel) . ' (unilevel)';
-            }
-
-            if ($royalty !== []) {
-                $parts[] = 'Closed ' . implode(', ', $royalty) . ' (Royalty)';
-            }
-
-            if ($unilevel === [] && $royalty === []) {
-                $parts[] = 'No month closed';
+            if ($periods !== []) {
+                $closed[] = implode(', ', $periods) . ' (' . $label . ')';
             }
         }
 
-        $paid   = (int) ($meta['royalty_paid'] ?? 0);
-        $amount = (float) ($meta['royalty_amount'] ?? 0);
+        $paid = (int) ($meta['royalty_paid'] ?? 0);
 
-        if ($paid > 0 || $amount > 0) {
-            $parts[] = sprintf(
-                'Royalty paid %s (%d award%s)',
-                money($amount),
-                $paid,
-                $paid === 1 ? '' : 's'
-            );
-        } else {
-            $parts[] = 'Royalty paid ' . money(0);
-        }
-
-        return implode(' · ', $parts);
+        return implode(' · ', [
+            'OK',
+            $closed === [] ? 'No month closed' : 'Closed ' . implode(' · ', $closed),
+            sprintf('Royalty paid %s (%d award%s)', money((float) ($meta['royalty_amount'] ?? 0)), $paid, $paid === 1 ? '' : 's'),
+        ]);
     }
 
     if (isset($meta['section'])) {

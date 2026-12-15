@@ -451,10 +451,10 @@ press the button again.*
 `@admin` with the `admin` badge, action `month_close.run`, subject `settings`. The **Details** column shows
 a short summary built from the payload:
 
-- a full close: `OK · Closed 2026-11 (unilevel + Royalty) · Royalty paid ₱30.00 (1 award)`;
-- a second press: `OK · No month closed · Royalty paid ₱0.00`;
+- a full close: `OK · Closed 2026-11 (unilevel) · 2026-11 (Royalty) · Royalty paid ₱30.00 (1 award)`;
+- a second press: `OK · No month closed · Royalty paid ₱0.00 (0 awards)`;
 - a failed press: `Failed — <the error>`;
-- an older row with no `ok` key: treated as OK when it has no error.
+- an older row with no `ok` key is treated as OK.
 
 The full payload is still stored unchanged in `meta_json`.
 
@@ -562,7 +562,7 @@ the button was pressed through `POST /admin/settings/month-close` with the sessi
 | Royalty ledger note | `Royalty bonus — 2026-11 — Supervisor` |
 | First `month_close.run` meta | `ok: true`, `trigger: web`, unilevel closed 1 (`2026-11`), royalty closed 1 (`2026-11`), `royalty_paid: 1`, `royalty_amount: 30` |
 | Second `month_close.run` meta | `ok: true`, all counts 0, both period lists empty |
-| Audit page | Row shown for `month_close.run`; Details column showed `OK · Closed 2026-11 (unilevel + Royalty) · Royalty paid ₱30.00 (1 award)` |
+| Audit page | Row shown for `month_close.run`; Details column showed `OK · Closed 2026-11 (unilevel) · 2026-11 (Royalty) · Royalty paid ₱30.00 (1 award)` |
 | Log lines | `trigger=admin closed=1 period=2026-11 members=5 qualified=1 award_total=150.00 ...` and `trigger=admin closed=1 periods=2026-11 paid=1 amount=30.00 paused=0 ...` |
 | `wallet_reconcile` | `ok: true`, 0 mismatches, 0 violations; unilevel 150 credited, royalty 30 paid |
 | Doctors | Royalty doctor green, last final `2026-11`; unilevel doctor last closed `2026-11` |
