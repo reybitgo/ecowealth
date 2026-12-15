@@ -299,6 +299,11 @@ $p20bLadderBefore  = @{}
 $p21bLadderBefore  = @{}
 $p21bBoardBefore   = @{}
 
+# The four real states of each Harvest strip. A development database is
+# already seeded and armed, so the card checks accept any state it can show.
+$teamHarvestStatePattern    = 'data-team-harvest-state="(unseeded|seeded_off|seeded_on|backlog)"'
+$generalHarvestStatePattern = 'data-general-harvest-state="(unarmed|armed_off|armed_on|unsettled)"'
+
 # Phase 20G: the release walk registers throw-away members and seeds the
 # queue for one check (the registration hook is inert until the baseline
 # exists). The finally block restores the baseline setting, deletes the
@@ -3109,8 +3114,8 @@ try {
     $p17bSku        = 'SMOKE-P17B-' + (Get-Random -Minimum 100000 -Maximum 999999)
     $p17bName       = 'Smoke Repeat Product ' + $p17bSku
 
-    # Every key the Commissions card owns: a card save writes all of them,
-    # so each one is snapshotted and posted back unchanged. Phase 19B adds
+    # Every key the commission cards own: each value is snapshotted so a
+    # card save can post its own keys back unchanged. Phase 19B adds
     # the thirteen Royalty ladder values and its two switches; Phase 20B adds
     # the Team Harvest switch, its two knobs (its ten amounts are table rows,
     # snapshotted from team_harvest_levels below).
@@ -3310,7 +3315,7 @@ try {
             -and $p17bOff.Body -match 'No products match these filters') `
         'the ?unilevel=on filter returns the product and ?unilevel=off does not'
 
-    # P17B-T18 / T19 / QA17B-07 - the Commissions card and its validation.
+    # P17B-T18 / T19 / QA17B-07 - the Repeat-purchase card and its validation.
     $p17bCard = $p17bSettings.Body -match 'Repeat-purchase bonus' `
         -and $p17bSettings.Body -match 'name="unilevel_max_levels"' `
         -and $p17bSettings.Body -match 'name="unilevel_active_threshold"' `
@@ -3319,7 +3324,7 @@ try {
         -and $p17bSettings.Body -notmatch 'unilevel_reversal_enabled' `
         -and $p17bSettings.Body -notmatch 'unilevel_ledger_since'
     Assert-That 'P17B-T18' $p17bCard `
-        'the Commissions card holds the five repeat-purchase keys, never the removed switch or the ledger baseline'
+        'the Repeat-purchase card holds the five repeat-purchase keys, never the removed switch or the ledger baseline'
 
     # P29-T1 / T2 - the manual month-close card and its POST route.
     $p29Start = $p17bSettings.Body.IndexOf('id="settings-month-close"')
@@ -3369,7 +3374,7 @@ try {
 
     Assert-That 'P17B-T19' ($p17bGoodSave.Status -eq 302 -and $p17bStored -eq "10|$p17bThreshold" `
             -and $p17bSettingsAudit -match 'unilevel_active_threshold') `
-        "the card round-trips a valid depth and threshold and audits the change (stored=$p17bStored)"
+        "the Repeat-purchase card round-trips a valid depth and threshold and audits the change (stored=$p17bStored)"
 
     # P17B-T20 / QA17B-09 - the configured product is on but the global
     # master is off. 17C's hook stamps the order as "decided, nothing
@@ -3436,7 +3441,7 @@ try {
             -and $p19bSettings.Body -match '8\.000%' `
             -and $p19bSettings.Body -match '25\.000%' `
             -and $p19bSettings.Body -notmatch 'name="royalty_ledger_since"') `
-        "the Commissions card renders the Royalty sub-block, thirteen inputs and the saved ladder (status=$($p19bSettings.Status), numeric inputs=$p19bFieldCount)"
+        "the Royalty bonus card renders thirteen inputs and the saved ladder (status=$($p19bSettings.Status), numeric inputs=$p19bFieldCount)"
 
     # A Manager quota below the Supervisor quota is a field error and
     # writes nothing.
@@ -3485,11 +3490,11 @@ try {
             -and $p20bSettings.Body -match 'value="1000.00"' `
             -and $p20bSettings.Body -match 'value="3500000.00"' `
             -and $p20bSettings.Body -match 'data-team-harvest-table' `
-            -and $p20bSettings.Body -match 'data-team-harvest-state="(unseeded|seeded_off|seeded_on|backlog)"' `
+            -and $p20bSettings.Body -match $teamHarvestStatePattern `
             -and $p20bSettings.Body -match 'bin/harvest_queue_seed.php' `
             -and $p20bSettings.Body -match '5,095,000.00' `
             -and $p20bSettings.Body -notmatch 'team_harvest_ledger_since') `
-        "the Commissions card renders the Team Harvest sub-block, ten amount inputs and the unseeded strip (status=$($p20bSettings.Status), inputs=$p20bInputs)"
+        "the Team Harvest bonus card renders ten amount inputs and the state strip (status=$($p20bSettings.Status), inputs=$p20bInputs)"
 
     # The generated matrix is Appendix A: slots 3/9/27 ... 59,049, thresholds
     # 3/12/39 ... 88,572 and PHP 5,095,000.00 in total.
@@ -3509,15 +3514,15 @@ try {
     $p20bBadSave['team_harvest_amounts[9]']  = '10000000.00'
     $p20bBadSave['team_harvest_amounts[10]'] = '10000000.00'
 
-    $p20bLadderBeforeText = (Invoke-MySql "SELECT CONCAT(SUM(amount), '|', COUNT(*)) FROM team_harvest_levels;" | Out-String).Trim()
+    $p20bLadderBeforeText = (Invoke-MySql "SELECT GROUP_CONCAT(CONCAT(level, ':', amount) ORDER BY level) FROM team_harvest_levels;" | Out-String).Trim()
     $p20bBadResult        = Invoke-App -Method 'POST' -Path '/admin/settings' -Session 'admin' -Form $p20bBadSave
     $p20bBadPage          = Invoke-App -Path '/admin/settings#settings-commissions' -Session 'admin'
-    $p20bLadderAfterText  = (Invoke-MySql "SELECT CONCAT(SUM(amount), '|', COUNT(*)) FROM team_harvest_levels;" | Out-String).Trim()
+    $p20bLadderAfterText  = (Invoke-MySql "SELECT GROUP_CONCAT(CONCAT(level, ':', amount) ORDER BY level) FROM team_harvest_levels;" | Out-String).Trim()
 
     Assert-That 'P20B-T4' ($p20bBadResult.Status -eq 302 `
-            -and $p20bBadPage.Body -match 'cannot exceed' `
+            -and $p20bBadPage.Body -match 'the full ladder cannot exceed' `
             -and $p20bLadderAfterText -eq $p20bLadderBeforeText) `
-        "a Team Harvest ladder over the PHP 25M ceiling is refused and the stored ladder is unchanged (sum|rows=$p20bLadderAfterText)"
+        "a Team Harvest ladder over the PHP 25M ceiling is refused and the stored ladder is unchanged (ladder=$p20bLadderAfterText)"
 
     # ---- Phase 21B: the General Harvest configuration --------------------
     # The shared-board card, its generated ladder and position table, the
@@ -3547,12 +3552,12 @@ try {
             -and $p21bSettings.Body -match ('data-general-harvest-stored="10">[^<]*' + [regex]::Escape($p21bStored10)) `
             -and $p21bSettings.Body -match 'data-general-harvest-table' `
             -and $p21bSettings.Body -match 'data-general-harvest-positions' `
-            -and $p21bSettings.Body -match 'data-general-harvest-state="(unarmed|armed_off|armed_on|unsettled)"' `
+            -and $p21bSettings.Body -match $generalHarvestStatePattern `
             -and $p21bSettings.Body -match '(bin/general_harvest_arm\.php|data-general-harvest-frozen)' `
             -and $p21bSettings.Body -match '8,381,000.00' `
             -and $p21bSettings.Body -match '25,000,000.00' `
             -and $p21bSettings.Body -notmatch 'name="general_harvest_arm') `
-        "the Commissions card renders the General Harvest sub-block, ten amount inputs, both generated tables and the state strip (status=$($p21bSettings.Status), inputs=$p21bInputs)"
+        "the General Harvest bonus card renders ten amount inputs, both generated tables and the state strip (status=$($p21bSettings.Status), inputs=$p21bInputs)"
 
     # The generated ladder is Appendix A: slots 3 / 59,049, apex thresholds
     # 4 / 88,573 and the position table's first and last cell (§4.5).
@@ -3576,16 +3581,15 @@ try {
     $p21bBadSave['general_harvest_amounts[9]']  = '10000000.00'
     $p21bBadSave['general_harvest_amounts[10]'] = '10000000.00'
 
-    $p21bLadderBeforeText = (Invoke-MySql "SELECT CONCAT(SUM(amount), '|', COUNT(*)) FROM general_harvest_levels;" | Out-String).Trim()
+    $p21bLadderBeforeText = (Invoke-MySql "SELECT GROUP_CONCAT(CONCAT(level, ':', amount) ORDER BY level) FROM general_harvest_levels;" | Out-String).Trim()
     $p21bBadResult        = Invoke-App -Method 'POST' -Path '/admin/settings' -Session 'admin' -Form $p21bBadSave
     $p21bBadPage          = Invoke-App -Path '/admin/settings#settings-commissions' -Session 'admin'
-    $p21bLadderAfterText  = (Invoke-MySql "SELECT CONCAT(SUM(amount), '|', COUNT(*)) FROM general_harvest_levels;" | Out-String).Trim()
+    $p21bLadderAfterText  = (Invoke-MySql "SELECT GROUP_CONCAT(CONCAT(level, ':', amount) ORDER BY level) FROM general_harvest_levels;" | Out-String).Trim()
 
     Assert-That 'P21B-T4' ($p21bBadResult.Status -eq 302 `
-            -and $p21bBadPage.Body -match 'cannot exceed' `
-            -and $p21bBadPage.Body -match 'Level 1 amount|general_harvest_amounts' `
+            -and $p21bBadPage.Body -match 'the full ladder cannot exceed' `
             -and $p21bLadderAfterText -eq $p21bLadderBeforeText) `
-        "a General Harvest ladder over the PHP 25M ceiling is refused and the stored ladder is unchanged (sum|rows=$p21bLadderAfterText)"
+        "a General Harvest ladder over the PHP 25M ceiling is refused and the stored ladder is unchanged (ladder=$p21bLadderAfterText)"
 
     # The depth is one small integer: 11 is a field error and the stored value
     # survives (P21B-T9's refusal, from the outside).
@@ -3628,16 +3632,17 @@ try {
 
     # P20G-T1 - the settings card still owns the ten amounts and the strip.
     $p20gSettings = Invoke-App -Path '/admin/settings' -Session 'admin'
+    $p20gInputs   = [regex]::Matches($p20gSettings.Body, 'name="team_harvest_amounts\[\d+\]"').Count
     Assert-That 'P20G-T1' ($p20gSettings.Status -eq 200 `
             -and $p20gSettings.Body -match 'Team Harvest bonus' `
             -and $p20gSettings.Body -match 'data-team-harvest-table' `
-            -and $p20gSettings.Body -match 'data-team-harvest-state="(unseeded|seeded_off|seeded_on|backlog)"' `
+            -and $p20gSettings.Body -match $teamHarvestStatePattern `
             -and $p20gSettings.Body -match 'name="team_harvest_enabled"' `
             -and $p20gSettings.Body -match 'name="team_harvest_qualify_directs"' `
             -and $p20gSettings.Body -match 'name="team_harvest_max_levels"' `
-            -and $p20gSettings.Body -match 'name="team_harvest_amounts\[10\]"' `
+            -and $p20gInputs -eq 10 `
             -and $p20gSettings.Body -match '5,095,000.00') `
-        "GET /admin/settings renders the Team Harvest card, ten amounts and the unseeded strip (status=$($p20gSettings.Status))"
+        "GET /admin/settings renders the Team Harvest card, ten amount inputs and the state strip (status=$($p20gSettings.Status), inputs=$p20gInputs)"
 
     # P20G-T2 - the fourth ledger tab and its five regions. It is a query
     # parameter on a route that already existed: /team-harvest stays a 404.
@@ -4307,13 +4312,11 @@ try {
     try { $p18Dry = ($p18DryRaw.Body | Out-String) | ConvertFrom-Json } catch { }
     $p18Ids = 0
     if ($null -ne $p18Dry -and $null -ne $p18Dry.ids) { $p18Ids = @($p18Dry.ids).Count }
-    # The dry-run's hold now sits in its stream block (unilevel or binary);
-    # keep reading the old top-level key too.
+    # The hold sits in the stream block the dry run returned.
     $p18Hold = $null
     if ($null -ne $p18Dry) {
-        if ($null -ne $p18Dry.hold_days) { $p18Hold = $p18Dry.hold_days }
-        elseif ($null -ne $p18Dry.unilevel -and $null -ne $p18Dry.unilevel.hold_days) { $p18Hold = $p18Dry.unilevel.hold_days }
-        elseif ($null -ne $p18Dry.binary -and $null -ne $p18Dry.binary.hold_days) { $p18Hold = $p18Dry.binary.hold_days }
+        if ($null -ne $p18Dry.unilevel) { $p18Hold = $p18Dry.unilevel.hold_days }
+        elseif ($null -ne $p18Dry.binary) { $p18Hold = $p18Dry.binary.hold_days }
     }
     Assert-That 'P18-T29' ($p18DryRaw.Status -eq 200 -and $null -ne $p18Dry `
             -and $p18Dry.ok -eq $true -and $p18Dry.trigger -eq 'http' `
