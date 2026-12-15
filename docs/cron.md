@@ -1078,6 +1078,10 @@ Use it when:
 
 The button is not a test mode. It closes real months, pays real money and writes real audit rows.
 
+A step-by-step development test of the button — with a disposable schema, a paid order from a finished month,
+the expected repeat-purchase credit, the Royalty payout, the audit row and the logs — is in
+[`qa/manual-month-close-test.md`](qa/manual-month-close-test.md).
+
 ## How to press it
 
 1. Sign in as an admin and open **Admin → Settings**.

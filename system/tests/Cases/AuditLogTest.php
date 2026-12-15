@@ -296,6 +296,104 @@ return [
         assert_not_contains('<b>B</b>', $html);
     },
 
+    'P29 the audit desk summarizes month_close.run rows but keeps meta_json' => function () use ($renderAudit): void {
+        $admin = test_user('audit_mc_admin', 'admin');
+        test_signed_in_as($admin);
+
+        AuditLog::record([
+            'action'       => 'month_close.run',
+            'actor_id'     => (int) $admin['id'],
+            'actor_role'   => 'admin',
+            'subject_type' => 'settings',
+            'meta'         => [
+                'ok'               => true,
+                'skipped'          => null,
+                'trigger'          => 'web',
+                'duration_ms'      => 42,
+                'royalty_paid'     => 1,
+                'royalty_amount'   => 30,
+                'royalty_closed'   => 1,
+                'royalty_periods'  => ['2026-11'],
+                'unilevel_closed'  => 1,
+                'unilevel_periods' => ['2026-11'],
+            ],
+        ]);
+        AuditLog::record([
+            'action'       => 'month_close.run',
+            'actor_id'     => (int) $admin['id'],
+            'actor_role'   => 'admin',
+            'subject_type' => 'settings',
+            'meta'         => [
+                'ok'               => true,
+                'skipped'          => null,
+                'trigger'          => 'web',
+                'royalty_paid'     => 0,
+                'royalty_amount'   => 0,
+                'royalty_closed'   => 0,
+                'royalty_periods'  => [],
+                'unilevel_closed'  => 0,
+                'unilevel_periods' => [],
+            ],
+        ]);
+        AuditLog::record([
+            'action'       => 'month_close.run',
+            'actor_id'     => (int) $admin['id'],
+            'actor_role'   => 'admin',
+            'subject_type' => 'settings',
+            'meta'         => [
+                'trigger' => 'web',
+                'ok'      => false,
+                'error'   => 'Wallet credit refused for award 9 (test)',
+            ],
+        ]);
+        AuditLog::record([
+            'action'       => 'month_close.run',
+            'actor_id'     => (int) $admin['id'],
+            'actor_role'   => 'admin',
+            'subject_type' => 'settings',
+            'meta'         => [
+                'skipped'          => null,
+                'trigger'          => 'web',
+                'royalty_paid'     => 0,
+                'royalty_amount'   => 0,
+                'royalty_closed'   => 0,
+                'royalty_periods'  => [],
+                'unilevel_closed'  => 1,
+                'unilevel_periods' => ['2026-11'],
+            ],
+        ]);
+
+        $filters = AuditLog::normaliseFilters(['q' => 'audit_mc_admin']);
+        $entries = AuditLog::adminList($filters, new Paginator(4, 10, 1));
+
+        assert_count(4, $entries);
+
+        $html = $renderAudit([
+            'entries' => $entries,
+            'pager'   => new Paginator(4, 10, 1),
+        ]);
+
+        assert_contains('OK · Closed 2026-11 (unilevel + Royalty) · Royalty paid ₱30.00 (1 award)', $html);
+        assert_contains('OK · No month closed · Royalty paid ₱0.00', $html);
+        assert_contains('Failed — Wallet credit refused for award 9 (test)', $html);
+        assert_contains('OK · Closed 2026-11 (unilevel) · Royalty paid ₱0.00', $html);
+
+        $stored = db()->prepare("SELECT meta_json FROM audit_log WHERE action = 'month_close.run' AND actor_id = ? ORDER BY id");
+        $stored->execute([(int) $admin['id']]);
+        $rows = $stored->fetchAll();
+
+        assert_count(4, $rows);
+
+        $meta = AuditLog::meta((string) $rows[0]['meta_json']);
+
+        assert_same(true, $meta['ok'] ?? null);
+        assert_same(1, $meta['royalty_paid'] ?? null);
+        assert_same(30, $meta['royalty_amount'] ?? null);
+        assert_same(['2026-11'], $meta['unilevel_periods'] ?? null);
+        assert_same(['2026-11'], $meta['royalty_periods'] ?? null);
+        assert_same('Wallet credit refused for award 9 (test)', AuditLog::meta((string) $rows[2]['meta_json'])['error'] ?? null);
+    },
+
     'P15 the audit desk shows an empty state' => function () use ($renderAudit): void {
         test_signed_in_as(test_user('audit_empty_admin', 'admin'));
 
