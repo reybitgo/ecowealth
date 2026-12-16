@@ -163,7 +163,7 @@ server with `Ctrl+C` when the test is finished.
 
 The app's own `system/public/router.php` maps `/login`, `/register`, `/logout` and every other path exactly
 as Apache does. Logs and locks still go to `system/storage/` unless the server is started with a different
-`STORAGE_PATH`.
+`STORAGE_PATH` (step 3 shows how to clear or isolate them).
 
 ---
 
@@ -176,7 +176,67 @@ as Apache does. Logs and locks still go to `system/storage/` unless the server i
 3. Confirm the two read-only badges:
    - **Stream:** `On — may earn`
    - **Payouts:** `On — may pay`
-4. Confirm both **Last run** lines say `No run recorded this month.` in a fresh scratch schema.
+4. Look at both **Last run** lines. In a fresh scratch schema with no log file for this month they say
+   `No run recorded this month.` But the fixture rebuilds only the database; it does not clear logs. The
+   card reads the last line of the current month's log files in `system/storage/logs/`:
+   `unilevel_month_close-YYYY-MM.log` and `royalty_month_close-YYYY-MM.log`, where `YYYY-MM` is the month
+   **you run the test**, not the finished month. If those files already hold lines from an earlier run on
+   this machine (for example `[INFO ] dry-run trigger=http ...`), the card shows those old dry-run lines
+   instead. That is normal. It does not mean the scratch schema has a close.
+
+   **To clear the shared logs:** delete or move aside the two current-month log files before you open the
+   card, from the repository root:
+
+   **Git Bash:**
+
+   ```bash
+   rm -f system/storage/logs/unilevel_month_close-$(date +%Y-%m).log \
+         system/storage/logs/royalty_month_close-$(date +%Y-%m).log
+   ```
+
+   **PowerShell:**
+
+   ```powershell
+   $ym = Get-Date -Format 'yyyy-MM'
+   Remove-Item -ErrorAction SilentlyContinue `
+     "system/storage/logs/unilevel_month_close-$ym.log", `
+     "system/storage/logs/royalty_month_close-$ym.log"
+   ```
+
+   This removes only the log files. Do not remove `system/storage/locks/` or its lock files. No database
+   rows change.
+
+   **To isolate the test instead:** give the test server its own `STORAGE_PATH`, so it reads and writes
+   logs and locks in a scratch folder and never sees the shared logs. `system/app/config.php` keeps a
+   `STORAGE_PATH` constant that is already defined, so start the server with a small prepend file that
+   defines it:
+
+   **Git Bash:**
+
+   ```bash
+   printf '%s\n' '<?php' \
+     "define('STORAGE_PATH', sys_get_temp_dir() . '/ecowealth-mc-storage');" \
+     > /tmp/ecowealth-mc-storage.php
+   ECO_DB_NAME=ecowealth_sneat_tool_a_test \
+     php -d auto_prepend_file="$(cygpath -m /tmp/ecowealth-mc-storage.php)" \
+         -S 127.0.0.1:8099 -t system/public system/public/router.php
+   ```
+
+   **PowerShell:**
+
+   ```powershell
+   '<?php define("STORAGE_PATH", sys_get_temp_dir() . "/ecowealth-mc-storage");' |
+     Set-Content -Encoding ascii "$env:TEMP\ecowealth-mc-storage.php"
+   $env:ECO_DB_NAME = 'ecowealth_sneat_tool_a_test'
+   php -d auto_prepend_file="$env:TEMP\ecowealth-mc-storage.php" `
+     -S 127.0.0.1:8099 -t system/public system/public/router.php
+   ```
+
+   The scratch folder is created on first write. With this server both **Last run** lines say
+   `No run recorded this month.` until you press the button. After the test, delete
+   `/tmp/ecowealth-mc-storage` (Git Bash) or `$env:TEMP\ecowealth-mc-storage` (PowerShell), and delete
+   the prepend file. The flag applies only to that server; other terminals and CLI commands still use
+   `system/storage/`.
 
 Optional pre-button check: sign in as `mc_lead` / `Demo@1234` in a second browser session (or use the SQL in
 section 8.1). Its wallet already shows **₱100.00** from the repeat-purchase bonus. `mc_sup` shows **₱50.00**.
