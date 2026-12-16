@@ -2198,3 +2198,5 @@ form. Use it for a host without cron, a demo, or a Royalty payment stopped at it
 
 Upgrade check: open **Admin → Settings**, confirm the card sits after the Royalty block, and press it
 once on a copy. A second press must say that nothing was open. The database checks above still apply.
+
+For the live-site setup checklist (security cleanup, commission switches, product switches, Royalty baseline and the December month-close warning), see [`live-product-commissions-setup.md`](live-product-commissions-setup.md).

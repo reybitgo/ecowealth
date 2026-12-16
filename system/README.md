@@ -180,6 +180,7 @@ and the Royalty close have kill switches on the settings page.
 | Operations | [`docs/runbook.md`](../docs/runbook.md) — daily checks, backups/restore, incidents, go-live |
 | Admin guide | [`docs/admin-guide.md`](../docs/admin-guide.md) — page-by-page quick guide for the back office |
 | Scheduled jobs | `docs/cron.md` (expiry, auto-complete, transfer-limit reset, unilevel month close, unilevel release, royalty month close: CLI, URL, Windows launcher, Hostinger, Task Scheduler) |
+| Live setup | [`docs/live-product-commissions-setup.md`](../docs/live-product-commissions-setup.md) — the ecw.gawisherbal.com checklist: security cleanup, package and product commissions, Royalty, cron and month-close timing |
 | Plan | `dmp/plan-ecowealth-cart-system.md` |
 | Running log | `docs/phase-log.md` |
 
