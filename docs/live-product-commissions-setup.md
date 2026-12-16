@@ -43,8 +43,8 @@ The values recorded below are the live state on 16 December 2026. Check each scr
 | `unilevel_max_levels` | `10` | Plan depth (1–10) |
 | `unilevel_active_threshold` | `500.50` | Plan threshold, for example `500.00` |
 | `unilevel_requires_active_upline` | `1` | On if the monthly Active rule is part of the plan |
-| `unilevel_hold_days` | `7` | Leave (legacy pending awards only) |
-| `unilevel_release_enabled` | `1` | Leave (legacy pending awards only) |
+| `unilevel_hold_days` | `7` | Leave. Not used for new bonuses; old pending awards only. |
+| `unilevel_release_enabled` | `1` | Leave. Not used for new bonuses; old pending awards only. |
 | `unilevel_ledger_since` | `2026-11-12 16:27:16` | Leave; the first pending month is `2026-11` |
 | `royalty_enabled` | `0` | On **before** the 1 January 2027 close |
 | `royalty_pay_enabled` | `0` | On before the 1 January 2027 close |
@@ -189,6 +189,7 @@ Royalty has no per-product ladder. It uses the global five-rank ladder. Only pai
 
 - Both switches are copied to each order line at checkout (`shop_order_items.unilevel_enabled`, `shop_order_items.royalty_enabled`). Changing a product switch later never changes an earlier order.
 - Only **paid** lines count. A pending order counts for nothing.
+- When the order is paid, the repeat-purchase bonus goes to each eligible upline's **withdrawable** wallet. This happens for e-wallet payment and for a manual payment that an admin verifies. There is no hold and no delivery wait.
 - A paid order that includes a product with the repeat-purchase switch or the Royalty switch on **cannot be cancelled**. There is no reversal switch.
 - Leave **Product binary points** off unless the plan uses it. The card is hidden while the global Product binary switch is off.
 
@@ -205,8 +206,8 @@ Open **Admin → Settings → Commissions**. Each card saves on its own; use **S
 | Upline depth | Set the plan depth (1–10). Dumped value: `10`. |
 | Monthly personal-purchase minimum | Set the approved value, for example `500.00`. Dumped value: `500.50`. |
 | Require the monthly Active rule | On if the plan requires it. Dumped value: on. |
-| Legacy release delay after delivery | Leave as is. Applies only to old pending awards. |
-| Release legacy pending bonuses | Leave as is. Applies only to old pending awards. |
+| Legacy release delay after delivery | Leave as is. Not used for new bonuses; old pending awards only. |
+| Release legacy pending bonuses | Leave as is. Not used for new bonuses; old pending awards only. |
 | Repeat-purchase bonus enabled | Turn on after the products and ladders are ready. |
 
 - [x] Save the card.
@@ -216,7 +217,8 @@ What the rules mean:
 - An upline is **Active** for month M when their own paid purchases of repeat-enabled products in month M−1 reach the **Monthly personal-purchase minimum**. Set the minimum to `0` to remove that requirement.
 - Before the first month close, the system computes the previous month live. A member with no order history counts as Active.
 - After the first close, every account gets an explicit Active or not-Active row for that month.
-- New repeat-purchase awards credit the upline's **withdrawable** wallet **when the order is paid**. There is no delivery wait and no pending stage.
+- New repeat-purchase awards credit the upline's **withdrawable** wallet **when the order is paid**. This happens for e-wallet payment and for a manual payment that an admin verifies. There is no delivery wait and no pending stage.
+- New bonuses do not wait for a cron job. The release job is only for old pending awards.
 - A skipped level pays nothing and keeps its level number (no compression).
 - Both the global **Repeat-purchase bonus enabled** switch and the product's **Pay this product's ladder** switch must be on.
 
@@ -270,13 +272,13 @@ November had no repeat-enabled product sales (all switches were off). Its close 
 
 A press is a real close. It writes real money, real audits and real log lines. A second press changes nothing because a closed month is never rewritten. If a Royalty payment stops at its batch limit, press again to resume.
 
-Legacy note: `unilevel_hold_days` and `unilevel_release_enabled` apply only to old `pending` repeat-purchase awards. The dump has none. New awards credit at payment.
+Legacy note: `unilevel_hold_days` and `unilevel_release_enabled` apply only to old `pending` repeat-purchase awards. The dump has none. New repeat-purchase awards go to the **withdrawable** wallet at payment.
 
 ---
 
 ## 7. Scheduled jobs on Hostinger
 
-Open **hPanel → Advanced → Cron Jobs**. The two monthly jobs are required for the product path. The other jobs run the shop.
+Open **hPanel → Advanced → Cron Jobs**. The two monthly jobs are required for the product path. The other three jobs run the shop. Do not add the unilevel release job; see the note below.
 
 ### 7.1 URL cron (no SSH)
 
@@ -286,7 +288,6 @@ Add `CRON_KEY` to `system/app/config.local.php` first (§2). Replace `YOUR_KEY` 
 */15 * * * * curl -s "https://ecw.gawisherbal.com/system/cron/shop_expire.php?key=YOUR_KEY" > /dev/null
 0 * * * * curl -s "https://ecw.gawisherbal.com/system/cron/order_autocomplete.php?key=YOUR_KEY" > /dev/null
 5 0 * * * curl -s "https://ecw.gawisherbal.com/system/cron/reset_transfer_limits.php?key=YOUR_KEY" > /dev/null
-20 * * * * curl -s "https://ecw.gawisherbal.com/system/cron/unilevel_release.php?key=YOUR_KEY" > /dev/null
 15 0 1 * * curl -s "https://ecw.gawisherbal.com/system/cron/unilevel_month_close.php?key=YOUR_KEY" > /dev/null
 30 0 1 * * curl -s "https://ecw.gawisherbal.com/system/cron/royalty_month_close.php?key=YOUR_KEY&max-batches=20" > /dev/null
 ```
@@ -299,12 +300,11 @@ Use the real server path in place of `/path/to/system`. CLI needs no key.
 */15 * * * * /usr/bin/php /path/to/system/bin/shop_expire.php --limit=200
 0 * * * * /usr/bin/php /path/to/system/bin/order_autocomplete.php
 5 0 * * * /usr/bin/php /path/to/system/bin/reset_transfer_limits.php
-20 * * * * /usr/bin/php /path/to/system/bin/unilevel_release.php --limit=200
 15 0 1 * * /usr/bin/php /path/to/system/bin/unilevel_month_close.php
 30 0 1 * * /usr/bin/php /path/to/system/bin/royalty_month_close.php --max-batches=20
 ```
 
-The unilevel release job only handles legacy pending awards. It is harmless if added. The two monthly jobs are the important ones.
+**Do not add `unilevel_release.php`.** New repeat-purchase bonuses go to the **withdrawable** wallet as soon as the order is paid. This happens for e-wallet payment and for a manual payment that an admin verifies. The release job only handles old `pending` awards written before the real-time change. The live database has none. It does no harm if added, but it is not needed for launch. The two monthly close jobs are the required jobs for product commissions.
 
 ### 7.3 Doctor checks and logs
 
