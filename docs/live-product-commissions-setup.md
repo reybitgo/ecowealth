@@ -99,22 +99,22 @@ Five active products had a zero price and zero stock. Set real prices, P.V. and 
 
 Do these steps before enabling any bonus.
 
-- [ ] Open `system/app/config.local.php` in Hostinger File Manager.
+- [x] Open `system/app/config.local.php` in Hostinger File Manager.
   - Leave `APP_ENV` as `production` and `APP_URL` as `https://ecw.gawisherbal.com`.
   - Change `define('DB_RESET_ENABLED', true);` to `false`.
   - Add `define('CRON_KEY', 'put-a-long-random-string-here');`. Use 32 or more random characters. Keep it secret.
   - Confirm `INSTALL_KEY` is absent (the uploaded online config did not define it).
-- [ ] Delete `system/public/install.php` and `system/public/reset.php` from the server.
-- [ ] Keep `system/storage/install.lock`. Do not delete it.
-- [ ] Confirm these URLs return **404**: `/system/install.php` and `/system/reset.php`.
-- [ ] Sign in as `superadmin`. Change the passwords of `admin` and `superadmin`, if not done already.
-- [ ] Review the extra admin `admin_f4ae3a24` and the test members `THC_R`, `THC_A` … `THC_F`. Suspend or delete them unless they are real accounts. Test accounts must not receive commissions.
-- [ ] Confirm the new build is live:
+- [x] Delete `system/public/install.php` and `system/public/reset.php` from the server.
+- [x] Keep `system/storage/install.lock`. Do not delete it.
+- [x] Confirm these URLs return **404**: `/system/install.php` and `/system/reset.php`.
+- [x] Sign in as `superadmin`. Change the passwords of `admin` and `superadmin`, if not done already.
+- [x] Review the extra admin `admin_f4ae3a24` and the test members `THC_R`, `THC_A` … `THC_F`. Suspend or delete them unless they are real accounts. Test accounts must not receive commissions.
+- [x] Confirm the new build is live:
   - **Admin → Settings → Commissions** shows the **Month close** card.
   - A product edit page shows the **Product royalty** card.
   - The **Repeat-purchase bonus** card no longer shows a reversal switch.
-- [ ] Confirm `storage/`, `storage/logs/`, `storage/locks/` and `public/uploads/` are writable (755 on shared hosting).
-- [ ] Confirm migration 032 is applied. Do not run an installer or re-import the database. If a column check is needed, run:
+- [x] Confirm `storage/`, `storage/logs/`, `storage/locks/` and `public/uploads/` are writable (755 on shared hosting).
+- [x] Confirm migration 032 is applied. Do not run an installer or re-import the database. If a column check is needed, run:
 
 ```sql
 SHOW COLUMNS FROM products LIKE 'royalty_enabled';
@@ -130,19 +130,19 @@ Package commissions pay when an activation is approved. Level 1 is the direct sp
 
 ### 3.1 Packages
 
-- [ ] Open **Admin → Packages** (`/system/admin/packages`).
-- [ ] Check both packages against §1:
+- [x] Open **Admin → Packages** (`/system/admin/packages`).
+- [x] Check both packages against §1:
   - Package A: price, direct bonus and levels 2–10.
   - Package B: price, direct bonus and levels 2–10.
   - Status: **active**.
   - **Pay the 2–10 unilevel ladder**: on for every package that pays indirect bonuses.
-- [ ] Save each package. Confirm the official prices and bonuses before launch.
-- [ ] Leave package binary switches off unless the plan pays package binary pairs.
+- [x] Save each package. Confirm the official prices and bonuses before launch.
+- [x] Leave package binary switches off unless the plan pays package binary pairs.
 
 ### 3.2 Global package settings
 
-- [ ] Open **Admin → Settings → Commissions** (`#settings-commissions`).
-- [ ] Set the card and click **Save settings**:
+- [x] Open **Admin → Settings → Commissions** (`#settings-commissions`).
+- [x] Set the card and click **Save settings**:
 
 | Field | Value |
 |---|---|
@@ -154,7 +154,7 @@ Package commissions pay when an activation is approved. Level 1 is the direct sp
 
 > The **Unilevel depth** on this card is the package indirect depth. It is not the product repeat-purchase depth.
 
-- [ ] Leave **Package binary** (`#settings-commissions-package-binary`) off unless the plan uses it.
+- [x] Leave **Package binary** (`#settings-commissions-package-binary`) off unless the plan uses it.
 
 ---
 
@@ -164,24 +164,24 @@ Open **Admin → Products** and edit each product you will sell.
 
 ### 4.1 Pricing and status
 
-- [ ] For every product you will sell, set the real **Price**, **P.V.**, **Stock** and status **Active**.
-- [ ] In the 16 Dec dump, every product had P.V. `0.00`, and five active products had price `₱0.00` and stock `0`. Fix those before opening the shop.
-- [ ] Confirm the product description, image, category and pack size.
+- [x] For every product you will sell, set the real **Price**, **P.V.**, **Stock** and status **Active**.
+- [x] In the 16 Dec dump, every product had P.V. `0.00`, and five active products had price `₱0.00` and stock `0`. Fix those before opening the shop.
+- [x] Confirm the product description, image, category and pack size.
 
 ### 4.2 Repeat-purchase bonus card (Unilevel repeat-purchase bonus)
 
-- [ ] Choose **Bonus base**: **Auto** is normal (uses P.V. when it is above 0, otherwise the price), **Point value (P.V.)**, or **Retail price**.
-- [ ] Enter the rates for levels 1–10. Each rate is 0–100%; the ten levels may total at most 100%. **Load reference ladder** fills `5/5/5/3/3/2/2/2/1/1` (29%); use your approved rates.
-- [ ] Turn on **Pay this product's ladder** for a product that should earn. Leave it off for a non-earning product.
-- [ ] Save. The product list shows **Repeat bonus X%** when the switch is on.
+- [x] Choose **Bonus base**: **Auto** is normal (uses P.V. when it is above 0, otherwise the price), **Point value (P.V.)**, or **Retail price**.
+- [x] Enter the rates for levels 1–10. Each rate is 0–100%; the ten levels may total at most 100%. **Load reference ladder** fills `5/5/5/3/3/2/2/2/1/1` (29%); use your approved rates.
+- [x] Turn on **Pay this product's ladder** for a product that should earn. Leave it off for a non-earning product.
+- [x] Save. The product list shows **Repeat bonus X%** when the switch is on.
 
 Level 1 pays the buyer's direct sponsor. Levels 2–10 pay further uplines. The buyer's own purchase does not pay the buyer.
 
 ### 4.3 Product royalty card
 
-- [ ] Turn on **Count this product's sales toward Royalty** for a product whose sales should count toward the monthly Royalty volume.
-- [ ] Leave it off for a product that should not count.
-- [ ] Save. The product list shows a **Royalty** badge.
+- [x] Turn on **Count this product's sales toward Royalty** for a product whose sales should count toward the monthly Royalty volume.
+- [x] Leave it off for a product that should not count.
+- [x] Save. The product list shows a **Royalty** badge.
 
 Royalty has no per-product ladder. It uses the global five-rank ladder. Only paid lines from products with this switch on count.
 
@@ -209,7 +209,7 @@ Open **Admin → Settings → Commissions**. Each card saves on its own; use **S
 | Release legacy pending bonuses | Leave as is. Applies only to old pending awards. |
 | Repeat-purchase bonus enabled | Turn on after the products and ladders are ready. |
 
-- [ ] Save the card.
+- [x] Save the card.
 
 What the rules mean:
 
@@ -222,10 +222,10 @@ What the rules mean:
 
 ### 5.2 Royalty bonus (`#settings-commissions-royalty`)
 
-- [ ] Check the rank requirements, quotas and rates against the approved plan. Dumped defaults are in §1. Save only if you change a value.
-- [ ] Turn on **Enable the Royalty bonus**.
-- [ ] Turn on **Pay Royalty awards**.
-- [ ] Save the card.
+- [x] Check the rank requirements, quotas and rates against the approved plan. Dumped defaults are in §1. Save only if you change a value.
+- [x] Turn on **Enable the Royalty bonus**.
+- [x] Turn on **Pay Royalty awards**.
+- [x] Save the card.
 
 Rules that matter:
 
@@ -240,16 +240,16 @@ Rules that matter:
 
 ### 5.3 Shop (`#settings-shop`)
 
-- [ ] Turn on **The shop is open for orders** when the products are ready. The dumped value is off. Members cannot buy products while it is off.
-- [ ] Leave **Enable Cancel of Order** off. A paid order with a bonus product cannot be cancelled anyway.
-- [ ] Save the card.
+- [x] Turn on **The shop is open for orders** when the products are ready. The dumped value is off. Members cannot buy products while it is off.
+- [x] Leave **Enable Cancel of Order** off. A paid order with a bonus product cannot be cancelled anyway.
+- [x] Save the card.
 
 ### 5.4 Other switches to confirm
 
-- [ ] **Product binary** (`#settings-commissions-product-binary`): off unless the plan uses product binary pairs.
-- [ ] **Package binary** (`#settings-commissions-package-binary`): off unless the plan uses package binary pairs.
-- [ ] **Team Harvest** (`#settings-commissions-team-harvest`) and **General Harvest** (`#settings-commissions-general-harvest`): both were on in the 16 Dec dump. They are separate streams. Confirm this is intended; turn them off if they are not part of the launch.
-- [ ] Fill the real business values in **General**, **Receiving accounts**, **Payout methods**, **Payment windows**, **Fulfilment & invoices** and **Transfers**.
+- [x] **Product binary** (`#settings-commissions-product-binary`): off unless the plan uses product binary pairs.
+- [x] **Package binary** (`#settings-commissions-package-binary`): off unless the plan uses package binary pairs.
+- [x] **Team Harvest** (`#settings-commissions-team-harvest`) and **General Harvest** (`#settings-commissions-general-harvest`): both were on in the 16 Dec dump. They are separate streams. Confirm this is intended; turn them off if they are not part of the launch.
+- [x] Fill the real business values in **General**, **Receiving accounts**, **Payout methods**, **Payment windows**, **Fulfilment & invoices** and **Transfers**.
 
 ---
 
