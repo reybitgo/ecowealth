@@ -292,7 +292,26 @@ Add `CRON_KEY` to `system/app/config.local.php` first (§2). Replace `YOUR_KEY` 
 30 0 1 * * curl -s "https://ecw.gawisherbal.com/system/cron/royalty_month_close.php?key=YOUR_KEY&max-batches=20" > /dev/null
 ```
 
-### 7.2 PHP CLI cron (with SSH)
+### 7.2 Set each time in the hPanel dropdowns
+
+The hPanel form has no free-text time field. Choose **Custom**, then set **Minute**, **Hour**, **Day**, **Month** and **Weekday** with the dropdowns. hPanel runs jobs in **UTC**. Manila time is UTC+8.
+
+- [ ] Add the five jobs with these choices:
+
+| Job | Minute | Hour | Day | Month | Weekday | Runs (Manila time) |
+|---|---|---|---|---|---|---|
+| `shop_expire.php` | Every 15 minutes (if listed). If not, pick `15` | Every hour | Every day | Every month | Every day | Every 15 minutes, or once per hour at :15 |
+| `order_autocomplete.php` | `0` | Every hour | Every day | Every month | Every day | Every hour at :00 |
+| `reset_transfer_limits.php` | `5` | `0` | Every day | Every month | Every day | 8:05 AM daily |
+| `unilevel_month_close.php` | `15` | `0` | `1` | Every month | Every day | 8:15 AM on the 1st |
+| `royalty_month_close.php` | `30` | `0` | `1` | Every month | Every day | 8:30 AM on the 1st |
+
+- For **Hour**, do not pick **Every hour** for the last three jobs. Pick the number `0` (midnight UTC).
+- For **Day**, pick the number `1` for the two month-close jobs.
+- If **Minute** has no **Every 15 minutes**, pick `15` and **Every hour** for `shop_expire.php`. Its deadlines are in hours, so once per hour is enough.
+- For the temporary `test_cron.php` test, pick **Every minute** for Minute and the every option for Hour, Day, Month and Weekday. Delete the job and the file after the test.
+
+### 7.3 PHP CLI cron (with SSH)
 
 Use the real server path in place of `/path/to/system`. CLI needs no key.
 
@@ -306,7 +325,7 @@ Use the real server path in place of `/path/to/system`. CLI needs no key.
 
 **Do not add `unilevel_release.php`.** New repeat-purchase bonuses go to the **withdrawable** wallet as soon as the order is paid. This happens for e-wallet payment and for a manual payment that an admin verifies. The release job only handles old `pending` awards written before the real-time change. The live database has none. It does no harm if added, but it is not needed for launch. The two monthly close jobs are the required jobs for product commissions.
 
-### 7.3 Doctor checks and logs
+### 7.4 Doctor checks and logs
 
 Run the two doctors after adding the key:
 
