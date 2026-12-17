@@ -32,16 +32,17 @@ ON DUPLICATE KEY UPDATE name = name;
 -- Packages -----------------------------------------------------
 INSERT INTO packages
   (name, slug, price, product_value, direct_referral_bonus, indirect_enabled,
+   upline_support_enabled, upline_support_levels, upline_support_min_directs,
    description, perks, status, sort_order)
 VALUES
   (
-    'Package A', 'package-a', 4498.00, 4750.00, 500.00, 1,
+    'Package A', 'package-a', 4498.00, 4750.00, 500.00, 1, 0, 3, 3,
     'Entry associate package. Demo values follow the plan''s worked example — confirm the official price list before launch.',
     'Associate status\nShop access\nDirect referral + 10-level unilevel ladder',
     'active', 10
   ),
   (
-    'Package B', 'package-b', 6998.00, 8300.00, 600.00, 1,
+    'Package B', 'package-b', 6998.00, 8300.00, 600.00, 1, 0, 3, 3,
     'Growth associate package. Demo values follow the plan''s worked example; the referral ladder is 20% above Package A to reward the larger entry package. Confirm the official price list before launch.',
     'Associate status\nShop access\nDirect referral + 10-level unilevel ladder\nLarger product bundle',
     'active', 20
@@ -84,6 +85,27 @@ JOIN (
 ) v
 WHERE p.slug = 'package-b'
   AND NOT EXISTS (SELECT 1 FROM package_levels pl WHERE pl.package_id = p.id);
+
+-- Upline Support ladder, levels 1–10 (Phase 30, plan §2.6).
+-- The safe default is 10% / 5% / 2% on levels 1–3 and zero on 4–10.
+-- A package with any ladder row is left untouched (an admin's edit wins).
+INSERT INTO package_upline_support_levels (package_id, level, percent)
+SELECT p.id, v.level, v.percent
+FROM packages p
+JOIN (
+            SELECT 1 AS level, 10.000 AS percent
+  UNION ALL SELECT 2, 5.000
+  UNION ALL SELECT 3, 2.000
+  UNION ALL SELECT 4, 0.000
+  UNION ALL SELECT 5, 0.000
+  UNION ALL SELECT 6, 0.000
+  UNION ALL SELECT 7, 0.000
+  UNION ALL SELECT 8, 0.000
+  UNION ALL SELECT 9, 0.000
+  UNION ALL SELECT 10, 0.000
+) v
+WHERE p.slug IN ('package-a', 'package-b')
+  AND NOT EXISTS (SELECT 1 FROM package_upline_support_levels l WHERE l.package_id = p.id);
 
 -- Package A contents: 1 Coffee, 1 Immune Booster, 2 Spirulina,
 -- 1 Serpentina, 2 Kojic Soap -----------------------------------

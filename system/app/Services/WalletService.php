@@ -68,6 +68,10 @@ final class WalletService
      * column and this constant land in the same phase (plan 21A Rule 7):
      * a database that accepts a value PHP rejects is worse than no value
      * at all, and P5-T8 would catch the split.
+     *
+     * Phase 30 appends `upline_support`, the company-funded Upline Support
+     * share credit (ref_id = upline_support_awards.id), LAST for the same
+     * reason. The column and this constant land in the same phase.
      */
     public const REF_TYPES = [
         'commission',
@@ -85,6 +89,7 @@ final class WalletService
         'general_harvest',
         'binary',
         'binary_reversal',
+        'upline_support',
     ];
 
     /** Phase 22 appends `binary` and `binary_reversal` last, matching

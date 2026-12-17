@@ -222,14 +222,15 @@ SQL);
             'general_harvest_awards', 'general_harvest_board', 'general_harvest_levels',
             'harvest_queue',
             'impersonation_log',
-            'live_revisions', 'package_levels', 'package_products', 'packages', 'payout_requests',
+            'live_revisions', 'package_levels', 'package_products', 'package_upline_support_levels',
+            'packages', 'payout_requests',
             'product_unilevel_levels', 'products', 'reg_codes', 'remember_tokens',
             'royalty_awards', 'royalty_periods', 'settings',
             'shop_invoice_items', 'shop_invoices', 'shop_order_events', 'shop_order_items',
             'shop_orders', 'shop_payment_proofs', 'shop_shipments',
             'team_harvest_awards', 'team_harvest_levels',
             'unilevel_activity',
-            'unilevel_awards', 'unilevel_periods', 'users',
+            'unilevel_awards', 'unilevel_periods', 'upline_support_awards', 'users',
         ];
         sort($expected);
 

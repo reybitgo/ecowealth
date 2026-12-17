@@ -173,6 +173,50 @@ return [
         );
     },
 
+    'seed 001 and seed 004 carry the Upline Support safe defaults (Phase 30)' => function () use ($databaseDir): void {
+        $settings = SqlScript::fromFile($databaseDir . 'seeds/001_settings.sql')->statements();
+        $hasSetting = false;
+
+        foreach ($settings as $statement) {
+            if (preg_match("/\\('upline_support_enabled',\\s*'0'\\)/", $statement['sql']) === 1) {
+                $hasSetting = true;
+            }
+        }
+
+        assert_true($hasSetting, "seed 001 seeds upline_support_enabled = '0'");
+
+        $statements = SqlScript::fromFile($databaseDir . 'seeds/004_packages.sql')->statements();
+        $packageInsert = '';
+
+        foreach ($statements as $statement) {
+            if (preg_match('/^\\s*INSERT\\s+(?:IGNORE\\s+)?INTO\\s+`?packages`?\\b/i', $statement['sql']) === 1) {
+                $packageInsert = $statement['sql'];
+            }
+        }
+
+        assert_contains('upline_support_enabled', $packageInsert);
+        assert_contains('upline_support_levels', $packageInsert);
+        assert_contains('upline_support_min_directs', $packageInsert);
+
+        $seed = (string) file_get_contents($databaseDir . 'seeds/004_packages.sql');
+        assert_contains('INSERT INTO package_upline_support_levels', $seed);
+        assert_contains('NOT EXISTS (SELECT 1 FROM package_upline_support_levels', $seed);
+
+        foreach (['10.000', '5.000', '2.000', '0.000'] as $rate) {
+            assert_contains($rate, $seed);
+        }
+
+        $migration = (string) file_get_contents($databaseDir . 'migrations/033_upline_support.sql');
+        assert_contains("('upline_support_enabled', '0')", $migration);
+        assert_contains('INSERT INTO package_upline_support_levels', $migration);
+        assert_contains('NOT EXISTS', $migration);
+        assert_contains('DEFAULT 0', $migration);
+
+        $bundle = (string) file_get_contents($databaseDir . 'install.sql');
+        assert_contains("INSERT INTO package_upline_support_levels", $bundle);
+        assert_contains("'upline_support_enabled'", $bundle);
+    },
+
     'the install bundle carries every seed key and parses cleanly' => function () use ($databaseDir, $settingsKeys, $seedKeys): void {
         $install = $databaseDir . 'install.sql';
 

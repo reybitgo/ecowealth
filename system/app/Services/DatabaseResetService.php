@@ -111,6 +111,7 @@ final class DatabaseResetService
         'live_revisions',
         'package_levels',
         'package_products',
+        'package_upline_support_levels',
         'packages',
         'payout_requests',
         'product_unilevel_levels',
@@ -131,6 +132,7 @@ final class DatabaseResetService
         'team_harvest_levels',
         'unilevel_activity',
         'unilevel_awards',
+        'upline_support_awards',
         'unilevel_periods',
         'users',
     ];
@@ -171,6 +173,7 @@ final class DatabaseResetService
         'team_harvest_awards',
         'unilevel_activity',
         'unilevel_awards',
+        'upline_support_awards',
         'unilevel_periods',
     ];
 
@@ -216,6 +219,7 @@ final class DatabaseResetService
         'payout_requests',
         'commissions',
         'unilevel_awards',
+        'upline_support_awards',
         'royalty_awards',
         'harvest_queue',
         'team_harvest_awards',
@@ -400,6 +404,13 @@ final class DatabaseResetService
             'label' => 'Payout requests',
             'sql'   => [
                 'DELETE FROM payout_requests',
+            ],
+        ],
+        [
+            'key'   => 'upline_support',
+            'label' => 'Upline Support awards',
+            'sql'   => [
+                'DELETE FROM upline_support_awards',
             ],
         ],
         [
@@ -1264,6 +1275,7 @@ final class DatabaseResetService
         foreach ([
             'DELETE FROM package_products',
             'DELETE FROM package_levels',
+            'DELETE FROM package_upline_support_levels',
             'DELETE FROM packages',
             'DELETE FROM product_unilevel_levels',
             'DELETE FROM products',
@@ -2245,7 +2257,7 @@ final class DatabaseResetService
             $plan[] = [
                 'key'        => 'catalogue',
                 'label'      => 'Delete and re-seed the starter catalogue',
-                'statements' => 5 + $seedStatements,
+                'statements' => 6 + $seedStatements,
             ];
         } else {
             $plan[] = ['key' => 'catalogue', 'label' => 'Keep the existing catalogue', 'statements' => 0];

@@ -16,7 +16,7 @@ declare(strict_types=1);
  *      bundle      install.sql matches its sources and mirrors the
  *                  migration's objects
  *      tools       DatabaseInstaller / DatabaseResetService agree with
- *                  the schema (42 tables, 88 settings)
+ *                  the schema (44 tables, 89 settings)
  *      vocabulary  WalletService::REF_TYPES, the labels and the icons
  *      defaults    a migrated and a fresh database agree; everything off
  *      guards      the cascades, the unique keys and the CHECKs
@@ -300,7 +300,7 @@ return [
             }
         }
 
-        assert_same(42, $creates, 'the bundle creates 42 tables (Phase 19 adds two royalty, Phase 20 three harvest, Phase 21 three General Harvest tables, Phase 22 three Product binary tables)');
+        assert_same(44, $creates, 'the bundle creates 44 tables (Phase 19 adds two royalty, Phase 20 three harvest, Phase 21 three General Harvest tables, Phase 22 three Product binary tables, Phase 30 two Upline Support tables)');
 
         foreach (['product_unilevel_levels', 'unilevel_awards', 'unilevel_activity', 'unilevel_periods'] as $table) {
             assert_true(in_array($table, $created, true), 'the bundle creates ' . $table);
@@ -311,13 +311,14 @@ return [
      *  The install/reset tools (P17A-T6)
      * ========================================================== */
     'P17A-T6 the installer and reset expectations match the schema' => function (): void {
-        assert_same(42, DatabaseInstaller::EXPECTED['tables_created']);
-        assert_same(91, DatabaseInstaller::EXPECTED['settings_rows']);
+        assert_same(44, DatabaseInstaller::EXPECTED['tables_created']);
+        assert_same(92, DatabaseInstaller::EXPECTED['settings_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['staff_rows']);
         assert_same(12, DatabaseInstaller::EXPECTED['products_rows']);
         assert_same(2, DatabaseInstaller::EXPECTED['packages_rows']);
         assert_same(18, DatabaseInstaller::EXPECTED['levels_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['contents_rows']);
+        assert_same(20, DatabaseInstaller::EXPECTED['upline_support_levels_rows']);
 
         /* A fresh install must fail verification if any money table has a
          * row; the catalogue ladder is not a money table. */
@@ -377,7 +378,7 @@ return [
 
         $php = WalletService::REF_TYPES;
 
-        assert_count(15, $php, 'fifteen movement kinds after Phase 22A (17A two, 19A one, 20A one, 21A one, 22A two)');
+        assert_count(16, $php, 'sixteen movement kinds after Phase 30A (17A two, 19A one, 20A one, 21A one, 22A two, 30A one)');
         assert_same($php, array_values(array_unique($php)), 'no duplicate movement kind');
 
         foreach (['unilevel', 'unilevel_reversal'] as $refType) {
@@ -428,7 +429,7 @@ return [
         sort($later, SORT_STRING);
 
         foreach ($later as $migration) {
-            if (preg_match('/^(?:02[1-9]|03[0-2])_/', basename($migration)) === 1) {
+            if (preg_match('/^(?:02[1-9]|03[0-3])_/', basename($migration)) === 1) {
                 test_run_sql_file($migrated, $migration);
             }
         }

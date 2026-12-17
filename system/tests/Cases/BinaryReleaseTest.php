@@ -24,19 +24,19 @@ return [
         assert_not_contains("assert_same(25, APP_PHASE)", $hardening, 'HardeningTest must not assert phase 25');
     },
 
-    'P22I-T2 measured release counts: 42 tables, 86 settings, migration 026, one placement route' => function (): void {
+    'P22I-T2 measured release counts: 44 tables, 89 settings, migration 026, one placement route' => function (): void {
         $tables   = (int) db()->query("SELECT COUNT(*) FROM information_schema.tables
                                        WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'")->fetchColumn();
         $settings = (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn();
 
-        assert_same(42, $tables, 'fresh install must carry 42 tables (39 + the 3 binary tables)');
+        assert_same(44, $tables, 'fresh install must carry 44 tables (Phase 30A adds the 2 Upline Support tables)');
         /* Rule 4: re-measure, never copy. db() queries DB_NAME which is built by
          * test_reset_app_database() from schema.sql + seeds only (no install
-         * footer), so it carries 88 settings, not 91. The +3 install-time footer
+         * footer), so it carries 89 settings, not 92. The +3 install-time footer
          * settings (install_version, install_channel, install_completed_at) are
          * only present after a full DatabaseInstaller run. Record the measured
          * value here and reconcile the plan figure in docs/phase-log.md. */
-        assert_same(88, $settings, 'DB_NAME carries 88 settings (seed only, no install footer)');
+        assert_same(89, $settings, 'DB_NAME carries 89 settings (seed only, no install footer)');
 
         assert_true(is_file(dirname(__DIR__, 2) . '/database/migrations/026_product_binary.sql'),
             'migration 026_product_binary.sql must exist');
@@ -200,10 +200,10 @@ return [
         assert_true(str_contains($content, 'CREATE TABLE IF NOT EXISTS binary_awards'), 'migration must create binary_awards');
 
         $tables = (int) db()->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'")->fetchColumn();
-        assert_same(42, $tables, 'the database must carry 42 tables after migration 026');
+        assert_same(44, $tables, 'the database must carry 44 tables (Phase 30A adds two)');
 
         $settings = (int) db()->query('SELECT COUNT(*) FROM settings')->fetchColumn();
-        assert_same(88, $settings, 'DB_NAME carries 88 settings (seed only, no install footer)');
+        assert_same(89, $settings, 'DB_NAME carries 89 settings (seed only, no install footer)');
     },
 
     'P22I-T9 acceptance run: Appendix B 12 steps pass on the scratch database' => function (): void {

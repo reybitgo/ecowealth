@@ -54,6 +54,10 @@
 --  activation can be a second source (`source`, `activation_id`), adds
 --  packages.binary_enabled/binary_points, activations.binary_* and the
 --  three package_binary_* settings (no new table).
+--  Phase 30 owns: packages.upline_support_enabled/levels/min_directs,
+--                package_upline_support_levels, upline_support_awards,
+--                commissions.upline_support_processed_at/total and the
+--                'upline_support' ledger ref type.
 --  Later phases append their tables (plan §4.2, Appendix B).
 --
 --  Seed data lives in database/seeds/ so a schema import alone
@@ -284,6 +288,9 @@ CREATE TABLE IF NOT EXISTS product_unilevel_levels (
 --  direct_referral_bonus the level-1 amount; stored ONCE here.
 --                        package_levels holds levels 2–10 only.
 --  indirect_enabled      per-package switch for the unilevel ladder
+--  upline_support_enabled per-package Upline Support switch; off by default
+--  upline_support_levels  Upline Support levels used, 1–10 (default 3)
+--  upline_support_min_directs required active directs, 0–100 (default 3)
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS packages (
   id                    INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -296,6 +303,9 @@ CREATE TABLE IF NOT EXISTS packages (
   binary_points         INT UNSIGNED  NOT NULL DEFAULT 0,
   direct_referral_bonus DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   indirect_enabled      TINYINT(1)    NOT NULL DEFAULT 1,
+  upline_support_enabled TINYINT(1)   NOT NULL DEFAULT 0,
+  upline_support_levels TINYINT UNSIGNED NOT NULL DEFAULT 3,
+  upline_support_min_directs SMALLINT UNSIGNED NOT NULL DEFAULT 3,
   description           TEXT          NULL,
   perks                 TEXT          NULL,
   status                ENUM('active','inactive') NOT NULL DEFAULT 'active',
@@ -323,6 +333,20 @@ CREATE TABLE IF NOT EXISTS package_levels (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- -------------------------------------------------------------
+-- Upline Support ladder — one percentage per level, 1–10
+-- (Phase 30, plan §2.2). Missing rows mean zero, like package_levels.
+-- The ladder is catalogue: a business reset keeps it.
+-- -------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS package_upline_support_levels (
+  package_id INT UNSIGNED     NOT NULL,
+  level      TINYINT UNSIGNED NOT NULL,
+  percent    DECIMAL(6,3)     NOT NULL DEFAULT 0.000,
+  PRIMARY KEY (package_id, level),
+  CONSTRAINT fk_pusl_package FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE CASCADE,
+  CONSTRAINT chk_pusl_level   CHECK (level BETWEEN 1 AND 10),
+  CONSTRAINT chk_pusl_percent CHECK (percent >= 0 AND percent <= 100)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
 -- Package contents — products bundled with a package
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS package_products (
@@ -403,6 +427,8 @@ CREATE TABLE IF NOT EXISTS cart_items (
 --                      Phase 22 appends 'binary' and 'binary_reversal'
 --                      last (a Product binary award credit and its
 --                      cancellation debit); ref_id = binary_awards.id.
+--                      Phase 30 appends 'upline_support' last (an Upline
+--                      Support share credit); ref_id = upline_support_awards.id.
 --  ref_id              source row id (order, payout, top-up, …)
 --
 --  uq_ewallet_idempotency makes a replayed system movement a no-op.
@@ -419,7 +445,7 @@ CREATE TABLE IF NOT EXISTS ewallet_ledger (
   ref_type          ENUM('commission','payout','transfer','topup','registration',
                          'shop_order','adjustment','refund','unilevel',
                          'unilevel_reversal','royalty','team_harvest',
-                         'general_harvest','binary','binary_reversal') NOT NULL,
+                         'general_harvest','binary','binary_reversal','upline_support') NOT NULL,
   ref_id            INT UNSIGNED  NULL,
   note              VARCHAR(255)  NULL,
   created_at        TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1066,6 +1092,8 @@ CREATE TABLE IF NOT EXISTS commissions (
   status         ENUM('credited','skipped','voided') NOT NULL DEFAULT 'credited',
   reason         VARCHAR(120)     NULL,
   ledger_id      INT UNSIGNED     NULL,                     -- ewallet_ledger row credited
+  upline_support_processed_at DATETIME NULL,               -- Upline Support pass stamped
+  upline_support_total DECIMAL(12,2) NOT NULL DEFAULT 0.00, -- credited support sum
   created_at     TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_commission_event (type, source_user_id, user_id, level),
@@ -1082,6 +1110,43 @@ CREATE TABLE IF NOT EXISTS commissions (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- -------------------------------------------------------------
+-- Upline Support awards — the support ledger (Phase 30, plan §2.3)
+--
+--  source_commission_id is the triggering package referral commission.
+--  earner_id is the upline who earned it; user_id is the downline who
+--  receives the share. uq_upline_support_event is the idempotency anchor.
+--  ledger_id is deliberately NOT a foreign key (the ledger is append-only
+--  and outlives a correction, like the other award ledgers).
+-- -------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS upline_support_awards (
+  id                   INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+  source_commission_id INT UNSIGNED     NOT NULL,
+  earner_id            INT UNSIGNED     NOT NULL,
+  user_id              INT UNSIGNED     NOT NULL,
+  package_id           INT UNSIGNED     NOT NULL,
+  level                TINYINT UNSIGNED NOT NULL,
+  base_amount          DECIMAL(12,2)    NOT NULL,
+  rate_pct             DECIMAL(6,3)     NOT NULL,
+  pool_amount          DECIMAL(12,2)    NOT NULL,
+  amount               DECIMAL(12,2)    NOT NULL DEFAULT 0.00,
+  status               ENUM('credited','skipped','voided') NOT NULL DEFAULT 'credited',
+  reason               VARCHAR(120)     NULL,
+  ledger_id            INT UNSIGNED     NULL,
+  created_at           TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_upline_support_event (source_commission_id, user_id, level),
+  KEY idx_usa_source (source_commission_id),
+  KEY idx_usa_user (user_id, created_at),
+  KEY idx_usa_earner (earner_id, created_at),
+  KEY idx_usa_status (status, created_at),
+  KEY idx_usa_ledger (ledger_id),
+  CONSTRAINT fk_usa_commission FOREIGN KEY (source_commission_id) REFERENCES commissions (id) ON DELETE CASCADE,
+  CONSTRAINT fk_usa_earner     FOREIGN KEY (earner_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_usa_user       FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_usa_package    FOREIGN KEY (package_id) REFERENCES packages (id) ON DELETE RESTRICT,
+  CONSTRAINT chk_usa_level     CHECK (level BETWEEN 1 AND 10)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
 -- Phase 9: users ↔ packages / sponsor links
 --  Declared after `packages` exists (the users table is created
 --  first and cannot reference it inline). Mirrors migration 011.

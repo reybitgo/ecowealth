@@ -45,6 +45,7 @@ $migrations    = [
     $migrationDir . '030_harvest_queue_restrict.sql',
     $migrationDir . '031_product_landing_fields.sql',
     $migrationDir . '032_bonus_toggles_realtime.sql',
+    $migrationDir . '033_upline_support.sql',
 ];
 $fixtureFile   = __DIR__ . '/../fixtures/legacy_phase0_schema.sql';
 
@@ -332,6 +333,14 @@ return [
             );
         }
 
+        foreach (['package_upline_support_levels', 'upline_support_awards'] as $table) {
+            assert_same(
+                $columnList($fresh, $table),
+                $columnList($migrated, $table),
+                $table . ' columns differ from schema.sql'
+            );
+        }
+
         $refType = static fn (PDO $pdo): string
             => (string) $pdo->query("SHOW COLUMNS FROM ewallet_ledger LIKE 'ref_type'")->fetch()['Type'];
 
@@ -341,6 +350,7 @@ return [
         assert_contains("'general_harvest'", $refType($migrated), 'migration 025 appends the general_harvest movement');
         assert_contains("'binary'", $refType($migrated), 'migration 026 appends the binary movement');
         assert_contains("'binary_reversal'", $refType($migrated), 'migration 026 appends the binary_reversal movement');
+        assert_contains("'upline_support'", $refType($migrated), 'migration 033 appends the upline_support movement');
         assert_contains("'unilevel_reversal'", $refType($migrated), 'the Phase 17 movements survive');
     },
 
@@ -856,6 +866,117 @@ return [
         assert_same(0, (int) $pdo->query(
             "SELECT COUNT(*) FROM settings WHERE key_name = 'unilevel_reversal_enabled'"
         )->fetchColumn(), 'a re-run deletes the switch again');
+    },
+
+    'P30A-T1 migration 033 adds the Upline Support objects, defaults and one-time stamp' => function () use ($migrations, $migrationDir, $fixtureFile): void {
+        $pdo = test_pdo();
+        test_recreate_database($pdo, TEST_MIGRATION_DB);
+        test_run_sql_file($pdo, $fixtureFile);
+
+        foreach ($migrations as $migration) {
+            if (basename($migration) === '033_upline_support.sql') {
+                break;
+            }
+
+            test_run_sql_file($pdo, $migration);
+        }
+
+        $userId = (int) $pdo->query("SELECT id FROM users WHERE username = 'legacy_user'")->fetchColumn();
+
+        $pdo->exec(
+            "INSERT INTO packages (name, slug, price)
+             VALUES ('Upline probe', 'upline-probe', 1000.00)"
+        );
+        $packageId = (int) $pdo->lastInsertId();
+
+        $pdo->exec(
+            "INSERT INTO activations (user_id, package_id, amount, payment_method, status, commission_processed_at)
+             VALUES ({$userId}, {$packageId}, 1000.00, 'ewallet', 'approved', NOW())"
+        );
+        $activationId = (int) $pdo->lastInsertId();
+
+        $pdo->exec(
+            "INSERT INTO commissions
+               (user_id, type, amount, level, source_user_id, package_id, activation_id, status)
+             VALUES ({$userId}, 'direct_referral', 500.00, 1, {$userId}, {$packageId}, {$activationId}, 'credited')"
+        );
+        $commissionId = (int) $pdo->lastInsertId();
+
+        $beforeLedger = (int) $pdo->query('SELECT COUNT(*) FROM ewallet_ledger')->fetchColumn();
+
+        test_run_sql_file($pdo, $migrationDir . '033_upline_support.sql');
+
+        foreach (['package_upline_support_levels', 'upline_support_awards'] as $table) {
+            assert_true(in_array($table, test_table_list($pdo), true), 'migration 033 creates ' . $table);
+        }
+
+        $package = $pdo->query("SELECT upline_support_enabled, upline_support_levels, upline_support_min_directs
+                                  FROM packages WHERE id = {$packageId}")->fetch();
+        assert_same(0, (int) $package['upline_support_enabled'], 'the package switch defaults off');
+        assert_same(3, (int) $package['upline_support_levels'], 'levels default to 3');
+        assert_same(3, (int) $package['upline_support_min_directs'], 'required directs default to 3');
+
+        $ladder = $pdo->query("SELECT level, percent FROM package_upline_support_levels
+                                WHERE package_id = {$packageId} ORDER BY level")->fetchAll(PDO::FETCH_KEY_PAIR);
+        assert_count(10, $ladder, 'ten ladder rows for an existing package');
+        assert_same('10.000', number_format((float) $ladder[1], 3, '.', ''), 'level 1 is 10.000');
+        assert_same('5.000', number_format((float) $ladder[2], 3, '.', ''), 'level 2 is 5.000');
+        assert_same('2.000', number_format((float) $ladder[3], 3, '.', ''), 'level 3 is 2.000');
+
+        for ($level = 4; $level <= 10; $level++) {
+            assert_same('0.000', number_format((float) $ladder[$level], 3, '.', ''), 'level ' . $level . ' is zero');
+        }
+
+        assert_same('0', (string) $pdo->query(
+            "SELECT value FROM settings WHERE key_name = 'upline_support_enabled'"
+        )->fetchColumn(), 'the global switch defaults off');
+        assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM upline_support_awards')->fetchColumn(), 'no award rows are created');
+        assert_same($beforeLedger, (int) $pdo->query('SELECT COUNT(*) FROM ewallet_ledger')->fetchColumn(), 'no wallet movement');
+
+        $commission = $pdo->query("SELECT amount, status, upline_support_processed_at, upline_support_total
+                                     FROM commissions WHERE id = {$commissionId}")->fetch();
+        assert_same('500.00', number_format((float) $commission['amount'], 2, '.', ''), 'the commission amount is unchanged');
+        assert_same('credited', (string) $commission['status'], 'the commission status is unchanged');
+        assert_not_null($commission['upline_support_processed_at'], 'the old commission is stamped processed');
+        assert_same('0.00', number_format((float) $commission['upline_support_total'], 2, '.', ''), 'the stamp total is zero');
+
+        $refType = (string) $pdo->query("SHOW COLUMNS FROM ewallet_ledger LIKE 'ref_type'")->fetch()['Type'];
+        assert_true(str_ends_with(rtrim($refType), "'upline_support')"), 'upline_support is the last enum value');
+
+        $fresh = test_pdo(['db' => DB_NAME]);
+
+        foreach (['package_upline_support_levels', 'upline_support_awards'] as $table) {
+            assert_same(test_column_list($fresh, DB_NAME)[$table], test_column_list($pdo)[$table], $table . ' columns');
+            assert_same(test_index_list($fresh, DB_NAME)[$table], test_index_list($pdo)[$table], $table . ' indexes');
+            assert_same(test_foreign_key_list($fresh, DB_NAME)[$table], test_foreign_key_list($pdo)[$table], $table . ' foreign keys');
+        }
+
+        /* A re-run never stamps a new commission and never overwrites an edit. */
+        $pdo->exec("UPDATE package_upline_support_levels SET percent = 7.500 WHERE package_id = {$packageId} AND level = 1");
+        $pdo->exec("UPDATE settings SET value = '1' WHERE key_name = 'upline_support_enabled'");
+        $pdo->exec(
+            "INSERT INTO commissions
+               (user_id, type, amount, level, source_user_id, package_id, activation_id, status)
+             VALUES ({$userId}, 'indirect_referral', 100.00, 2, {$userId}, {$packageId}, {$activationId}, 'credited')"
+        );
+        $newCommissionId = (int) $pdo->lastInsertId();
+
+        test_run_sql_file($pdo, $migrationDir . '033_upline_support.sql');
+
+        assert_same(10, (int) $pdo->query(
+            "SELECT COUNT(*) FROM package_upline_support_levels WHERE package_id = {$packageId}"
+        )->fetchColumn(), 'a re-run leaves ten ladder rows');
+        assert_same('7.500', number_format((float) $pdo->query(
+            "SELECT percent FROM package_upline_support_levels WHERE package_id = {$packageId} AND level = 1"
+        )->fetchColumn(), 3, '.', ''), 'a re-run never overwrites an edited rate');
+        assert_same('1', (string) $pdo->query(
+            "SELECT value FROM settings WHERE key_name = 'upline_support_enabled'"
+        )->fetchColumn(), 'a re-run never overwrites an operator setting');
+        assert_null($pdo->query(
+            "SELECT upline_support_processed_at FROM commissions WHERE id = {$newCommissionId}"
+        )->fetchColumn(), 'a re-run never stamps a commission created later');
+        assert_same(2, (int) $pdo->query('SELECT COUNT(*) FROM commissions')->fetchColumn());
+        assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM upline_support_awards')->fetchColumn());
     },
 
     'migration guards the ledger enum and the idempotency key' => function () use ($buildMigrated): void {
@@ -1425,7 +1546,7 @@ return [
         sort($list, SORT_STRING);
 
         assert_true(in_array('026_product_binary.sql', $list, true), 'migration 026 is part of the ordered list');
-        assert_same('032_bonus_toggles_realtime.sql', end($list), '032 is the last migration');
+        assert_same('033_upline_support.sql', end($list), '033 is the last migration');
 
         /* The three tables exist and are empty except the ladder and the
          * single unarmed board row (plan 21A Rule 4). */
@@ -1458,14 +1579,16 @@ return [
 
         assert_same(['general_harvest_enabled' => '0', 'general_harvest_max_levels' => '10'], $settings);
 
-        /* The enum appends binary_reversal last (22A Rule 7). */
+        /* The enum keeps binary_reversal from 22A and appends upline_support
+         * last (30A Rule 7). */
         $refType = (string) $pdo->query("SHOW COLUMNS FROM ewallet_ledger LIKE 'ref_type'")->fetch()['Type'];
         assert_contains("'binary'", $refType);
         assert_contains("'binary_reversal'", $refType);
+        assert_contains("'upline_support'", $refType);
         assert_same(
-            "'binary_reversal')",
-            substr(rtrim($refType), -strlen("'binary_reversal')")),
-            'binary_reversal is the last enum value'
+            "'upline_support')",
+            substr(rtrim($refType), -strlen("'upline_support')")),
+            'upline_support is the last enum value'
         );
 
         /* Structures equal a fresh install, table by table. */

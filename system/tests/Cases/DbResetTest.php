@@ -73,12 +73,12 @@ $service = static function (PDO $pdo, string $database, array $options = [], ?ca
     );
 };
 
-/** The 42 table names the counts helper reads. */
+/** The 44 table names the counts helper reads. */
 $allTables = [
     'users', 'remember_tokens', 'settings', 'audit_log',
     'binary_awards', 'binary_nodes', 'binary_volume',
     'products', 'packages',
-    'package_levels', 'package_products', 'carts', 'cart_items', 'ewallet_ledger',
+    'package_levels', 'package_products', 'package_upline_support_levels', 'carts', 'cart_items', 'ewallet_ledger',
     'ewallet_admin_topups', 'ewallet_transfers', 'payout_requests', 'addresses',
     'shop_orders', 'shop_order_items', 'shop_order_events', 'shop_payment_proofs',
     'shop_shipments', 'shop_invoices', 'shop_invoice_items', 'reg_codes',
@@ -87,6 +87,7 @@ $allTables = [
     'royalty_awards', 'royalty_periods',
     'harvest_queue', 'team_harvest_levels', 'team_harvest_awards',
     'general_harvest_levels', 'general_harvest_board', 'general_harvest_awards',
+    'upline_support_awards',
 ];
 
 /** @return array<string,int> */
@@ -307,7 +308,8 @@ $naturalSnapshot = static function (PDO $pdo, bool $withDemo = false): array {
     $packages = [];
 
     foreach ($pdo->query(
-        'SELECT slug, name, price, product_value, direct_referral_bonus, indirect_enabled, status, sort_order
+        'SELECT slug, name, price, product_value, direct_referral_bonus, indirect_enabled,
+                upline_support_enabled, upline_support_levels, upline_support_min_directs, status, sort_order
            FROM packages ORDER BY slug'
     )->fetchAll() as $row) {
         $packages[(string) $row['slug']] = [
@@ -316,6 +318,9 @@ $naturalSnapshot = static function (PDO $pdo, bool $withDemo = false): array {
             'product_value'          => $money($row['product_value']),
             'direct_referral_bonus'  => $money($row['direct_referral_bonus']),
             'indirect_enabled'       => (int) $row['indirect_enabled'],
+            'upline_support_enabled' => (int) $row['upline_support_enabled'],
+            'upline_support_levels'  => (int) $row['upline_support_levels'],
+            'upline_support_min_directs' => (int) $row['upline_support_min_directs'],
             'status'                 => (string) $row['status'],
             'sort_order'             => (int) $row['sort_order'],
         ];
@@ -329,6 +334,16 @@ $naturalSnapshot = static function (PDO $pdo, bool $withDemo = false): array {
           ORDER BY p.slug, l.level'
     )->fetchAll() as $row) {
         $levels[(string) $row['package_slug'] . '#L' . (int) $row['level']] = $money($row['amount']);
+    }
+
+    $uplineLevels = [];
+
+    foreach ($pdo->query(
+        'SELECT p.slug AS package_slug, l.level, l.percent
+           FROM package_upline_support_levels l JOIN packages p ON p.id = l.package_id
+          ORDER BY p.slug, l.level'
+    )->fetchAll() as $row) {
+        $uplineLevels[(string) $row['package_slug'] . '#L' . (int) $row['level']] = number_format((float) $row['percent'], 3, '.', '');
     }
 
     $contents = [];
@@ -367,6 +382,7 @@ $naturalSnapshot = static function (PDO $pdo, bool $withDemo = false): array {
         'products' => $products,
         'packages' => $packages,
         'levels'   => $levels,
+        'upline_levels' => $uplineLevels,
         'contents' => $contents,
         'counts'   => $counts,
     ];
@@ -546,7 +562,7 @@ return [
 
         foreach ([
             'lock', 'preflight', 'counts', 'orders', 'wallet', 'members', 'staff',
-            'general_harvest', 'general_harvest_board',
+            'general_harvest', 'general_harvest_board', 'upline_support',
             'catalogue', 'audit', 'live', 'settings', 'auto_increment', 'uploads',
             'codes_generate', 'verify',
         ] as $key) {
@@ -554,8 +570,9 @@ return [
         }
 
         assert_same(7, $plan['orders']['statements']);
-        assert_same(26, $plan['auto_increment']['statements']);
+        assert_same(27, $plan['auto_increment']['statements']);
         assert_same(1, $plan['general_harvest']['statements'], 'the award ledger is emptied');
+        assert_same(1, $plan['upline_support']['statements'], 'the Upline Support award ledger is emptied');
         assert_same(1, $plan['general_harvest_board']['statements'], 'the board is reset, never deleted');
         assert_same(0, $plan['catalogue']['statements'], 'the catalogue is kept by default');
     },
@@ -961,6 +978,54 @@ return [
     /* ==========================================================
      *  7. Catalogue reset
      * ========================================================== */
+    'P30A-T8 a business reset keeps the Upline Support ladder, empties the awards and resets the counter' => function () use ($fresh, $service, $byKey, $nextId): void {
+        [$pdo, $database] = $fresh();
+
+        $juan     = (int) $pdo->query("SELECT id FROM users WHERE username = 'juan'")->fetchColumn();
+        $maria    = (int) $pdo->query("SELECT id FROM users WHERE username = 'maria'")->fetchColumn();
+        $packageA = (int) $pdo->query("SELECT id FROM packages WHERE slug = 'package-a'")->fetchColumn();
+
+        $pdo->exec(
+            "INSERT INTO activations (user_id, package_id, amount, payment_method, status, commission_processed_at)
+             VALUES ({$juan}, {$packageA}, 4498.00, 'ewallet', 'approved', NOW())"
+        );
+        $activationId = (int) $pdo->lastInsertId();
+
+        $pdo->exec(
+            "INSERT INTO commissions
+               (user_id, type, amount, level, source_user_id, package_id, activation_id, status)
+             VALUES ({$maria}, 'direct_referral', 500.00, 1, {$juan}, {$packageA}, {$activationId}, 'credited')"
+        );
+        $commissionId = (int) $pdo->lastInsertId();
+
+        $pdo->exec(
+            "INSERT INTO upline_support_awards
+               (source_commission_id, earner_id, user_id, package_id, level,
+                base_amount, rate_pct, pool_amount, amount, status)
+             VALUES ({$commissionId}, {$maria}, {$juan}, {$packageA}, 1,
+                     500.00, 10.000, 50.00, 25.00, 'credited')"
+        );
+        $pdo->exec("UPDATE package_upline_support_levels SET percent = 7.500 WHERE package_id = {$packageA} AND level = 1");
+
+        assert_true($nextId($pdo, 'upline_support_awards') > 1, 'the award ledger counter advances');
+
+        $report = $service($pdo, $database)->run();
+        assert_true($report['ok'], json_encode($report['verification']['checks']));
+
+        assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM upline_support_awards')->fetchColumn(), 'the awards are emptied');
+        assert_same(20, (int) $pdo->query('SELECT COUNT(*) FROM package_upline_support_levels')->fetchColumn(), 'the ladder is kept (20 rows)');
+        assert_same('7.500', number_format((float) $pdo->query(
+            "SELECT percent FROM package_upline_support_levels WHERE package_id = {$packageA} AND level = 1"
+        )->fetchColumn(), 3, '.', ''), 'an edited rate survives a business reset');
+
+        $after = $nextId($pdo, 'upline_support_awards');
+        assert_true($after === null || $after === 1, 'the award counter is reset, got ' . var_export($after, true));
+
+        $checks = $byKey($report['verification']['checks']);
+        assert_true($checks['zero_transactional']['ok']);
+        assert_true($checks['auto_increment']['ok']);
+    },
+
     'catalogue reset reproduces the seed state by natural key' => function () use ($fresh, $service, $byKey): void {
         [$pdo, $database] = $fresh();
 
@@ -1008,6 +1073,10 @@ return [
         $packageA = $pdo->query("SELECT id, price FROM packages WHERE slug = 'package-a'")->fetch();
         assert_same('4498.00', number_format((float) $packageA['price'], 2, '.', ''));
         assert_same(18, (int) $pdo->query('SELECT COUNT(*) FROM package_levels')->fetchColumn());
+        assert_same(20, (int) $pdo->query('SELECT COUNT(*) FROM package_upline_support_levels')->fetchColumn());
+        assert_same('10.000', number_format((float) $pdo->query(
+            'SELECT percent FROM package_upline_support_levels WHERE package_id = ' . (int) $packageA['id'] . ' AND level = 1'
+        )->fetchColumn(), 3, '.', ''));
         assert_same(10, (int) $pdo->query('SELECT COUNT(*) FROM package_products')->fetchColumn());
         assert_same(5, (int) $pdo->query(
             'SELECT COUNT(*) FROM package_products WHERE package_id = ' . (int) $packageA['id']
@@ -1238,7 +1307,7 @@ return [
 
         $report = $service($pdo, $database)->run();
         assert_true($report['ok']);
-        assert_same(26, $report['auto_increment']['reset']);
+        assert_same(27, $report['auto_increment']['reset']);
         assert_same(0, $report['auto_increment']['failed']);
 
         foreach (['shop_orders', 'ewallet_ledger', 'reg_codes', 'activations', 'commissions'] as $table) {
