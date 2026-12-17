@@ -333,17 +333,17 @@ return [
         /* Phase 17 adds the two repeat-purchase movements; Phase 19 appends
          * `royalty`; Phase 20 appends `team_harvest`; Phase 21 appends
          * `general_harvest`; Phase 22 appends `binary` and
-         * `binary_reversal`. The list and the column must carry all of them
-         * or the stream cannot credit. */
-        foreach (['unilevel', 'unilevel_reversal', 'royalty', 'team_harvest', 'general_harvest', 'binary', 'binary_reversal'] as $refType) {
+         * `binary_reversal`; Phase 30 appends `upline_support`. The list and
+         * the column must carry all of them or the stream cannot credit. */
+        foreach (['unilevel', 'unilevel_reversal', 'royalty', 'team_harvest', 'general_harvest', 'binary', 'binary_reversal', 'upline_support'] as $refType) {
             assert_true(in_array($refType, $php, true), 'WalletService::REF_TYPES carries "' . $refType . '"');
             assert_true(in_array($refType, $dbValues, true), 'the ledger enum carries "' . $refType . '"');
         }
 
-        assert_same('binary_reversal', end($php), 'binary_reversal is appended last (plan 22A Rule 7)');
-        assert_same('binary_reversal', end($dbValues), 'the enum appends binary_reversal last');
+        assert_same('upline_support', end($php), 'upline_support is appended last (plan 30A Rule 7)');
+        assert_same('upline_support', end($dbValues), 'the enum appends upline_support last');
 
-        assert_count(15, $php, 'the Phase 22 vocabulary is fifteen movement kinds');
+        assert_count(16, $php, 'the Phase 30 vocabulary is sixteen movement kinds');
 
         sort($dbValues);
         sort($php);
@@ -352,6 +352,31 @@ return [
     },
 
     /* ---------- 19C: the royalty movement ------------------------- */
+
+    'P30A the upline_support movement is a withdrawable, idempotent credit' => function () use ($makeMember, $wallet, $ledgerRows): void {
+        $member = $makeMember();
+        $id     = (int) $member['id'];
+
+        $first = $wallet()->credit($id, '25.50', 'upline_support', 77, 'Upline Support share');
+
+        assert_same(false, $first['replayed']);
+        assert_same(25.5, $wallet()->balance($id));
+        assert_same(25.5, $wallet()->withdrawable($id), 'the Upline Support credit is withdrawable');
+
+        $rows = $ledgerRows($id);
+
+        assert_count(1, $rows);
+        assert_same('credit', $rows[0]['type']);
+        assert_same('upline_support', $rows[0]['ref_type']);
+        assert_same(77, (int) $rows[0]['ref_id'], 'ref_id is the award id');
+        assert_same('25.50', number_format((float) $rows[0]['amount'], 2, '.', ''));
+
+        $replay = $wallet()->credit($id, '25.50', 'upline_support', 77, 'Upline Support share');
+
+        assert_same(true, $replay['replayed']);
+        assert_same($first['ledger_id'], $replay['ledger_id']);
+        assert_count(1, $ledgerRows($id), 'a replayed support credit writes no second row');
+    },
 
     'P19C the royalty movement is a labelled, withdrawable, idempotent credit' => function () use ($makeMember, $wallet, $ledgerRows): void {
         $member = $makeMember();

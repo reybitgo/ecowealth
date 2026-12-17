@@ -209,7 +209,7 @@ function build_install_sql_bundle(?string $appRoot = null): array
         'settings' => ['settings'],
         'accounts' => ['users'],
         'products' => ['products'],
-        'packages' => ['packages', 'package_levels', 'package_products'],
+        'packages' => ['packages', 'package_levels', 'package_products', 'package_upline_support_levels'],
         'landing'  => ['products'],
     ];
 

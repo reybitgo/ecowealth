@@ -10,7 +10,7 @@ declare(strict_types=1);
  *  touches ecowealth_sneat, ecowealth_sneat_test or their grants.
  *
  *      preflight    the check table, a missing schema, --create-database
- *      install      42 tables, 88 settings, 2 staff, 7/2/18/10, the lock
+ *      install      44 tables, 89 settings, 2 staff, 7/2/18/10/20, the lock
  *      credentials  the §6.8 policy, enforced before any SQL
  *      refusals     locked / not_empty, with the lock never overwritten
  *      guard        a table appearing mid-import is translated, not raw
@@ -145,7 +145,7 @@ return [
         assert_false($target->exists($missing), 'even --check --create-database creates nothing');
     },
 
-    'a fresh install produces 42/91/2/12/2/18/10 and a valid lock' => function () use ($installer, $clearLock, $options, $appRoot): void {
+    'a fresh install produces 44/92/2/12/2/18/10/20 and a valid lock' => function () use ($installer, $clearLock, $options, $appRoot): void {
         $clearLock();
 
         [$pdo, $database] = test_scratch_database('tool_a');
@@ -160,8 +160,8 @@ return [
             assert_same($database, $report['database']);
             assert_same('cli', $report['channel']);
 
-            assert_same(42, $report['counts']['tables_created']);
-            assert_same(91, $report['counts']['settings_rows']);
+            assert_same(44, $report['counts']['tables_created']);
+            assert_same(92, $report['counts']['settings_rows']);
             assert_same(2, $report['counts']['staff_rows']);
             assert_same(0, $report['counts']['members_rows']);
             assert_same(12, $report['counts']['products_rows']);
@@ -171,12 +171,45 @@ return [
             assert_same(10, $report['counts']['team_harvest_levels_rows']);
             assert_same(10, $report['counts']['general_harvest_levels_rows']);
             assert_same(1, $report['counts']['general_harvest_board_rows']);
+            assert_same(20, $report['counts']['upline_support_levels_rows']);
             assert_same(0, $report['counts']['codes_rows']);
 
             /* The database itself, not just the report. */
-            assert_count(42, test_table_list($pdo, $database));
-            assert_same(91, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
+            assert_count(44, test_table_list($pdo, $database));
+            assert_same(92, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
             assert_same(2, (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn());
+            assert_same(20, (int) $pdo->query('SELECT COUNT(*) FROM package_upline_support_levels')->fetchColumn());
+            assert_same(
+                '0',
+                (string) $pdo->query("SELECT value FROM settings WHERE key_name = 'upline_support_enabled'")->fetchColumn(),
+                'Upline Support ships switched off'
+            );
+
+            foreach ($pdo->query(
+                'SELECT slug, upline_support_enabled, upline_support_levels, upline_support_min_directs
+                   FROM packages ORDER BY slug'
+            )->fetchAll() as $package) {
+                assert_same(0, (int) $package['upline_support_enabled'], $package['slug'] . ' switch is off');
+                assert_same(3, (int) $package['upline_support_levels'], $package['slug'] . ' levels default to 3');
+                assert_same(3, (int) $package['upline_support_min_directs'], $package['slug'] . ' directs default to 3');
+            }
+
+            $uplineRates = [];
+
+            foreach ($pdo->query(
+                'SELECT p.slug, l.level, l.percent
+                   FROM package_upline_support_levels l
+                   JOIN packages p ON p.id = l.package_id'
+            )->fetchAll() as $row) {
+                $uplineRates[$row['slug'] . '#' . (int) $row['level']] = number_format((float) $row['percent'], 3, '.', '');
+            }
+
+            assert_same('10.000', $uplineRates['package-a#1']);
+            assert_same('5.000', $uplineRates['package-a#2']);
+            assert_same('2.000', $uplineRates['package-a#3']);
+            assert_same('0.000', $uplineRates['package-a#4']);
+            assert_same('10.000', $uplineRates['package-b#1']);
+            assert_same('0.000', $uplineRates['package-b#10']);
 
             /* Phase 26F (D-26-2 = C): the board ships armed at N0 = 0 and
              * switched off, so a fresh install is never on + unarmed. */
@@ -436,7 +469,7 @@ return [
             assert_same(5, $report['counts']['members_rows']);
             assert_same(3, $report['counts']['codes_rows']);
             assert_same(3, $report['counts']['ledger_rows']);
-            assert_same(42, $report['counts']['tables_created']);
+            assert_same(44, $report['counts']['tables_created']);
 
             /* The database itself, not just the report. */
             $usernames = $pdo->query(
@@ -645,12 +678,12 @@ return [
             assert_same(DatabaseToolException::KIND_NOT_EMPTY, $error->kind);
             assert_contains('is not empty', $error->getMessage());
             assert_same($database, $error->context['database']);
-            assert_same(42, (int) $error->context['tables']);
+            assert_same(44, (int) $error->context['tables']);
             assert_false(DatabaseInstaller::isLocked(), 'a refused install writes no lock');
 
             /* Nothing was deleted or added: the import is untouched. */
-            assert_count(42, test_table_list($pdo, $database));
-            assert_same(91, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
+            assert_count(44, test_table_list($pdo, $database));
+            assert_same(92, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
         } finally {
             $clearLock();
         }

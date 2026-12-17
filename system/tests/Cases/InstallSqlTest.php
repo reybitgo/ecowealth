@@ -66,7 +66,7 @@ return [
         $harness = test_pdo(['db' => DB_NAME]);
 
         $tables = test_table_list($pdo, $database);
-        assert_count(42, $tables);
+        assert_count(44, $tables);
         assert_same(test_table_list($harness, DB_NAME), $tables, 'table list');
 
         assert_same(
@@ -94,8 +94,8 @@ return [
         $harness = $keyPairs(test_pdo(['db' => DB_NAME]), 'SELECT key_name, value FROM settings ORDER BY key_name');
         $import  = $keyPairs($pdo, 'SELECT key_name, value FROM settings ORDER BY key_name');
 
-        assert_true(count($harness) >= 88, 'the harness fresh install carries at least 88 settings');
-        assert_count(91, $import, '88 seed keys + 3 install metadata keys');
+        assert_true(count($harness) >= 89, 'the harness fresh install carries at least 89 settings');
+        assert_count(92, $import, '89 seed keys + 3 install metadata keys');
 
         foreach ($harness as $key => $value) {
             assert_true(array_key_exists($key, $import), 'the import carries settings.' . $key);
@@ -171,7 +171,8 @@ return [
 
         $packages = static fn (PDO $connection): array => $connection->query(
             'SELECT slug, name, price, product_value, direct_referral_bonus,
-                    indirect_enabled, status, sort_order
+                    indirect_enabled, upline_support_enabled, upline_support_levels,
+                    upline_support_min_directs, status, sort_order
                FROM packages ORDER BY slug'
         )->fetchAll();
 
@@ -180,6 +181,12 @@ return [
         assert_count(2, $importPackages);
         assert_same($packages($harness), $importPackages, 'packages by slug');
         assert_same(['package-a', 'package-b'], array_column($importPackages, 'slug'));
+
+        foreach ($importPackages as $package) {
+            assert_same(0, (int) $package['upline_support_enabled'], $package['slug'] . ' switch is off');
+            assert_same(3, (int) $package['upline_support_levels'], $package['slug'] . ' levels default to 3');
+            assert_same(3, (int) $package['upline_support_min_directs'], $package['slug'] . ' directs default to 3');
+        }
 
         $levels = static fn (PDO $connection): array => $connection->query(
             'SELECT p.slug, l.level, l.amount
@@ -192,6 +199,34 @@ return [
 
         assert_count(18, $importLevels, 'nine indirect levels per package');
         assert_same($levels($harness), $importLevels, 'ladder by package slug + level');
+
+        $uplineLevels = static fn (PDO $connection): array => $connection->query(
+            'SELECT p.slug, l.level, l.percent
+               FROM package_upline_support_levels AS l
+               JOIN packages AS p ON p.id = l.package_id
+              ORDER BY p.slug, l.level'
+        )->fetchAll();
+
+        $importUplineLevels = $uplineLevels($pdo);
+
+        assert_count(20, $importUplineLevels, 'ten upline support levels per package');
+        assert_same($uplineLevels($harness), $importUplineLevels, 'upline support ladder by package slug + level');
+
+        $uplineByKey = [];
+
+        foreach ($importUplineLevels as $row) {
+            $uplineByKey[$row['slug'] . '#' . (int) $row['level']] = number_format((float) $row['percent'], 3, '.', '');
+        }
+
+        foreach (['package-a', 'package-b'] as $slug) {
+            assert_same('10.000', $uplineByKey[$slug . '#1'], $slug . ' level 1');
+            assert_same('5.000', $uplineByKey[$slug . '#2'], $slug . ' level 2');
+            assert_same('2.000', $uplineByKey[$slug . '#3'], $slug . ' level 3');
+
+            for ($level = 4; $level <= 10; $level++) {
+                assert_same('0.000', $uplineByKey[$slug . '#' . $level], $slug . ' level ' . $level . ' is zero');
+            }
+        }
 
         $contents = static fn (PDO $connection): array => $connection->query(
             'SELECT p.slug, pr.sku, pp.quantity
@@ -257,6 +292,7 @@ return [
             'impersonation_log', 'live_revisions', 'payout_requests', 'reg_codes', 'remember_tokens',
             'shop_invoice_items', 'shop_invoices', 'shop_order_events', 'shop_order_items',
             'shop_orders', 'shop_payment_proofs', 'shop_shipments', 'team_harvest_awards',
+            'upline_support_awards',
         ] as $table) {
             assert_same(
                 0,
@@ -288,9 +324,9 @@ return [
         assert_same(1146, (int) $error->context['driver_code'], 'the guard names a missing table');
         assert_contains('statement', $error->getMessage());
 
-        /* Nothing after the guard ran: still 42 tables, 91 settings, 2 staff. */
-        assert_count(42, test_table_list($pdo, $database));
-        assert_same(91, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
+        /* Nothing after the guard ran: still 44 tables, 92 settings, 2 staff. */
+        assert_count(44, test_table_list($pdo, $database));
+        assert_same(92, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
         assert_same(2, (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn());
 
         $probe = $pdo->prepare(

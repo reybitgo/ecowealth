@@ -131,6 +131,7 @@ final class DatabaseInstaller
         'shop_payment_proofs',
         'shop_shipments',
         'team_harvest_awards',
+        'upline_support_awards',
         'unilevel_activity',
         'unilevel_awards',
         'unilevel_periods',
@@ -141,8 +142,8 @@ final class DatabaseInstaller
 
     /** The expected production counts — the numbers the footer prints (plan §6.5). */
     public const EXPECTED = [
-        'tables_created' => 42,
-        'settings_rows'  => 91,
+        'tables_created' => 44,
+        'settings_rows'  => 92,
         'staff_rows'     => 2,
         'members_rows'   => 0,
         'products_rows'  => 12,
@@ -153,6 +154,7 @@ final class DatabaseInstaller
         'team_harvest_levels_rows'    => 10,
         'general_harvest_levels_rows' => 10,
         'general_harvest_board_rows'  => 1,
+        'upline_support_levels_rows'  => 20,
     ];
 
     /** Demo counts (plan §6.2): five members, three codes, three ledger rows. */
@@ -962,6 +964,7 @@ final class DatabaseInstaller
             $counts['team_harvest_levels_rows'] = (int) self::scalar($pdo, 'SELECT COUNT(*) FROM team_harvest_levels');
             $counts['general_harvest_levels_rows'] = (int) self::scalar($pdo, 'SELECT COUNT(*) FROM general_harvest_levels');
             $counts['general_harvest_board_rows']  = (int) self::scalar($pdo, 'SELECT COUNT(*) FROM general_harvest_board');
+            $counts['upline_support_levels_rows']  = (int) self::scalar($pdo, 'SELECT COUNT(*) FROM package_upline_support_levels');
             $counts['codes_rows']    = (int) self::scalar($pdo, 'SELECT COUNT(*) FROM reg_codes');
             $counts['ledger_rows']   = (int) self::scalar($pdo, 'SELECT COUNT(*) FROM ewallet_ledger');
         } catch (PDOException $e) {
@@ -1006,7 +1009,7 @@ final class DatabaseInstaller
             'Settings',
             $counts['settings_rows'] === $expected['settings_rows'],
             $counts['settings_rows'] . ' of ' . $expected['settings_rows'] . ' settings',
-            'The bundle seeds 88 keys plus the three install_* metadata rows; rebuild it with php bin/build_install_sql.php.',
+            'The bundle seeds 89 keys plus the three install_* metadata rows; rebuild it with php bin/build_install_sql.php.',
         );
 
         /* ---- Staff rows: exactly one per role, active ---------------- */
@@ -1083,7 +1086,8 @@ final class DatabaseInstaller
             && $counts['packages_rows'] === $expected['packages_rows']
             && $counts['levels_rows'] === $expected['levels_rows']
             && $counts['contents_rows'] === $expected['contents_rows']
-            && $counts['team_harvest_levels_rows'] === $expected['team_harvest_levels_rows'];
+            && $counts['team_harvest_levels_rows'] === $expected['team_harvest_levels_rows']
+            && $counts['upline_support_levels_rows'] === $expected['upline_support_levels_rows'];
 
         $checks[] = self::check(
             'catalogue',
@@ -1091,10 +1095,12 @@ final class DatabaseInstaller
             $catalogueOk,
             $counts['products_rows'] . ' products / ' . $counts['packages_rows'] . ' packages / '
                 . $counts['levels_rows'] . ' levels / ' . $counts['contents_rows'] . ' contents / '
-                . $counts['team_harvest_levels_rows'] . ' harvest levels',
+                . $counts['team_harvest_levels_rows'] . ' harvest levels / '
+                . $counts['upline_support_levels_rows'] . ' upline support levels',
             'Expected ' . $expected['products_rows'] . ' / ' . $expected['packages_rows'] . ' / '
                 . $expected['levels_rows'] . ' / ' . $expected['contents_rows'] . ' / '
-                . $expected['team_harvest_levels_rows'] . '; rebuild the bundle from seeds 003–004 and '
+                . $expected['team_harvest_levels_rows'] . ' / '
+                . $expected['upline_support_levels_rows'] . '; rebuild the bundle from seeds 003–004 and '
                 . 'the Team Harvest ladder.'
         );
 

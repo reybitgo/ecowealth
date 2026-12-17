@@ -26,10 +26,11 @@ INSERT IGNORE INTO settings (key_name, value) VALUES
 --  Verification pack — run after any import (plan §6.5, Appendix E)
 --
 --  Expected on a correct production import:
---      tables_created = 42    settings_rows = 86 seeded (+3 install-time = 92 fresh install)    staff_rows    = 2
+--      tables_created = 44    settings_rows = 89 seeded (+3 install-time = 92 fresh install)    staff_rows    = 2
 --      members_rows   = 0     products_rows = 12    packages_rows = 2
 --      (8 active landing products + 4 inactive starter rows)
 --      levels_rows    = 18    contents_rows = 10    codes_rows    = 0
+--      upline_support_levels_rows = 20
 --      team_harvest_levels_rows = 10
 --      general_harvest_levels_rows = 10   general_harvest_board_rows = 1
 --
@@ -47,6 +48,7 @@ SELECT
   (SELECT COUNT(*) FROM packages)                          AS packages_rows,
   (SELECT COUNT(*) FROM package_levels)                    AS levels_rows,
   (SELECT COUNT(*) FROM package_products)                  AS contents_rows,
+  (SELECT COUNT(*) FROM package_upline_support_levels)      AS upline_support_levels_rows,
   (SELECT COUNT(*) FROM team_harvest_levels)                AS team_harvest_levels_rows,
   (SELECT COUNT(*) FROM general_harvest_levels)             AS general_harvest_levels_rows,
   (SELECT COUNT(*) FROM general_harvest_board)              AS general_harvest_board_rows,

@@ -21,9 +21,9 @@ declare(strict_types=1);
  *      seed        seed 001 carries the two keys, the ten ladder rows
  *                  and the board row, exactly like the migration
  *      bundle      install.sql matches its sources and mirrors the
-                 *                  migration's objects (42 tables, 88 settings)
+                 *                  migration's objects (44 tables, 89 settings)
  *      tools       DatabaseInstaller / DatabaseResetService agree
-                 *                  with the schema (42 tables; the award ledger is
+                 *                  with the schema (44 tables; the award ledger is
  *                  transactional, the ladder and the board are not)
  *      vocabulary  WalletService::REF_TYPES, the label and the icon
  *      defaults    off and unarmed; the ladder is catalogue; no
@@ -516,7 +516,7 @@ return [
     /* ==========================================================
      *  The bundle (P21A-T5)
      * ========================================================== */
-    'P21A-T5 the committed install bundle matches its sources and carries 42 tables and 88 settings' => function () use ($appRoot): void {
+    'P21A-T5 the committed install bundle matches its sources and carries 44 tables and 89 settings' => function () use ($appRoot): void {
         require_once $appRoot . '/bin/build_install_sql.php';
 
         $result = build_install_sql_check($appRoot);
@@ -531,15 +531,15 @@ return [
         $footer = (string) file_get_contents($appRoot . '/database/install/footer.sql');
         $bundle = (string) file_get_contents($appRoot . '/database/install.sql');
 
-        assert_contains('42 tables', $header);
-        assert_contains('88 settings', $header);
+        assert_contains('44 tables', $header);
+        assert_contains('89 settings', $header);
         assert_contains('10 General Harvest level amounts', $header);
-        assert_contains('tables_created = 42', $footer);
-        assert_contains('settings_rows = 86', $footer);
+        assert_contains('tables_created = 44', $footer);
+        assert_contains('settings_rows = 89', $footer);
         assert_contains('general_harvest_levels_rows = 10', $footer);
         assert_contains('general_harvest_board_rows = 1', $footer);
-        assert_contains('42 tables', $bundle);
-        assert_contains('88 settings', $bundle);
+        assert_contains('44 tables', $bundle);
+        assert_contains('89 settings', $bundle);
 
         $script = SqlScript::fromFile($appRoot . '/database/install.sql');
         assert_false($script->containsDatabaseSwitch());
@@ -554,7 +554,7 @@ return [
             }
         }
 
-        assert_same(42, $creates, 'the bundle creates 39 tables');
+        assert_same(44, $creates, 'the bundle creates 44 tables');
 
         foreach (['general_harvest_levels', 'general_harvest_board', 'general_harvest_awards'] as $table) {
             assert_true(in_array($table, $created, true), 'the bundle creates ' . $table);
@@ -570,9 +570,9 @@ return [
     /* ==========================================================
      *  Fresh install (P21A-T6, P21A-T7)
      * ========================================================== */
-    'P21A-T6 a fresh install reports 42 tables, 91 settings, ten ladder rows and one board armed at N0 = 0' => function (): void {
-        assert_same(42, DatabaseInstaller::EXPECTED['tables_created']);
-        assert_same(91, DatabaseInstaller::EXPECTED['settings_rows']);
+    'P21A-T6 a fresh install reports 44 tables, 92 settings, ten ladder rows and one board armed at N0 = 0' => function (): void {
+        assert_same(44, DatabaseInstaller::EXPECTED['tables_created']);
+        assert_same(92, DatabaseInstaller::EXPECTED['settings_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['team_harvest_levels_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['general_harvest_levels_rows']);
         assert_same(1, DatabaseInstaller::EXPECTED['general_harvest_board_rows']);
@@ -582,6 +582,7 @@ return [
         assert_same(2, DatabaseInstaller::EXPECTED['packages_rows']);
         assert_same(18, DatabaseInstaller::EXPECTED['levels_rows']);
         assert_same(10, DatabaseInstaller::EXPECTED['contents_rows']);
+        assert_same(20, DatabaseInstaller::EXPECTED['upline_support_levels_rows']);
         assert_same(0, DatabaseInstaller::EXPECTED['codes_rows']);
 
         $lockPath = DatabaseInstaller::lockPath();
@@ -614,15 +615,17 @@ return [
                 'the install reports ok: ' . json_encode($report['verification']['checks'] ?? [])
             );
 
-            assert_same(42, $report['counts']['tables_created']);
-            assert_same(91, $report['counts']['settings_rows']);
+            assert_same(44, $report['counts']['tables_created']);
+            assert_same(92, $report['counts']['settings_rows']);
             assert_same(10, $report['counts']['general_harvest_levels_rows']);
             assert_same(1, $report['counts']['general_harvest_board_rows']);
+            assert_same(20, $report['counts']['upline_support_levels_rows']);
 
             /* The database itself, not just the report. */
-            assert_count(42, test_table_list($pdo, $database));
-            assert_same(91, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
+            assert_count(44, test_table_list($pdo, $database));
+            assert_same(92, (int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn());
             assert_same(10, (int) $pdo->query('SELECT COUNT(*) FROM general_harvest_levels')->fetchColumn());
+            assert_same(20, (int) $pdo->query('SELECT COUNT(*) FROM package_upline_support_levels')->fetchColumn());
             assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM general_harvest_awards')->fetchColumn());
 
             /* Phase 26F (D-26-2 = C): the verification carries the board
@@ -843,7 +846,7 @@ return [
 
         assert_true($afterAward === null || $afterAward === 1, 'the award counter is reset, got ' . var_export($afterAward, true));
 
-        assert_same(42, count(DatabaseResetService::ALL_TABLES), 'ALL_TABLES names 39 tables');
+        assert_same(44, count(DatabaseResetService::ALL_TABLES), 'ALL_TABLES names 44 tables');
         assert_true(in_array('general_harvest_awards', DatabaseResetService::ZERO_TABLES, true));
         assert_true(in_array('general_harvest_awards', DatabaseResetService::AUTO_INCREMENT_TABLES, true));
         assert_false(in_array('general_harvest_board', DatabaseResetService::ZERO_TABLES, true), 'the board is state, not money');
@@ -863,10 +866,10 @@ return [
 
         $php = WalletService::REF_TYPES;
 
-        assert_count(15, $php, 'fifteen movement kinds after Phase 22A (21A adds general_harvest; 22A adds binary and binary_reversal)');
+        assert_count(16, $php, 'sixteen movement kinds after Phase 30A (21A adds general_harvest; 22A adds binary and binary_reversal; 30A adds upline_support)');
         assert_same($php, array_values(array_unique($php)), 'no duplicate movement kind');
-        assert_same('binary_reversal', end($php), 'binary_reversal is appended last, after general_harvest');
-        assert_same('binary_reversal', end($dbValues), 'the enum appends binary_reversal last');
+        assert_same('upline_support', end($php), 'upline_support is appended last, after binary_reversal');
+        assert_same('upline_support', end($dbValues), 'the enum appends upline_support last');
         assert_same(
             1,
             count(array_keys($dbValues, 'general_harvest', true)),
@@ -1294,9 +1297,9 @@ return [
         /* 26G added 030 and moved `MigrationTest:1340`, but left this 21A
          * guard reading 029; 27E corrects the stale expectation (no schema
          * change in 27). */
-        assert_same('032_bonus_toggles_realtime.sql', end($migrations), '032 is the newest migration');
-        assert_same(42, count(test_table_list(test_pdo(['db' => DB_NAME]))));
-        assert_same(42, count(DatabaseResetService::ALL_TABLES));
-        assert_same(42, DbTarget::fromConfig()->tableCount(DB_NAME));
+        assert_same('033_upline_support.sql', end($migrations), '033 is the newest migration');
+        assert_same(44, count(test_table_list(test_pdo(['db' => DB_NAME]))));
+        assert_same(44, count(DatabaseResetService::ALL_TABLES));
+        assert_same(44, DbTarget::fromConfig()->tableCount(DB_NAME));
     },
 ];

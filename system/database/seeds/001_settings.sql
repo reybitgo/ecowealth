@@ -154,6 +154,11 @@ INSERT INTO settings (key_name, value) VALUES
   ('package_binary_requires_package',   '1'),
   ('package_binary_ledger_since',       DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')),
 
+  -- Upline Support (Phase 30). The stream ships OFF at both the global
+  -- master switch and the per-package switch, so a deployment never
+  -- starts paying by accident. The ladder lives on each package.
+  ('upline_support_enabled',            '0'),
+
   -- Payouts (Phase 13)
   ('min_payout',                       '500'),
   ('service_fee_gcash',                '0'),
