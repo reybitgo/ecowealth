@@ -160,6 +160,7 @@ return [
         assert_contains('name="commission_indirect_max_levels"', $commissions);
         assert_contains('name="commission_direct_enabled"', $commissions);
         assert_contains('name="commission_indirect_enabled"', $commissions);
+        assert_contains('name="upline_support_enabled"', $commissions);
         assert_contains('name="commission_requires_active_sponsor"', $commissions);
         assert_contains('name="free_registration_enabled"', $commissions);
         assert_not_contains('name="unilevel_max_levels"', $commissions, 'the repeat-purchase card owns that number');
@@ -308,6 +309,62 @@ return [
 
         assert_not_contains('class="row g-6 settings-form"', $html, 'no form wraps the whole grid');
         assert_same(14, preg_match_all('/<form\b[^>]*class="[^"]*settings-form/', $html), 'fourteen card forms');
+    },
+
+    'P30B the Commissions card renders Upline Support after indirect and off by default' => function () use ($render, $form): void {
+        test_signed_in_as(test_user('p30b_card_admin', 'admin'));
+
+        $html        = $render();
+        $commissions = $form($html, 'settings-commissions');
+
+        assert_contains('Upline Support', $commissions);
+        assert_contains('Company-funded support paid to eligible downlines', $commissions);
+        assert_contains('Set the ladder on each package.', $commissions);
+        assert_contains('Upline Support pays eligible', $commissions, 'the card intro mentions Upline Support');
+
+        $indirect = strpos($commissions, 'name="commission_indirect_enabled"');
+        $upline   = strpos($commissions, 'name="upline_support_enabled"');
+        $sponsor  = strpos($commissions, 'name="commission_requires_active_sponsor"');
+
+        assert_true($indirect !== false && $upline !== false && $sponsor !== false, 'the three toggles render');
+        assert_true($indirect < $upline && $upline < $sponsor, 'Upline Support sits after indirect and before the sponsor rule');
+
+        preg_match('/<input\\b[^>]*name="upline_support_enabled"[^>]*>/', $commissions, $input);
+        assert_true($input !== [], 'the Upline Support switch renders');
+        assert_not_contains('checked', $input[0], 'the switch ships off');
+        assert_same('0', setting('upline_support_enabled'));
+    },
+
+    'P30B saving the Commissions card turns Upline Support on and off' => function () use ($render, $form): void {
+        $admin = test_user('p30b_save_admin', 'admin');
+        test_signed_in_as($admin);
+
+        $keys = [
+            'commission_indirect_max_levels'      => setting('commission_indirect_max_levels'),
+            'commission_direct_enabled'           => setting('commission_direct_enabled'),
+            'commission_indirect_enabled'         => setting('commission_indirect_enabled'),
+            'commission_requires_active_sponsor'  => setting('commission_requires_active_sponsor'),
+            'commission_compression'              => setting('commission_compression'),
+            'free_registration_enabled'           => setting('free_registration_enabled'),
+        ];
+
+        $controller = new AdminSettingsController();
+
+        $on = $controller->applySection('commissions', $keys + ['upline_support_enabled' => '1']);
+        assert_same([], $on['errors'], 'the toggle saves');
+        assert_same('1', setting('upline_support_enabled'));
+        assert_same('0', $on['changes']['upline_support_enabled']['from']);
+        assert_same('1', $on['changes']['upline_support_enabled']['to']);
+
+        $html        = $render();
+        $commissions = $form($html, 'settings-commissions');
+        preg_match('/<input\\b[^>]*name="upline_support_enabled"[^>]*>/', $commissions, $input);
+        assert_true($input !== [], 'the switch renders after the save');
+        assert_contains('checked', $input[0], 'the saved switch renders checked');
+
+        $off = $controller->applySection('commissions', $keys);
+        assert_same([], $off['errors'], 'the switch saves off');
+        assert_same('0', setting('upline_support_enabled'));
     },
 
     'the settings page has a section menu for every card' => function () use ($render): void {
@@ -581,12 +638,13 @@ return [
             [
                 'commission_direct_enabled',
                 'commission_indirect_enabled',
+                'upline_support_enabled',
                 'commission_requires_active_sponsor',
                 'commission_compression',
                 'free_registration_enabled',
             ],
             $sectionMethod('sectionToggles', 'commissions'),
-            'the main card owns the five referral switches'
+            'the main card owns the six referral switches'
         );
         assert_same(
             [

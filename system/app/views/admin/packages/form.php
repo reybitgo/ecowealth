@@ -187,6 +187,13 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                       </div>
                     </div>
 
+<?php if (setting_bool('upline_support_enabled', false)): ?>
+                    <?= View::capture('admin/packages/_upline_support', [
+                        'current'                => $current,
+                        'upline_support_percent' => $upline_support_percent ?? [],
+                    ]) ?>
+<?php endif; ?>
+
 <?php if (PackageBinaryService::enabled()): ?>
                     <?= View::capture('admin/packages/_binary', [
                         'current' => $current,

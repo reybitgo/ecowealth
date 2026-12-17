@@ -207,6 +207,10 @@ final class AdminSettingsController
             'label' => 'Indirect referral (unilevel)',
             'hint'  => 'Levels 2–10: each eligible upline receives the source package level amount.',
         ],
+        'upline_support_enabled' => [
+            'label' => 'Upline Support',
+            'hint'  => 'Company-funded support paid to eligible downlines when an upline earns a package referral commission. Off by default. Set the ladder on each package.',
+        ],
         'commission_requires_active_sponsor' => [
             'label' => 'Require an active sponsor',
             'hint'  => 'An upline without an active membership and package consumes its level and is not paid (no compression).',

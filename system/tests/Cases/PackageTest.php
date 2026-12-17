@@ -380,6 +380,183 @@ return [
         assert_count(1, Package::all(true));
     },
 
+    /* ---------- Upline Support (Phase 30B) ------------------------- */
+
+    'P30B seeded packages carry the default Upline Support columns and ladder' => function (): void {
+        foreach (['package-a', 'package-b'] as $slug) {
+            $package = Package::findBySlug($slug);
+            assert_not_null($package);
+
+            assert_same(0, (int) $package['upline_support_enabled'], $slug . ' switch is off');
+            assert_same(3, (int) $package['upline_support_levels'], $slug . ' levels default to 3');
+            assert_same(3, (int) $package['upline_support_min_directs'], $slug . ' directs default to 3');
+
+            $levels = Package::uplineSupportLevels((int) $package['id']);
+            assert_count(10, $levels);
+            assert_same(10.0, $levels[1]);
+            assert_same(5.0, $levels[2]);
+            assert_same(2.0, $levels[3]);
+            for ($level = 4; $level <= 10; $level++) {
+                assert_same(0.0, $levels[$level], $slug . ' level ' . $level . ' starts at zero');
+            }
+        }
+    },
+
+    'P30B uplineSupportLevels zero-fills a package with no ladder rows' => function () use ($packageData): void {
+        $id = Package::save($packageData(['name' => 'Upline Zero Fill']), [], []);
+
+        assert_same(10, (int) db()->query(
+            'SELECT COUNT(*) FROM package_upline_support_levels WHERE package_id = ' . $id
+        )->fetchColumn(), 'a new package gets the ten default levels');
+
+        db()->prepare('DELETE FROM package_upline_support_levels WHERE package_id = ?')->execute([$id]);
+
+        $levels = Package::uplineSupportLevels($id);
+        assert_count(10, $levels);
+        foreach ($levels as $level => $percent) {
+            assert_same(0.0, $percent, 'missing row level ' . $level . ' reads as zero');
+        }
+
+        assert_same(0.0, Package::uplineSupportLevels(999999)[1] ?? null, 'unknown package also zero-fills');
+    },
+
+    'P30B a new package defaults to off / 3 / 3 and the 10-5-2 ladder' => function () use ($packageData): void {
+        $id = Package::save($packageData(['name' => 'Upline Defaults']), [], []);
+        $package = Package::find($id);
+
+        assert_not_null($package);
+        assert_same(0, (int) $package['upline_support_enabled']);
+        assert_same(3, (int) $package['upline_support_levels']);
+        assert_same(3, (int) $package['upline_support_min_directs']);
+
+        $levels = Package::uplineSupportLevels($id);
+        assert_same(10.0, $levels[1]);
+        assert_same(5.0, $levels[2]);
+        assert_same(2.0, $levels[3]);
+        assert_same(0.0, $levels[4]);
+        assert_same(0.0, $levels[10]);
+    },
+
+    'P30B validateUplineSupport accepts the default ladder and blank rates' => function (): void {
+        $defaults = [
+            'upline_support_enabled'     => '0',
+            'upline_support_levels'      => '3',
+            'upline_support_min_directs' => '3',
+        ];
+        $rates = [1 => '10', 2 => '5', 3 => '2', 4 => '0'];
+
+        assert_same([], Package::validateUplineSupport($defaults, $rates));
+        assert_same([], Package::validateUplineSupport($defaults, []), 'blank rates mean zero');
+        assert_same([], Package::validateUplineSupport($defaults, [1 => '', 2 => '', 3 => '']));
+        assert_same([], Package::validateUplineSupport(array_merge($defaults, ['upline_support_levels' => '1']), [1 => '100']));
+        assert_same([], Package::validateUplineSupport(array_merge($defaults, ['upline_support_levels' => '10', 'upline_support_min_directs' => '0']), [1 => '10.000', 10 => '0.000']));
+
+        /* Switch on with a positive used rate is accepted. */
+        assert_same([], Package::validateUplineSupport(array_merge($defaults, ['upline_support_enabled' => '1']), $rates));
+
+        /* Rates above the used levels are stored but ignored for the cap. */
+        assert_same([], Package::validateUplineSupport(
+            array_merge($defaults, ['upline_support_enabled' => '1']),
+            [1 => '60', 2 => '0', 3 => '0', 4 => '80', 5 => '90']
+        ), 'rates above the levels used do not count toward the sum');
+    },
+
+    'P30B validateUplineSupport rejects out-of-range values and bad precision' => function (): void {
+        $base = [
+            'upline_support_enabled'     => '0',
+            'upline_support_levels'      => '3',
+            'upline_support_min_directs' => '3',
+        ];
+
+        assert_true(isset(Package::validateUplineSupport(array_merge($base, ['upline_support_enabled' => '2']))['upline_support_enabled']));
+        assert_true(isset(Package::validateUplineSupport(array_merge($base, ['upline_support_levels' => '0']))['upline_support_levels']));
+        assert_true(isset(Package::validateUplineSupport(array_merge($base, ['upline_support_levels' => '11']))['upline_support_levels']));
+        assert_true(isset(Package::validateUplineSupport(array_merge($base, ['upline_support_min_directs' => '-1']))['upline_support_min_directs']));
+        assert_true(isset(Package::validateUplineSupport(array_merge($base, ['upline_support_min_directs' => '101']))['upline_support_min_directs']));
+
+        assert_true(isset(Package::validateUplineSupport($base, [1 => '-1'])['upline_support_percent_1']));
+        assert_true(isset(Package::validateUplineSupport($base, [1 => '100.001'])['upline_support_percent_1']));
+        assert_true(isset(Package::validateUplineSupport($base, [1 => '5.0001'])['upline_support_percent_1']));
+        assert_true(isset(Package::validateUplineSupport($base, [1 => 'abc'])['upline_support_percent_1']));
+        assert_true(isset(Package::validateUplineSupport($base, [10 => '101'])['upline_support_percent_10']), 'levels above the used ones still check the range');
+
+        assert_same([], Package::validateUplineSupport($base, [1 => '100.000', 2 => '0.000']), '100 is the rate ceiling');
+    },
+
+    'P30B validateUplineSupport enforces the 100% sum cap and the switch-on rule' => function (): void {
+        $base = [
+            'upline_support_enabled'     => '0',
+            'upline_support_levels'      => '3',
+            'upline_support_min_directs' => '3',
+        ];
+
+        $tooMuch = Package::validateUplineSupport($base, [1 => '50', 2 => '30', 3 => '20.001']);
+        assert_true(isset($tooMuch['upline_support_sum']), 'a sum above 100% is refused');
+        assert_contains('100%', $tooMuch['upline_support_sum']);
+
+        assert_same([], Package::validateUplineSupport($base, [1 => '50', 2 => '30', 3 => '20']), 'exactly 100% is allowed');
+
+        /* Above the used levels does not count toward the cap. */
+        assert_same([], Package::validateUplineSupport(array_merge($base, ['upline_support_levels' => '2']), [1 => '60', 2 => '40', 3 => '90']));
+
+        $zero = Package::validateUplineSupport(array_merge($base, ['upline_support_enabled' => '1']), [1 => '0', 2 => '0', 3 => '0']);
+        assert_true(isset($zero['upline_support_percent']), 'switch on with no active rate is refused');
+
+        $onlyAbove = Package::validateUplineSupport(array_merge($base, ['upline_support_enabled' => '1']), [1 => '0', 2 => '0', 3 => '0', 4 => '50']);
+        assert_true(isset($onlyAbove['upline_support_percent']), 'a rate above the levels used does not satisfy switch on');
+
+        assert_same([], Package::validateUplineSupport($base, [1 => '0', 2 => '0', 3 => '0']), 'switch off with zero rates is valid');
+    },
+
+    'P30B Package::save upserts the Upline Support columns and ten ladder rows' => function () use ($packageData): void {
+        $id = Package::save($packageData([
+            'name'                       => 'Upline Save Probe',
+            'upline_support_enabled'     => '1',
+            'upline_support_levels'      => '5',
+            'upline_support_min_directs' => '2',
+            'upline_support_percent'     => [
+                1 => '12.500', 2 => '6.250', 3 => '3.125', 4 => '1', 5 => '0.500',
+                6 => '0', 7 => '0', 8 => '0', 9 => '0', 10 => '0',
+            ],
+        ]), [], []);
+
+        $package = Package::find($id);
+        assert_not_null($package);
+        assert_same(1, (int) $package['upline_support_enabled']);
+        assert_same(5, (int) $package['upline_support_levels']);
+        assert_same(2, (int) $package['upline_support_min_directs']);
+
+        $levels = Package::uplineSupportLevels($id);
+        assert_count(10, $levels);
+        assert_same(12.5, $levels[1]);
+        assert_same(6.25, $levels[2]);
+        assert_same(3.125, $levels[3]);
+        assert_same(1.0, $levels[4]);
+        assert_same(0.5, $levels[5]);
+        assert_same(0.0, $levels[10]);
+
+        Package::save($packageData([
+            'name'                       => 'Upline Save Probe',
+            'upline_support_enabled'     => '0',
+            'upline_support_levels'      => '1',
+            'upline_support_min_directs' => '0',
+            'upline_support_percent'     => [1 => '7.500'],
+        ]), [], [], $id);
+
+        $updated = Package::find($id);
+        assert_same(0, (int) $updated['upline_support_enabled']);
+        assert_same(1, (int) $updated['upline_support_levels']);
+        assert_same(0, (int) $updated['upline_support_min_directs']);
+
+        $levels = Package::uplineSupportLevels($id);
+        assert_count(10, $levels);
+        assert_same(7.5, $levels[1]);
+        assert_same(0.0, $levels[2], 'blank ladder rows are cleared to zero');
+        assert_same(10, (int) db()->query(
+            'SELECT COUNT(*) FROM package_upline_support_levels WHERE package_id = ' . $id
+        )->fetchColumn(), 'still exactly ten rows after the update');
+    },
+
     /* ---------- Service composition -------------------------------- */
 
     'P3-T8 public cards expose the ladder, totals and contents' => function (): void {

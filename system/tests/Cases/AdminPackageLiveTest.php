@@ -153,6 +153,170 @@ return [
         assert_not_contains('Package A', $emptyHtml);
     },
 
+    'P30B the Upline Support input is absent while the global switch is off' => function () use ($makeAdmin): void {
+        test_signed_in_as($makeAdmin());
+
+        $existing = Package::findBySlug('package-a');
+        assert_not_null($existing);
+
+        $_POST = [
+            'upline_support_enabled'     => '1',
+            'upline_support_levels'      => '5',
+            'upline_support_min_directs' => '2',
+            'upline_support_percent'     => [1 => '20.000', 2 => '10.000'],
+        ];
+
+        $input = (new AdminPackageController())->uplineSupportInputFromRequest();
+
+        assert_same([], $input, 'the hidden card sends nothing to the package save');
+        assert_same(0, (int) $existing['upline_support_enabled'], 'the stored package switch stays off');
+    },
+
+    'P30B the Upline Support input is read while the global switch is on' => function () use ($makeAdmin): void {
+        test_signed_in_as($makeAdmin());
+        setting_set('upline_support_enabled', '1');
+        setting_cache_clear();
+
+        $_POST = [
+            'upline_support_enabled'     => '1',
+            'upline_support_levels'      => '5',
+            'upline_support_min_directs' => '2',
+            'upline_support_percent'     => [1 => ' 20.000 ', 2 => '10.000'],
+        ];
+
+        $input = (new AdminPackageController())->uplineSupportInputFromRequest();
+
+        assert_same('1', $input['upline_support_enabled']);
+        assert_same('5', $input['upline_support_levels']);
+        assert_same('2', $input['upline_support_min_directs']);
+        assert_count(10, $input['upline_support_percent']);
+        assert_same('20.000', $input['upline_support_percent'][1], 'posted rates are trimmed');
+        assert_same('10.000', $input['upline_support_percent'][2]);
+        assert_same('', $input['upline_support_percent'][3], 'missing rate inputs stay blank');
+    },
+
+    'P30B saving a package while the global switch is off preserves the stored Upline Support values' => function () use ($makeAdmin, $makePackage): void {
+        test_signed_in_as($makeAdmin());
+        setting_set('upline_support_enabled', '1');
+        setting_cache_clear();
+
+        $id = $makePackage('Upline Preserve');
+        Package::save([
+            'name'                       => 'Upline Preserve',
+            'price'                      => '100.00',
+            'product_value'              => '120.00',
+            'direct_referral_bonus'      => '10.00',
+            'description'                => 'A live test package.',
+            'perks'                      => '',
+            'status'                     => 'active',
+            'sort_order'                 => '0',
+            'indirect_enabled'           => true,
+            'upline_support_enabled'     => '1',
+            'upline_support_levels'      => '5',
+            'upline_support_min_directs' => '2',
+            'upline_support_percent'     => [1 => '12.000', 2 => '6.000', 3 => '3.000'],
+        ], Package::levels($id), [], $id);
+
+        $before       = Package::find($id);
+        $ladderBefore = Package::uplineSupportLevels($id);
+
+        /* Hide the card: the same edit form no longer posts Upline Support. */
+        setting_set('upline_support_enabled', '0');
+        setting_cache_clear();
+        $_POST = [
+            'name'                  => 'Upline Preserve Edited',
+            'price'                 => '100.00',
+            'product_value'         => '120.00',
+            'direct_referral_bonus' => '10.00',
+            'description'           => 'Edited while the card is hidden.',
+            'perks'                 => '',
+            'status'                => 'active',
+            'sort_order'            => '0',
+            'indirect_enabled'      => '1',
+        ];
+
+        $uplineInput = (new AdminPackageController())->uplineSupportInputFromRequest();
+        assert_same([], $uplineInput);
+
+        Package::save(array_merge([
+            'name'                  => 'Upline Preserve Edited',
+            'price'                 => '100.00',
+            'product_value'         => '120.00',
+            'direct_referral_bonus' => '10.00',
+            'description'           => 'Edited while the card is hidden.',
+            'perks'                 => '',
+            'status'                => 'active',
+            'sort_order'            => '0',
+            'indirect_enabled'      => true,
+            'binary_enabled'        => '0',
+            'binary_points'         => '0',
+        ], $uplineInput), Package::levels($id), [], $id);
+
+        $after = Package::find($id);
+        assert_same('Upline Preserve Edited', $after['name'], 'the rest of the package saved');
+        assert_same(1, (int) $before['upline_support_enabled']);
+        assert_same(1, (int) $after['upline_support_enabled'], 'the stored switch is kept');
+        assert_same(5, (int) $after['upline_support_levels'], 'the stored levels used are kept');
+        assert_same(2, (int) $after['upline_support_min_directs'], 'the stored directs are kept');
+        assert_same($ladderBefore, Package::uplineSupportLevels($id), 'the stored ladder is kept');
+    },
+
+    'P30B saving a package while the global switch is on stores the posted Upline Support values' => function () use ($makeAdmin, $makePackage): void {
+        test_signed_in_as($makeAdmin());
+        setting_set('upline_support_enabled', '1');
+        setting_cache_clear();
+
+        $id = $makePackage('Upline Store');
+        $_POST = [
+            'upline_support_enabled'     => '1',
+            'upline_support_levels'      => '4',
+            'upline_support_min_directs' => '1',
+            'upline_support_percent'     => [
+                1 => '15.000', 2 => '7.500', 3 => '2.500', 4 => '1.250',
+                5 => '0', 6 => '0', 7 => '0', 8 => '0', 9 => '0', 10 => '0',
+            ],
+        ];
+
+        $uplineInput = (new AdminPackageController())->uplineSupportInputFromRequest();
+
+        $input = array_merge([
+            'name'                  => 'Upline Store',
+            'price'                 => '100.00',
+            'product_value'         => '120.00',
+            'direct_referral_bonus' => '10.00',
+            'description'           => 'A live test package.',
+            'perks'                 => '',
+            'status'                => 'active',
+            'sort_order'            => '0',
+            'indirect_enabled'      => true,
+            'binary_enabled'        => '0',
+            'binary_points'         => '0',
+        ], $uplineInput);
+
+        $errors = Package::validate($input);
+        $errors += Package::validateUplineSupport($input, $input['upline_support_percent']);
+        assert_same([], $errors, 'the posted Upline Support values validate');
+
+        Package::save($input, Package::levels($id), [], $id);
+
+        $saved = Package::find($id);
+        assert_same(1, (int) $saved['upline_support_enabled']);
+        assert_same(4, (int) $saved['upline_support_levels']);
+        assert_same(1, (int) $saved['upline_support_min_directs']);
+
+        $levels = Package::uplineSupportLevels($id);
+        assert_count(10, $levels);
+        assert_same(15.0, $levels[1]);
+        assert_same(7.5, $levels[2]);
+        assert_same(2.5, $levels[3]);
+        assert_same(1.25, $levels[4]);
+        assert_same(0.0, $levels[5]);
+
+        /* Inert: no award or wallet movement exists yet. */
+        assert_same(0, (int) db()->query('SELECT COUNT(*) FROM upline_support_awards')->fetchColumn());
+        assert_same(0, (int) db()->query("SELECT COUNT(*) FROM ewallet_ledger WHERE ref_type = 'upline_support'")->fetchColumn());
+    },
+
     'the package pages declare their live surfaces and regions' => function () use ($makeAdmin): void {
         $admin = $makeAdmin();
 

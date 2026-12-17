@@ -164,6 +164,7 @@ final class AdminPackageController
             'current'         => $payload['input'] ?? self::defaults(),
             'levels'          => $payload['levels'] ?? self::blankLevels(),
             'contents'        => $payload['contents'] ?? [],
+            'upline_support_percent' => $payload['upline_support_percent'] ?? self::defaultUplineSupportForForm(),
             'content_options' => PackageService::contentOptions(null),
             'page_js'         => ['assets/js/app-package-binary.js'],
         ]);
@@ -188,6 +189,7 @@ final class AdminPackageController
             'current'         => $payload['input'] ?? $package,
             'levels'          => $payload['levels'] ?? self::levelsForForm($packageId),
             'contents'        => $payload['contents'] ?? self::contentsForForm($packageId),
+            'upline_support_percent' => $payload['upline_support_percent'] ?? self::uplineSupportForForm($packageId),
             'content_options' => PackageService::contentOptions($packageId),
             'page_js'         => ['assets/js/app-package-binary.js'],
         ]);
@@ -221,6 +223,11 @@ final class AdminPackageController
                 : (string) ($existing['binary_points'] ?? ''),
         ];
 
+        $uplineInput = $this->uplineSupportInputFromRequest();
+        if ($uplineInput !== []) {
+            $input = array_merge($input, $uplineInput);
+        }
+
         $levelsInput = is_array($_POST['levels'] ?? null) ? $_POST['levels'] : [];
         $levels      = PackageService::levelsFromInput($levelsInput);
 
@@ -231,6 +238,10 @@ final class AdminPackageController
 
         $errors = Package::validate($input);
         $errors += Package::validateLevels($levelsInput);
+
+        if (array_key_exists('upline_support_percent', $input)) {
+            $errors += Package::validateUplineSupport($input, (array) $input['upline_support_percent']);
+        }
 
         $normalized = Package::normalizeContents($contentsInput, $id > 0 ? $id : null);
         $errors    += $normalized['errors'];
@@ -262,7 +273,12 @@ final class AdminPackageController
 
         if ($errors !== []) {
             errors_set($errors);
-            old_payload_set(['input' => $input, 'levels' => $levels, 'contents' => $contentsInput]);
+            old_payload_set([
+                'input'                  => $input,
+                'levels'                 => $levels,
+                'contents'               => $contentsInput,
+                'upline_support_percent' => $input['upline_support_percent'] ?? [],
+            ]);
             redirect($id > 0 ? 'admin/packages/' . $id . '/edit' : 'admin/packages/new');
         }
 
@@ -332,6 +348,28 @@ final class AdminPackageController
      * ---------------------------------------------------------- */
 
     /** @return array<string, mixed> */
+    /**
+     * The posted Upline Support values, or [] while the global switch is
+     * off. Public so tests can prove the hidden card preserves stored values.
+     *
+     * @return array<string, mixed>
+     */
+    public function uplineSupportInputFromRequest(): array
+    {
+        if (!setting_bool('upline_support_enabled', false)) {
+            return [];
+        }
+
+        return [
+            'upline_support_enabled'     => Request::post('upline_support_enabled') === '1' ? '1' : '0',
+            'upline_support_levels'      => Request::string('upline_support_levels'),
+            'upline_support_min_directs' => Request::string('upline_support_min_directs'),
+            'upline_support_percent'     => Package::uplineSupportRatesFromInput(
+                is_array($_POST['upline_support_percent'] ?? null) ? $_POST['upline_support_percent'] : []
+            ),
+        ];
+    }
+
     private static function defaults(): array
     {
         return [
@@ -344,6 +382,9 @@ final class AdminPackageController
             'perks'                 => '',
             'status'                => 'active',
             'indirect_enabled'      => '1',
+            'upline_support_enabled' => '0',
+            'upline_support_levels'  => (string) Package::UPLINE_SUPPORT_DEFAULT_LEVELS,
+            'upline_support_min_directs' => (string) Package::UPLINE_SUPPORT_DEFAULT_DIRECTS,
             'binary_enabled'        => '0',
             'binary_points'         => '',
             'image'                 => null,
@@ -351,6 +392,33 @@ final class AdminPackageController
     }
 
     /** @return array<int, string> */
+    /** @return array<int, string> */
+    private static function defaultUplineSupportForForm(): array
+    {
+        return self::formatUplineSupportLevels(Package::defaultUplineSupportLevels());
+    }
+
+    /** @return array<int, string> */
+    private static function uplineSupportForForm(int $packageId): array
+    {
+        return self::formatUplineSupportLevels(Package::uplineSupportLevels($packageId));
+    }
+
+    /**
+     * @param array<int, float|int|string> $levels
+     * @return array<int, string>
+     */
+    private static function formatUplineSupportLevels(array $levels): array
+    {
+        $formatted = [];
+
+        for ($level = Package::UPLINE_SUPPORT_LEVEL_MIN; $level <= Package::UPLINE_SUPPORT_LEVEL_MAX; $level++) {
+            $formatted[$level] = number_format((float) ($levels[$level] ?? 0), 3, '.', '');
+        }
+
+        return $formatted;
+    }
+
     private static function blankLevels(): array
     {
         return array_fill_keys(range(Package::LEVEL_MIN, Package::LEVEL_MAX), '');

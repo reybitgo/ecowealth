@@ -29,8 +29,9 @@ $checked = static function (string $key) use ($settings): bool {
                     <div class="card-body" data-live-region="settings-commissions" data-live-hold="dirty">
                       <p class="text-body-secondary small mb-4">
                         Paid when a member activates a package. The direct bonus pays the sponsor, the indirect
-                        bonus walks the sponsor chain to the unilevel depth below, and free registration lets an
-                        account exist with no package and no code. The five commission streams that follow —
+                        bonus walks the sponsor chain to the unilevel depth below, Upline Support pays eligible
+                        downlines when an upline earns a package referral commission, and free registration lets an
+                        account exist with no package and no code. The commission streams that follow —
                         repeat purchase, Royalty, Team Harvest, General Harvest and the two binaries — have their
                         own cards below, each with its own switch and its own save.
                       </p>

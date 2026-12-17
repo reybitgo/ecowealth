@@ -31,6 +31,18 @@ final class Package
     /** Plan §7: no single level amount may exceed this. */
     public const MAX_LEVEL_AMOUNT = 1000000.00;
 
+    /** First Upline Support ladder level. */
+    public const UPLINE_SUPPORT_LEVEL_MIN = 1;
+
+    /** Last Upline Support ladder level. */
+    public const UPLINE_SUPPORT_LEVEL_MAX = 10;
+
+    /** Default Upline Support levels used by a new package. */
+    public const UPLINE_SUPPORT_DEFAULT_LEVELS = 3;
+
+    /** Default required active direct members for a new package. */
+    public const UPLINE_SUPPORT_DEFAULT_DIRECTS = 3;
+
     /* ----------------------------------------------------------
      *  Reads
      * ---------------------------------------------------------- */
@@ -360,6 +372,165 @@ public static function audit(
      *
      * @return list<array{product_id:int, name:string, sku:?string, quantity:int, price:string, status:string}>
      */
+    /**
+     * The default Upline Support ladder: 10% / 5% / 2% on levels 1–3,
+     * zero on levels 4–10.
+     *
+     * @return array<int, float>
+     */
+    public static function defaultUplineSupportLevels(): array
+    {
+        return [
+            1  => 10.0,
+            2  => 5.0,
+            3  => 2.0,
+            4  => 0.0,
+            5  => 0.0,
+            6  => 0.0,
+            7  => 0.0,
+            8  => 0.0,
+            9  => 0.0,
+            10 => 0.0,
+        ];
+    }
+
+    /**
+     * Upline Support rates for one package, always 10 keys (1 … 10),
+     * zero-filled so a missing row behaves like 0%.
+     *
+     * @return array<int, float>
+     */
+    public static function uplineSupportLevels(int $packageId, ?PDO $pdo = null): array
+    {
+        $levels = array_fill(
+            self::UPLINE_SUPPORT_LEVEL_MIN,
+            self::UPLINE_SUPPORT_LEVEL_MAX - self::UPLINE_SUPPORT_LEVEL_MIN + 1,
+            0.0
+        );
+
+        if ($packageId <= 0) {
+            return $levels;
+        }
+
+        $pdo ??= db();
+
+        $stmt = $pdo->prepare(
+            'SELECT level, percent FROM package_upline_support_levels WHERE package_id = ? ORDER BY level'
+        );
+        $stmt->execute([$packageId]);
+
+        foreach ($stmt->fetchAll() as $row) {
+            $level = (int) $row['level'];
+            if ($level >= self::UPLINE_SUPPORT_LEVEL_MIN && $level <= self::UPLINE_SUPPORT_LEVEL_MAX) {
+                $levels[$level] = (float) $row['percent'];
+            }
+        }
+
+        return $levels;
+    }
+
+    /**
+     * Normalise the posted Upline Support ladder to ten trimmed strings.
+     * Blank stays blank; validation treats it as 0.
+     *
+     * @param array<int|string, mixed> $input
+     * @return array<int, string>
+     */
+    public static function uplineSupportRatesFromInput(array $input): array
+    {
+        $rates = [];
+
+        for ($level = self::UPLINE_SUPPORT_LEVEL_MIN; $level <= self::UPLINE_SUPPORT_LEVEL_MAX; $level++) {
+            $value          = $input[$level] ?? '';
+            $rates[$level] = is_scalar($value) ? trim((string) $value) : '';
+        }
+
+        return $rates;
+    }
+
+    /**
+     * Validate the Upline Support card: switch, levels used, required
+     * directs, ten rates, the 100% sum cap and the switch-on rule.
+     *
+     * @param array<string, mixed>       $data  package fields
+     * @param array<int|string, mixed>   $rates posted ladder, levels 1–10
+     * @return array<string, string> field => message
+     */
+    public static function validateUplineSupport(array $data, array $rates = []): array
+    {
+        $scalar = static fn (mixed $value): string => is_bool($value)
+            ? ($value ? '1' : '0')
+            : (is_scalar($value) ? trim((string) $value) : '');
+
+        $values = [
+            'upline_support_enabled'     => $scalar($data['upline_support_enabled'] ?? ''),
+            'upline_support_levels'      => $scalar($data['upline_support_levels'] ?? ''),
+            'upline_support_min_directs' => $scalar($data['upline_support_min_directs'] ?? ''),
+        ];
+
+        $rules = [
+            'upline_support_enabled'     => 'required|in:0,1',
+            'upline_support_levels'      => 'required|integer|gte:1|lte:10',
+            'upline_support_min_directs' => 'required|integer|gte:0|lte:100',
+        ];
+
+        $labels = [
+            'upline_support_enabled'     => 'Upline Support',
+            'upline_support_levels'      => 'Upline Support levels used',
+            'upline_support_min_directs' => 'Upline Support required active directs',
+        ];
+
+        $normalized = self::uplineSupportRatesFromInput($rates);
+
+        for ($level = self::UPLINE_SUPPORT_LEVEL_MIN; $level <= self::UPLINE_SUPPORT_LEVEL_MAX; $level++) {
+            $key            = 'upline_support_percent_' . $level;
+            $values[$key]   = $normalized[$level];
+            $rules[$key]    = 'nullable|numeric|gte:0|lte:100|decimal:3';
+            $labels[$key]   = 'Upline Support level ' . $level . ' rate (%)';
+        }
+
+        $errors = Validator::check($values, $rules, $labels);
+
+        if (isset($errors['upline_support_enabled']) || isset($errors['upline_support_levels'])) {
+            return $errors;
+        }
+
+        $used       = (int) $values['upline_support_levels'];
+        $usedError  = false;
+        $sumMillis  = 0;
+        $hasPositive = false;
+
+        for ($level = self::UPLINE_SUPPORT_LEVEL_MIN; $level <= $used; $level++) {
+            $key = 'upline_support_percent_' . $level;
+
+            if (isset($errors[$key])) {
+                $usedError = true;
+                continue;
+            }
+
+            $raw    = $values[$key] === '' ? '0' : $values[$key];
+            $millis = (int) round((float) $raw * 1000);
+            $sumMillis += $millis;
+
+            if ($millis > 0) {
+                $hasPositive = true;
+            }
+        }
+
+        if (!$usedError) {
+            if ($sumMillis > 100000) {
+                $errors['upline_support_sum'] = 'The sum of the rates for the used levels cannot exceed 100% (currently '
+                    . number_format($sumMillis / 1000, 3, '.', '') . '%).';
+            }
+
+            if ($values['upline_support_enabled'] === '1' && !$hasPositive) {
+                $errors['upline_support_percent'] = 'Set at least one used level rate above 0, or turn the package switch off.';
+            }
+        }
+
+        return $errors;
+    }
+
     public static function contents(int $packageId): array
     {
         return self::contentsMap([$packageId])[$packageId] ?? [];
@@ -576,6 +747,19 @@ public static function audit(
             'product_value'         => number_format((float) ($data['product_value'] ?? 0), 2, '.', ''),
             'direct_referral_bonus' => number_format((float) ($data['direct_referral_bonus'] ?? 0), 2, '.', ''),
             'indirect_enabled'      => !empty($data['indirect_enabled']) ? 1 : 0,
+            'upline_support_enabled' => array_key_exists('upline_support_enabled', $data)
+                ? self::uplineSupportFlag($data['upline_support_enabled'])
+                : ($existing !== null ? (int) ($existing['upline_support_enabled'] ?? 0) : 0),
+            'upline_support_levels'  => array_key_exists('upline_support_levels', $data)
+                ? max(self::UPLINE_SUPPORT_LEVEL_MIN, min(self::UPLINE_SUPPORT_LEVEL_MAX, (int) $data['upline_support_levels']))
+                : ($existing !== null
+                    ? max(self::UPLINE_SUPPORT_LEVEL_MIN, min(self::UPLINE_SUPPORT_LEVEL_MAX, (int) ($existing['upline_support_levels'] ?? self::UPLINE_SUPPORT_DEFAULT_LEVELS)))
+                    : self::UPLINE_SUPPORT_DEFAULT_LEVELS),
+            'upline_support_min_directs' => array_key_exists('upline_support_min_directs', $data)
+                ? max(0, min(100, (int) $data['upline_support_min_directs']))
+                : ($existing !== null
+                    ? max(0, min(100, (int) ($existing['upline_support_min_directs'] ?? self::UPLINE_SUPPORT_DEFAULT_DIRECTS)))
+                    : self::UPLINE_SUPPORT_DEFAULT_DIRECTS),
             'description'           => trim((string) ($data['description'] ?? '')) ?: null,
             'perks'                 => trim((string) ($data['perks'] ?? '')) ?: null,
             'status'                => in_array($status, self::STATUSES, true) ? $status : 'active',
@@ -621,6 +805,32 @@ public static function audit(
                 )->execute(array_values($record));
 
                 $packageId = (int) $pdo->lastInsertId();
+            }
+
+            /* Upline Support ladder: upsert all ten rows when posted; a new
+             * package gets the default 10/5/2/0 ladder. An update without
+             * ladder input (the hidden card) keeps the stored rows. */
+            if (array_key_exists('upline_support_percent', $data) && is_array($data['upline_support_percent'])) {
+                $uplineRates = self::uplineSupportRatesFromInput($data['upline_support_percent']);
+                $upsertUpline = $pdo->prepare(
+                    'INSERT INTO package_upline_support_levels (package_id, level, percent)
+                     VALUES (?, ?, ?)
+                     ON DUPLICATE KEY UPDATE percent = ?'
+                );
+
+                for ($level = self::UPLINE_SUPPORT_LEVEL_MIN; $level <= self::UPLINE_SUPPORT_LEVEL_MAX; $level++) {
+                    $percent = $uplineRates[$level] === '' ? 0.0 : (float) $uplineRates[$level];
+                    $percent = number_format(max(0.0, min(100.0, $percent)), 3, '.', '');
+                    $upsertUpline->execute([$packageId, $level, $percent, $percent]);
+                }
+            } elseif ($existing === null) {
+                $insertUpline = $pdo->prepare(
+                    'INSERT INTO package_upline_support_levels (package_id, level, percent) VALUES (?, ?, ?)'
+                );
+
+                foreach (self::defaultUplineSupportLevels() as $level => $percent) {
+                    $insertUpline->execute([$packageId, $level, number_format($percent, 3, '.', '')]);
+                }
             }
 
             /* Ladder: rewrite levels 2–10 (level 1 is the direct bonus). */
@@ -749,6 +959,11 @@ public static function audit(
      * @param list<int|string> $ids
      * @return list<int>
      */
+    private static function uplineSupportFlag(mixed $value): int
+    {
+        return $value === true || $value === 1 || (string) $value === '1' ? 1 : 0;
+    }
+
     private static function intIds(array $ids): array
     {
         return array_values(array_unique(array_filter(

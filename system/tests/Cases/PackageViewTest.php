@@ -151,6 +151,148 @@ return [
         assert_contains('Pay the 2–10 unilevel ladder', $html);
     },
 
+    'P30B the Upline Support card is hidden while the global switch is off' => function () use ($render): void {
+        test_signed_in_as(test_user('packages_admin', 'admin'));
+
+        $html = $render('admin', 'admin/packages/form', [
+            'package'         => null,
+            'current'         => [
+                'name' => '', 'price' => '4498.00', 'product_value' => '4750.00',
+                'direct_referral_bonus' => '500.00', 'description' => '', 'perks' => '',
+                'status' => 'active', 'sort_order' => '0', 'indirect_enabled' => '1', 'image' => null,
+                'upline_support_enabled' => '0', 'upline_support_levels' => '3', 'upline_support_min_directs' => '3',
+            ],
+            'levels'          => [2 => '100.00', 3 => '', 4 => '', 5 => '', 6 => '', 7 => '', 8 => '', 9 => '', 10 => ''],
+            'contents'        => [['product_id' => 0, 'quantity' => 1]],
+            'content_options' => PackageService::contentOptions(),
+        ]);
+
+        assert_not_contains('Upline Support', $html);
+        assert_not_contains('name="upline_support_enabled"', $html);
+        assert_not_contains('name="upline_support_levels"', $html);
+        assert_not_contains('name="upline_support_min_directs"', $html);
+        assert_not_contains('name="upline_support_percent[', $html);
+    },
+
+    'P30B the Upline Support card renders the defaults when the global switch is on' => function () use ($render): void {
+        test_signed_in_as(test_user('packages_admin', 'admin'));
+        setting_set('upline_support_enabled', '1');
+        setting_cache_clear();
+
+        $rates = [];
+        foreach (Package::defaultUplineSupportLevels() as $level => $percent) {
+            $rates[$level] = number_format($percent, 3, '.', '');
+        }
+
+        $html = $render('admin', 'admin/packages/form', [
+            'package'         => null,
+            'current'         => [
+                'name' => '', 'price' => '4498.00', 'product_value' => '4750.00',
+                'direct_referral_bonus' => '500.00', 'description' => '', 'perks' => '',
+                'status' => 'active', 'sort_order' => '0', 'indirect_enabled' => '1', 'image' => null,
+                'upline_support_enabled' => '0', 'upline_support_levels' => '3', 'upline_support_min_directs' => '3',
+            ],
+            'levels'              => [2 => '100.00', 3 => '', 4 => '', 5 => '', 6 => '', 7 => '', 8 => '', 9 => '', 10 => ''],
+            'contents'            => [['product_id' => 0, 'quantity' => 1]],
+            'content_options'     => PackageService::contentOptions(),
+            'upline_support_percent' => $rates,
+        ]);
+
+        assert_contains('Upline Support', $html);
+        assert_contains('Upline Support enabled', $html);
+        assert_contains('name="upline_support_enabled"', $html);
+        assert_contains('name="upline_support_levels"', $html);
+        assert_contains('name="upline_support_min_directs"', $html);
+        assert_contains('A downline needs at least this many active direct members to receive a share. 0 disables this filter. Recommended: 3.', $html);
+        assert_contains('The sum of the used levels must be 100% or less.', $html);
+
+        preg_match('/<input\\b(?=[^>]*type="checkbox")(?=[^>]*name="upline_support_enabled")[^>]*>/', $html, $switch);
+        assert_true($switch !== [], 'the package switch renders');
+        assert_not_contains('checked', $switch[0], 'the package switch ships off');
+
+        preg_match('/<input\\b[^>]*name="upline_support_levels"[^>]*>/', $html, $levelsInput);
+        assert_true($levelsInput !== [], 'the levels input renders');
+        assert_contains('value="3"', $levelsInput[0]);
+        assert_contains('min="1"', $levelsInput[0]);
+        assert_contains('max="10"', $levelsInput[0]);
+
+        preg_match('/<input\\b[^>]*name="upline_support_min_directs"[^>]*>/', $html, $directsInput);
+        assert_true($directsInput !== [], 'the directs input renders');
+        assert_contains('value="3"', $directsInput[0]);
+        assert_contains('min="0"', $directsInput[0]);
+        assert_contains('max="100"', $directsInput[0]);
+
+        assert_same(10, substr_count($html, 'name="upline_support_percent['), 'ten rate inputs');
+        foreach ([1 => '10.000', 2 => '5.000', 3 => '2.000', 4 => '0.000', 10 => '0.000'] as $level => $value) {
+            assert_contains('name="upline_support_percent[' . $level . ']"', $html);
+            assert_contains('value="' . $value . '"', $html);
+        }
+        assert_contains('step="0.001"', $html);
+    },
+
+    'P30B the Upline Support card keeps posted values and shows validation errors' => function () use ($render): void {
+        test_signed_in_as(test_user('packages_admin', 'admin'));
+        setting_set('upline_support_enabled', '1');
+        setting_cache_clear();
+
+        errors_set([
+            'upline_support_sum'        => 'The sum of the rates for the used levels cannot exceed 100% (currently 110.000%).',
+            'upline_support_percent_2'  => 'Upline Support level 2 rate (%) must be at most 100.',
+        ]);
+
+        $rates = [1 => '60.000', 2 => '50.000'];
+        for ($level = 3; $level <= 10; $level++) {
+            $rates[$level] = '0.000';
+        }
+
+        $html = $render('admin', 'admin/packages/form', [
+            'package'         => null,
+            'current'         => [
+                'name' => '', 'price' => '4498.00', 'product_value' => '4750.00',
+                'direct_referral_bonus' => '500.00', 'description' => '', 'perks' => '',
+                'status' => 'active', 'sort_order' => '0', 'indirect_enabled' => '1', 'image' => null,
+                'upline_support_enabled' => '1', 'upline_support_levels' => '3', 'upline_support_min_directs' => '3',
+            ],
+            'levels'              => [2 => '100.00', 3 => '', 4 => '', 5 => '', 6 => '', 7 => '', 8 => '', 9 => '', 10 => ''],
+            'contents'            => [['product_id' => 0, 'quantity' => 1]],
+            'content_options'     => PackageService::contentOptions(),
+            'upline_support_percent' => $rates,
+        ]);
+
+        assert_contains('The sum of the rates for the used levels cannot exceed 100% (currently 110.000%).', $html);
+        assert_contains('Upline Support level 2 rate (%) must be at most 100.', $html);
+        assert_contains('value="60.000"', $html, 'the posted level 1 rate is kept');
+        assert_contains('value="50.000"', $html, 'the posted level 2 rate is kept');
+        assert_contains('is-invalid', $html);
+        assert_contains('checked', $html, 'the posted package switch stays on');
+    },
+
+    'P30B a package with no ladder rows renders zero rates, not the defaults' => function () use ($render): void {
+        test_signed_in_as(test_user('packages_admin', 'admin'));
+        setting_set('upline_support_enabled', '1');
+        setting_cache_clear();
+
+        $rates = array_fill(1, 10, '0.000');
+
+        $html = $render('admin', 'admin/packages/form', [
+            'package'         => null,
+            'current'         => [
+                'name' => 'Cleared Ladder', 'price' => '1000.00', 'product_value' => '1200.00',
+                'direct_referral_bonus' => '100.00', 'description' => '', 'perks' => '',
+                'status' => 'active', 'sort_order' => '0', 'indirect_enabled' => '1', 'image' => null,
+                'upline_support_enabled' => '0', 'upline_support_levels' => '3', 'upline_support_min_directs' => '3',
+            ],
+            'levels'              => [2 => '', 3 => '', 4 => '', 5 => '', 6 => '', 7 => '', 8 => '', 9 => '', 10 => ''],
+            'contents'            => [['product_id' => 0, 'quantity' => 1]],
+            'content_options'     => PackageService::contentOptions(),
+            'upline_support_percent' => $rates,
+        ]);
+
+        assert_contains('value="0.000"', $html);
+        assert_not_contains('value="10.000"', $html, 'the form does not silently restore 10/5/2');
+        assert_not_contains('value="5.000"', $html);
+    },
+
     'P3-T2 the admin form shows validation errors and posted values' => function () use ($render): void {
         test_signed_in_as(test_user('packages_admin', 'admin'));
 

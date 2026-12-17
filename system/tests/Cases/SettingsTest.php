@@ -15,6 +15,8 @@ return [
         assert_same('1', setting('commission_indirect_enabled'));
         assert_same('10', setting('commission_indirect_max_levels'));
         assert_same('0', setting('commission_compression'));
+        assert_same('0', setting('upline_support_enabled'), 'Upline Support ships off');
+        assert_false(setting_bool('upline_support_enabled'));
         assert_same('500', setting('min_payout'));
     },
 
