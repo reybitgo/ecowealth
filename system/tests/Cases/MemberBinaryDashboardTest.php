@@ -405,6 +405,14 @@ return [
         assert_contains('Product binary', $html);
         assert_contains('Package activations', $html);
         assert_contains('Source', $html);
-        assert_not_contains('upline', strtolower($html));
+
+        /* The shared statement menu names the Upline Support stream (Phase
+         * 30E); strip its links so this guard checks the binary tab body. */
+        $content = preg_replace(
+            '/<(?:a|option)\b[^>]*(?:ledger=upline_support|value="upline_support")[^>]*>.*?<\/(?:a|option)>/s',
+            '',
+            $html
+        ) ?? $html;
+        assert_not_contains('upline', strtolower($content));
     },
 ];

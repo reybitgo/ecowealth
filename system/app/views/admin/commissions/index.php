@@ -112,7 +112,7 @@ declare(strict_types=1);
  * @var array<int, array<string, mixed>> $side_options
  */
 
-$tab         = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'product_binary', 'binary'], true) ? (string) $tab : 'package';
+$tab         = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'upline_support', 'product_binary', 'binary'], true) ? (string) $tab : 'package';
 
 /* Binary officially off: a binary tab is never rendered, even from a
  * bookmarked ?ledger= URL. */
@@ -125,6 +125,7 @@ $repeat_url  = $repeat_url ?? url('admin/commissions?ledger=repeat');
 $royalty_url = $royalty_url ?? url('admin/commissions?ledger=royalty');
 $team_harvest_url = $team_harvest_url ?? url('admin/commissions?ledger=team_harvest');
 $general_harvest_url = $general_harvest_url ?? url('admin/commissions?ledger=general_harvest');
+$upline_support_url = $upline_support_url ?? url('admin/commissions?ledger=upline_support');
 $product_binary_url = $product_binary_url ?? url('admin/commissions?ledger=product_binary');
 $binary_url = $binary_url ?? url('admin/commissions?ledger=binary');
 $ledger_url  = $ledger_url ?? match ($tab) {
@@ -132,6 +133,7 @@ $ledger_url  = $ledger_url ?? match ($tab) {
     'royalty'           => $royalty_url,
     'team_harvest'      => $team_harvest_url,
     'general_harvest'   => $general_harvest_url,
+    'upline_support'    => $upline_support_url,
     'product_binary'    => $product_binary_url,
     'binary'            => $binary_url,
     default             => $package_url,
@@ -151,6 +153,7 @@ $isRepeat      = $tab === 'repeat';
 $isRoyalty     = $tab === 'royalty';
 $isTeamHarvest = $tab === 'team_harvest';
 $isGeneralHarvest = $tab === 'general_harvest';
+$isUplineSupport = $tab === 'upline_support';
 $isProductBinary = $tab === 'product_binary';
 $isBinary      = $tab === 'binary' || $isProductBinary;
 
@@ -278,6 +281,12 @@ if ($isRoyalty) {
     foreach (GeneralHarvestAward::STATUSES as $status) {
         $statusOptions[$status] = GeneralHarvestAward::STATUS_LABELS[$status] ?? ucfirst($status);
     }
+} elseif ($isUplineSupport) {
+    $stats   = $stats ?? UplineSupportAward::stats();
+    $filters = $filters ?? UplineSupportAward::filterDefaults();
+    $awards  = $awards ?? [];
+    $packages = $packages ?? Package::all();
+    $pager   = $pager ?? new Paginator(0, Paginator::perPageFromRequest());
 } elseif ($isBinary) {
     $stats    = $stats ?? BinaryAward::stats();
     $filters  = $filters ?? BinaryAward::filterDefaults();
@@ -325,6 +334,7 @@ if ($isRoyalty) {
 $headerTitle = match (true) {
     $isRoyalty     => 'Royalty bonus',
     $isTeamHarvest => 'Team Harvest bonus',
+    $isUplineSupport => 'Upline Support',
     $isRepeat      => 'Repeat-purchase bonus',
     default        => 'Commissions',
 };
@@ -334,6 +344,7 @@ $headerDescription = match (true) {
     $isTeamHarvest => 'One row per level a member completed, with the ten-level distribution and the open liability.'
         . ' It never depends on purchases, rank or the month — only on who qualified, and when.',
     $isRepeat => 'Every award a paid order earned, with its release state. One row per line, recipient and level 1–10.',
+    $isUplineSupport => 'Support shares paid to eligible downlines when an upline earns a package referral commission.',
     $isBinary => 'Every award the selected binary stream paid, with its release state. One row per recipient and kind.',
     default => 'Every referral award, credited or skipped. One row per activation, recipient and level.',
 };
@@ -401,6 +412,15 @@ $headerDescription = match (true) {
 <?= $isGeneralHarvest ? ' aria-current="page"' : '' ?>
                   >
                     <i class="icon-base bx bx-grid-alt me-1"></i> General Harvest bonus
+                  </a>
+                </li>
+                <li class="nav-item" role="listitem">
+                  <a
+                    href="<?= e($upline_support_url) ?>"
+                    class="nav-link<?= $isUplineSupport ? ' active' : '' ?>"
+<?= $isUplineSupport ? ' aria-current="page"' : '' ?>
+                  >
+                    <i class="icon-base bx bx-up-arrow-circle me-1"></i> Upline Support
                   </a>
                 </li>
 <?php if (BinaryPlacementService::hasEnabledStream()): ?>
@@ -844,6 +864,15 @@ $headerDescription = match (true) {
 
 <?= View::capture('admin/commissions/_general_harvest_pagination', ['pager' => $pager]) ?>
               </div>
+<?php elseif ($isUplineSupport): ?>
+<?= View::capture('admin/commissions/_upline_support', [
+    'stats'   => $stats,
+    'filters' => $filters,
+    'pager'   => $pager,
+    'awards'  => $awards,
+    'packages' => $packages,
+    'section' => 'all',
+]) ?>
 <?php elseif ($isBinary): ?>
 <?= View::capture('admin/commissions/_binary_stats', [
     'stats'  => $stats,

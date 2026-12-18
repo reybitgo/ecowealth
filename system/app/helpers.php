@@ -808,6 +808,7 @@ function wallet_ref_label(string $refType): string
         'general_harvest'   => 'General Harvest bonus',
         'binary'            => 'Product binary',
         'binary_reversal'   => 'Product binary reversal',
+        'upline_support'    => 'Upline Support',
     ];
 
     return $map[$refType] ?? ucfirst(str_replace('_', ' ', $refType));
@@ -832,6 +833,7 @@ function wallet_ref_icon(string $refType): string
         'general_harvest'   => 'bx-grid-alt',
         'binary'            => 'bx-git-branch',
         'binary_reversal'   => 'bx-undo',
+        'upline_support'    => 'bx-up-arrow-circle',
     ];
 
     return 'bx ' . ($map[$refType] ?? 'bx-wallet');

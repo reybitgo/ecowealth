@@ -693,4 +693,81 @@ return [
         $_GET = ['ledger' => 'royalty'];
         assert_same(EarningsController::TAB_ROYALTY, $controller->royaltyContext($root)['tab']);
     },
+
+    /* ==========================================================
+     *  Phase 30E — Upline Support rides the same member surface
+     * ========================================================== */
+
+    'P30E the Upline Support tab rides member.earnings and its credit refreshes the recipient' => function () use (
+        $makeMember,
+        $packageA,
+        $qualify,
+        $sourceUnder,
+        $approvedActivation
+    ): void {
+        $package = $packageA();
+        $earner  = $makeMember();
+        $child   = $makeMember();
+        $earnerId = (int) $earner['id'];
+        $childId  = (int) $child['id'];
+
+        $qualify($earnerId, $package);
+        $qualify($childId, $package);
+
+        db()->prepare('UPDATE users SET sponsor_id = ? WHERE id = ?')->execute([$earnerId, $childId]);
+
+        setting_set('upline_support_enabled', '1');
+        setting_cache_clear();
+        setting_all();
+
+        db()->prepare(
+            'UPDATE packages
+                SET upline_support_enabled = 1,
+                    upline_support_levels = 1,
+                    upline_support_min_directs = 0
+              WHERE id = ?'
+        )->execute([(int) $package['id']]);
+        db()->prepare(
+            'INSERT INTO package_upline_support_levels (package_id, level, percent)
+             VALUES (?, 1, 10.000)
+             ON DUPLICATE KEY UPDATE percent = 10.000'
+        )->execute([(int) $package['id']]);
+
+        $source     = $sourceUnder($earnerId);
+        $activation = $approvedActivation((int) $source['id'], $package);
+
+        $childBefore  = Live::revision(Live::earningsSurface($childId));
+        $earnerBefore = Live::revision(Live::earningsSurface($earnerId));
+
+        (new CommissionService())->onActivation((int) $activation['id']);
+
+        assert_same($childBefore + 1, Live::revision(Live::earningsSurface($childId)), 'the support recipient statement refreshes');
+        assert_same($earnerBefore + 1, Live::revision(Live::earningsSurface($earnerId)), 'the earner statement still refreshes once');
+
+        test_signed_in_as(['id' => $childId, 'role' => 'member']);
+        $_GET = ['ledger' => 'upline_support'];
+        $_SERVER['REQUEST_URI'] = '/ecowealth/system/earnings?ledger=upline_support';
+
+        $controller = new EarningsController();
+        $data       = $controller->context($childId);
+        $payload    = $controller->feedPayload(Live::revision(Live::earningsSurface($childId)), '"x"', $data);
+
+        assert_same(EarningsController::TAB_UPLINE_SUPPORT, $data['tab']);
+        assert_same(1, $data['pager']->total, 'the child sees one credited support award');
+        assert_same($childId, (int) $data['awards'][0]['user_id']);
+        assert_same('credited', $data['awards'][0]['status']);
+        assert_same(
+            [
+                'earnings-upline-support-stats',
+                'earnings-upline-support-levels',
+                'earnings-upline-support-header',
+                'earnings-upline-support-rows',
+                'earnings-upline-support-pagination',
+            ],
+            array_keys($payload['fragments'])
+        );
+        assert_contains('data-live-region="earnings-upline-support-rows"', $payload['fragments']['earnings-upline-support-rows']);
+        assert_contains('@' . $earner['username'], $payload['fragments']['earnings-upline-support-rows']);
+        assert_contains('Upline Support', $payload['fragments']['earnings-upline-support-header']);
+    },
 ];

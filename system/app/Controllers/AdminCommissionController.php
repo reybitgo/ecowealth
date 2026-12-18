@@ -72,6 +72,9 @@ final class AdminCommissionController
     /** The General Harvest bonus ledger (Phase 21E). */
     public const TAB_GENERAL_HARVEST = 'general_harvest';
 
+    /** The Upline Support ledger (Phase 30E). */
+    public const TAB_UPLINE_SUPPORT = 'upline_support';
+
     /** The Product binary ledger — awards paid by paid product orders. */
     public const TAB_PRODUCT_BINARY = 'product_binary';
 
@@ -105,6 +108,7 @@ final class AdminCommissionController
             self::TAB_ROYALTY      => self::TAB_ROYALTY,
             self::TAB_TEAM_HARVEST => self::TAB_TEAM_HARVEST,
             self::TAB_GENERAL_HARVEST => self::TAB_GENERAL_HARVEST,
+            self::TAB_UPLINE_SUPPORT => self::TAB_UPLINE_SUPPORT,
             self::TAB_PRODUCT_BINARY => self::TAB_PRODUCT_BINARY,
             self::TAB_BINARY       => self::TAB_BINARY,
             default                => self::TAB_PACKAGE,
@@ -134,6 +138,7 @@ final class AdminCommissionController
             self::TAB_ROYALTY      => $this->royaltyContext(),
             self::TAB_TEAM_HARVEST => $this->teamHarvestContext(),
             self::TAB_GENERAL_HARVEST => $this->generalHarvestContext(),
+            self::TAB_UPLINE_SUPPORT => $this->uplineSupportContext(),
             self::TAB_PRODUCT_BINARY => $this->binaryContext(BinaryAward::sourceFromOrder()),
             self::TAB_BINARY       => $this->binaryContext(BinaryAward::sourceFromActivation()),
             default                => $this->listContext(),
@@ -473,6 +478,48 @@ final class AdminCommissionController
     }
 
     /**
+     * Everything the Upline Support ledger renders (Phase 30E, plan §4.3).
+     *
+     * The stats describe the whole ledger; the filters narrow the rows and
+     * the CSV export. The tab reuses the `admin.commissions` live surface.
+     *
+     * @return array<string, mixed>
+     */
+    public function uplineSupportContext(): array
+    {
+        $filters = UplineSupportAward::normaliseFilters([
+            'status'     => Request::string('status'),
+            'level'      => Request::string('level'),
+            'package_id' => Request::string('package_id'),
+            'from'       => Request::string('from'),
+            'to'         => Request::string('to'),
+            'q'          => Request::string('q'),
+        ]);
+
+        $pager = Paginator::fromTableRequest(UplineSupportAward::countAdmin($filters));
+
+        return [
+            'tab'         => self::TAB_UPLINE_SUPPORT,
+            'ledger'      => self::TAB_UPLINE_SUPPORT,
+            'stats'       => UplineSupportAward::stats(),
+            'filters'     => $filters,
+            'pager'       => $pager,
+            'awards'      => UplineSupportAward::adminList($filters, $pager),
+            'levels'      => UplineSupportAward::byLevel(),
+            'packages'    => Package::all(),
+            'ledger_url'  => url('admin/commissions?ledger=upline_support'),
+            'export_url'  => url('admin/commissions/export' . self::uplineSupportQueryString($filters)),
+            'wallet_url'  => url('admin/wallets'),
+            'package_url' => url('admin/commissions'),
+            'repeat_url'  => url('admin/commissions?ledger=repeat'),
+            'royalty_url' => url('admin/commissions?ledger=royalty'),
+            'team_harvest_url' => url('admin/commissions?ledger=team_harvest'),
+            'general_harvest_url' => url('admin/commissions?ledger=general_harvest'),
+            'upline_support_url' => url('admin/commissions?ledger=upline_support'),
+        ];
+    }
+
+    /**
      * Everything a binary tab renders, built once for the page and its
      * feed (plan §9 Phase 22E-S1; split into the Product binary and
      * Package binary tabs).
@@ -647,6 +694,11 @@ final class AdminCommissionController
 
         if (self::tab() === self::TAB_GENERAL_HARVEST) {
             $this->exportGeneralHarvest();
+            return;
+        }
+
+        if (self::tab() === self::TAB_UPLINE_SUPPORT) {
+            $this->exportUplineSupport(empty($params['no_exit']));
             return;
         }
 
@@ -1023,6 +1075,23 @@ final class AdminCommissionController
     }
 
     /**
+     * The Upline Support export query string: the tab first, then the
+     * present filters.
+     *
+     * @param array{user_id:int, status:string, level:string, package_id:string, from:string, to:string, q:string} $filters
+     */
+    private static function uplineSupportQueryString(array $filters): string
+    {
+        $present = array_filter(
+            $filters,
+            static fn (string|int $value): bool => $value !== '' && $value !== 0 && $value !== '0'
+        );
+        unset($present['user_id']);
+
+        return '?' . http_build_query(['ledger' => self::TAB_UPLINE_SUPPORT] + $present);
+    }
+
+    /**
      * The binary export query string: the tab first, then the present
      * filters. The tab follows the row source, so a Product binary export
      * stays on `ledger=product_binary` and a Package binary export on
@@ -1155,6 +1224,107 @@ final class AdminCommissionController
         ]);
 
         return ['filters' => $filters, 'rows' => $rows];
+    }
+
+    /**
+     * GET /admin/commissions/export?ledger=upline_support — the filtered
+     * Upline Support ledger as CSV, with one `upline_support.export`
+     * audit row.
+     */
+    private function exportUplineSupport(bool $terminate = true): void
+    {
+        $export = $this->uplineSupportExportPayload();
+
+        if (!headers_sent()) {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="upline-support-ledger_' . date('Y-m-d') . '.csv"');
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store');
+        }
+
+        $out = fopen('php://output', 'w');
+
+        if ($out === false) {
+            if ($terminate) {
+                exit;
+            }
+
+            return;
+        }
+
+        fputcsv($out, self::uplineSupportCsvHeader());
+
+        foreach ($export['rows'] as $row) {
+            fputcsv($out, $row);
+        }
+
+        fclose($out);
+
+        if ($terminate) {
+            exit;
+        }
+    }
+
+    /**
+     * The filtered Upline Support export rows and the audit row they
+     * write. Public so tests can assert the CSV payload without exiting.
+     *
+     * @return array{filters:array<string, string|int>, rows:list<array<int, string>>}
+     */
+    public function uplineSupportExportPayload(): array
+    {
+        $filters = UplineSupportAward::normaliseFilters([
+            'status'     => Request::string('status'),
+            'level'      => Request::string('level'),
+            'package_id' => Request::string('package_id'),
+            'from'       => Request::string('from'),
+            'to'         => Request::string('to'),
+            'q'          => Request::string('q'),
+        ]);
+
+        $rows = self::uplineSupportCsvRows(UplineSupportAward::exportRows($filters));
+        $admin = auth_user();
+
+        AuditLog::record([
+            'action'       => 'upline_support.export',
+            'actor_id'     => $admin === null ? null : (int) $admin['id'],
+            'actor_role'   => $admin === null ? null : (string) $admin['role'],
+            'subject_type' => 'upline_support_award',
+            'subject_id'   => null,
+            'meta'         => [
+                'tab'     => self::TAB_UPLINE_SUPPORT,
+                'filters' => $filters,
+                'rows'    => count($rows),
+            ],
+        ]);
+
+        return ['filters' => $filters, 'rows' => $rows];
+    }
+
+    /** @return list<string> */
+    public static function uplineSupportCsvHeader(): array
+    {
+        return UplineSupportAward::csvHeader();
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<int, string>>
+     */
+    public static function uplineSupportCsvRows(array $rows): array
+    {
+        return UplineSupportAward::csvRows($rows);
+    }
+
+    /**
+     * One admin Upline Support CSV row.
+     *
+     * @param array<string, mixed> $row
+     * @return list<string>
+     */
+    public static function uplineSupportCsvRow(array $row): array
+    {
+        return UplineSupportAward::csvRows([$row])[0] ?? [];
     }
 
     /**
@@ -1351,6 +1521,10 @@ final class AdminCommissionController
             return $this->generalHarvestFeedPayload($revision, $etag, $data);
         }
 
+        if (($data['tab'] ?? self::TAB_PACKAGE) === self::TAB_UPLINE_SUPPORT) {
+            return $this->uplineSupportFeedPayload($revision, $etag, $data);
+        }
+
         if (in_array($data['tab'] ?? self::TAB_PACKAGE, [self::TAB_BINARY, self::TAB_PRODUCT_BINARY], true)) {
             return $this->binaryFeedPayload($revision, $etag, $data);
         }
@@ -1471,6 +1645,53 @@ final class AdminCommissionController
                 ]),
                 'general-harvest-pagination' => View::capture('admin/commissions/_general_harvest_pagination', [
                     'pager' => $pager,
+                ]),
+            ],
+            'meta'      => [
+                'page'      => $pager->page,
+                'pages'     => $pager->pages,
+                'total'     => $pager->total,
+                'per_page'  => $pager->perPage,
+                'canonical' => $this->canonicalListUrl($pager),
+            ],
+        ];
+    }
+
+    /**
+     * The Upline Support tab's fragments: heading, counters, rows and
+     * pagination, under their own `upline-support-*` names. The filter
+     * form never travels in a fragment.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function uplineSupportFeedPayload(int $revision, string $etag, array $data): array
+    {
+        $pager = $data['pager'];
+
+        return [
+            'ok'        => true,
+            'surface'   => 'admin.commissions',
+            'revision'  => $revision,
+            'etag'      => $etag,
+            'fragments' => [
+                'upline-support-header' => View::capture('admin/commissions/_upline_support', [
+                    'stats'   => $data['stats'],
+                    'pager'   => $pager,
+                    'section' => 'header',
+                ]),
+                'upline-support-stats' => View::capture('admin/commissions/_upline_support', [
+                    'stats'   => $data['stats'],
+                    'section' => 'stats',
+                ]),
+                'upline-support-rows' => View::capture('admin/commissions/_upline_support_rows', [
+                    'awards'  => $data['awards'],
+                    'filters' => $data['filters'],
+                    'section' => 'rows',
+                ]),
+                'upline-support-pagination' => View::capture('admin/commissions/_upline_support_rows', [
+                    'pager'   => $pager,
+                    'section' => 'pagination',
                 ]),
             ],
             'meta'      => [

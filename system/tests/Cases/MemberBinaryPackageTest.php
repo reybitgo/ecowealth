@@ -273,11 +273,19 @@ return [
         assert_contains('Source', $html, 'the Source column header is present');
         assert_contains('Package activations', $html, 'the package card sits in the same statement');
 
+        /* The shared statement menu names the Upline Support stream (Phase
+         * 30E); strip its links so this guard checks the binary tab body. */
+        $content = preg_replace(
+            '/<(?:a|option)\b[^>]*(?:ledger=upline_support|value="upline_support")[^>]*>.*?<\/(?:a|option)>/s',
+            '',
+            $html
+        ) ?? $html;
+
         /* D-22: no upline, no sponsor, no ancestor, no "Team chain", no level. */
-        assert_not_contains('upline', $html);
-        assert_not_contains('sponsor', $html);
-        assert_not_contains('Team chain', $html);
-        assert_not_contains('Level ', $html);
+        assert_not_contains('upline', $content);
+        assert_not_contains('sponsor', $content);
+        assert_not_contains('Team chain', $content);
+        assert_not_contains('Level ', $content);
     },
 
     /* ==========================================================
@@ -394,11 +402,19 @@ return [
         assert_contains('left', strtolower($html));
         assert_contains('right', strtolower($html));
 
+        /* The shared statement menu names the Upline Support stream (Phase
+         * 30E); strip its links so this guard checks the binary tab body. */
+        $content = preg_replace(
+            '/<(?:a|option)\b[^>]*(?:ledger=upline_support|value="upline_support")[^>]*>.*?<\/(?:a|option)>/s',
+            '',
+            $html
+        ) ?? $html;
+
         /* No ancestor surface anywhere. */
-        assert_not_contains('upline', $html);
-        assert_not_contains('sponsor', $html);
-        assert_not_contains('ancestor', $html);
-        assert_not_contains('Team chain', $html);
+        assert_not_contains('upline', $content);
+        assert_not_contains('sponsor', $content);
+        assert_not_contains('ancestor', $content);
+        assert_not_contains('Team chain', $content);
     },
 
     /* ==========================================================

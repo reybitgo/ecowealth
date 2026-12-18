@@ -122,7 +122,7 @@ $live = $live ?? [
     'interval' => 30000,
 ];
 
-$tab          = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'binary'], true) ? (string) $tab : 'package';
+$tab          = in_array($tab ?? 'package', ['repeat', 'royalty', 'team_harvest', 'general_harvest', 'upline_support', 'binary'], true) ? (string) $tab : 'package';
 
 /* Binary officially off: never render the binary statement, even from a
  * bookmarked ?ledger=binary URL. */
@@ -134,18 +134,21 @@ $isRepeat     = $tab === 'repeat';
 $isRoyalty    = $tab === 'royalty';
 $isTeam       = $tab === 'team_harvest';
 $isGeneral    = $tab === 'general_harvest';
+$isUplineSupport = $tab === 'upline_support';
 $isBinary     = $tab === 'binary';
 $package_url  = $package_url ?? url('earnings');
 $repeat_url   = $repeat_url ?? url('earnings?ledger=repeat');
 $royalty_url  = $royalty_url ?? url('earnings?ledger=royalty');
 $team_harvest_url = $team_harvest_url ?? url('earnings?ledger=team_harvest');
 $general_harvest_url = $general_harvest_url ?? url('earnings?ledger=general_harvest');
+$upline_support_url  = $upline_support_url ?? url('earnings?ledger=upline_support');
 $binary_url          = $binary_url ?? url('earnings?ledger=binary');
 $statement_url = $statement_url ?? match ($tab) {
     'repeat'       => $repeat_url,
     'royalty'      => $royalty_url,
     'team_harvest' => $team_harvest_url,
     'general_harvest' => $general_harvest_url,
+    'upline_support' => $upline_support_url,
     default        => $package_url,
 };
 $export_url   = $export_url ?? url('earnings/export');
@@ -155,6 +158,14 @@ if ($isGeneral) {
     $filters         = $filters ?? GeneralHarvestAward::filterDefaults();
     $awards          = $awards ?? [];
     $pager           = $pager ?? Paginator::fromTableRequest(count($awards));
+}
+
+if ($isUplineSupport) {
+    $totals  = $totals ?? UplineSupportAward::totalsForUser((int) ($user_id ?? 0));
+    $levels  = $levels ?? UplineSupportAward::levelBreakdown((int) ($user_id ?? 0));
+    $filters = $filters ?? UplineSupportAward::filterDefaults();
+    $awards  = $awards ?? [];
+    $pager   = $pager ?? Paginator::fromTableRequest(count($awards));
 }
 
 if ($isTeam) {
@@ -243,6 +254,11 @@ if ($isTeam) {
         || (string) $filters['status'] !== ''
         || (string) $filters['from'] !== ''
         || (string) $filters['to'] !== '';
+} elseif ($isUplineSupport) {
+    $hasFilters = (string) $filters['level'] !== ''
+        || (string) $filters['from'] !== ''
+        || (string) $filters['to'] !== ''
+        || (string) $filters['q'] !== '';
 } elseif (!$isBinary) {
     /* Package commissions — the default tab. The binary tab keeps its own
      * filter shape (`kind`, `status`, `side`, `source`, no `type`) and builds
@@ -279,6 +295,7 @@ $headerTitle = match (true) {
     $isRoyalty => 'Your Royalty bonus',
     $isRepeat  => 'Repeat-purchase bonus',
     $isGeneral => 'General Harvest',
+    $isUplineSupport => 'Upline Support',
     default    => 'Earnings',
 };
 $headerDescription = match (true) {
@@ -286,6 +303,7 @@ $headerDescription = match (true) {
     $isRoyalty => "Royalty is paid once a month, after the month closes, when your rank and your team's group sales meet the quota.",
     $isRepeat => 'Every repeat-purchase award your <strong>Team chain</strong>\'s paid purchases earned you.',
     $isGeneral => 'A shared 3×10 board: each level pays its configured amount once, when the queue reaches the last position of your block.',
+    $isUplineSupport => 'Support shares from your upline\'s package referral commissions, credited straight to your e-wallet.',
     default => 'Every commission comes from one activation and moves real wallet money. Awards are final.',
 };
 $headerDescription .= ' <span class="small text-body-secondary" data-live-status aria-live="polite"></span>';
@@ -329,6 +347,7 @@ $moreStatements = [
     ['value' => 'royalty', 'url' => $royalty_url, 'tab' => 'royalty', 'label' => 'Royalty', 'icon' => 'bx-crown'],
     ['value' => 'team_harvest', 'url' => $team_harvest_url, 'tab' => 'team_harvest', 'label' => 'Team Harvest', 'icon' => 'bx-trophy'],
     ['value' => 'general_harvest', 'url' => $general_harvest_url, 'tab' => 'general_harvest', 'label' => 'General Harvest', 'icon' => 'bx-grid-alt'],
+    ['value' => 'upline_support', 'url' => $upline_support_url, 'tab' => 'upline_support', 'label' => 'Upline Support', 'icon' => 'bx-up-arrow-circle'],
 ];
 if (BinaryPlacementService::hasEnabledStream()) {
     $moreStatements[] = ['value' => 'binary', 'url' => $binary_url, 'tab' => 'binary', 'label' => 'Product binary', 'icon' => 'bx-git-branch'];
@@ -806,6 +825,18 @@ foreach ($moreStatements as $moreStatement) {
               </div>
 
 <?php endif; ?>
+<?php elseif ($isUplineSupport): ?>
+<?= View::capture('member/earnings/_upline_support', [
+    'totals'        => $totals,
+    'levels'        => $levels,
+    'filters'       => $filters,
+    'pager'         => $pager,
+    'awards'        => $awards,
+    'wallet_url'    => $wallet_url,
+    'statement_url' => $statement_url,
+    'export_url'    => $export_url,
+    'section'       => 'all',
+]) ?>
 <?php elseif ($isBinary): ?>
 <?php
     $binaryNode   = BinaryNode::forUser((int) ($user_id ?? 0));

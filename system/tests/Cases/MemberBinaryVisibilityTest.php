@@ -911,11 +911,19 @@ return [
         assert_contains('Showing 1–1 of 1', $html);
         assert_contains('@' . (string) $tree['buyerA']['username'], $html);
 
+        /* The shared statement menu names the Upline Support stream (Phase
+         * 30E); strip its links so this guard checks the binary tab body. */
+        $content = preg_replace(
+            '/<(?:a|option)\b[^>]*(?:ledger=upline_support|value="upline_support")[^>]*>.*?<\/(?:a|option)>/s',
+            '',
+            $html
+        ) ?? $html;
+
         /* Downward-only copy. */
-        assert_not_contains('upline', $html);
-        assert_not_contains('sponsor', $html);
-        assert_not_contains('Team chain', $html);
-        assert_not_contains('Level ', $html);
+        assert_not_contains('upline', $content);
+        assert_not_contains('sponsor', $content);
+        assert_not_contains('Team chain', $content);
+        assert_not_contains('Level ', $content);
     },
 
     /* ==========================================================

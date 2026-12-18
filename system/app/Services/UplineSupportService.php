@@ -363,6 +363,11 @@ final class UplineSupportService
                             ));
                         }
 
+                        /* The recipient's own earnings statement reads this
+                         * ledger, and their wallet credit has already bumped
+                         * their wallet pages; bump the statement too. */
+                        Live::touchEarnings($candidateId);
+
                         $creditedRows++;
                         $paidCents  += $shareCents;
                         $totalCents += $shareCents;

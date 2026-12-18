@@ -87,6 +87,9 @@ final class EarningsController
     /** General Harvest bonus levels and blocks (Phase 21F). */
     public const TAB_GENERAL_HARVEST = 'general_harvest';
 
+    /** Upline Support statement (Phase 30E). */
+    public const TAB_UPLINE_SUPPORT = 'upline_support';
+
     /** Product binary statement (Phase 22F). */
     public const TAB_BINARY = 'binary';
 
@@ -137,6 +140,7 @@ final class EarningsController
             self::TAB_ROYALTY      => self::TAB_ROYALTY,
             self::TAB_TEAM_HARVEST => self::TAB_TEAM_HARVEST,
             self::TAB_GENERAL_HARVEST => self::TAB_GENERAL_HARVEST,
+            self::TAB_UPLINE_SUPPORT => self::TAB_UPLINE_SUPPORT,
             self::TAB_BINARY         => BinaryPlacementService::hasEnabledStream() ? self::TAB_BINARY : self::TAB_PACKAGE,
             default                => self::TAB_PACKAGE,
         };
@@ -156,6 +160,7 @@ final class EarningsController
             self::TAB_ROYALTY      => $this->royaltyContext($userId),
             self::TAB_TEAM_HARVEST => $this->teamHarvestContext($userId),
             self::TAB_GENERAL_HARVEST => $this->generalHarvestContext($userId),
+            self::TAB_UPLINE_SUPPORT => $this->uplineSupportContext($userId),
             self::TAB_BINARY         => $this->binaryContext($userId),
             default                => $this->earningsContext($userId),
         };
@@ -416,6 +421,44 @@ final class EarningsController
             'general_harvest_url' => url('earnings?ledger=general_harvest'),
             'statement_url' => url('earnings?ledger=general_harvest'),
             'export_url'    => url('earnings/export' . self::generalHarvestQueryString($filters)),
+        ];
+    }
+
+    /**
+     * Everything the Upline Support statement renders (Phase 30E, plan §4.4).
+     *
+     * Every read is scoped to the session member (`$userId`): only their
+     * own credited awards are returned, and skipped rows stay in the admin
+     * ledger. A hand-edited `?user_id=` can widen neither the page nor the
+     * CSV.
+     *
+     * @return array<string, mixed>
+     */
+    public function uplineSupportContext(int $userId): array
+    {
+        $filters = self::uplineSupportFilters($userId);
+
+        $pager  = Paginator::fromTableRequest(UplineSupportAward::countForUser($userId, $filters));
+        $awards = $pager->total === 0 ? [] : UplineSupportAward::pageForUser($userId, $filters, $pager);
+
+        return [
+            'tab'           => self::TAB_UPLINE_SUPPORT,
+            'user_id'       => $userId,
+            'totals'        => UplineSupportAward::totalsForUser($userId),
+            'levels'        => UplineSupportAward::levelBreakdown($userId),
+            'filters'       => $filters,
+            'pager'         => $pager,
+            'awards'        => $awards,
+            'wallet_url'    => url('wallet'),
+            'genealogy_url' => url('genealogy'),
+            'package_url'   => url('earnings'),
+            'repeat_url'    => url('earnings?ledger=repeat'),
+            'royalty_url'   => url('earnings?ledger=royalty'),
+            'team_harvest_url' => url('earnings?ledger=team_harvest'),
+            'general_harvest_url' => url('earnings?ledger=general_harvest'),
+            'upline_support_url' => url('earnings?ledger=upline_support'),
+            'statement_url' => url('earnings?ledger=upline_support'),
+            'export_url'    => url('earnings/export' . self::uplineSupportQueryString($filters)),
         ];
     }
 
@@ -685,6 +728,28 @@ final class EarningsController
     }
 
     /**
+     * The Upline Support statement's validated filters, with the session
+     * member's id **forced** in. Only `level`, `from`, `to` and `q` are
+     * read from the request; the member scope itself forces credited rows.
+     *
+     * @return array{user_id:int, status:string, level:string, package_id:string, from:string, to:string, q:string}
+     */
+    private static function uplineSupportFilters(int $userId): array
+    {
+        $filters = UplineSupportAward::normaliseFilters([
+            'user_id' => '',
+            'level'   => Request::string('level'),
+            'from'    => Request::string('from'),
+            'to'      => Request::string('to'),
+            'q'       => Request::string('q'),
+        ]);
+
+        $filters['user_id'] = max(0, $userId);
+
+        return $filters;
+    }
+
+    /**
      * The Team Harvest statement's validated filters, with the session
      * member's id **forced** in (20F Rule 11).
      *
@@ -866,6 +931,12 @@ final class EarningsController
 
         if (self::tab() === self::TAB_GENERAL_HARVEST) {
             $this->exportGeneralHarvest((int) $user['id']);
+
+            return;
+        }
+
+        if (self::tab() === self::TAB_UPLINE_SUPPORT) {
+            $this->exportUplineSupport((int) $user['id'], empty($params['no_exit']));
 
             return;
         }
@@ -1089,6 +1160,86 @@ final class EarningsController
 
         fclose($out);
         exit;
+    }
+
+    /**
+     * GET /earnings/export?ledger=upline_support — the member's own
+     * credited Upline Support rows. The member is forced in at the model,
+     * and no audit row is written.
+     */
+    private function exportUplineSupport(int $userId, bool $terminate = true): void
+    {
+        $export = $this->uplineSupportExportPayload($userId);
+
+        if (!headers_sent()) {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="upline-support-statement_' . date('Y-m-d') . '.csv"');
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store');
+        }
+
+        $out = fopen('php://output', 'w');
+
+        if ($out === false) {
+            if ($terminate) {
+                exit;
+            }
+
+            return;
+        }
+
+        fputcsv($out, self::uplineSupportCsvHeader());
+
+        foreach ($export['rows'] as $row) {
+            fputcsv($out, $row);
+        }
+
+        fclose($out);
+
+        if ($terminate) {
+            exit;
+        }
+    }
+
+    /**
+     * The member's scoped Upline Support CSV feed (credited rows only).
+     *
+     * @return array{filters:array<string, string|int>, rows:list<array<int, string>>}
+     */
+    public function uplineSupportExportPayload(int $userId): array
+    {
+        $filters = self::uplineSupportFilters($userId);
+        $rows = self::uplineSupportCsvRows(
+            UplineSupportAward::exportRows($filters, null, $userId)
+        );
+
+        return ['filters' => $filters, 'rows' => $rows];
+    }
+
+    /** @return list<string> */
+    public static function uplineSupportCsvHeader(): array
+    {
+        return UplineSupportAward::memberCsvHeader();
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<int, string>>
+     */
+    public static function uplineSupportCsvRows(array $rows): array
+    {
+        return UplineSupportAward::memberCsvRows($rows);
+    }
+
+    /**
+     * One member Upline Support CSV row.
+     *
+     * @param array<string, mixed> $row
+     * @return list<string>
+     */
+    public static function uplineSupportCsvRow(array $row): array
+    {
+        return UplineSupportAward::memberCsvRows([$row])[0] ?? [];
     }
 
     /**
@@ -1366,6 +1517,23 @@ final class EarningsController
     }
 
     /**
+     * The Upline Support export query string: the tab first, then the
+     * filters. `user_id` never travels: the model forces it.
+     *
+     * @param array{user_id:int, status:string, level:string, package_id:string, from:string, to:string, q:string} $filters
+     */
+    private static function uplineSupportQueryString(array $filters): string
+    {
+        $present = array_filter(
+            $filters,
+            static fn (string|int $value): bool => $value !== '' && $value !== 0 && $value !== '0'
+        );
+        unset($present['user_id']);
+
+        return '?' . http_build_query(['ledger' => self::TAB_UPLINE_SUPPORT] + $present);
+    }
+
+    /**
      * The binary export query string: the tab first, then the filters.
      * `user_id` never travels: the model forces it (Rule 11).
      *
@@ -1518,6 +1686,10 @@ final class EarningsController
 
         if (($data['tab'] ?? self::TAB_PACKAGE) === self::TAB_GENERAL_HARVEST) {
             return $this->generalHarvestFeedPayload($revision, $etag, $data);
+        }
+
+        if (($data['tab'] ?? self::TAB_PACKAGE) === self::TAB_UPLINE_SUPPORT) {
+            return $this->uplineSupportFeedPayload($revision, $etag, $data);
         }
 
         if (($data['tab'] ?? self::TAB_PACKAGE) === self::TAB_REPEAT) {
@@ -1873,6 +2045,57 @@ final class EarningsController
                 ]),
                 'earnings-general-roster' => View::capture('member/earnings/_general_roster', [
                     'roster' => $status['roster'] ?? null,
+                ]),
+            ],
+            'meta'      => [
+                'page'      => $pager->page,
+                'pages'     => $pager->pages,
+                'total'     => $pager->total,
+                'per_page'  => $pager->perPage,
+                'canonical' => $this->canonicalEarningsUrl($pager),
+            ],
+        ];
+    }
+
+    /**
+     * The Upline Support tab's fragments: summary cards, level breakdown,
+     * card heading, rows and pagination. The filter form never travels.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function uplineSupportFeedPayload(int $revision, string $etag, array $data): array
+    {
+        $pager = $data['pager'];
+
+        return [
+            'ok'        => true,
+            'surface'   => Live::earningsSurface((int) $data['user_id']),
+            'revision'  => $revision,
+            'etag'      => $etag,
+            'fragments' => [
+                'earnings-upline-support-stats' => View::capture('member/earnings/_upline_support', [
+                    'totals'  => $data['totals'],
+                    'section' => 'stats',
+                ]),
+                'earnings-upline-support-levels' => View::capture('member/earnings/_upline_support', [
+                    'levels'  => $data['levels'],
+                    'section' => 'levels',
+                ]),
+                'earnings-upline-support-header' => View::capture('member/earnings/_upline_support', [
+                    'pager'      => $pager,
+                    'export_url' => $data['export_url'],
+                    'section'    => 'header',
+                ]),
+                'earnings-upline-support-rows' => View::capture('member/earnings/_upline_support', [
+                    'awards'     => $data['awards'],
+                    'filters'    => $data['filters'],
+                    'wallet_url' => $data['wallet_url'],
+                    'section'    => 'rows',
+                ]),
+                'earnings-upline-support-pagination' => View::capture('member/earnings/_upline_support', [
+                    'pager'   => $pager,
+                    'section' => 'pagination',
                 ]),
             ],
             'meta'      => [

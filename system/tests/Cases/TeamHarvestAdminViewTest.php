@@ -324,21 +324,22 @@ return [
             $payload['fragments']['commission-royalty-header']
         );
 
-        /* The four pills, and the counts of the three old tabs unchanged. */
+        /* The pills, and the counts of the three old tabs unchanged. */
         $html = $package['html'];
 
         assert_contains('href="' . url('admin/commissions') . '"', $html);
         assert_contains('href="' . url('admin/commissions?ledger=repeat') . '"', $html);
         assert_contains('href="' . url('admin/commissions?ledger=royalty') . '"', $html);
         assert_contains('href="' . url('admin/commissions?ledger=team_harvest') . '"', $html);
+        assert_contains('href="' . url('admin/commissions?ledger=upline_support') . '"', $html);
 
-        /* Binary officially off: five pills. The binary ledgers are
-         * hidden with the feature. */
+        /* Binary officially off: six pills (Phase 30E adds Upline Support).
+         * The binary ledgers are hidden with the feature. */
         assert_same(
             1,
             preg_match('/<ul class="nav nav-pills view-tabs"[^>]*>(.*?)<\/ul>/s', $html, $tabs)
         );
-        assert_same(5, preg_match_all('/class="nav-link/s', $tabs[1]));
+        assert_same(6, preg_match_all('/class="nav-link/s', $tabs[1]));
 
         assert_not_contains('href="' . url('admin/commissions?ledger=product_binary') . '"', $html);
         assert_not_contains('href="' . url('admin/commissions?ledger=binary') . '"', $html);
@@ -357,7 +358,7 @@ return [
             1,
             preg_match('/<ul class="nav nav-pills view-tabs"[^>]*>(.*?)<\/ul>/s', $binaryHtml, $binaryTabs)
         );
-        assert_same(7, preg_match_all('/class="nav-link/s', $binaryTabs[1]));
+        assert_same(8, preg_match_all('/class="nav-link/s', $binaryTabs[1]));
     },
 
     /* ==========================================================

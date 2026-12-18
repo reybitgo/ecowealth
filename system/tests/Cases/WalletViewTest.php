@@ -407,4 +407,33 @@ return [
         assert_contains('Bad input', $html);
         assert_contains('No top-ups yet', $html);
     },
+
+    'P30E-T3 Upline Support label and icon render on the wallet and ledger pages' => function () use ($render, $makeMember, $memberPage, $monitorPage): void {
+        assert_same('Upline Support', wallet_ref_label('upline_support'));
+        assert_same('bx bx-up-arrow-circle', wallet_ref_icon('upline_support'));
+
+        $member = $makeMember();
+        $id     = (int) $member['id'];
+        $admin  = test_user('wv_p30e_admin', 'admin');
+
+        (new WalletService())->credit($id, '25.50', 'upline_support', 987001, 'Upline Support share');
+
+        /* Member statement: the row and the source filter both use the label,
+         * and the row carries the up-arrow icon. */
+        test_signed_in_as($member);
+        $memberHtml = $render('member', 'member/wallet', $memberPage(Wallet::account($id)));
+
+        assert_contains('Upline Support', $memberHtml);
+        assert_contains('bx bx-up-arrow-circle', $memberHtml);
+        assert_contains('Upline Support share', $memberHtml);
+        assert_contains('value="upline_support"', $memberHtml, 'the source filter offers the new ref type');
+
+        /* Admin all-movements tab: the same wallet statement partial. */
+        test_signed_in_as($admin);
+        $ledgerHtml = $render('admin', 'admin/wallets/index', $monitorPage('ledger'));
+
+        assert_contains('Upline Support', $ledgerHtml);
+        assert_contains('bx bx-up-arrow-circle', $ledgerHtml);
+        assert_contains('Upline Support share', $ledgerHtml);
+    },
 ];
