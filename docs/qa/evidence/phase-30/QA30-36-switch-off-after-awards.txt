@@ -1,0 +1,22 @@
+## QA30-36 Turning the stream off keeps old awards and stops new ones
+
+Scratch check on ecowealth_sneat_qa30:
+$ before turning the switch off: SELECT COUNT(*), SUM(amount) FROM upline_support_awards WHERE status='credited'
+   5 credited rows, total 75.00 (11 rows including skipped)
+$ global switch set to 0 via /admin/settings -> Commissions; package switch still on
+$ activate QA30_tester3 under juan (real ActivationService::complete path)
+$ after: credited awards count and total
+   5 credited rows, total 75.00 (unchanged); 11 rows in total (unchanged)
+$ latest commission: id 3, type direct_referral, status credited, upline_support_processed_at 2026-12-18 16:48:41, upline_support_total 0.00
+$ dashboard as juan (global switch off, no award history): no Upline Support tile / no Open statement link
+
+Automated groups:
+$ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
+  PASS  P30D switches off on a package activation stamps the commission with zero and pays nothing
+  PASS  P30D package switch off stamps zero and pays nothing
+  PASS  P30D global switch off stamps zero and pays nothing
+
+  Cases: 14   Passed: 14   Failed: 0
+  All good.
+exit=0
+exit=0

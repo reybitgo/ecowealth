@@ -1,0 +1,8 @@
+## QA30-15 Odd centavos go to the lowest user IDs
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C odd-centavo split gives the extra centavo to the lowest IDs
+  PASS  P30C a zero-share recipient gets a skipped row and no wallet credit
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0

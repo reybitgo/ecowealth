@@ -1,0 +1,17 @@
+## QA30-21 No cascade, no backfill, replay-safe
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C replay returns the existing summary and moves no money again
+  PASS  P30C no cascade writes no commission rows
+  PASS  P30C no backfill leaves a pre-stamped commission unpaid after switches turn on
+  PASS  P30C a wallet failure rolls the whole pass back
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0
+
+$ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
+  PASS  P30D replay moves no more support money
+
+  Cases: 14   Passed: 14   Failed: 0
+  All good.
+exit=0

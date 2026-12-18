@@ -1,0 +1,15 @@
+## QA30-13 An indirect referral commission triggers support
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C an indirect referral commission also triggers support
+  PASS  P30C only a credited referral commission is processed
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0
+
+$ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
+  PASS  P30D indirect referral commission triggers support
+
+  Cases: 14   Passed: 14   Failed: 0
+  All good.
+exit=0

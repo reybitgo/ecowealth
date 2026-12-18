@@ -1,0 +1,8 @@
+## QA30-26 The live regions refresh without a full reload
+$ php tests/run.php UplineSupportView   (schema ecowealth_sneat_test)
+  PASS  P30E-T1 admin live feed has upline-support fragments and escapes names
+  PASS  P30E-T2 member live feed fragments and a credited share bumps the recipient surface
+
+  Cases: 9   Passed: 9   Failed: 0
+  All good.
+exit=0

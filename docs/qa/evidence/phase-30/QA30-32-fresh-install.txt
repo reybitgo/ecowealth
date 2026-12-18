@@ -1,0 +1,21 @@
+## QA30-32 fresh install on ecowealth_sneat_qa30 (database/install.sql, straight after import, before demo reset)
+$ tables
+44
+$ settings
+92
+$ ladder rows
+20
+$ switch
+0
+$ php bin/build_install_sql.php --check
+exit=0
+
+$ php tests/run.php InstallSql   (schema ecowealth_sneat_test)
+InstallSqlTest
+  PASS  the committed bundle matches a fresh build byte for byte
+  PASS  the import carries every setting and the three install_* keys
+  PASS  the import seeds exactly two active staff accounts and no demo rows
+
+  Cases: 6   Passed: 6   Failed: 0
+  All good.
+exit=0

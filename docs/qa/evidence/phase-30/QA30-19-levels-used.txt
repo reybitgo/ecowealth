@@ -1,0 +1,7 @@
+## QA30-19 Levels used caps the walk
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C levels used caps the walk even when a higher stored rate exists
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0

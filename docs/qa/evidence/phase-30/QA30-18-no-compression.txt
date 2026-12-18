@@ -1,0 +1,7 @@
+## QA30-18 No compression
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C no compression consumes an ineligible level and pays a deeper eligible downline
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0

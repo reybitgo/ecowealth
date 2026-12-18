@@ -1,0 +1,53 @@
+## QA30-34 reset dry-run
+$ ECO_DB_NAME=ecowealth_sneat_qa30 php bin/db_reset.php --dry-run
+EcoWealth database reset
+  target : ecowealth_sneat_qa30 at 127.0.0.1:3306 (8.4.3)
+  mode   : dry run — no writes
+  rows   : 5 members · 2 staff · 0 orders · 3 ledger · 3 codes
+  catalogue: 12 products / 2 packages (kept)
+  options: audit kept (1 rows) · codes 0 · uploads proofs deleted · demo no
+  last reset: 2026-12-18 16:02:53 by cli
+  packages: #1 Package A (active) · #2 Package B (active)
+
+Plan (67 statement(s), 0 writes)
+  lock                  Acquire the advisory lock                            1
+  preflight             Preflight check (read-only)                          0
+  counts                Snapshot the row counts (read-only)                  0
+  impersonation         S-Login sessions                                     1
+  unilevel              Repeat-purchase bonus awards and month snapshots     3
+  royalty               Royalty bonus awards and month headers               2
+  general_harvest       General Harvest award ledger                         1
+  harvest               Team Harvest queue positions and level awards        2
+  product_binary        Product binary points, awards and nodes              3
+  orders                Shop orders, payments, invoices and fulfilment       7
+  carts                 Carts and cart lines                                 2
+  addresses             Address book                                         1
+  wallet                Wallet ledger, transfers and admin top-ups           3
+  payouts               Payout requests                                      1
+  upline_support        Upline Support awards                                1
+  commissions           Commissions and activations                          2
+  codes                 Registration codes                                   1
+  sessions              Remember-me sessions (all users)                     1
+  general_harvest_board  Return the General Harvest board to unarmed          1
+  members               Delete the member accounts                           1
+  staff                 Reset the staff accounts                             1
+  catalogue             Keep the existing catalogue                          0
+  audit_clear           Keep the audit log                                   0
+  live                  Bump the live revisions                              2
+  settings              Write the reset metadata                             2
+  audit                 Append the reset audit row                           1
+  auto_increment        Reset the AUTO_INCREMENT counters (after commit)     27
+  uploads               Delete the orphaned upload files (after commit)      0
+  demo                  Do not install the demo tree                         0
+  codes_generate        Generate registration codes (after commit)           0
+  verify                Verify the reset (read-only)                         0
+
+Dry run complete — nothing was written.
+exit=0
+
+$ php tests/run.php DbReset   (schema ecowealth_sneat_test)
+  PASS  P30A-T8 a business reset keeps the Upline Support ladder, empties the awards and resets the counter
+
+  Cases: 30   Passed: 30   Failed: 0
+  All good.
+exit=0

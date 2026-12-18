@@ -1,0 +1,25 @@
+## QA30-25 The two CSV exports match the screens (ecowealth_sneat_qa30)
+
+$ GET /admin/commissions/export?ledger=upline_support (admin)
+HTTP/1.1 200 OK
+Content-Disposition: attachment; filename="upline-support-ledger_2026-12-18.csv"
+Content-Type: text/csv; charset=utf-8
+Header (14 columns): Date,"Source commission ID",Earner,"Earner commission type","Earner commission level","Base amount",Recipient,"Recipient level","Rate %","Pool amount",Amount,Status,Reason,"Ledger ID"
+Rows: 1 header + 11 data rows (5 credited, 6 skipped)
+First data row: "2026-12-18 16:38:13",2,juan,direct_referral,1,500.00,david,2,5.000,25.00,0.00,skipped,inactive,
+
+$ GET /earnings/export?ledger=upline_support (member peter)
+HTTP/1.1 200 OK
+Content-Disposition: attachment; filename="upline-support-statement_2026-12-18.csv"
+Content-Type: text/csv; charset=utf-8
+Header (10 columns): Date,Earner,"Source commission type","Source commission level","Base amount","Recipient level","Rate %","Pool amount",Amount,"Ledger ID"
+Rows: 1 header + 1 data row (own credited row only, no skipped rows)
+Row: "2026-12-18 16:38:13",juan,direct_referral,1,500.00,2,5.000,25.00,12.50,9
+
+$ php tests/run.php UplineSupportView   (schema ecowealth_sneat_test)
+  PASS  P30E-T1 admin CSV export has the 14 documented columns and writes an audit row
+  PASS  P30E-T2 member CSV has 10 columns, own credited rows only and no audit row
+
+  Cases: 9   Passed: 9   Failed: 0
+  All good.
+exit=0

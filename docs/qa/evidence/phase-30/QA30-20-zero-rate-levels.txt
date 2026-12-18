@@ -1,0 +1,7 @@
+## QA30-20 A zero-rate level writes no rows and does not stop deeper levels
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C a zero-rate level writes no rows and deeper levels continue
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0

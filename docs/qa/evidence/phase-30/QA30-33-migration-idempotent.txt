@@ -1,0 +1,29 @@
+## QA30-33 migration 033 applied twice on ecowealth_sneat_qa30
+$ run 1
+exit=0
+$ run 2
+exit=0
+$ ladder rows / setting rows
+20
+1
+$ switch value / award rows
+0
+0
+
+$ php tests/run.php Migration   (schema ecowealth_sneat_test)
+  PASS  P30A-T1 migration 033 adds the Upline Support objects, defaults and one-time stamp
+
+  Cases: 46   Passed: 46   Failed: 0
+  All good.
+exit=0
+
+$ php tests/run.php SeedParity   (schema ecowealth_sneat_test)
+  PASS  every settings key a migration introduces exists in seed 001 (F-01)
+  PASS  seed 001 has no duplicate settings key
+  PASS  seed 002 marks both staff accounts active (F-09)
+  PASS  seed 001 and seed 004 carry the Upline Support safe defaults (Phase 30)
+  PASS  the install bundle carries every seed key and parses cleanly
+
+  Cases: 5   Passed: 5   Failed: 0
+  All good.
+exit=0

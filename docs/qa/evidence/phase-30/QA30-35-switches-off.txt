@@ -1,0 +1,29 @@
+## QA30-35 Both switches off means no money moves
+
+Automated groups:
+$ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
+  PASS  P30D switches off on a package activation stamps the commission with zero and pays nothing
+  PASS  P30D package switch off stamps zero and pays nothing
+  PASS  P30D global switch off stamps zero and pays nothing
+
+  Cases: 14   Passed: 14   Failed: 0
+  All good.
+exit=0
+
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C global switch off stamps processed with zero and pays nothing
+  PASS  P30C package switch off stamps processed with zero and pays nothing
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0
+
+Scratch spot-check on ecowealth_sneat_qa30 (global switch off; activation of QA30_tester3 under juan):
+$ SELECT value FROM settings WHERE key_name='upline_support_enabled';
+   0
+$ before: credited awards / credited total / all award rows
+   5 / 75.00 / 11
+$ after activation: credited awards / credited total / all award rows
+   5 / 75.00 / 11
+$ latest commission: id 3, status credited, upline_support_processed_at 2026-12-18 16:48:41, upline_support_total 0.00
+exit=0

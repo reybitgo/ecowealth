@@ -1,0 +1,15 @@
+## QA30-12 A direct referral commission triggers support
+$ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
+  PASS  P30D direct referral activation pays expected support awards and credits
+  PASS  P30D a skipped referral commission never triggers support
+
+  Cases: 14   Passed: 14   Failed: 0
+  All good.
+exit=0
+
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C only a credited referral commission is processed
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0

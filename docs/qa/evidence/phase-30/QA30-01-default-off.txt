@@ -1,0 +1,4 @@
+## QA30-01 (schema ecowealth_sneat_qa30)
+$ SELECT value FROM ecowealth_sneat_qa30.settings WHERE key_name='upline_support_enabled'
+0
+exit=0

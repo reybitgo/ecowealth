@@ -1,0 +1,5 @@
+## QA30-02 (schema ecowealth_sneat_qa30)
+$ SELECT name, upline_support_enabled, upline_support_levels, upline_support_min_directs FROM packages ORDER BY id
+Package A	0	3	3
+Package B	0	3	3
+exit=0

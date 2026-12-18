@@ -1,0 +1,7 @@
+## QA30-16 Eligibility: active member, active package, required directs
+$ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
+  PASS  P30C eligibility requires active package membership and required active directs
+
+  Cases: 57   Passed: 57   Failed: 0
+  All good.
+exit=0

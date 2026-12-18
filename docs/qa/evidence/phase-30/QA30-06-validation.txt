@@ -1,0 +1,18 @@
+## QA30-06 Validation refuses a bad ladder
+$ php tests/run.php Package
+  PASS  P30B a new package defaults to off / 3 / 3 and the 10-5-2 ladder
+  PASS  P30B validateUplineSupport accepts the default ladder and blank rates
+  PASS  P30B validateUplineSupport rejects out-of-range values and bad precision
+  PASS  P30B validateUplineSupport enforces the 100% sum cap and the switch-on rule
+
+  Cases: 175   Passed: 175   Failed: 0
+  All good.
+
+$ php tests/run.php PackageView
+  PASS  P30B the Upline Support card is hidden while the global switch is off
+  PASS  P30B the Upline Support card renders the defaults when the global switch is on
+  PASS  P30B the Upline Support card keeps posted values and shows validation errors
+
+  Cases: 11   Passed: 11   Failed: 0
+  All good.
+exit=0
