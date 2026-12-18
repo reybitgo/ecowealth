@@ -46,6 +46,15 @@ declare(strict_types=1);
  *      twice: checked in the service AND enforced by the unique key
  *    • the recipient's wallet credit is withdrawable (earnings)
  *
+ *  Phase 30D wires UPLINE SUPPORT (plan §3):
+ *    • after Commission::linkLedger() and before the transaction commits,
+ *      award() calls UplineSupportService::onCommissionAward($commissionId)
+ *    • the engine stamps commissions.upline_support_processed_at and
+ *      commissions.upline_support_total, even when a switch is off and
+ *      it pays 0.00
+ *    • skipped awards never call the engine; a failed support pass
+ *      throws and rolls back the referral award with it
+ *
  *  Finance invariants (plan §6.8), exposed through reconcile():
  *    SUM(commissions.amount WHERE status='credited')
  *      = SUM(ewallet_ledger.amount WHERE ref_type='commission')
@@ -69,6 +78,9 @@ final class CommissionService
 
     /** Does the Phase 10 `commissions` table exist? Cached per process. */
     private static ?bool $commissionsTable = null;
+
+    /** Savepoint names must be unique when calls nest. */
+    private static int $savepointSeq = 0;
 
     public function __construct(?PDO $pdo = null)
     {
@@ -375,6 +387,10 @@ final class CommissionService
      * Insert the award and credit the recipient's wallet — one
      * transaction, one `ewallet_ledger` row (`ref_type='commission'`).
      *
+     * Phase 30D: after the ledger link, the same transaction runs the
+     * Upline Support pass for this commission. A support failure throws
+     * and rolls the award and wallet credit back with it.
+     *
      * @param array<string, mixed> $activation the approved activation row
      * @param array<string, mixed> $package    the source package (prices the award)
      * @return array<string, mixed> the written row + its wallet movement
@@ -400,10 +416,16 @@ final class CommissionService
          * together (plan §6.5). ActivationService already owns a
          * transaction; a direct caller gets one here so a failed credit
          * can never leave a credited row behind. */
-        $owns = !$this->pdo->inTransaction();
+        $owns      = !$this->pdo->inTransaction();
+        $savepoint = null;
 
         if ($owns) {
             $this->pdo->beginTransaction();
+        } else {
+            /* Keep a nested award atomic without rolling back the caller's
+             * earlier work; the outer caller still handles the exception. */
+            $savepoint = 'commission_award_sp_' . (++self::$savepointSeq);
+            $this->pdo->exec('SAVEPOINT ' . $savepoint);
         }
 
         try {
@@ -431,12 +453,27 @@ final class CommissionService
 
             Commission::linkLedger($commissionId, (int) $movement['ledger_id'], $this->pdo);
 
+            /* Phase 30D: the referral award is complete, so run the Upline
+             * Support pass in the same transaction before it commits. */
+            (new UplineSupportService($this->pdo))->onCommissionAward($commissionId);
+
             if ($owns) {
                 $this->pdo->commit();
+            } elseif ($savepoint !== null) {
+                $this->pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
             }
         } catch (Throwable $e) {
-            if ($owns && $this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
+            if ($owns) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+            } elseif ($savepoint !== null) {
+                try {
+                    $this->pdo->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
+                    $this->pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
+                } catch (Throwable) {
+                    /* The outer transaction is unusable. */
+                }
             }
 
             throw $e;

@@ -23,6 +23,13 @@ declare(strict_types=1);
  *  second award for the same event, recipient and level impossible:
  *  it is the idempotency anchor for the whole plan (plan §6.5).
  *
+ *  Upline Support stamp (Phase 30A/30D):
+ *      upline_support_processed_at  when the support pass ran; null means
+ *                                   the commission has not been processed
+ *      upline_support_total         sum of credited support for this row
+ *  select() reads `c.*`, so find(), forActivation(), forEvent(),
+ *  pageForUser(), adminList() and exportRows() expose both fields.
+ *
  *  Filters shared by the member earnings page and the admin ledger:
  *
  *      type    direct_referral | indirect_referral
