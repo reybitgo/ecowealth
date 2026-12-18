@@ -9,7 +9,28 @@ declare(strict_types=1);
  *  write paths must bump admin.dashboard as well as admin.products.
  * ============================================================== */
 
+$uplineFixture = require __DIR__ . '/../fixtures/upline_support.php';
+
 return [
+    'P30F-T3 the admin dashboard commerce card shows Upline Support this month and all time' => function () use ($uplineFixture): void {
+        $fixture = $uplineFixture['fixture'];
+        $fixture();
+
+        $commerce = (new ReportService())->dashboard();
+        assert_true(isset($commerce['upline_support']));
+        assert_same(15.0, (float) $commerce['upline_support']['credited']);
+        assert_same(15.0, (float) $commerce['upline_support']['this_month']);
+        assert_same(15.0, (float) $commerce['upline_support']['all_time']);
+
+        $tile = View::capture('admin/dashboard/_commerce', ['commerce' => $commerce]);
+
+        assert_contains('Upline Support (30 d)', $tile);
+        assert_contains(money(15.0), $tile);
+        assert_contains('this month', $tile);
+        assert_contains('all time', $tile);
+        assert_contains('admin/commissions?ledger=upline_support', $tile);
+    },
+
     'dashboard writes bump admin.dashboard' => function (): void {
         $before = Live::revision('admin.dashboard');
 

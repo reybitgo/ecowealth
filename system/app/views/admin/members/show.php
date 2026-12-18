@@ -138,6 +138,15 @@ $referral_link = $referral_link ?? ($member['referral_code'] === null
                 </div>
               </div>
 
+              <div class="row g-6 mb-6">
+                <div class="col-12">
+<?= View::capture('admin/members/_upline_support', [
+    'member'         => $member,
+    'upline_support' => $upline_support ?? null,
+]) ?>
+                </div>
+              </div>
+
 <?php if ($show_binary): ?>
               <div class="row g-6 mb-6">
                 <!-- Product binary — its own full-width row: the split and

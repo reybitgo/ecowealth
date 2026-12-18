@@ -34,6 +34,7 @@ final class ReportService
         'royalty'      => 'Royalty',
         'team_harvest' => 'Team Harvest bonus',
         'general_harvest' => 'General Harvest bonus',
+        'upline_support' => 'Upline Support',
         'binary'       => 'Product binary bonus',
         'package_binary' => 'Package binary bonus',
         'wallet'       => 'Wallet statement',
@@ -111,6 +112,7 @@ final class ReportService
             'royalty'          => $this->royaltyDashboard(),
             'team_harvest'     => $this->teamHarvestDashboard(),
             'general_harvest'  => $this->generalHarvestDashboard(),
+            'upline_support'   => $this->uplineSupportDashboard(),
             'binary'           => $this->binaryDashboard(),
             'wallet'           => Report::walletFloat(),
             'payouts'          => Report::payoutSummary($last30['from'], $last30['to']),
@@ -214,6 +216,23 @@ final class ReportService
     }
 
     /**
+     * The Upline Support dashboard card figures (Phase 30F).
+     *
+     * The card's window is the last 30 days, the same window every other
+     * dashboard tile uses; `this_month` and `all_time` are independent.
+     *
+     * @return array{credited:float, count:int, recipients:int, skipped:int,
+     *               pool_total:float, average:float, all_time:float, this_month:float}
+     */
+    private function uplineSupportDashboard(): array
+    {
+        return Report::uplineSupportSummary(
+            date('Y-m-d', strtotime('-29 days')),
+            date('Y-m-d')
+        );
+    }
+
+    /**
      * The Royalty dashboard tile figures.
      *
      * `paid` / `pending` are all-time; `this_month` is the money
@@ -282,6 +301,8 @@ final class ReportService
             'general_harvest_bands'    => Report::generalHarvestBands(),
             'general_harvest_board'    => Report::generalHarvestBoard(),
             'general_harvest_totals'   => Report::generalHarvestTotals(),
+            'upline_support'           => Report::uplineSupportSummary($range['from'], $range['to']),
+            'upline_support_levels'    => Report::uplineSupportByLevel($range['from'], $range['to']),
             'binary'          => Report::binarySummary($range['from'], $range['to']),
             'binary_by_day'   => Report::binaryByDay($range['from'], $range['to']),
             'binary_by_kind'  => Report::binaryByKind($range['from'], $range['to']),
@@ -318,6 +339,7 @@ final class ReportService
             'royalty'      => $this->royaltyExport($from, $to),
             'team_harvest' => $this->teamHarvestExport($from, $to),
             'general_harvest' => $this->generalHarvestExport($from, $to),
+            'upline_support'  => $this->uplineSupportExport($from, $to),
             'binary'          => $this->binaryExport($from, $to),
             'package_binary'  => $this->packageBinaryExport($from, $to),
             'wallet'       => $this->walletExport($from, $to),
@@ -673,6 +695,23 @@ final class ReportService
      *
      * @return array{filename:string, header:list<string>, rows:list<list<string>>}
      */
+    /**
+     * The Upline Support report CSV: the window's award rows with the
+     * documented 14 admin columns (Phase 30F).
+     *
+     * @return array{filename:string, header:list<string>, rows:list<list<string>>}
+     */
+    private function uplineSupportExport(string $from, string $to): array
+    {
+        $rows = UplineSupportAward::exportRows(['from' => $from, 'to' => $to]);
+
+        return [
+            'filename' => self::filename('upline_support', ['from' => $from, 'to' => $to]),
+            'header'   => UplineSupportAward::csvHeader(),
+            'rows'     => UplineSupportAward::csvRows($rows),
+        ];
+    }
+
     private function binaryExport(string $from, string $to): array
     {
         $filters = BinaryAward::normaliseFilters(['from' => $from, 'to' => $to]);

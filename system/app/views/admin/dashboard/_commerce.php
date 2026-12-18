@@ -36,6 +36,13 @@ $harvest  = array_merge(
     ],
     (array) ($commerce['team_harvest'] ?? [])
 );
+$uplineSupport = array_merge(
+    [
+        'credited' => 0.0, 'count' => 0, 'recipients' => 0, 'skipped' => 0,
+        'pool_total' => 0.0, 'average' => 0.0, 'all_time' => 0.0, 'this_month' => 0.0,
+    ],
+    (array) ($commerce['upline_support'] ?? [])
+);
 $binary   = array_merge(
     [
         'credited' => 0.0, 'count' => 0, 'recipients' => 0, 'pending' => 0.0,
@@ -104,6 +111,15 @@ $cards = [
         'icon'  => 'bx-medal',
         'tone'  => 'info',
         'href'  => 'admin/commissions?ledger=team_harvest',
+    ],
+    [
+        'label' => 'Upline Support (30 d)',
+        'value' => money($uplineSupport['credited']),
+        'hint'  => money($uplineSupport['this_month']) . ' this month · '
+            . money($uplineSupport['all_time']) . ' all time',
+        'icon'  => 'bx-up-arrow-circle',
+        'tone'  => 'success',
+        'href'  => 'admin/commissions?ledger=upline_support',
     ],
     ...(BinaryService::enabled() ? [[
         'label' => 'Product binary (30 d)',

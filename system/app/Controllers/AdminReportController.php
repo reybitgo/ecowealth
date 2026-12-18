@@ -265,6 +265,11 @@ final class AdminReportController
                     'general_harvest_board'  => $data['general_harvest_board'],
                     'range'                  => $data['range'],
                 ]),
+                'report-upline-support' => View::capture('admin/reports/_upline_support', [
+                    'upline_support'        => $data['upline_support'],
+                    'upline_support_levels' => $data['upline_support_levels'],
+                    'range'                 => $data['range'],
+                ]),
                 'report-binary'      => View::capture('admin/reports/_binary', [
                     'binary' => $data['binary'],
                     'range'  => $data['range'],

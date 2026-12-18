@@ -26,6 +26,7 @@ $reportSections = [
     ['id' => 'report-royalty', 'label' => 'Royalty', 'icon' => 'bx-crown', 'title' => 'Royalty bonus'],
     ['id' => 'report-team-harvest', 'label' => 'Team Harvest', 'icon' => 'bx-group', 'title' => 'Team Harvest bonus'],
     ['id' => 'report-general-harvest', 'label' => 'General Harvest', 'icon' => 'bx-sitemap', 'title' => 'General Harvest bonus'],
+    ['id' => 'report-upline-support', 'label' => 'Upline Support', 'icon' => 'bx-up-arrow-circle', 'title' => 'Upline Support'],
     ['id' => 'report-binary', 'label' => 'Binary', 'icon' => 'bx-git-branch', 'title' => 'Product and package binary bonus'],
     ['id' => 'report-codes', 'label' => 'Codes', 'icon' => 'bx-key', 'title' => 'Registration-code revenue'],
 ];

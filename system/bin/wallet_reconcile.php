@@ -49,6 +49,9 @@ declare(strict_types=1);
  *       credit, every reversal against `binary_reversal`, the order headline
  *       totals and the idempotency stamp (plan §16.10). A stuck release is a
  *       warning — a delay is not a books error.
+ *   10. Upline Support — every credited award against its `upline_support`
+ *       credit, the commission stamps and the unique event key
+ *       (Phase 30F, plan §3.5).
  *
  *  Nothing is repaired: a mismatch means a balance or an award was
  *  written outside its service and needs a human looking at it.
@@ -91,6 +94,7 @@ try {
     $teamHarvest  = (new TeamHarvestService())->reconcile();
     $generalHarvest = (new GeneralHarvestService())->reconcile();
     $binary       = (new BinaryService())->reconcile();
+    $uplineSupport = (new UplineSupportService())->reconcile();
 } catch (Throwable $e) {
     fwrite(STDERR, 'Reconciliation failed: ' . $e->getMessage() . PHP_EOL);
     exit(2);
@@ -98,7 +102,7 @@ try {
 
 $ok = $wallets['ok'] && $commissions['ok'] && $transfers['ok'] && $payouts['ok']
     && $unilevel['ok'] && $royalty['ok'] && $teamHarvest['ok'] && $generalHarvest['ok']
-    && $binary['ok'];
+    && $binary['ok'] && $uplineSupport['ok'];
 
 $format = static fn (mixed $value): string => $value === null
     ? '—'
@@ -118,6 +122,7 @@ if (isset($options['json'])) {
             'team_harvest' => $teamHarvest,
             'general_harvest' => $generalHarvest,
             'binary'       => $binary,
+            'upline_support' => $uplineSupport,
         ],
         JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
     ) . PHP_EOL;
@@ -568,9 +573,24 @@ if ($binary['ok']) {
 
 echo PHP_EOL;
 
+echo 'Upline Support', PHP_EOL;
+printf("  award rows checked: %d%s", $uplineSupport['checked'], PHP_EOL);
+
+if ($uplineSupport['ok']) {
+    echo '  OK — every credited award has its wallet movement and the commission stamps agree.', PHP_EOL;
+} else {
+    printf("  %d problem(s):%s", count($uplineSupport['problems']), PHP_EOL);
+
+    foreach ($uplineSupport['problems'] as $problem) {
+        printf("  - %s%s", (string) $problem, PHP_EOL);
+    }
+}
+
+echo PHP_EOL;
+
 if ($ok) {
     echo 'All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty,'
-        . ' team-harvest, general-harvest and product-binary awards reconcile.', PHP_EOL;
+        . ' team-harvest, general-harvest, product-binary and upline-support awards reconcile.', PHP_EOL;
     exit(0);
 }
 

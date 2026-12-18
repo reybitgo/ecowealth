@@ -17,6 +17,8 @@ declare(strict_types=1);
  *    · both pages declare their live surfaces and load the shared banner.
  * ============================================================== */
 
+$uplineFixture = require __DIR__ . '/../fixtures/upline_support.php';
+
 return [
     'member surfaces use the list + detail keys and bump together' => function (): void {
         $listBefore   = Live::revision('admin.members');
@@ -250,6 +252,8 @@ return [
                 'member-team-harvest',
                 /* Phase 21E: the General Harvest panel is its own region. */
                 'member-general-harvest',
+                /* Phase 30F: the Upline Support panel is its own region. */
+                'member-upline-support',
                 'member-activations',
                 'member-upline',
                 'member-audit',
@@ -311,6 +315,50 @@ return [
         assert_contains('member.status', $audit);
 
         assert_same(url('admin/members/' . $id . '?per_page=5'), $payload['meta']['canonical']);
+    },
+
+    'P30F-T3 the admin member page shows the Upline Support totals, recent rows and ledger link' => function () use ($uplineFixture): void {
+        $fixture = $uplineFixture['fixture'];
+        $fx      = $fixture();
+        $admin   = test_user('p30f_member_admin_' . bin2hex(random_bytes(4)), 'admin');
+        $member  = Member::find((int) $fx['activeA']['id']);
+        assert_not_null($member);
+
+        test_signed_in_as($admin);
+        $_GET = [];
+        $_SERVER['REQUEST_URI'] = '/ecowealth/system/admin/members/' . (int) $member['id'];
+
+        $controller = new AdminMemberController();
+        $data       = $controller->memberContext($member);
+
+        assert_not_null($data['upline_support']);
+        assert_same(10.0, (float) $data['upline_support']['credited']);
+        assert_same(1, (int) $data['upline_support']['count']);
+        assert_count(1, $data['upline_support']['recent']);
+
+        $payload = $controller->detailFeedPayload(
+            6,
+            '"admin.members:' . (int) $member['id'] . ':6:us"',
+            $data
+        );
+
+        assert_true(isset($payload['fragments']['member-upline-support']));
+        $panel = $payload['fragments']['member-upline-support'];
+
+        assert_contains('data-live-region="member-upline-support"', $panel);
+        assert_contains('Upline Support', $panel);
+        assert_contains('Total credited', $panel);
+        assert_contains(money(10.0), $panel);
+        assert_contains('@' . $fx['earner']['username'], $panel);
+        assert_contains('Level 1', $panel);
+        assert_contains(
+            'admin/commissions?ledger=upline_support&amp;q=' . rawurlencode((string) $member['username']),
+            $panel,
+            'the panel links to the ledger filtered by recipient'
+        );
+
+        /* The member sees only their own rows: the other recipient is absent. */
+        assert_not_contains('@' . $fx['activeB']['username'], $panel);
     },
 
     'the member pages declare their live surfaces and regions' => function (): void {

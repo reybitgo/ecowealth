@@ -2171,6 +2171,129 @@ final class Report
     }
 
     /** Y-m-d after the given day (the exclusive end of a day window). */
+    /* ----------------------------------------------------------
+     *  Upline Support (Phase 30F)
+     * ---------------------------------------------------------- */
+
+    /**
+     * Upline Support counters for a window of award decisions.
+     *
+     * `all_time` and `this_month` ignore the window.
+     *
+     * @return array{credited:float, count:int, recipients:int, skipped:int,
+     *               pool_total:float, average:float, all_time:float, this_month:float}
+     */
+    public static function uplineSupportSummary(string $from, string $to, ?PDO $pdo = null): array
+    {
+        $pdo = $pdo ?? db();
+
+        $stmt = $pdo->prepare(
+            "SELECT COALESCE(SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END), 0) AS credited,
+                    COUNT(CASE WHEN status = 'credited' THEN 1 END) AS credited_rows,
+                    COUNT(DISTINCT CASE WHEN status = 'credited' THEN user_id END) AS recipients,
+                    COUNT(CASE WHEN status = 'skipped' THEN 1 END) AS skipped
+               FROM upline_support_awards
+              WHERE created_at >= ? AND created_at < ?"
+        );
+        $stmt->execute([$from . ' 00:00:00', self::dayAfter($to) . ' 00:00:00']);
+        $row = $stmt->fetch() ?: [];
+
+        $poolStmt = $pdo->prepare(
+            "SELECT COALESCE(SUM(p.pool_amount), 0)
+               FROM (
+                    SELECT DISTINCT source_commission_id, level, pool_amount
+                      FROM upline_support_awards
+                     WHERE status = 'credited'
+                       AND created_at >= ? AND created_at < ?
+               ) p"
+        );
+        $poolStmt->execute([$from . ' 00:00:00', self::dayAfter($to) . ' 00:00:00']);
+        $poolTotal = round((float) $poolStmt->fetchColumn(), 2);
+
+        $totals = $pdo->query(
+            "SELECT COALESCE(SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END), 0) AS all_time,
+                    COALESCE(SUM(CASE WHEN status = 'credited'
+                                       AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                                      THEN amount ELSE 0 END), 0) AS this_month
+               FROM upline_support_awards"
+        )->fetch() ?: [];
+
+        $count    = (int) ($row['credited_rows'] ?? 0);
+        $credited = round((float) ($row['credited'] ?? 0), 2);
+
+        return [
+            'credited'   => $credited,
+            'count'      => $count,
+            'recipients' => (int) ($row['recipients'] ?? 0),
+            'skipped'    => (int) ($row['skipped'] ?? 0),
+            'pool_total' => $poolTotal,
+            'average'    => $count === 0 ? 0.0 : round($credited / $count, 2),
+            'all_time'   => round((float) ($totals['all_time'] ?? 0), 2),
+            'this_month' => round((float) ($totals['this_month'] ?? 0), 2),
+        ];
+    }
+
+    /**
+     * Upline Support money per downline level (1–10), zero-filled.
+     *
+     * @return list<array{level:int, count:int, amount:float, skipped:int, pool_total:float}>
+     */
+    public static function uplineSupportByLevel(string $from, string $to, ?PDO $pdo = null): array
+    {
+        $pdo = $pdo ?? db();
+
+        $stmt = $pdo->prepare(
+            "SELECT level,
+                    COUNT(CASE WHEN status = 'credited' THEN 1 END) AS credited,
+                    COALESCE(SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END), 0) AS amount,
+                    COUNT(CASE WHEN status = 'skipped' THEN 1 END) AS skipped
+               FROM upline_support_awards
+              WHERE created_at >= ? AND created_at < ?
+              GROUP BY level"
+        );
+        $stmt->execute([$from . ' 00:00:00', self::dayAfter($to) . ' 00:00:00']);
+
+        $found = [];
+
+        foreach ($stmt->fetchAll() as $row) {
+            $found[(int) $row['level']] = $row;
+        }
+
+        $poolStmt = $pdo->prepare(
+            "SELECT level, COALESCE(SUM(pool_amount), 0) AS pool_total
+               FROM (
+                    SELECT DISTINCT source_commission_id, level, pool_amount
+                      FROM upline_support_awards
+                     WHERE status = 'credited'
+                       AND created_at >= ? AND created_at < ?
+               ) p
+              GROUP BY level"
+        );
+        $poolStmt->execute([$from . ' 00:00:00', self::dayAfter($to) . ' 00:00:00']);
+
+        $pools = [];
+
+        foreach ($poolStmt->fetchAll() as $row) {
+            $pools[(int) $row['level']] = round((float) $row['pool_total'], 2);
+        }
+
+        $rows = [];
+
+        for ($level = 1; $level <= 10; $level++) {
+            $row = $found[$level] ?? [];
+
+            $rows[] = [
+                'level'      => $level,
+                'count'      => (int) ($row['credited'] ?? 0),
+                'amount'     => round((float) ($row['amount'] ?? 0), 2),
+                'skipped'    => (int) ($row['skipped'] ?? 0),
+                'pool_total' => $pools[$level] ?? 0.0,
+            ];
+        }
+
+        return $rows;
+    }
+
     private static function dayAfter(string $day): string
     {
         $ts = strtotime($day . ' 00:00:00');

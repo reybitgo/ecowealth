@@ -114,6 +114,9 @@ $displayName  = trim((string) ($member['full_name'] ?? '')) ?: (string) $member[
               <!-- General Harvest -->
 <?= View::capture('member/dashboard/_general_harvest', ['general_harvest' => $general_harvest ?? null]) ?>
 
+              <!-- Upline Support -->
+<?= View::capture('member/dashboard/_upline_support', ['upline_support' => $upline_support ?? null]) ?>
+
 <?= View::capture('member/dashboard/_binary', ['binary' => $binary ?? null]) ?>
 
               <div class="row g-6 mb-6">

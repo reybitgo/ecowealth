@@ -394,6 +394,9 @@ final class AdminMemberController
              * node, qualified at, the ten-cell grid, the next level and the
              * award rows. */
             'general_harvest'   => $this->generalHarvestPanel($userId),
+            /* Phase 30F: the read-only Upline Support panel — credited
+             * totals and the newest credited rows. */
+            'upline_support'    => $this->uplineSupportPanel($userId),
             'team'              => (new SponsorService())->teamStats($userId),
             'upline'            => (new SponsorService())->chain($userId, SponsorService::MAX_LEVELS),
             'audits'            => AuditLog::forSubject('user', $userId, 8),
@@ -482,6 +485,35 @@ final class AdminMemberController
                 + ['awards' => GeneralHarvestAward::forMember($userId)];
         } catch (Throwable $e) {
             error_log('[ecowealth] member general harvest panel unavailable: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * The member's Upline Support panel data (Phase 30F).
+     *
+     * Read-only: the member's credited totals and newest credited rows
+     * from `UplineSupportAward`, the same read the member statement uses.
+     * A failure hides the panel, never the member page.
+     *
+     * @return array{enabled:bool, credited:float, this_month:float, count:int, last_at:?string, recent:list<array<string, mixed>>}|null
+     */
+    private function uplineSupportPanel(int $userId): ?array
+    {
+        try {
+            $totals = UplineSupportAward::totalsForUser($userId);
+
+            return [
+                'enabled'    => setting_bool('upline_support_enabled', false),
+                'credited'   => (float) $totals['credited'],
+                'this_month' => (float) $totals['this_month'],
+                'count'      => (int) $totals['count'],
+                'last_at'    => $totals['last_at'],
+                'recent'     => UplineSupportAward::recentForUser($userId, 5, true),
+            ];
+        } catch (Throwable $e) {
+            error_log('[ecowealth] member upline support panel unavailable: ' . $e->getMessage());
 
             return null;
         }
@@ -581,6 +613,10 @@ final class AdminMemberController
                 'member-general-harvest' => View::capture('admin/members/_general_harvest', [
                     'member'            => $member,
                     'general_harvest'   => $data['general_harvest'] ?? null,
+                ]),
+                'member-upline-support' => View::capture('admin/members/_upline_support', [
+                    'member'         => $member,
+                    'upline_support' => $data['upline_support'] ?? null,
                 ]),
                 'member-activations' => View::capture('admin/members/_activations', [
                     'activations'       => $data['activations'],

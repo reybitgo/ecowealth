@@ -288,6 +288,16 @@ $showPackageBinary = PackageBinaryService::enabled();
                 </div>
               </div>
 
+              <div class="row g-6 mb-6 report-section" id="report-upline-support">
+                <div class="col-12">
+<?= View::capture('admin/reports/_upline_support', [
+    'upline_support'        => $upline_support ?? [],
+    'upline_support_levels' => $upline_support_levels ?? [],
+    'range'                 => $range,
+]) ?>
+                </div>
+              </div>
+
 <?php if ($showProductBinary): ?>
               <div class="row g-6 mb-6 report-section" id="report-binary">
                 <div class="col-12 col-xl-4">

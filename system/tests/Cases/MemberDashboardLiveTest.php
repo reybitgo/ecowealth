@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 $harvest        = require __DIR__ . '/../fixtures/harvest_money.php';
 $generalHarvest = require __DIR__ . '/../fixtures/general_harvest.php';
+$uplineFixture  = require __DIR__ . '/../fixtures/upline_support.php';
 
 $makeMember = static function (string $username = ''): array {
     return test_user($username !== '' ? $username : 'md_' . bin2hex(random_bytes(4)));
@@ -71,6 +72,62 @@ $render = static function (string $layout, string $template, array $data = []): 
 };
 
 return [
+    'P30F-T2 the Upline Support tile shows the credited total and hides when off with no history' => function () use ($uplineFixture, $makeMember, $render): void {
+        $fixture = $uplineFixture['fixture'];
+        $global  = $uplineFixture['global'];
+
+        $fx = $fixture();
+        $id = (int) $fx['activeA']['id'];
+
+        test_signed_in_as($fx['activeA']);
+
+        $controller = new DashboardController();
+        $data       = $controller->dashboardContext($id);
+
+        assert_not_null($data['upline_support']);
+        assert_same(true, $data['upline_support']['enabled']);
+        assert_same(10.0, $data['upline_support']['credited']);
+        assert_same(10.0, $data['upline_support']['this_month']);
+        assert_same(1, $data['upline_support']['count']);
+
+        $tile = $controller->feedPayload(
+            12,
+            '"member.dashboard:' . $id . ':12:us"',
+            $data
+        )['fragments']['dashboard-upline-support'];
+
+        assert_contains('data-live-region="dashboard-upline-support"', $tile);
+        assert_contains('Upline Support', $tile);
+        assert_contains('Total credited', $tile);
+        assert_contains('This month', $tile);
+        assert_contains(money(10.0), $tile);
+        assert_contains('href="' . url('earnings?ledger=upline_support') . '"', $tile);
+        assert_not_contains('<form', $tile, 'the tile is a read-out');
+
+        /* The page renders the same region. */
+        $html = $render('member', 'member/dashboard', $data + [
+            'live' => Live::meta(Live::memberDashboardSurface($id), 'page'),
+        ]);
+
+        assert_contains('data-live-region="dashboard-upline-support"', $html);
+        assert_contains(money(10.0), $html);
+
+        /* The other credited recipient sees their own share. */
+        test_signed_in_as($fx['activeB']);
+        $otherData = $controller->dashboardContext((int) $fx['activeB']['id']);
+        assert_same(5.0, $otherData['upline_support']['credited']);
+
+        /* Off with no awards: the tile is hidden entirely. */
+        $global(false);
+
+        $fresh = $makeMember();
+
+        test_signed_in_as($fresh);
+        $empty = $controller->feedPayload(13, '"x"', $controller->dashboardContext((int) $fresh['id']));
+
+        assert_same('', $empty['fragments']['dashboard-upline-support'], 'hidden when off with no awards');
+    },
+
     'the member dashboard surface is per user and bumps on wallet and order writes' => function () use ($makeMember): void {
         $member  = $makeMember();
         $other   = $makeMember();
@@ -200,6 +257,7 @@ return [
                 'dashboard-royalty',
                 'dashboard-team-harvest',
                 'dashboard-general-harvest',
+                'dashboard-upline-support',
             ],
             array_keys($payload['fragments'])
         );

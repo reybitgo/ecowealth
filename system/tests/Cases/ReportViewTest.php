@@ -57,6 +57,7 @@ return [
         assert_contains('Repeat-purchase by level', $html);
         assert_contains('Repeat-purchase by product', $html);
         assert_contains('Royalty bonus', $html);
+        assert_contains('Upline Support', $html);
         assert_contains('Royalty by rank', $html);
         assert_contains('Royalty months', $html);
         assert_contains('Closed months', $html);
@@ -176,6 +177,7 @@ return [
                 'report-unilevel-products',
                 'report-unilevel-periods',
                 'report-general-harvest',
+                'report-upline-support',
                 'report-binary',
                 'report-binary-pairs',
                 'report-binary-products',
@@ -201,13 +203,13 @@ return [
     'P15 the health widget reports every invariant and passes on a clean fixture' => function (): void {
         $health = (new HealthService())->checks();
 
-        assert_same(15, $health['totals']['checks'], '23F adds the three Package binary checks');
+        assert_same(16, $health['totals']['checks'], '30F adds the Upline Support check');
         assert_same(0, $health['totals']['failing'], 'the seeded fixture reconciles');
         assert_true($health['ok']);
 
         $keys = array_map(static fn (array $section): string => $section['key'], $health['sections']);
         assert_same(
-            ['wallets', 'commissions', 'awards', 'royalty', 'transfers', 'payouts', 'orders', 'stock',
+            ['wallets', 'commissions', 'awards', 'upline_support', 'royalty', 'transfers', 'payouts', 'orders', 'stock',
              'binary_readiness', 'binary_points', 'binary_escrow', 'binary_release_job',
              'binary_package_readiness', 'binary_package_escrow', 'binary_package_totals'],
             $keys
@@ -470,11 +472,11 @@ return [
         preg_match_all('/href="#([^"]+)"/', $menu[1], $matches);
         $targets = $matches[1] ?? [];
 
-        assert_same(10, count($targets), 'one link per report family');
+        assert_same(11, count($targets), 'one link per report family');
         assert_same(count($targets), count(array_unique($targets)), 'no family is listed twice');
 
         foreach (['Overview', 'Health', 'Sales', 'Commissions', 'Repeat purchase', 'Royalty',
-                  'Team Harvest', 'General Harvest', 'Binary', 'Codes'] as $label) {
+                  'Team Harvest', 'General Harvest', 'Upline Support', 'Binary', 'Codes'] as $label) {
             assert_contains('>' . $label, $menu[1], $label . ' has a link');
         }
 

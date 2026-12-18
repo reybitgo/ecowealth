@@ -303,6 +303,10 @@ final class AdminDashboardController
                 'credited' => 0.0, 'count' => 0, 'recipients' => 0, 'this_month' => 0.0,
                 'open' => 0.0, 'open_levels' => 0, 'queued' => 0, 'seeded' => false,
             ],
+            'upline_support' => [
+                'credited' => 0.0, 'count' => 0, 'recipients' => 0, 'skipped' => 0,
+                'pool_total' => 0.0, 'average' => 0.0, 'all_time' => 0.0, 'this_month' => 0.0,
+            ],
             'binary' => [
                 'credited' => 0.0, 'count' => 0, 'recipients' => 0, 'pending' => 0.0,
                 'points_left' => 0, 'points_right' => 0, 'this_month' => 0.0,

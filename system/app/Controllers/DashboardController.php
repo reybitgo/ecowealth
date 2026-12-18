@@ -152,6 +152,7 @@ final class DashboardController
             'royalty'          => $this->royaltySummary($userId),
             'team_harvest'     => $this->teamHarvestSummary($userId),
             'general_harvest'  => $this->generalHarvestSummary($userId),
+            'upline_support'   => $this->uplineSupportSummary($userId),
             'binary'           => $this->binarySummary($userId),
             'referral_code'    => (string) ($member['referral_code'] ?? ''),
             'referral_link'    => absolute_url('register?ref=' . rawurlencode((string) ($member['referral_code'] ?? ''))),
@@ -205,6 +206,35 @@ final class DashboardController
             return (new GeneralHarvestService())->statusFor($userId);
         } catch (Throwable $e) {
             error_log('[ecowealth] general harvest dashboard tile unavailable: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * The Upline Support tile's figures (Phase 30F).
+     *
+     * Reads the member's credited totals from `UplineSupportAward` — the
+     * same read the member's Upline Support statement uses — so the tile
+     * and the statement cannot disagree. Wrapped so a missing table hides
+     * the tile, never the dashboard.
+     *
+     * @return array{enabled:bool, credited:float, this_month:float, count:int, last_at:?string}|null
+     */
+    private function uplineSupportSummary(int $userId): ?array
+    {
+        try {
+            $totals = UplineSupportAward::totalsForUser($userId);
+
+            return [
+                'enabled'    => setting_bool('upline_support_enabled', false),
+                'credited'   => (float) $totals['credited'],
+                'this_month' => (float) $totals['this_month'],
+                'count'      => (int) $totals['count'],
+                'last_at'    => $totals['last_at'],
+            ];
+        } catch (Throwable $e) {
+            error_log('[ecowealth] upline support dashboard tile unavailable: ' . $e->getMessage());
 
             return null;
         }
@@ -449,6 +479,9 @@ final class DashboardController
                 ]),
                 'dashboard-general-harvest' => View::capture('member/dashboard/_general_harvest', [
                     'general_harvest' => $data['general_harvest'] ?? null,
+                ]),
+                'dashboard-upline-support' => View::capture('member/dashboard/_upline_support', [
+                    'upline_support' => $data['upline_support'] ?? null,
                 ]),
             ],
             'meta'      => [

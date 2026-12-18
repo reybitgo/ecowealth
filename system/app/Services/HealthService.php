@@ -48,6 +48,7 @@ final class HealthService
             $this->wallets(),
             $this->commissions(),
             $this->awards(),
+            $this->uplineSupport(),
             $this->royalty(),
             $this->transfers(),
             $this->payouts(),
@@ -409,6 +410,89 @@ final class HealthService
             );
         } catch (Throwable $e) {
             return $this->failed('awards', 'Award integrity', $e);
+        }
+    }
+
+    /* ----------------------------------------------------------
+     *  Upline Support stream (Phase 30F)
+     * ---------------------------------------------------------- */
+
+    /**
+     * Upline Support housekeeping: both tables exist, the global switch
+     * setting exists, and the award ledger reconciles against the wallet
+     * and the commission stamps. Read-only, never repairs.
+     *
+     * @return array<string, mixed>
+     */
+    private function uplineSupport(): array
+    {
+        try {
+            $tables = db()->query(
+                "SELECT TABLE_NAME FROM information_schema.TABLES
+                  WHERE TABLE_SCHEMA = DATABASE()
+                    AND TABLE_NAME IN ('package_upline_support_levels', 'upline_support_awards')"
+            )->fetchAll(PDO::FETCH_COLUMN);
+
+            $missing = array_values(array_diff(
+                ['package_upline_support_levels', 'upline_support_awards'],
+                array_map('strval', $tables)
+            ));
+
+            if ($missing !== []) {
+                return $this->section(
+                    'upline_support',
+                    'Upline Support stream',
+                    false,
+                    'The Upline Support table(s) ' . implode(', ', $missing) . ' are missing',
+                    ['Apply migration 033_upline_support.sql, then reload this page.'],
+                    'admin/commissions?ledger=upline_support'
+                );
+            }
+
+            $setting = db()->query(
+                "SELECT value FROM settings WHERE key_name = 'upline_support_enabled' LIMIT 1"
+            )->fetchColumn();
+
+            if ($setting === false) {
+                return $this->section(
+                    'upline_support',
+                    'Upline Support stream',
+                    false,
+                    'The upline_support_enabled setting is missing',
+                    ['Apply migration 033_upline_support.sql, then reload this page.'],
+                    'admin/commissions?ledger=upline_support'
+                );
+            }
+
+            $enabled  = in_array(strtolower(trim((string) $setting)), ['1', 'true', 'yes', 'on'], true);
+            $result   = (new UplineSupportService())->reconcile();
+            $problems = count($result['problems'] ?? []);
+            $details  = [];
+
+            foreach (array_slice($result['problems'] ?? [], 0, self::DETAIL_LIMIT) as $problem) {
+                $details[] = (string) $problem;
+            }
+
+            $summary = sprintf(
+                'Upline Support is %s · %d award row(s) checked',
+                $enabled ? 'on' : 'off',
+                (int) ($result['checked'] ?? 0)
+            );
+
+            if ($problems > 0) {
+                $summary .= ' — ' . $problems . ' problem(s)';
+            }
+
+            return $this->section(
+                'upline_support',
+                'Upline Support stream',
+                $problems === 0,
+                $summary,
+                $details,
+                'admin/commissions?ledger=upline_support'
+            );
+        } catch (Throwable $e) {
+            return $this->failed('upline_support', 'Upline Support stream', $e);
         }
     }
 
