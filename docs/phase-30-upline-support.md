@@ -1,6 +1,6 @@
 # EcoWealth — Phase 30: Upline Support implementation plan
 
-**Status:** planned — no code written yet. This document is the contract for the build.
+**Status:** implemented on branch `p27-sweep`. Phases 30A–30H shipped in code, docs and tests (2026-12-18); the QA pack awaits independent sign-off and the `p30g-qa` and `p30-release` tags are open. See [`phase-log.md`](phase-log.md), *Phase 30 — Upline Support*.
 **Date:** 2026-12-17
 **Related:** [`system/bin/upline_support_sim.php`](../system/bin/upline_support_sim.php) (the simulation), [`phase-log.md`](phase-log.md), [`comp-plan_addons.md`](comp-plan_addons.md), [`admin-guide.md`](admin-guide.md), [`runbook.md`](runbook.md), [`qa/README.md`](qa/README.md).
 **Audience:** the developer and the person who signs each phase.

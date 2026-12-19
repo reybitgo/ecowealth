@@ -9948,6 +9948,10 @@ The 30F/30G automated groups passed at `f057bd6`: `UplineSupport` 57/57,
 `php bin/wallet_reconcile.php` exits 0 with the Upline Support section (11 award rows checked) and
 `php bin/build_install_sql.php --check` exits 0.
 
+**Full suite (30H exit gate, 2026-12-19):** `php tests/run.php` on PHP 8.3.16, schema
+`ecowealth_sneat_test`, phase 27: **2058 cases · 2058 passed · 0 failed**, exit 0. No failures to
+list and no Phase 30 failure. `php tests/run.php UplineSupportRelease` passes 5/5.
+
 ### QA result
 
 The 30G pack was run on the scratch schema `ecowealth_sneat_qa30` (fresh `database/install.sql`
