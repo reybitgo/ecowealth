@@ -220,7 +220,7 @@ to the audit log with a before/after per key.
 | **Payout methods** | Minimum withdrawal, USDT rate, each channel's fee and switch, network fees |
 | **Payment windows** | Payment deadline, correction window, proof attempts per order, expiry kill switch |
 | **Fulfilment & invoices** | Auto-complete days and switch, seller name/TIN/phone/address on invoices |
-| **Commissions** | Direct switch, unilevel switch and depth, active-sponsor rule, free registration; the *Repeat-purchase bonus* block: global switch, upline depth, monthly personal-purchase minimum, Active rule, and the two **legacy** controls **release delay after delivery** and **release repeat-purchase bonuses** (new awards credit at payment); the *Royalty bonus* block: earning and payment switches, the five-rank ladder, quotas and rates (§16); the *Team Harvest bonus* block: the enable switch, the qualification gate, the payable depth and the ten flat amounts (§17) |
+| **Commissions** | Direct switch, unilevel switch and depth, active-sponsor rule, Upline Support (Phase 30), free registration; the *Repeat-purchase bonus* block: global switch, upline depth, monthly personal-purchase minimum, Active rule, and the two **legacy** controls **release delay after delivery** and **release repeat-purchase bonuses** (new awards credit at payment); the *Royalty bonus* block: earning and payment switches, the five-rank ladder, quotas and rates (§16); the *Team Harvest bonus* block: the enable switch, the qualification gate, the payable depth and the ten flat amounts (§17) |
 | **Transfers** | Fee, minimum, daily and weekly caps (0 = unlimited) |
 
 Rules that the page enforces: a weekly limit cannot be below the daily limit, a minimum cannot
@@ -1499,3 +1499,58 @@ rows from `Activation` rows — both sources included, matching the ledger exact
 - No member-facing change (23E covers that).
 - Nothing here writes an award, volume or wallet row — it is all read-only over `binary_awards`
   and `binary_volume` (Rule 1).
+
+---
+
+## 28. Upline Support (Phase 30)
+
+Upline Support is a company-funded stream that sits beside the package referral bonus. When an
+upline earns a credited package referral commission (direct or indirect), the company pays a
+support pool to that upline's eligible downlines. The earning upline keeps 100% of the commission.
+Support is an extra company cost, not a deduction.
+
+### The two switches and the safe defaults
+
+- **Global switch:** **Admin → Settings → Commissions → Upline Support**
+  (`upline_support_enabled`, default off). It saves with the Commissions card. There is no new card
+  and no new save button.
+- **Package switch and ladder:** while the global switch is on, each package form has an
+  **Upline Support** card with `Upline Support enabled` (default off), `Levels used` (default 3),
+  `Required active directs` (default 3) and ten rate inputs (default 10.000 / 5.000 / 2.000 / 0.000 …).
+- While the global switch is off the card is hidden. The stored package switch, levels, directs and
+  ladder are preserved.
+- Validation refuses a rate outside 0–100, more than 3 decimals, a used-level sum above 100%, and a
+  switched-on package whose used-level rates are all zero.
+- The default ladder uses 17% (10% + 5% + 2%). Lowering the required directs raises the cost
+  sharply; keep the default 3.
+
+### Rules
+
+- **Trigger:** every credited direct or indirect package referral commission. Skipped or voided
+  commissions never trigger support.
+- **Pool per level:** pool = rate × the triggering commission. The pool is split among the eligible
+  downlines of the earning upline at that level.
+- **Eligibility:** at payout time the downline is an active member with a package and at least the
+  package's required active directs. `0` disables only the direct-count filter.
+- **No compression:** an ineligible downline consumes its level; deeper levels still pay.
+- **No cascade and no backfill:** a support award never triggers support. Migration 033 stamps old
+  commissions as processed with zero; turning the switch on never pays old commissions.
+- **Rounding:** integer centavos, half-up pool; extra centavos go to the lowest user IDs. A zero
+  share writes a skipped row, never a wallet credit.
+- **Replay-safe:** a commission is processed once; a replay pays nothing more.
+
+### Where to read it
+
+- **Admin ledger:** **Admin → Commissions → Upline Support**
+  (`/admin/commissions?ledger=upline_support`). Shows credited and skipped rows, the skip reasons,
+  totals and filters (recipient/earner/source, status, level, package, dates) and **Export CSV**
+  (14 columns).
+- **Member statement:** **Earnings → Upline Support** (`/earnings?ledger=upline_support`). A member
+  sees only their own credited awards, with a level breakdown, filters, totals and a 10-column CSV.
+- **Wallet statement:** the movement reads **Upline Support** with the up-arrow icon.
+- **Dashboards and reports:** the member dashboard tile shows total credited, this month, count and
+  **Open statement**; **Admin → Reports → Upline Support** shows window totals, a 10-level table,
+  **Export CSV** and totals that equal the admin ledger for the same range; the admin member page has
+  a read-only Upline Support panel linking to the filtered ledger; **Admin → Reports → Finance
+  health** shows the **Upline Support stream** row (16 checks); and `php bin/wallet_reconcile.php`
+  prints the Upline Support section and includes it in the exit code and JSON.

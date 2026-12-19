@@ -1010,9 +1010,10 @@ Full instructions are in [`deploy.md`](deploy.md). The short version:
 1. Back up the database (§3) and the current files.
 2. Copy the files; keep `config.local.php` and `uploads/` from the server.
 3. Apply migrations in order — the current build is at
-   **032_bonus_toggles_realtime.sql** (the product royalty switch, the two order-line snapshots and the
-   removal of `unilevel_reversal_enabled`; the landing-page fields were `031`, the Royalty bonus `023`, the
-   order-cancellation kill switch `022`, the repeat-purchase escrow `021` and the Phase 17 build `020`).
+   **033_upline_support.sql** (Upline Support; before it `032` was the product royalty switch, the
+   two order-line snapshots and the removal of `unilevel_reversal_enabled`; the landing-page
+   fields were `031`, the Royalty bonus `023`, the order-cancellation kill switch `022`, the
+   repeat-purchase escrow `021` and the Phase 17 build `020`).
    `php bin` has no migration runner; import with the MySQL client, then compare with
    `database\schema.sql` (`php tests\run.php Migration` does that automatically on a scratch
    schema). Never import `database/install.sql` into an existing database: it is fresh-install
@@ -1318,3 +1319,59 @@ Cron access, lock and log conventions are shared; see [`cron.md`](cron.md).
 | Code, migrations, incidents | _developer on call_ | keep the last dump and the phase log open |
 
 Fill the names in before go-live; the checklist above is only as good as the people it names.
+
+---
+
+## 11. Upline Support operations (Phase 30)
+
+**What it is.** A company-funded stream that pays a pool to an upline's eligible downlines when
+that upline earns a credited package referral commission (direct or indirect). The earning upline
+keeps 100% of the commission. One pool per level: pool = rate × the triggering commission, split
+among the eligible downlines at that level. There is **no compression, no cascade and no backfill**.
+
+### Enable (safe order)
+
+1. Confirm migration `033_upline_support.sql` is applied and `php bin\wallet_reconcile.php` exits 0.
+2. Open **Admin → Settings → Commissions** (`/admin/settings`), tick **Upline Support**
+   (`upline_support_enabled`) and click **Save settings**. It is off by default.
+3. Open **Admin → Packages → edit**, turn **Upline Support enabled** on, keep the default ladder
+   (3 levels used, 3 required active directs, 10% / 5% / 2% = 17%) and save. The card appears only
+   while the global switch is on.
+4. Activate a test package under an active upline with eligible downlines. Expected: a credited
+   `upline_support` wallet credit for each eligible downline, skipped rows with reasons for the
+   rest, and the commission stamped processed.
+
+### Monitor
+
+- **Admin → Commissions → Upline Support** (`/admin/commissions?ledger=upline_support`): credited
+  total, credited rows, skipped rows, recipients, average, pool total and this month; filters;
+  CSV export (14 columns).
+- **Admin → Reports → Upline Support**: window totals, the 10-level table and CSV. Its totals must
+  equal the admin ledger rows for the same date range.
+- **Admin → Reports → Finance health**: the **Upline Support stream** row says
+  `Upline Support is on · N award row(s) checked` and links to the ledger (16 checks in all).
+- **Member surfaces:** `/earnings?ledger=upline_support`, the member dashboard tile, and the
+  **Upline Support** label with the up-arrow icon on the wallet statement.
+
+### Reconcile
+
+```powershell
+php bin\wallet_reconcile.php
+```
+
+Exit 0 must print the **Upline Support** section (`award rows checked: N`) and end with
+`All good — … upline-support awards reconcile.` `--json` includes the `upline_support` object
+(`ok`, `checked`, `problems`). A mismatch means a write happened outside the service; never edit a
+credited award or its ledger row.
+
+### Disable (no clawback)
+
+- **Global:** **Admin → Settings → Commissions**, untick **Upline Support** and save. New
+  commissions are stamped processed with `0.00` and pay nothing; old awards and wallet credits stay.
+- **Per package:** turn **Upline Support enabled** off on the package. Only that package stops
+  paying.
+- **No backfill:** turning the switch back on never pays old commissions. Migration 033 stamps old
+  commissions once; there is no button, CLI or route to process them on demand. Do not add a hook
+  from the support credit path (no cascade).
+- **Code rollback:** the schema is additive. Keep the new tables and the `upline_support` enum
+  value unless you have a backup.

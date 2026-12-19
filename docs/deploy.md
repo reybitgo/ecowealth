@@ -2200,3 +2200,35 @@ Upgrade check: open **Admin → Settings**, confirm the card sits after the Roya
 once on a copy. A second press must say that nothing was open. The database checks above still apply.
 
 For the live-site setup checklist (security cleanup, commission switches, product switches, Royalty baseline and the December month-close warning), see [`live-product-commissions-setup.md`](live-product-commissions-setup.md).
+
+---
+
+## Step 6 addendum — Upline Support (Phase 30)
+
+Apply `database/migrations/033_upline_support.sql` after the current build, then rebuild the install
+bundle with `php bin/build_install_sql.php`. There is **no new cron entry** and no new hosting
+requirement. The stream ships **off by default**: both the global switch
+(`settings.upline_support_enabled = '0'`) and each package switch
+(`packages.upline_support_enabled = 0`).
+
+The migration adds the three package columns (`upline_support_enabled`, `upline_support_levels`,
+`upline_support_min_directs`), the two tables (`package_upline_support_levels`,
+`upline_support_awards`), the two commission stamp columns (`upline_support_processed_at`,
+`upline_support_total`), appends `'upline_support'` last to the `ewallet_ledger.ref_type` enum,
+seeds the setting and the default 10 / 5 / 2 / 0 ladder for every existing package. It is additive
+and idempotent. It stamps every existing commission processed with `0.00` once — **no backfill** —
+and moves no money.
+
+Upgrade check after applying it:
+
+```sql
+SHOW TABLES LIKE 'package_upline_support_levels';
+SHOW TABLES LIKE 'upline_support_awards';
+SHOW COLUMNS FROM commissions LIKE 'upline_support_%';
+SELECT COUNT(*) FROM settings WHERE key_name = 'upline_support_enabled';  -- 1, value 0
+SELECT COUNT(*) FROM package_upline_support_levels;                      -- 20 for the two seeded packages
+```
+
+Then run `php bin/build_install_sql.php --check` and `php bin/wallet_reconcile.php`; both must exit
+0. Enable the stream only after the smoke check: **Admin → Settings → Commissions → Upline Support**,
+then the package card (see `admin-guide.md` §28 and `runbook.md` §11).

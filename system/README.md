@@ -572,7 +572,7 @@ system/
 │   ├── install.sql            generated production bundle (schema + seeds 001–004, 006 + footer)
 │   ├── install/               header.sql + footer.sql used by bin/build_install_sql.php
 │   ├── schema.sql             fresh-install DDL (no database name hard-coded)
-│   ├── migrations/            001_settings_roles … 025_general_harvest
+│   ├── migrations/            001_settings_roles … 033_upline_support
 │   └── seeds/                 settings, accounts, demo catalogue, demo packages, demo tree
 └── tests/
     ├── bootstrap.php          rebuilds ecowealth_sneat_test, assertions, fixtures, the
@@ -818,7 +818,7 @@ page is the complete settings surface — **independent cards**, each with its o
 | **Payout methods** | `min_payout`, `usdt_rate`, `service_fee_<method>`, `usdt_*_gas_fee`, `payout_<method>_enabled` |
 | **Payment windows** | `shop_payment_deadline_hours`, `shop_correction_window_hours`, `shop_max_proof_attempts`, `shop_expiry_enabled` |
 | **Fulfilment & invoices** | `seller_*`, `shop_autocomplete_days`, `shop_autocomplete_enabled` |
-| **Commissions** | `commission_direct_enabled`, `commission_indirect_enabled`, `commission_indirect_max_levels`, `commission_requires_active_sponsor`, `commission_compression` (reserved), `free_registration_enabled`; the **Repeat-purchase bonus** sub-block: `unilevel_enabled`, `unilevel_max_levels` (1–10), `unilevel_requires_active_upline`, `unilevel_active_threshold`, `unilevel_hold_days` and `unilevel_release_enabled` (both for legacy pending awards only); the **Royalty bonus** sub-block: `royalty_enabled`, `royalty_pay_enabled`, four rank thresholds, three quotas and six rates (`royalty_enabled` is the **global** earning switch; `products.royalty_enabled` is the separate per-product switch, copied onto each order line); `unilevel_reversal_enabled` is removed in Phase 29, because a paid bonus order cannot be cancelled; the **Team Harvest bonus** sub-block: `team_harvest_enabled`, `team_harvest_qualify_directs`, `team_harvest_max_levels` and the ten `team_harvest_levels` amounts (table rows, not settings); the **General Harvest bonus** sub-block: `general_harvest_enabled`, `general_harvest_max_levels` and the ten `general_harvest_levels` amounts (table rows, not settings); the **Product binary** sub-block (22B, inert until 22D): `binary_enabled` (off), `binary_self_pct` (`5.000`), `binary_pair_points` (`1000`), `binary_pair_pct` (`10.000`), `binary_daily_pair_cap` (`20`, 0 = unlimited), `binary_requires_active` (`1`), `binary_hold_days` (`7`), `binary_release_enabled` (`1`), `binary_reversal_enabled` (`1`); `binary_ledger_since` is the reconciliation baseline and is never rendered |
+| **Commissions** | `commission_direct_enabled`, `commission_indirect_enabled`, `commission_indirect_max_levels`, `upline_support_enabled` (Upline Support, off; Phase 30), `commission_requires_active_sponsor`, `commission_compression` (reserved), `free_registration_enabled`; the **Repeat-purchase bonus** sub-block: `unilevel_enabled`, `unilevel_max_levels` (1–10), `unilevel_requires_active_upline`, `unilevel_active_threshold`, `unilevel_hold_days` and `unilevel_release_enabled` (both for legacy pending awards only); the **Royalty bonus** sub-block: `royalty_enabled`, `royalty_pay_enabled`, four rank thresholds, three quotas and six rates (`royalty_enabled` is the **global** earning switch; `products.royalty_enabled` is the separate per-product switch, copied onto each order line); `unilevel_reversal_enabled` is removed in Phase 29, because a paid bonus order cannot be cancelled; the **Team Harvest bonus** sub-block: `team_harvest_enabled`, `team_harvest_qualify_directs`, `team_harvest_max_levels` and the ten `team_harvest_levels` amounts (table rows, not settings); the **General Harvest bonus** sub-block: `general_harvest_enabled`, `general_harvest_max_levels` and the ten `general_harvest_levels` amounts (table rows, not settings); the **Product binary** sub-block (22B, inert until 22D): `binary_enabled` (off), `binary_self_pct` (`5.000`), `binary_pair_points` (`1000`), `binary_pair_pct` (`10.000`), `binary_daily_pair_cap` (`20`, 0 = unlimited), `binary_requires_active` (`1`), `binary_hold_days` (`7`), `binary_release_enabled` (`1`), `binary_reversal_enabled` (`1`); `binary_ledger_since` is the reconciliation baseline and is never rendered |
 | **Transfers** | `ewallet_transfer_fee`, `ewallet_min_transfer`, `ewallet_transfer_daily_limit`, `ewallet_transfer_weekly_limit` (0 = unlimited) |
 
 The page also carries the **Month close** card, after the Royalty block. It is not a settings card: it
@@ -2361,6 +2361,34 @@ job touches a cancelled or completed order (see `docs/cron.md`).
   PHP execution disabled under `public/uploads/`.
 - Admin guards enforced server-side; menus only hide links, never replace the guard.
 - Error pages never leak internals unless `APP_DEBUG` is on.
+
+---
+
+## Upline Support (Phase 30)
+
+Upline Support is a company-funded stream paid to an upline's eligible downlines when that upline
+earns a credited package referral commission. It is the inverted indirect stream: one pool per
+level (rate × the triggering commission), split among the eligible downlines at that level; the
+earning upline keeps 100% of the commission. The rules are in
+[`docs/phase-30-upline-support.md`](../docs/phase-30-upline-support.md) and the admin guide §28.
+
+- **Schema (migration `033_upline_support.sql`):** `packages.upline_support_enabled` / `_levels` /
+  `_min_directs`, `package_upline_support_levels`, `upline_support_awards`,
+  `commissions.upline_support_processed_at` / `_total` and the `'upline_support'` ledger ref type
+  (appended last to `WalletService::REF_TYPES`).
+- **Safe defaults:** global `upline_support_enabled = '0'`, package switch `0`, 3 levels used, 3
+  required active directs, ladder `10.000 / 5.000 / 2.000 / 0.000 …` (20 rows for the two seeded
+  packages), sum cap 100%.
+- **Behaviour:** every credited direct or indirect referral commission triggers support; no
+  compression, no cascade and no backfill (migration 033 stamps existing commissions processed
+  with zero once); replay-safe; wallet failure rolls the whole pass back.
+- **Surfaces:** Commissions settings toggle and package card; admin ledger
+  `/admin/commissions?ledger=upline_support`; member statement
+  `/earnings?ledger=upline_support`; wallet label **Upline Support**; member dashboard tile, admin
+  dashboard card, admin member panel; reports section and CSV; health row **Upline Support stream**;
+  `bin/wallet_reconcile.php` section.
+- **Tests:** `UplineSupport`, `UplineSupportActivation`, `UplineSupportView`,
+  `UplineSupportReport`, `UplineSupportReconcile` and the release guard `UplineSupportRelease`.
 
 ---
 

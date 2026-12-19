@@ -50,6 +50,7 @@ clicked (§2.4).
 11. [Edge cases, quirks and non-goals](#11-edge-cases-quirks-and-non-goals)
 12. [Verification recipes](#12-verification-recipes)
 13. [Source map and glossary](#13-source-map-and-glossary)
+14. [Upline Support (Phase 30)](#14-upline-support-phase-30)
 - [Appendix A — Indirect Referral Bonus](#appendix-a--indirect-referral-bonus)
 - [Appendix B — Formula card](#appendix-b--formula-card)
 
@@ -1242,6 +1243,46 @@ These match the closed form in §4.6 and are independent of the sponsor tree.
 | **month** | the simulator's monthly cycle, advanced only by **Advance month** |
 | **apex** | position #1, the first member ever to reach 3 directs |
 | **block** | the `3^L` consecutive queue positions that form a member's level-L slots |
+
+---
+
+---
+
+## 14. Upline Support (Phase 30)
+
+The production application adds one more company-funded stream beside the package referral bonus:
+**Upline Support**. It is not modeled in `simulator.html`; the contract is
+[`phase-30-upline-support.md`](phase-30-upline-support.md) and the simulation is
+`system/bin/upline_support_sim.php`.
+
+**Rules.**
+
+- **Trigger:** every credited package referral commission (direct and indirect). Skipped or voided
+  commissions never trigger support.
+- **Payout shape:** one pool per level. Pool = rate × the triggering commission, split among the
+  eligible downlines of the earning upline at that level. The earning upline keeps 100% of the
+  commission; the company pays the support.
+- **Eligibility:** at payout time the downline is an active member with a package and at least the
+  package's required active directs. `0` disables only the direct-count filter.
+- **No compression, no cascade, no backfill.**
+- **Rounding:** integer centavos, half-up pool; extra centavos go to the lowest user IDs; a zero
+  share is a skipped row, not a wallet credit.
+- **Replay-safe:** a commission is processed once; the stamp, the unique event key and the wallet
+  key each stop a second payment.
+
+**Defaults (fresh install, upgrade and reset).**
+
+| Where | Key / field | Default |
+|---|---|---|
+| Settings | `upline_support_enabled` | `'0'` (off) |
+| Package | `upline_support_enabled` | `0` (off) |
+| Package | `upline_support_levels` | `3` |
+| Package | `upline_support_min_directs` | `3` |
+| Ladder | levels 1–3 / 4–10 | `10.000` / `5.000` / `2.000` / `0.000` |
+| Validation | used-level sum; switch on | ≤ `100%`; at least one used rate > 0 |
+
+The default ladder costs at most 17% of the triggering referral commissions. The full rules,
+worked examples and decisions are in [`phase-30-upline-support.md`](phase-30-upline-support.md).
 
 ---
 
