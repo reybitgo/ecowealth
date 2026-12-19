@@ -1,5 +1,29 @@
 ## QA30-35 Both switches off means no money moves
 
+Run on 2026-12-19 on ecowealth_sneat_qa30 after the Section D checks.
+
+Switch state on ecowealth_sneat_qa30:
+- Turned the global switch on, opened Package A's edit page, turned **Upline Support enabled** off and saved
+  (the card is hidden when the global switch is off), then turned the global switch off on
+  /admin/settings -> Commissions and saved.
+$ SELECT value FROM settings WHERE key_name='upline_support_enabled';
+   0
+$ SELECT name, upline_support_enabled FROM packages ORDER BY id;
+   Package A  0
+   Package B  0
+$ SELECT COUNT(*) FROM package_upline_support_levels;
+   20
+
+Scratch spot-check on ecowealth_sneat_qa30 (global switch off, Package A switch off;
+activation of qa30_tester35 under juan with Package A code GY5T-JB62-JVGM):
+- before: credited awards / credited total / all award rows = 7 / 65.00 / 7
+- after activation: credited awards / credited total / all award rows = 7 / 65.00 / 7
+- support wallet ledger rows (ref_type='upline_support'): 7 before, 7 after
+- latest commission: id 4, user juan, type direct_referral, status credited,
+  upline_support_processed_at 2026-12-19 12:29:31, upline_support_total 0.00
+- next commission: id 5, user admin, type indirect_referral, status skipped, no support stamp
+exit=0
+
 Automated groups:
 $ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
   PASS  P30D switches off on a package activation stamps the commission with zero and pays nothing
@@ -13,17 +37,9 @@ exit=0
 $ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
   PASS  P30C global switch off stamps processed with zero and pays nothing
   PASS  P30C package switch off stamps processed with zero and pays nothing
+  (also runs UplineSupportActivation, UplineSupportReconcile, UplineSupportRelease,
+  UplineSupportReport and UplineSupportView; all PASS)
 
-  Cases: 57   Passed: 57   Failed: 0
+  Cases: 62   Passed: 62   Failed: 0
   All good.
-exit=0
-
-Scratch spot-check on ecowealth_sneat_qa30 (global switch off; activation of QA30_tester3 under juan):
-$ SELECT value FROM settings WHERE key_name='upline_support_enabled';
-   0
-$ before: credited awards / credited total / all award rows
-   5 / 75.00 / 11
-$ after activation: credited awards / credited total / all award rows
-   5 / 75.00 / 11
-$ latest commission: id 3, status credited, upline_support_processed_at 2026-12-18 16:48:41, upline_support_total 0.00
 exit=0

@@ -70,7 +70,7 @@ result, capture evidence and sign the phase off.
 > the agent that wrote 27E over HTTP, not in a graphical browser; the second-person signature is still
 > the owner's.
 
-> **Phase 30 is the Upline Support workstream** (`docs/phase-30-upline-support.md`), delivered in gated phases **30A → 30H**. Sections A–G of the pack are written: **37 checks** — A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3. The manual run on `ecowealth_sneat_qa30` (P30G-T4) is **open** until a tester who did not write the code runs it and records the evidence. Its evidence lives in `evidence/phase-30/`, indexed by that folder's `README.md`.
+> **Phase 30 is the Upline Support workstream** (`docs/phase-30-upline-support.md`), delivered in gated phases **30A → 30H**. Sections A–H of the pack are written: **39 checks** — A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3 · H 2. The manual run on `ecowealth_sneat_qa30` (P30G-T4) is **open** until a tester who did not write the code runs it and records the evidence. Its evidence lives in `evidence/phase-30/`, indexed by that folder's `README.md`.
 >
 > **Your job as tester: verify, record, report.** Do not change code, do not edit the database
 > except where a step explicitly tells you to, and never test on anything other than the local
@@ -107,7 +107,7 @@ result, capture evidence and sign the phase off.
 | [phase-23-package-binary.md](phase-23-package-binary.md) | 23 — Package binary bonus, sections A–G, **signed** | 46 (A 6 · B 6 · C 8 · D 7 · E 6 · F 5 · G 4) | 90–120 min per section |
 | [phase-24-package-commissions.md](phase-24-package-commissions.md) | 24 — registration, codes, manual approval; direct, indirect, binary package, team harvest and general harvest commissions | 29 (QA24-01 … QA24-29) | 2.5–3.5 h |
 | [phase-27-team-harvest.md](phase-27-team-harvest.md) | 27 — Team Harvest copy pass, sections A–E, **released at 27E** | 23 (A 8 · B 4 · C 6 · D 2 · E 3) | 45–60 min |
-| [phase-30-upline-support.md](phase-30-upline-support.md) | 30 — Upline Support, sections A–G, **manual run open (P30G-T4)** | 37 (A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3) | 2–3 h |
+| [phase-30-upline-support.md](phase-30-upline-support.md) | 30 — Upline Support, sections A–H, **manual run open (P30G-T4)** | 39 (A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3 · H 2) | 2–3 h |
 | [sign-off-sheet.md](sign-off-sheet.md) | all twenty-four | — | 10 min to complete |
 
 Keep `evidence/` for screenshots (create `evidence/phase-1` … `phase-15` inside it). Phases 4–12 also
@@ -127,7 +127,7 @@ indexed by that folder's `README.md` (sections A–G complete); Phase 22 keeps i
 folder's `README.md`; section G (`QA23G-01` … `QA23G-04`) evidence is captured by 23G-S2. Phase 24
 keeps its executed run (driver, server log, run log, results JSON, CSVs and final state) in
 `evidence/phase-24/run/`, summarised by [phase-24-run-report.md](phase-24-run-report.md). Phase 30
-keeps its 37 check evidence files in `evidence/phase-30/`, indexed by that folder's `README.md`.
+keeps its 39 check evidence files in `evidence/phase-30/`, indexed by that folder's `README.md`.
 
 ---
 

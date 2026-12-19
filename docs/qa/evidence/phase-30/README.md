@@ -93,7 +93,15 @@ Rules for the evidence folder:
 | QA30-36 | `QA30-36-switch-off-after-awards.txt` | Switching off keeps old awards and stops new ones | Captured |
 | QA30-37 | `QA30-37-sum-cap-refusal.txt` | A ladder whose used-level sum exceeds 100% is refused and the stored ladder is unchanged | Captured |
 
-Total: **37 checks**, 37 evidence files. The pack also names the automated groups run as evidence:
+## Section H — Added coverage (`QA30-38` … `QA30-39`)
+
+| Check | Evidence file | What it proves | Status |
+|---|---|---|---|
+| QA30-38 | `QA30-38-admin-dashboard.txt` | The admin dashboard shows **Upline Support (30 d)** with this month, all time and the ledger link | Captured |
+| QA30-39 | `QA30-39-zero-ladder.txt` | A package with no ladder rows shows `0.000` rates, not the 10 / 5 / 2 defaults | Captured |
+
+Total: **39 checks**, 39 evidence files. The pack also names the automated groups run as evidence:
 `UplineSupport`, `UplineSupportActivation`, `UplineSupportView`, `UplineSupportReport`,
-`UplineSupportReconcile`, `MemberDashboardLive`, `AdminDashboardLive`, `AdminMemberLive`,
-`ReportView`, `Package`, `PackageView`, `Migration`, `SeedParity`, `InstallSql` and `DbReset`.
+`UplineSupportReconcile`, `WalletView`, `MemberEarningsLive`, `AdminCommissionLive`,
+`MemberDashboardLive`, `AdminDashboardLive`, `AdminMemberLive`, `ReportView`, `Package`,
+`PackageView`, `Migration`, `SeedParity`, `InstallSql` and `DbReset`.

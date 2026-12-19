@@ -14,8 +14,8 @@ declare(strict_types=1);
  *      docs         admin guide §28, runbook §11 with no backfill,
  *                   comp-plan §14 with the plan link, README and deploy
  *                   name migration 033, phase log has Phase 30
- *      pack         QA pack has sections A–G and QA30-01…37; the
- *                   evidence index names all 37 files and each exists
+ *      pack         QA pack has sections A–H and QA30-01…39; the
+ *                   evidence index names all 39 files and each exists
  *                   and is not empty; the QA README has the Phase 30 row
  *
  *  Read-only: nothing here writes a row and no case moves money.
@@ -168,10 +168,10 @@ return [
         $repo = dirname(__DIR__, 3);
 
         $pack = (string) file_get_contents($repo . '/docs/qa/phase-30-upline-support.md');
-        foreach (['Section A', 'Section B', 'Section C', 'Section D', 'Section E', 'Section F', 'Section G'] as $section) {
+        foreach (['Section A', 'Section B', 'Section C', 'Section D', 'Section E', 'Section F', 'Section G', 'Section H'] as $section) {
             assert_contains('## ' . $section, $pack, 'the QA pack has ' . $section);
         }
-        for ($n = 1; $n <= 37; $n++) {
+        for ($n = 1; $n <= 39; $n++) {
             $id = 'QA30-' . str_pad((string) $n, 2, '0', STR_PAD_LEFT);
             assert_contains('### ' . $id, $pack, 'the QA pack defines ' . $id);
         }
@@ -214,6 +214,8 @@ return [
             'QA30-35-switches-off.txt',
             'QA30-36-switch-off-after-awards.txt',
             'QA30-37-sum-cap-refusal.txt',
+            'QA30-38-admin-dashboard.txt',
+            'QA30-39-zero-ladder.txt',
         ];
 
         $index = (string) file_get_contents($repo . '/docs/qa/evidence/phase-30/README.md');
@@ -226,7 +228,7 @@ return [
 
         $qaReadme = (string) file_get_contents($repo . '/docs/qa/README.md');
         assert_contains('phase-30-upline-support.md', $qaReadme, 'the QA README contents has the Phase 30 row');
-        assert_contains('37 (A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3)', $qaReadme, 'the QA README records the 37 checks');
+        assert_contains('39 (A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3 · H 2)', $qaReadme, 'the QA README records the 39 checks');
         assert_contains('evidence/phase-30/', $qaReadme, 'the QA README names the Phase 30 evidence folder');
     },
 ];

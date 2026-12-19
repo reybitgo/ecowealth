@@ -1,0 +1,25 @@
+## QA30-39 A package with no ladder rows shows zero rates
+$ php tests/run.php PackageView   (schema ecowealth_sneat_test)
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+PackageViewTest
+  [32mPASS[0m  P3-T8 the packages page lists both packages with prices and bonuses
+  [32mPASS[0m  P3-T8 the packages page shows the full ladder on demand
+  [32mPASS[0m  P3-T8 an empty catalogue shows the empty state
+  [32mPASS[0m  P3-T8 package text is escaped
+  [32mPASS[0m  P3-T1 the admin list renders packages with their ladder summary
+  [32mPASS[0m  P3-T5 the admin form renders 9 editable levels and a read-only level 1
+  [32mPASS[0m  P30B the Upline Support card is hidden while the global switch is off
+  [32mPASS[0m  P30B the Upline Support card renders the defaults when the global switch is on
+  [32mPASS[0m  P30B the Upline Support card keeps posted values and shows validation errors
+  [32mPASS[0m  P30B a package with no ladder rows renders zero rates, not the defaults
+  [32mPASS[0m  P3-T2 the admin form shows validation errors and posted values
+
+----------------------------------------------------------------
+Cases: 11   Passed: 11   Failed: 0
+All good.
+exit=0

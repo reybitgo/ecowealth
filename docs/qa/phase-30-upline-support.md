@@ -4,7 +4,7 @@
 **Plan:** [`../phase-30-upline-support.md`](../phase-30-upline-support.md) — the contract for every rule this pack checks.
 **Schema:** `ecowealth_sneat_qa30` (a throwaway scratch schema, never `ecowealth_sneat`).
 **Audience:** a tester who did **not** write Phase 30. Read the screen yourself and capture the evidence yourself.
-**Status:** sections A–G are written (37 checks — A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3). **The run on `ecowealth_sneat_qa30` (P30G-T4) is still open.** A check is not a pass until its evidence file exists and a second person signs the sign-off block.
+**Status:** sections A–H are written (39 checks — A 6 · B 5 · C 10 · D 5 · E 5 · F 3 · G 3 · H 2). **The run on `ecowealth_sneat_qa30` (P30G-T4) is still open.** A check is not a pass until its evidence file exists and a second person signs the sign-off block.
 
 > **Read this first.** Section A, B and F checks run on `ecowealth_sneat_qa30` with SQL and the
 > browser. Section C checks are proved by the automated engine groups on the harness schema
@@ -94,21 +94,40 @@ The app reads `DB_NAME` from `app/config.local.php` (git-ignored). Override it *
 3. Open a **private/incognito** window at `http://localhost/ecowealth/system/login` and sign in
    as `admin` / `Admin@123`.
 
-**Put the config back when the browser checks are done.** Restore
+**Put the config back before you run any automated group, and when the browser checks are done.**
+The test runner reads `DB_NAME` from `app/config.local.php`. With the qa30 line in place, a group
+refuses to run because the schema name does not end in `_test`. Restore
 `Copy-Item app\config.local.php.qa-backup app\config.local.php -Force`, then check that
-`grep -n qa30 app/config.local.php` prints nothing. Never commit `config.local.php`.
+`grep -n qa30 app/config.local.php` prints nothing. Add the line again only for the next browser
+check, and restore the file again before the next group. Never commit `config.local.php`.
 
-### 0.4 Automated groups you will run in sections C–E
+### 0.4 Automated groups you will run in sections A–H
+
+**Restore `app/config.local.php` before you run these groups.** If the qa30 override is still in
+the file, the group stops with a refusal to drop a database whose name does not end in `_test`.
 
 Run these from `C:\laragon\www\ecowealth\system`, **one at a time** (each rebuilds
 `ecowealth_sneat_test`; two at once collide):
 
 ```powershell
+php tests\run.php Package
+php tests\run.php PackageView
 php tests\run.php UplineSupport
 php tests\run.php UplineSupportActivation
 php tests\run.php UplineSupportView
 php tests\run.php UplineSupportReport
 php tests\run.php UplineSupportReconcile
+php tests\run.php WalletView
+php tests\run.php MemberEarningsLive
+php tests\run.php AdminCommissionLive
+php tests\run.php MemberDashboardLive
+php tests\run.php AdminDashboardLive
+php tests\run.php AdminMemberLive
+php tests\run.php ReportView
+php tests\run.php Migration
+php tests\run.php SeedParity
+php tests\run.php InstallSql
+php tests\run.php DbReset
 ```
 
 Capture each group's output into the evidence file the check names. Never run the full suite on
@@ -247,7 +266,7 @@ Expected
 | Evidence | `QA30-08-values-preserved.png` |
 
 Steps
-1. With the global switch on, open Package A's edit page and note the values (switch, levels, directs, ladder).
+1. On `/admin/settings` → Commissions, turn **Upline Support** on and click **Save settings** (QA30-07 left it off). Open Package A's edit page and note the values (switch, levels, directs, ladder).
 2. Go to `/admin/settings`, turn **Upline Support** off, click **Save settings**.
 3. Reopen Package A's edit page: the card is hidden. Take a screenshot.
 4. Query the stored values:
@@ -288,7 +307,7 @@ Expected
 
 Steps
 1. On Package A's edit page, keep the defaults (`3` levels, `3` directs, `10/5/2/0…`) and turn **Upline Support enabled** on. Save.
-2. Try to save a rate sum above 100% (for example `60` and `60` on levels 1 and 2) and capture the red error.
+2. Try to save a rate sum above 100%: set levels 1, 2 and 3 to `60`, `60` and `0`, save, and capture the red error.
 3. Try to save with the package switch on and all used rates at `0` and capture the red error.
 4. Restore the defaults and save.
 
@@ -460,14 +479,22 @@ Expected
 
 ## Section D — Statements, exports and wallet labels (plan §4.3, §4.4, P30E)
 
-To have rows to look at, do this once on `ecowealth_sneat_qa30` before the browser checks:
+To have credited rows to look at, do this once on `ecowealth_sneat_qa30` before the browser checks.
+
+> **Why this setup is needed.** With the default `Required active directs = 3`, no member in the
+> demo tree is eligible: `maria` has two active directs (`peter` and `sarah`; `david` is pending)
+> and `peter`, `sarah` and `david` have none. Every candidate would get a `skipped` row.
 
 1. Sign in as `admin`, open `/admin/settings` → Commissions, turn **Upline Support** on, and save.
-2. Open `/admin/packages/1/edit` and check the Upline Support card shows the defaults; turn the
-   package switch on if it is off and save.
-3. With that done, activate a paid package for a new `QA30_` member whose sponsor is an active
-   member with eligible downlines (for example under `maria`, who has `peter`, `sarah` and
-   `david`), or use `php tests\run.php` evidence where the scratch fixture is not available.
+2. Open `/admin/packages/1/edit` and check the Upline Support card shows the defaults
+   (`3` levels, `3` directs, `10/5/2/0…`). Turn the package switch on if it is off. Set
+   **Required active directs** to `0` and save.
+3. Sign in as `david` / `Demo@1234`, open `/membership`, enter the registration code
+   `DEMO-PKGA-2A7K` under **Registration code**, and click **Activate with code**.
+   `maria` earns the direct referral commission, and credited support rows appear for `maria`,
+   `peter`, `sarah` and `david` (from `maria`'s direct commission and `juan`'s indirect commission).
+4. Use `peter`, `sarah` or `david` for the member screens below. You can restore **Required active
+   directs** to `3` on Package A after the activation; the credited awards stay.
 
 ### QA30-22 — The admin Upline Support ledger tab
 
@@ -496,7 +523,8 @@ Expected
 | Evidence | `QA30-23-member-statement.png` |
 
 Steps
-1. Sign in as a member who received support (or as `maria` after an award in Section D).
+1. Sign in as a member who received support — for example `peter` (or `sarah`, `david` or `maria`)
+   after the Section D activation.
 2. Open `/earnings`, then the **Upline Support** tab (under **More statements**).
 3. Take a screenshot of the summary cards, level breakdown, filters and rows.
 
@@ -514,13 +542,15 @@ Expected
 | Evidence | `QA30-24-wallet-label.png` |
 
 Steps
-1. Open the wallet statement for the member with a support credit.
+1. Sign in as `peter` (or `sarah` or `david`) from the Section D setup. Open the wallet statement (`/wallet`).
 2. Take a screenshot of the ledger row.
+3. Run `php tests\run.php UplineSupportView` and `php tests\run.php WalletView`; capture the `P30E-T3` lines.
 
 Expected
 - The movement reads **Upline Support** with the up-arrow icon.
 - There is no raw `upline_support` text and no "Unknown" label.
 - `P30E-T3 Upline Support label and icon render on the wallet statement` passes.
+- `P30E-T3 Upline Support label and icon render on the wallet and ledger pages` passes.
 
 ### QA30-25 — The two CSV exports match the screens
 
@@ -547,12 +577,15 @@ Expected
 | Evidence | `QA30-26-live-refresh.txt` |
 
 Steps
-1. Run `php tests\run.php UplineSupportView`.
+1. Run `php tests\run.php UplineSupportView` and capture its two live-feed PASS lines.
+2. Run `php tests\run.php MemberEarningsLive` and `php tests\run.php AdminCommissionLive`; capture the `P30E` line and the group results.
 
 Expected
 - `P30E-T1 admin live feed has upline-support fragments and escapes names` passes.
 - `P30E-T2 member live feed fragments and a credited share bumps the recipient surface` passes.
-- The admin tab uses the existing `admin.commissions` surface; no new channel is in use.
+- `P30E the Upline Support tab rides member.earnings and its credit refreshes the recipient` passes.
+- `AdminCommissionLive` passes with no failure.
+- The admin tab uses the existing `admin.commissions` surface and the member tab uses `member.earnings`; no new channel is in use.
 
 ---
 
@@ -566,7 +599,7 @@ Expected
 | Evidence | `QA30-27-member-dashboard.png` |
 
 Steps
-1. Sign in as a member with at least one credited award (or when the global switch is on).
+1. Sign in as a member with at least one credited award — for example `peter`, `sarah` or `david` from the Section D setup (or any member while the global switch is on).
 2. Open `/dashboard` and take a screenshot of the Upline Support tile.
 3. Turn the global switch off and open the dashboard as a member with **no** award; reload.
 
@@ -745,6 +778,25 @@ Expected
 
 ## Section G — Safety (plan §0.2, §1.5, §1.6)
 
+Before QA30-35, turn both switches off again. The Section D setup turned them on.
+
+1. Open `/admin/packages/1/edit` and turn **Upline Support enabled** off. Save. Do this before
+   the global switch: the Upline Support card is hidden while the global switch is off (QA30-08).
+   If the global switch is already off, turn it on in `/admin/settings` → Commissions and save,
+   then come back to this step.
+2. Sign in as `admin`, open `/admin/settings` → Commissions, clear **Upline Support**, and click **Save settings**.
+3. Confirm the stored values:
+
+   ```powershell
+   mysql -u root -N -e "SELECT value FROM ecowealth_sneat_qa30.settings WHERE key_name='upline_support_enabled';"
+   mysql -u root -N -e "SELECT name, upline_support_enabled FROM ecowealth_sneat_qa30.packages ORDER BY id;"
+   mysql -u root -N -e "SELECT COUNT(*) FROM ecowealth_sneat_qa30.package_upline_support_levels;"
+   ```
+
+   Expected: the global setting is `0`; Package A and Package B show `0`; the ladder still has **20** rows (turning a switch off keeps the stored values).
+
+QA30-36 turns both switches on again before it turns the global switch off.
+
 ### QA30-35 — Both switches off means no money moves
 
 | Why it matters | With both switches at their default off, a package activation writes no award and no support credit. |
@@ -775,7 +827,10 @@ Expected
 | Evidence | `QA30-36-switch-off-after-awards.txt` |
 
 Steps
-1. With both switches on and at least one credited award in the ledger, record the credited total on `/admin/commissions?ledger=upline_support`.
+1. Turn both switches on again. Turn the global switch on first: in `/admin/settings` → Commissions,
+   tick **Upline Support** and save. Then open Package A's edit page, turn **Upline Support enabled**
+   on and save (the card is hidden while the global switch is off). With at least one credited award
+   in the ledger, record the credited total on `/admin/commissions?ledger=upline_support`.
 2. Turn the global switch off (or the package switch off) and save.
 3. Activate another `QA30_` package and reload the ledger.
 4. Run `php tests\run.php UplineSupportActivation`.
@@ -805,6 +860,46 @@ Expected
 
 ---
 
+## Section H — Added coverage (plan §4.2, §4.5)
+
+### QA30-38 — The admin dashboard card shows the stream
+
+| Why it matters | The operator sees the stream's 30-day total beside the other commission streams. |
+|---|---|
+| Where | `/admin` (Finance commerce card); `php tests\run.php AdminDashboardLive` |
+| Evidence | `QA30-38-admin-dashboard.txt` |
+
+Steps
+1. Sign in as `admin` and open `/admin`.
+2. Find the **Upline Support (30 d)** card and note the credited total and the hint.
+3. Run `php tests\run.php AdminDashboardLive` and capture the `P30F-T3` PASS line.
+
+Expected
+- The card label is **Upline Support (30 d)** and it shows the credited total, with this month and all time in the hint.
+- The card links to `/admin/commissions?ledger=upline_support`.
+- `P30F-T3 the admin dashboard commerce card shows Upline Support this month and all time` passes.
+
+### QA30-39 — A package with no ladder rows shows zero rates
+
+| Why it matters | Clearing a ladder must stay cleared; the form must not put 10 / 5 / 2 back. |
+|---|---|
+| Where | `php tests\run.php PackageView`; a package edit page with no ladder rows |
+| Evidence | `QA30-39-zero-ladder.txt` |
+
+Steps
+1. Run `php tests\run.php PackageView` and capture the `P30B a package with no ladder rows renders zero rates, not the defaults` PASS line.
+2. Optional on `ecowealth_sneat_qa30`: with the global switch on, create a `QA30 Blank Ladder` package, delete its ladder rows, reload its edit page and look at the ten rate inputs:
+
+   ```powershell
+   mysql -u root -N -e "SELECT id FROM ecowealth_sneat_qa30.packages WHERE name='QA30 Blank Ladder';"
+   mysql -u root -e "DELETE FROM ecowealth_sneat_qa30.package_upline_support_levels WHERE package_id = <id>;"
+   ```
+
+Expected
+- `P30B a package with no ladder rows renders zero rates, not the defaults` passes.
+- The ten rate inputs show `0.000`; they do not show `10.000`, `5.000` or `2.000`.
+- The package switch shows **Off** unless the admin turned it on.
+
 ## Sign-off
 
 | | |
@@ -814,8 +909,9 @@ Expected
 | Schema used | `ecowealth_sneat_qa30` for the screens and SQL; `ecowealth_sneat_test` for the automated groups |
 | Sections A–B | QA30-01…11 — evidence in `docs/qa/evidence/phase-30/` |
 | Section C | QA30-12…21 — automated groups `UplineSupport` and `UplineSupportActivation` |
-| Sections D–E | QA30-22…31 — screens on `ecowealth_sneat_qa30`; groups `UplineSupportView`, `UplineSupportReport`, `UplineSupportReconcile`, `MemberDashboardLive`, `AdminDashboardLive`, `AdminMemberLive`, `ReportView` |
-| Sections F–G | QA30-32…37 — install, migration, reset and safety |
+| Sections D–E | QA30-22…31 — screens on `ecowealth_sneat_qa30`; groups `UplineSupportView`, `UplineSupportReport`, `UplineSupportReconcile`, `WalletView`, `MemberEarningsLive`, `AdminCommissionLive`, `MemberDashboardLive`, `AdminMemberLive`, `ReportView` |
+| Sections F–G | QA30-32…37 — install, migration, reset and safety; groups `Migration`, `SeedParity`, `InstallSql`, `DbReset` |
+| Section H | QA30-38…39 — admin dashboard card and cleared ladder; groups `AdminDashboardLive`, `PackageView` |
 | Result | ☐ Pass  ☐ Fail  ☐ Blocked |
 
 A check is signed only when its evidence file exists and the command's exit code was read. Record

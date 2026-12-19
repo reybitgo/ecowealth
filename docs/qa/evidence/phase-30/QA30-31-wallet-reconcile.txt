@@ -1,17 +1,20 @@
-## QA30-31 wallet_reconcile on ecowealth_sneat_qa30 (switches on, 11 award rows)
+## QA30-31 wallet_reconcile on ecowealth_sneat_qa30 (switches on after Section D, 7 award rows)
+
+Run on 2026-12-19 after the Section D setup on ecowealth_sneat_qa30 (7 credited award rows, 0 skipped).
+
 $ ECO_DB_NAME=ecowealth_sneat_qa30 php bin/wallet_reconcile.php
 EcoWealth finance reconciliation
   database:          ecowealth_sneat_qa30 (127.0.0.1)
-  accounts checked:  11
-  accounts with ledger: 6
+  accounts checked:  7
+  accounts with ledger: 5
 
 Wallets
   OK — every wallet matches its ledger on both buckets.
 
 Commissions
-  credited awards:   4 (2,000.00)
-  skipped awards:    0
-  ledger total:      2,000.00
+  credited awards:   2 (600.00)
+  skipped awards:    1
+  ledger total:      600.00
   OK — every credited award has its wallet movement and the totals agree.
 
 Transfers
@@ -71,15 +74,16 @@ Product binary
   OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
 
 Upline Support
-  award rows checked: 11
+  award rows checked: 7
   OK — every credited award has its wallet movement and the commission stamps agree.
 
 All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest, product-binary and upline-support awards reconcile.
 exit=0
+
 $ ECO_DB_NAME=ecowealth_sneat_qa30 php bin/wallet_reconcile.php --json | grep -A6 upline_support
     "upline_support": {
         "ok": true,
-        "checked": 11,
+        "checked": 7,
         "problems": []
     }
 }

@@ -1,14 +1,21 @@
 ## QA30-36 Turning the stream off keeps old awards and stops new ones
 
-Scratch check on ecowealth_sneat_qa30:
-$ before turning the switch off: SELECT COUNT(*), SUM(amount) FROM upline_support_awards WHERE status='credited'
-   5 credited rows, total 75.00 (11 rows including skipped)
-$ global switch set to 0 via /admin/settings -> Commissions; package switch still on
-$ activate QA30_tester3 under juan (real ActivationService::complete path)
-$ after: credited awards count and total
-   5 credited rows, total 75.00 (unchanged); 11 rows in total (unchanged)
-$ latest commission: id 3, type direct_referral, status credited, upline_support_processed_at 2026-12-18 16:48:41, upline_support_total 0.00
-$ dashboard as juan (global switch off, no award history): no Upline Support tile / no Open statement link
+Scratch check on ecowealth_sneat_qa30 on 2026-12-19 (after the Section D setup):
+- Turned both switches on again: /admin/settings -> Commissions **Upline Support** on and saved;
+  /admin/packages/1/edit **Upline Support enabled** on and saved (3 levels, Required active directs 0,
+  ladder 10/5/2/0...). Stored: global 1, Package A 1.
+$ admin ledger before turning the global switch off: credited total ₱65.00, credited rows 7, skipped rows 0
+$ global switch set to 0 via /admin/settings -> Commissions and saved; Package A switch still on (1)
+$ activate qa30_tester36 under juan with Package A code 4F5N-L2BW-MKYB
+$ after: SELECT COUNT(*), COALESCE(SUM(amount),0) FROM upline_support_awards WHERE status='credited'
+   7 rows, total 65.00 (unchanged); all award rows 7 (unchanged)
+$ support wallet ledger rows (ref_type='upline_support'): 7 (unchanged)
+$ latest commission: id 6, user juan, type direct_referral, status credited,
+  upline_support_processed_at 2026-12-19 12:33:21, upline_support_total 0.00
+$ next commission: id 7, user admin, type indirect_referral, status skipped, no support stamp
+$ reloaded /admin/commissions?ledger=upline_support:
+   Credited total ₱65.00 · 7 credited rows in the wallets · Skipped rows 0 · Recipients 4 ·
+   Average ₱9.29 · Pool total ₱65.00
 
 Automated groups:
 $ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
@@ -18,5 +25,4 @@ $ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
 
   Cases: 14   Passed: 14   Failed: 0
   All good.
-exit=0
 exit=0

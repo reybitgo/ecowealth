@@ -1,8 +1,84 @@
 ## QA30-26 The live regions refresh without a full reload
+
+Run on 2026-12-19 after the Section D setup changes.
+
 $ php tests/run.php UplineSupportView   (schema ecowealth_sneat_test)
   PASS  P30E-T1 admin live feed has upline-support fragments and escapes names
   PASS  P30E-T2 member live feed fragments and a credited share bumps the recipient surface
 
   Cases: 9   Passed: 9   Failed: 0
   All good.
+exit=0
+
+$ php tests/run.php MemberEarningsLive   (schema ecowealth_sneat_test)
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+MemberEarningsLiveTest
+  PASS  the earnings surface is per user and bumps on award and skip
+  PASS  the earnings feed renders the stats, rows and pagination
+  PASS  the earnings feed surfaces a skipped award without claiming money
+  PASS  the earnings page declares its live surface and regions
+  PASS  P19E-T15 the Royalty tab is the third member tab and a close bumps its surface
+  PASS  the repeat tab revalidates when the member's team changes
+  PASS  P20F-T17 an award bumps member.earnings and the Team Harvest tab refreshes
+  PASS  P30E the Upline Support tab rides member.earnings and its credit refreshes the recipient
+
+----------------------------------------------------------------
+Cases: 8   Passed: 8   Failed: 0
+All good.
+exit=0
+
+$ php tests/run.php AdminCommissionLive   (schema ecowealth_sneat_test)
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+AdminCommissionLiveTest
+  PASS  a credited award bumps the commission ledger
+  PASS  a skipped award bumps the ledger without moving money
+  PASS  the ledger feed renders header, counters, rows and pagination
+  PASS  the ledger feed renders the filtered empty state
+  PASS  the commission page declares its live surface and regions
+  PASS  P17D-T1 the package tab keeps its ledger, filters and export (regression)
+  PASS  P17D-T2 the repeat tab renders stats, filters, rows and the empty state
+  PASS  P17D-T3 the stat tiles read the ledger exactly (credited, month, awards, recipients, skipped, unrecovered)
+  PASS  P17D-T4 the period card lists closed months newest first
+  PASS  P17D-T5 the repeat filters narrow, combine and fall back silently
+  PASS  P17D-T6 a skipped row shows the due amount and reason but never counts as money
+  PASS  P17D-T7 a voided award shows what was recovered and the shortfall stays visible
+  PASS  P17D-T8 the CSV shape carries the screen columns and every filtered row
+  PASS  P17D-T14 an award bumps the surface and the repeat tab refreshes, the package tab unaffected
+  PASS  P18-T40 the ledger shows a pending award with no wallet link and a Pending release tile
+  PASS  P18-T41 a cancelled award is not a shortfall and reads Cancelled before release
+  PASS  P19D-T16 the Royalty tab rides admin.commissions and its ETag changes when a period closes
+  PASS  P22E-T1 the existing commission tabs are unchanged by the Binary tab
+  PASS  P22E-T2 the Binary ledger tab renders on an empty ledger
+  PASS  P22E-T3 stats tiles credit, pending, self and pair from the fixture
+  PASS  P22E-T4 each filter narrows the ledger and a bad value falls back
+  PASS  P22E-T5 a pair row reads pair_count, rate, matched points and amount
+  PASS  P22E-T6 a voided row shows recovered amount and unrecovered shortfall
+  PASS  P22E-T7 CSV export matches the screen and writes binary.export audit
+  PASS  P22E-T16 a new binary award bumps the admin.commissions live surface
+  PASS  P22E-T17 a member opening /admin/commissions?ledger=binary gets 403
+  PASS  P23D-T1 the Source column shows Repeat purchase on order-source rows
+  PASS  P23D-T2 the two binary tabs separate package and product rows
+  PASS  P23D-T3 stats tiles split credited and pairs by source
+  PASS  P23D-T4 CSV export includes Source column and activation number
+  PASS  P23D-T8 a member opening /admin/commissions?ledger=binary gets 403
+  PASS  P23D-T10 the empty state names the package switch and activation requirement
+  PASS  P23D-T5 the activation card shows package binary outcome
+  PASS  P23D-T6 the member panel splits product vs package
+  PASS  P23D-T7 the reports desk shows package binary cards
+  PASS  P23D-T9 binary audit and wallet reconcile exit 0 after reports
+  PASS  P24-T1 the General Harvest feed keeps the frontier the page renders
+
+BinaryFoundationTest
+  (no cases)
+
+----------------------------------------------------------------
+Cases: 37   Passed: 37   Failed: 0
+All good.
 exit=0

@@ -9931,9 +9931,9 @@ tester sign-off. 30G committed in `a86861e`.
 - **30F — visibility and checks.** Member dashboard tile, admin dashboard card, admin member panel,
   reports section and CSV, health row **Upline Support stream** (16 checks) and the
   `wallet_reconcile.php` section in text, JSON and exit code.
-- **30G — QA pack.** `docs/qa/phase-30-upline-support.md` with 37 checks (A 6 · B 5 · C 10 · D 5 ·
-  E 5 · F 3 · G 3), the evidence index `docs/qa/evidence/phase-30/README.md`, the QA README row and
-  all 37 evidence files.
+- **30G — QA pack.** `docs/qa/phase-30-upline-support.md` with 39 checks (A 6 · B 5 · C 10 · D 5 ·
+  E 5 · F 3 · G 3 · H 2), the evidence index `docs/qa/evidence/phase-30/README.md`, the QA README row and
+  all 39 evidence files.
 - **30H — docs and release guards.** Admin guide §28, runbook §11, comp-plan add-on §14, the system
   README settings/stream notes and deploy addendum, this entry, and
   `tests/Cases/UplineSupportReleaseTest.php`.
@@ -9955,8 +9955,8 @@ list and no Phase 30 failure. `php tests/run.php UplineSupportRelease` passes 5/
 ### QA result
 
 The 30G pack was run on the scratch schema `ecowealth_sneat_qa30` (fresh `database/install.sql`
-import, demo reset, temporary `DB_NAME` override restored after). All 37 checks passed and each has
-its evidence file in `docs/qa/evidence/phase-30/` (37 files plus the index). The run was done by the
+import, demo reset, temporary `DB_NAME` override restored after). All 39 checks passed and each has
+its evidence file in `docs/qa/evidence/phase-30/` (39 files plus the index). The run was done by the
 coding agent; the independent tester sign-off (P30G-T4) and the `p30g-qa` tag remain open. No open
 deviation.
 
