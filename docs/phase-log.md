@@ -9952,6 +9952,15 @@ The 30F/30G automated groups passed at `f057bd6`: `UplineSupport` 57/57,
 `ecowealth_sneat_test`, phase 27: **2058 cases · 2058 passed · 0 failed**, exit 0. No failures to
 list and no Phase 30 failure. `php tests/run.php UplineSupportRelease` passes 5/5.
 
+### Smoke — executed (2026-12-20)
+
+`tests/smoke.ps1` ran through Apache against a fresh scratch schema
+`ecowealth_sneat_qa30_smoke` (`database/install.sql` + `db_reset.php --force
+--confirm=ecowealth_sneat_qa30_smoke --demo`), with the temporary `DB_NAME` override restored after
+the run: **270 passed, 0 failed, exit 0**. No failures occurred, so there are no pre-existing
+failures to list in this run; the 15 failures recorded at the Phase 27E baseline did not recur on
+the current tree.
+
 ### QA result
 
 The 30G pack was run on the scratch schema `ecowealth_sneat_qa30` (fresh `database/install.sql`
