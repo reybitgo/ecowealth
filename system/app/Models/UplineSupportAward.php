@@ -680,6 +680,75 @@ final class UplineSupportAward
     }
 
     /**
+     * The member statement's level breakdown: levels with a non-zero
+     * rate on the Upline Support ladder of a package that produced one
+     * of the member's credited awards.
+     *
+     * With no credited awards yet, it falls back to the enabled
+     * packages, then to every configured ladder. A zero-rate level is
+     * left out; a configured non-zero level with no award stays in the
+     * result with zero totals.
+     *
+     * @return array<int, array{level:int, amount:float, count:int, credited:int,
+     *                          credited_total:float, skipped:int, rows:int}>
+     */
+    public static function statementLevelsForUser(int $userId, ?PDO $pdo = null): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        $pdo    = $pdo ?? db();
+        $levels = self::levelBreakdown($userId, $pdo);
+
+        $stmt = $pdo->prepare(
+            "SELECT DISTINCT l.level
+               FROM upline_support_awards a
+               JOIN packages p ON p.id = a.package_id
+               JOIN package_upline_support_levels l ON l.package_id = a.package_id
+              WHERE a.user_id = ?
+                AND a.status = 'credited'
+                AND l.level <= p.upline_support_levels
+                AND l.percent > 0
+              ORDER BY l.level ASC"
+        );
+        $stmt->execute([$userId]);
+        $visibleLevels = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+
+        if ($visibleLevels === []) {
+            $visibleLevels = array_map('intval', $pdo->query(
+                "SELECT DISTINCT l.level
+                   FROM packages p
+                   JOIN package_upline_support_levels l ON l.package_id = p.id
+                  WHERE p.upline_support_enabled = 1
+                    AND l.level <= p.upline_support_levels
+                    AND l.percent > 0
+                  ORDER BY l.level ASC"
+            )->fetchAll(PDO::FETCH_COLUMN));
+        }
+
+        if ($visibleLevels === []) {
+            $visibleLevels = array_map('intval', $pdo->query(
+                "SELECT DISTINCT l.level
+                   FROM package_upline_support_levels l
+                   JOIN packages p ON p.id = l.package_id
+                  WHERE l.level <= p.upline_support_levels
+                    AND l.percent > 0
+                  ORDER BY l.level ASC"
+            )->fetchAll(PDO::FETCH_COLUMN));
+        }
+
+        $visible = [];
+        foreach ($visibleLevels as $level) {
+            if (isset($levels[$level])) {
+                $visible[$level] = $levels[$level];
+            }
+        }
+
+        return $visible;
+    }
+
+    /**
      * Alias for callers that follow the Team Harvest naming.
      *
      * @return array<int, array{level:int, amount:float, count:int, credited:int,

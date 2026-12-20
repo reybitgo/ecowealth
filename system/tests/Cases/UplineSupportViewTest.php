@@ -438,7 +438,16 @@ return [
         assert_contains('Last award', $html);
         assert_contains(money(10.0), $html);
         assert_contains('Level breakdown', $html);
-        assert_contains('Level 10', $html);
+        assert_same([1, 2], array_keys($data['levels']), 'only non-zero package ladder levels');
+        assert_same(0, $data['levels'][2]['count'], 'configured level 2 has no award yet');
+        $levelsCard = View::capture('member/earnings/_upline_support', [
+            'levels'  => $data['levels'],
+            'section' => 'levels',
+        ]);
+        assert_contains('Level 1', $levelsCard, 'the credited level appears');
+        assert_contains('Level 2', $levelsCard, 'a non-zero configured level appears without an award');
+        assert_not_contains('Level 3', $levelsCard, 'zero-rate levels stay out of the breakdown');
+        assert_not_contains('Level 10', $levelsCard, 'zero-rate levels stay out of the breakdown');
         assert_contains('@' . $fx['earner']['username'], $html);
         assert_contains('Export CSV', $html);
         assert_contains('ref_type=upline_support', $html);
@@ -465,10 +474,20 @@ return [
         assert_same((int) $fx['activeA']['id'], (int) $widened['data']['filters']['user_id']);
         assert_count(1, $widened['data']['awards']);
 
-        /* A member with only skipped rows sees an empty statement. */
+        /* A member with only skipped rows sees an empty statement, but the
+         * configured non-zero ladder levels still show with zero totals. */
         $skippedOnly = $memberPage((int) $fx['inactiveC']['id'], ['ledger' => 'upline_support']);
         assert_same(0, (int) $skippedOnly['data']['totals']['count']);
         assert_count(0, $skippedOnly['data']['awards']);
+        assert_same([1, 2], array_keys($skippedOnly['data']['levels']), 'configured levels show with no awards');
+        $emptyLevelsCard = View::capture('member/earnings/_upline_support', [
+            'levels'  => $skippedOnly['data']['levels'],
+            'section' => 'levels',
+        ]);
+        assert_contains('Level 1', $emptyLevelsCard);
+        assert_contains('Level 2', $emptyLevelsCard);
+        assert_not_contains('Level 3', $emptyLevelsCard);
+        assert_not_contains('Level 10', $emptyLevelsCard);
         assert_contains('No Upline Support awards yet', $skippedOnly['html']);
     },
 
@@ -500,6 +519,46 @@ return [
         assert_same(0, $none['data']['pager']->total);
         assert_contains('No Upline Support awards match these filters', $none['html']);
         assert_contains('Clear filters', $none['html']);
+    },
+
+    'P30E-T2 level breakdown ignores non-zero rates above levels used' => function () use ($p30eFixture, $p30eMember, $memberPage): void {
+        $fx        = $p30eFixture();
+        $packageId = (int) $fx['package']['id'];
+
+        /* Levels used stays 2; level 3 has a stored non-zero rate. */
+        db()->prepare('UPDATE packages SET upline_support_levels = 2 WHERE id = ?')
+            ->execute([$packageId]);
+        db()->prepare(
+            'UPDATE package_upline_support_levels SET percent = 2.000 WHERE package_id = ? AND level = 3'
+        )->execute([$packageId]);
+
+        $stmt = db()->prepare(
+            'SELECT percent FROM package_upline_support_levels WHERE package_id = ? AND level = 3'
+        );
+        $stmt->execute([$packageId]);
+        assert_same(2.0, (float) $stmt->fetchColumn(), 'level 3 has a non-zero stored rate');
+
+        $withAward = $memberPage((int) $fx['activeA']['id'], ['ledger' => 'upline_support']);
+        assert_same([1, 2], array_keys($withAward['data']['levels']), 'awards path keeps only active levels');
+        $awardCard = View::capture('member/earnings/_upline_support', [
+            'levels'  => $withAward['data']['levels'],
+            'section' => 'levels',
+        ]);
+        assert_contains('Level 1', $awardCard);
+        assert_contains('Level 2', $awardCard);
+        assert_not_contains('Level 3', $awardCard, 'a non-zero rate above levels used stays out');
+
+        $zero = $p30eMember(['package_id' => $packageId]);
+        $noAwards = $memberPage((int) $zero['id'], ['ledger' => 'upline_support']);
+        assert_same(0, (int) $noAwards['data']['totals']['count']);
+        assert_same([1, 2], array_keys($noAwards['data']['levels']), 'zero-award path keeps only active levels');
+        $zeroCard = View::capture('member/earnings/_upline_support', [
+            'levels'  => $noAwards['data']['levels'],
+            'section' => 'levels',
+        ]);
+        assert_contains('Level 1', $zeroCard);
+        assert_contains('Level 2', $zeroCard);
+        assert_not_contains('Level 3', $zeroCard, 'a non-zero rate above levels used stays out');
     },
 
     'P30E-T2 member CSV has 10 columns, own credited rows only and no audit row' => function () use ($p30eFixture): void {
@@ -587,6 +646,9 @@ return [
         assert_contains(money(10.0), $payload['fragments']['earnings-upline-support-stats']);
         assert_contains('data-live-region="earnings-upline-support-levels"', $payload['fragments']['earnings-upline-support-levels']);
         assert_contains('Level 1', $payload['fragments']['earnings-upline-support-levels']);
+        assert_contains('Level 2', $payload['fragments']['earnings-upline-support-levels']);
+        assert_not_contains('Level 3', $payload['fragments']['earnings-upline-support-levels']);
+        assert_not_contains('Level 10', $payload['fragments']['earnings-upline-support-levels']);
         assert_contains('data-live-region="earnings-upline-support-header"', $payload['fragments']['earnings-upline-support-header']);
         assert_contains('data-live-region="earnings-upline-support-rows"', $payload['fragments']['earnings-upline-support-rows']);
         assert_contains('data-live-key=', $payload['fragments']['earnings-upline-support-rows']);

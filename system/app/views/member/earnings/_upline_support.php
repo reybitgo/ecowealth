@@ -5,14 +5,16 @@ declare(strict_types=1);
  * Member Upline Support statement (Phase 30E, plan §4.4).
  *
  * Shows only the session member's own credited shares: summary cards, the
- * ten-level breakdown, filters, rows, pagination and the CSV link. Skipped
- * rows never appear here; they stay in the admin ledger.
+ * breakdown of non-zero Upline Support ladder levels, filters, rows,
+ * pagination and the CSV link. Skipped rows never appear here; they stay
+ * in the admin ledger.
  *
  * The partial also renders each live region on its own when `$section` is
  * `stats`, `levels`, `header`, `rows` or `pagination`.
  *
  * @var array{count:int, credited:float, this_month:float, last_at:?string} $totals
  * @var array<int, array<string, mixed>> $levels
+ * @var int $user_id
  * @var array{user_id:int, status:string, level:string, package_id:string, from:string, to:string, q:string} $filters
  * @var list<array<string, mixed>> $awards
  * @var Paginator $pager
@@ -29,7 +31,7 @@ $totals  = array_merge([
     'this_month' => 0.0,
     'last_at'    => null,
 ], $totals ?? []);
-$levels      = $levels ?? UplineSupportAward::levelBreakdown();
+$levels      = $levels ?? UplineSupportAward::statementLevelsForUser((int) ($user_id ?? 0));
 $filters     = $filters ?? UplineSupportAward::filterDefaults();
 $awards      = $awards ?? [];
 $pager       = $pager ?? new Paginator(0, Paginator::perPageFromRequest());
@@ -44,7 +46,6 @@ $hasFilters = (string) $filters['level'] !== ''
 
 $count      = (int) ($totals['count'] ?? 0);
 $lastAt     = $totals['last_at'] ?? null;
-$levelCount = count($levels) > 0 ? count($levels) : UplineSupportAward::LEVEL_MAX;
 
 $cards = [
     [
@@ -109,10 +110,13 @@ $cards = [
                       </tr>
                     </thead>
                     <tbody>
-<?php for ($level = UplineSupportAward::LEVEL_MIN; $level <= $levelCount; $level++): ?>
+<?php foreach ($levels as $level => $row): ?>
 <?php
-    $row = is_array($levels[$level] ?? null) ? $levels[$level] : [];
-    $levelRows = (int) ($row['count'] ?? 0);
+    $level = (int) $level;
+    if ($level < UplineSupportAward::LEVEL_MIN || $level > UplineSupportAward::LEVEL_MAX || !is_array($row)) {
+        continue;
+    }
+    $levelRows   = (int) ($row['count'] ?? 0);
     $levelAmount = (float) ($row['amount'] ?? 0.0);
 ?>
                       <tr>
@@ -122,7 +126,12 @@ $cards = [
                           <?= e(money($levelAmount)) ?>
                         </td>
                       </tr>
-<?php endfor; ?>
+<?php endforeach; ?>
+<?php if ($levels === []): ?>
+                      <tr>
+                        <td colspan="3" class="text-center text-body-secondary py-4">No Upline Support awards yet.</td>
+                      </tr>
+<?php endif; ?>
                     </tbody>
                   </table>
                 </div>
@@ -276,10 +285,13 @@ $cards = [
                       </tr>
                     </thead>
                     <tbody>
-<?php for ($level = UplineSupportAward::LEVEL_MIN; $level <= $levelCount; $level++): ?>
+<?php foreach ($levels as $level => $row): ?>
 <?php
-    $row = is_array($levels[$level] ?? null) ? $levels[$level] : [];
-    $levelRows = (int) ($row['count'] ?? 0);
+    $level = (int) $level;
+    if ($level < UplineSupportAward::LEVEL_MIN || $level > UplineSupportAward::LEVEL_MAX || !is_array($row)) {
+        continue;
+    }
+    $levelRows   = (int) ($row['count'] ?? 0);
     $levelAmount = (float) ($row['amount'] ?? 0.0);
 ?>
                       <tr>
@@ -289,7 +301,12 @@ $cards = [
                           <?= e(money($levelAmount)) ?>
                         </td>
                       </tr>
-<?php endfor; ?>
+<?php endforeach; ?>
+<?php if ($levels === []): ?>
+                      <tr>
+                        <td colspan="3" class="text-center text-body-secondary py-4">No Upline Support awards yet.</td>
+                      </tr>
+<?php endif; ?>
                     </tbody>
                   </table>
                 </div>

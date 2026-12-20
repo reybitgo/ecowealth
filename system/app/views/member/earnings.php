@@ -162,7 +162,7 @@ if ($isGeneral) {
 
 if ($isUplineSupport) {
     $totals  = $totals ?? UplineSupportAward::totalsForUser((int) ($user_id ?? 0));
-    $levels  = $levels ?? UplineSupportAward::levelBreakdown((int) ($user_id ?? 0));
+    $levels  = $levels ?? UplineSupportAward::statementLevelsForUser((int) ($user_id ?? 0));
     $filters = $filters ?? UplineSupportAward::filterDefaults();
     $awards  = $awards ?? [];
     $pager   = $pager ?? Paginator::fromTableRequest(count($awards));
@@ -829,6 +829,7 @@ foreach ($moreStatements as $moreStatement) {
 <?= View::capture('member/earnings/_upline_support', [
     'totals'        => $totals,
     'levels'        => $levels,
+    'user_id'       => (int) ($user_id ?? 0),
     'filters'       => $filters,
     'pager'         => $pager,
     'awards'        => $awards,

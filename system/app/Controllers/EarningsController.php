@@ -445,7 +445,7 @@ final class EarningsController
             'tab'           => self::TAB_UPLINE_SUPPORT,
             'user_id'       => $userId,
             'totals'        => UplineSupportAward::totalsForUser($userId),
-            'levels'        => UplineSupportAward::levelBreakdown($userId),
+            'levels'        => UplineSupportAward::statementLevelsForUser($userId),
             'filters'       => $filters,
             'pager'         => $pager,
             'awards'        => $awards,
@@ -2080,6 +2080,7 @@ final class EarningsController
                 ]),
                 'earnings-upline-support-levels' => View::capture('member/earnings/_upline_support', [
                     'levels'  => $data['levels'],
+                    'user_id' => (int) ($data['user_id'] ?? 0),
                     'section' => 'levels',
                 ]),
                 'earnings-upline-support-header' => View::capture('member/earnings/_upline_support', [
