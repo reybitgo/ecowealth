@@ -1,12 +1,13 @@
-## QA30-34 reset dry-run
+## QA30-34 reset dry-run on ecowealth_sneat_qa30 (2026-12-20)
+
 $ ECO_DB_NAME=ecowealth_sneat_qa30 php bin/db_reset.php --dry-run
 EcoWealth database reset
   target : ecowealth_sneat_qa30 at 127.0.0.1:3306 (8.4.3)
   mode   : dry run — no writes
-  rows   : 5 members · 2 staff · 0 orders · 3 ledger · 3 codes
+  rows   : 5 members · 2 staff · 0 orders · 12 ledger · 3 codes
   catalogue: 12 products / 2 packages (kept)
-  options: audit kept (1 rows) · codes 0 · uploads proofs deleted · demo no
-  last reset: 2026-12-18 16:02:53 by cli
+  options: audit kept (10 rows) · codes 0 · uploads proofs deleted · demo no
+  last reset: 2026-12-19 15:23:07 by cli
   packages: #1 Package A (active) · #2 Package B (active)
 
 Plan (67 statement(s), 0 writes)
@@ -45,9 +46,52 @@ Plan (67 statement(s), 0 writes)
 Dry run complete — nothing was written.
 exit=0
 
-$ php tests/run.php DbReset   (schema ecowealth_sneat_test)
-  PASS  P30A-T8 a business reset keeps the Upline Support ladder, empties the awards and resets the counter
+Checks:
+- The plan lists "upline_support — Upline Support awards — 1" among the rows it will delete.
+- package_upline_support_levels is not in the delete plan (the ladder is kept).
+- Nothing was written: qa30 still has 7 award rows, 20 ladder rows, 10 audit rows,
+  switch 1 after the dry run.
 
-  Cases: 30   Passed: 30   Failed: 0
-  All good.
+$ php tests/run.php DbReset   (schema ecowealth_sneat_test)
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+DbResetTest
+  PASS  preview counts the QA database and writes nothing
+  PASS  dry run plans the reset and writes nothing
+  PASS  default reset leaves a verified staff-only database
+  PASS  staff reset keeps identity and returns the state to install defaults
+  PASS  P17A-T8 a business reset empties the repeat-purchase money and keeps the ladder
+  PASS  a kept audit log grows by exactly one reset row
+  PASS  a cleared audit log starts with the reset row
+  PASS  P30A-T8 a business reset keeps the Upline Support ladder, empties the awards and resets the counter
+  PASS  catalogue reset reproduces the seed state by natural key
+  PASS  generated codes are unique unused package-bound and priced
+  PASS  invalid options are refused before any delete
+  PASS  a second reset deletes nothing and still verifies
+  PASS  a failure inside the transaction rolls every row back
+  PASS  upload cleanup deletes proof files and keeps the keepers
+  PASS  live revisions increment existing surfaces and add the standard ones
+  PASS  AUTO_INCREMENT is reset on empty tables but never on users
+  PASS  verification runs the seven reconciliations on the injected PDO
+  PASS  a wrong confirmation is refused and nothing changes
+  PASS  no staff account is refused before deleting anything
+  PASS  a missing table is refused before deleting anything
+  PASS  production requires an explicit allow-production
+  PASS  the report carries the documented keys and the generated codes
+  PASS  CommissionService reads the commission baseline from the injected PDO
+  PASS  codes chosen before a catalogue reset follow the re-seeded package
+  PASS  a demo reset installs the documented tree, wallets and codes
+  PASS  demo codes and generated codes coexist and a plain reset clears both
+  PASS  a demo reset is refused in production before any delete
+  PASS  a demo reset is refused when the default packages are missing
+  PASS  reset parity: a default reset equals a fresh production install
+  PASS  reset parity: a catalogue+demo reset equals a fresh QA install
+
+----------------------------------------------------------------
+Cases: 30   Passed: 30   Failed: 0
+All good.
 exit=0

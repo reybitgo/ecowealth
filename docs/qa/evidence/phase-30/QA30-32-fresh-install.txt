@@ -1,21 +1,52 @@
-## QA30-32 fresh install on ecowealth_sneat_qa30 (database/install.sql, straight after import, before demo reset)
-$ tables
+## QA30-32 fresh install defaults (database/install.sql, 2026-12-20)
+
+The Section 0.1 fresh import on ecowealth_sneat_qa30 gave 44 tables, 92 settings,
+20 ladder rows and switch 0 (before the demo reset). On 2026-12-20 the same committed
+bundle was imported again into a temporary empty scratch schema
+(ecowealth_sneat_qa30_fresh, dropped after the check) to re-confirm the defaults:
+
+$ mysql -u root ecowealth_sneat_qa30_fresh < database/install.sql
+(import exit 0; import footer summary: tables_created=44, settings_rows=92,
+ staff_rows=2, members_rows=0, products_rows=12, packages_rows=2, levels_rows=18,
+ contents_rows=10, upline_support_levels_rows=20, team_harvest_levels_rows=10,
+ general_harvest_levels_rows=10, general_harvest_board_rows=1, codes_rows=0)
+
+$ SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ecowealth_sneat_qa30_fresh';
 44
-$ settings
+$ SELECT COUNT(*) FROM ecowealth_sneat_qa30_fresh.settings;
 92
-$ ladder rows
+$ SELECT COUNT(*) FROM ecowealth_sneat_qa30_fresh.package_upline_support_levels;
 20
-$ switch
+$ SELECT COUNT(*) FROM ecowealth_sneat_qa30_fresh.settings WHERE key_name='upline_support_enabled';
+1
+$ SELECT value FROM ecowealth_sneat_qa30_fresh.settings WHERE key_name='upline_support_enabled';
 0
+$ SELECT name, upline_support_enabled, upline_support_levels, upline_support_min_directs FROM ecowealth_sneat_qa30_fresh.packages ORDER BY id;
+Package A	0	3	3
+Package B	0	3	3
+$ SELECT COUNT(*) FROM ecowealth_sneat_qa30_fresh.upline_support_awards;
+0
+
 $ php bin/build_install_sql.php --check
+(no output)
 exit=0
 
 $ php tests/run.php InstallSql   (schema ecowealth_sneat_test)
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
 InstallSqlTest
   PASS  the committed bundle matches a fresh build byte for byte
+  PASS  the import matches the fresh schema, table by table
   PASS  the import carries every setting and the three install_* keys
+  PASS  the catalogue matches by natural key (12 / 2 / 18 / 10)
   PASS  the import seeds exactly two active staff accounts and no demo rows
+  PASS  a second import is refused by the guard and changes nothing
 
-  Cases: 6   Passed: 6   Failed: 0
-  All good.
+----------------------------------------------------------------
+Cases: 6   Passed: 6   Failed: 0
+All good.
 exit=0

@@ -5,7 +5,7 @@ $ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
   PASS  P30C no backfill leaves a pre-stamped commission unpaid after switches turn on
   PASS  P30C a wallet failure rolls the whole pass back
 
-  Cases: 57   Passed: 57   Failed: 0
+  Cases: 62   Passed: 62   Failed: 0
   All good.
 exit=0
 

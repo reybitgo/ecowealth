@@ -1,17 +1,31 @@
-## QA30-37 A ladder above 100% is refused (ecowealth_sneat_qa30)
+## QA30-37 A ladder above 100% is refused (ecowealth_sneat_qa30, 2026-12-20)
 
-$ global switch on; POST /admin/packages/save for Package A with rates 60.000 / 60.000 / 0.000 (levels 1-3 used)
-HTTP/1.1 302 Found -> /ecowealth/system/admin/packages/1/edit
-Red error on the form: The sum of the rates for the used levels cannot exceed 100% (currently 120.000%).
-$ stored package columns after the refused save:
+- Turned the global switch on: /admin/settings -> Commissions **Upline Support**
+  unchecked -> checked and saved (stored global value 1).
+- Opened /admin/packages/1/edit: the Upline Support card is visible; **Upline Support enabled**
+  is checked (badge **On**); levels used 3; Required active directs 0; rates
+  10.000 / 5.000 / 2.000 / 0.000 ... (10 rows).
+- Set levels 1, 2 and 3 to 60.000, 60.000 and 0.000 (used-level sum 120.000%) and submitted
+  the package form.
+- The save was refused. The page returned to /admin/packages/1/edit with the red alerts:
+    Please fix the highlighted field and try again.
+    The sum of the rates for the used levels cannot exceed 100% (currently 120.000%).
+  The form kept the posted rates 60.000 / 60.000 / 0.000; badge On.
+- Reloaded /admin/packages/1/edit: the stored ladder is unchanged (levels 3, directs 0,
+  checked On, rates 10.000 / 5.000 / 2.000 / 0.000 ...).
+
 $ SELECT upline_support_enabled, upline_support_levels, upline_support_min_directs FROM packages WHERE id=1;
-   1    3    3
+1	3	0
 $ SELECT level, percent FROM package_upline_support_levels WHERE package_id=1 ORDER BY level;
-   1 10.000 / 2 5.000 / 3 2.000 / 4 0.000 / 5 0.000 / 6 0.000 / 7 0.000 / 8 0.000 / 9 0.000 / 10 0.000 (unchanged)
+1 10.000 / 2 5.000 / 3 2.000 / 4 0.000 / 5 0.000 / 6 0.000 / 7 0.000 / 8 0.000 / 9 0.000 / 10 0.000
+$ SELECT value FROM settings WHERE key_name='upline_support_enabled';
+1
 
 $ php tests/run.php Package   (schema ecowealth_sneat_test)
   PASS  P30B validateUplineSupport enforces the 100% sum cap and the switch-on rule
+  (all cases PASS)
 
-  Cases: 175   Passed: 175   Failed: 0
-  All good.
+----------------------------------------------------------------
+Cases: 175   Passed: 175   Failed: 0
+All good.
 exit=0

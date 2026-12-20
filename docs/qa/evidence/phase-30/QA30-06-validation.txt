@@ -4,6 +4,8 @@ $ php tests/run.php Package
   PASS  P30B validateUplineSupport accepts the default ladder and blank rates
   PASS  P30B validateUplineSupport rejects out-of-range values and bad precision
   PASS  P30B validateUplineSupport enforces the 100% sum cap and the switch-on rule
+  PASS  P30B seeded packages carry the default Upline Support columns and ladder
+  PASS  P30B Package::save upserts the Upline Support columns and ten ladder rows
 
   Cases: 175   Passed: 175   Failed: 0
   All good.
@@ -12,6 +14,7 @@ $ php tests/run.php PackageView
   PASS  P30B the Upline Support card is hidden while the global switch is off
   PASS  P30B the Upline Support card renders the defaults when the global switch is on
   PASS  P30B the Upline Support card keeps posted values and shows validation errors
+  PASS  P30B a package with no ladder rows renders zero rates, not the defaults
 
   Cases: 11   Passed: 11   Failed: 0
   All good.

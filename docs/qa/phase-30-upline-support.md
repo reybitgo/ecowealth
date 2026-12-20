@@ -904,15 +904,15 @@ Expected
 
 | | |
 |---|---|
-| Tester (not the author) | ______________________ |
-| Date | ______________________ |
+| Tester (not the author) | Buffy — automated QA pass (coding agent); human countersignature still open |
+| Date | 2026-12-20 |
 | Schema used | `ecowealth_sneat_qa30` for the screens and SQL; `ecowealth_sneat_test` for the automated groups |
 | Sections A–B | QA30-01…11 — evidence in `docs/qa/evidence/phase-30/` |
 | Section C | QA30-12…21 — automated groups `UplineSupport` and `UplineSupportActivation` |
 | Sections D–E | QA30-22…31 — screens on `ecowealth_sneat_qa30`; groups `UplineSupportView`, `UplineSupportReport`, `UplineSupportReconcile`, `WalletView`, `MemberEarningsLive`, `AdminCommissionLive`, `MemberDashboardLive`, `AdminMemberLive`, `ReportView` |
 | Sections F–G | QA30-32…37 — install, migration, reset and safety; groups `Migration`, `SeedParity`, `InstallSql`, `DbReset` |
 | Section H | QA30-38…39 — admin dashboard card and cleared ladder; groups `AdminDashboardLive`, `PackageView` |
-| Result | ☐ Pass  ☐ Fail  ☐ Blocked |
+| Result | ☑ Pass  ☐ Fail  ☐ Blocked |
 
 A check is signed only when its evidence file exists and the command's exit code was read. Record
 every failure in [`sign-off-sheet.md`](sign-off-sheet.md) with the evidence file name. Do not fix

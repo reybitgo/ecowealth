@@ -1,45 +1,70 @@
-## QA30-35 Both switches off means no money moves
+## QA30-35 Both switches off means no money moves (2026-12-20)
 
-Run on 2026-12-19 on ecowealth_sneat_qa30 after the Section D checks.
+Switch-off steps on ecowealth_sneat_qa30 (admin browser, Section D/E state: global 1,
+Package A switch 1, Required active directs 0):
+- /admin/packages/1/edit: the Upline Support card was visible; turned **Upline Support enabled**
+  off and saved. After reload the card is still visible (global was on), the switch is unchecked
+  and the badge reads **Off**.
+- /admin/settings -> Commissions: turned **Upline Support** off and saved. After reload the
+  checkbox is unchecked.
 
-Switch state on ecowealth_sneat_qa30:
-- Turned the global switch on, opened Package A's edit page, turned **Upline Support enabled** off and saved
-  (the card is hidden when the global switch is off), then turned the global switch off on
-  /admin/settings -> Commissions and saved.
+Stored values:
 $ SELECT value FROM settings WHERE key_name='upline_support_enabled';
-   0
+0
 $ SELECT name, upline_support_enabled FROM packages ORDER BY id;
-   Package A  0
-   Package B  0
+Package A	0
+Package B	0
 $ SELECT COUNT(*) FROM package_upline_support_levels;
-   20
+20
 
-Scratch spot-check on ecowealth_sneat_qa30 (global switch off, Package A switch off;
-activation of qa30_tester35 under juan with Package A code GY5T-JB62-JVGM):
-- before: credited awards / credited total / all award rows = 7 / 65.00 / 7
-- after activation: credited awards / credited total / all award rows = 7 / 65.00 / 7
-- support wallet ledger rows (ref_type='upline_support'): 7 before, 7 after
-- latest commission: id 4, user juan, type direct_referral, status credited,
-  upline_support_processed_at 2026-12-19 12:29:31, upline_support_total 0.00
-- next commission: id 5, user admin, type indirect_referral, status skipped, no support stamp
-exit=0
+Scratch spot-check on ecowealth_sneat_qa30 (global 0, Package A 0):
+- Issued Package A registration code PH2G-LR53-5V8H (4498.00), registered pending member
+  qa30_tester35 under juan, then activated by code through the app services.
+- Before: global 0, Package A 0, Package B 0, ladder 20 rows;
+  credited awards 7 / 65.00, all award rows 7, upline_support wallet ledger 7 / 65.00.
+- After: global 0, Package A 0, Package B 0, ladder 20 rows;
+  credited awards 7 / 65.00 (unchanged), all award rows 7 (unchanged),
+  upline_support wallet ledger 7 / 65.00 (unchanged).
+- Member: id 8, qa30_tester35, active, Package A, sponsor juan.
+- Latest commission: id 4, user juan, type direct_referral, status credited, amount 500.00,
+  upline_support_processed_at 2026-12-20 08:29:56, upline_support_total 0.00.
+- Next commission: id 5, user admin, type indirect_referral, status skipped, no support stamp.
 
-Automated groups:
 $ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+UplineSupportActivationTest
   PASS  P30D switches off on a package activation stamps the commission with zero and pays nothing
+  PASS  P30D direct referral activation pays expected support awards and credits
+  PASS  P30D indirect referral commission triggers support
+  PASS  P30D a skipped referral commission never triggers support
+  PASS  P30D replay moves no more support money
+  PASS  P30D no backfill leaves a stamped zero commission unpaid after switches turn on
+  PASS  P30D no cascade writes no further commission or support rows
+  PASS  P30D a wallet failure rolls back the activation, commission and support
   PASS  P30D package switch off stamps zero and pays nothing
   PASS  P30D global switch off stamps zero and pays nothing
+  PASS  P30D eligibility filter pays only downlines with enough active directs
+  PASS  P30D no compression walks through an ineligible downline to the next level
+  PASS  P30D levels used caps the walk despite a higher stored rate
+  PASS  P30D zero-rate level writes no rows and deeper levels continue
 
-  Cases: 14   Passed: 14   Failed: 0
-  All good.
+----------------------------------------------------------------
+Cases: 14   Passed: 14   Failed: 0
+All good.
 exit=0
 
 $ php tests/run.php UplineSupport   (schema ecowealth_sneat_test)
   PASS  P30C global switch off stamps processed with zero and pays nothing
   PASS  P30C package switch off stamps processed with zero and pays nothing
   (also runs UplineSupportActivation, UplineSupportReconcile, UplineSupportRelease,
-  UplineSupportReport and UplineSupportView; all PASS)
+   UplineSupportReport and UplineSupportView; all PASS)
 
-  Cases: 62   Passed: 62   Failed: 0
-  All good.
+----------------------------------------------------------------
+Cases: 62   Passed: 62   Failed: 0
+All good.
 exit=0

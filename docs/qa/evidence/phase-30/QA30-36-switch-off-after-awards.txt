@@ -1,28 +1,64 @@
-## QA30-36 Turning the stream off keeps old awards and stops new ones
+## QA30-36 Turning the stream off keeps old awards and stops new ones (2026-12-20)
 
-Scratch check on ecowealth_sneat_qa30 on 2026-12-19 (after the Section D setup):
-- Turned both switches on again: /admin/settings -> Commissions **Upline Support** on and saved;
-  /admin/packages/1/edit **Upline Support enabled** on and saved (3 levels, Required active directs 0,
+Steps on ecowealth_sneat_qa30 (admin browser):
+- Turned the global switch on first: /admin/settings -> Commissions **Upline Support**
+  unchecked -> checked and saved (global stored value 1).
+- Opened /admin/packages/1/edit: **Upline Support enabled** off -> on and saved
+  (badge **On**; stored Package A switch 1, levels used 3, Required active directs 0,
   ladder 10/5/2/0...). Stored: global 1, Package A 1.
-$ admin ledger before turning the global switch off: credited total ₱65.00, credited rows 7, skipped rows 0
-$ global switch set to 0 via /admin/settings -> Commissions and saved; Package A switch still on (1)
-$ activate qa30_tester36 under juan with Package A code 4F5N-L2BW-MKYB
-$ after: SELECT COUNT(*), COALESCE(SUM(amount),0) FROM upline_support_awards WHERE status='credited'
-   7 rows, total 65.00 (unchanged); all award rows 7 (unchanged)
-$ support wallet ledger rows (ref_type='upline_support'): 7 (unchanged)
-$ latest commission: id 6, user juan, type direct_referral, status credited,
-  upline_support_processed_at 2026-12-19 12:33:21, upline_support_total 0.00
-$ next commission: id 7, user admin, type indirect_referral, status skipped, no support stamp
-$ reloaded /admin/commissions?ledger=upline_support:
-   Credited total ₱65.00 · 7 credited rows in the wallets · Skipped rows 0 · Recipients 4 ·
-   Average ₱9.29 · Pool total ₱65.00
+- Recorded the admin ledger (/admin/commissions?ledger=upline_support) before turning
+  the global switch off: heading **Upline Support ledger**;
+  Credited total ₱65.00 (7 credited rows in the wallets); This month ₱65.00;
+  Credited rows 7; Skipped rows 0; Recipients 4; Average ₱9.29; Pool total ₱65.00;
+  table 7 rows.
+- Turned the global switch off on /admin/settings -> Commissions and saved
+  (checkbox checked -> unchecked, persisted; stored global 0, Package A switch still 1).
+- Reloaded /admin/commissions?ledger=upline_support: the same 7 credited rows and
+  ₱65.00 total (skipped 0, recipients 4, average ₱9.29, pool total ₱65.00).
 
-Automated groups:
+Scratch activation of another QA30_ package while the global switch is off:
+- Created scratch package QA30_Safety (id 4, price 1000.00, direct referral bonus 100.00)
+  with its own **Upline Support enabled** switch ON (1), 3 levels, Required active directs 0,
+  and a 10 / 5 / 2 / 0 ... ladder (10 rows).
+- Issued QA30_Safety registration code KSL9-GYHT-4CQN (1000.00), registered pending member
+  qa30_tester36 under juan, then activated by code through the app services.
+- Before: global 0; Package A 1; Package B 0; QA30_Safety 1;
+  credited awards 7 / 65.00, all award rows 7, upline_support wallet ledger 7 / 65.00.
+- After: global 0; Package A 1; Package B 0; QA30_Safety 1;
+  credited awards 7 / 65.00 (unchanged), all award rows 7 (unchanged),
+  upline_support wallet ledger 7 / 65.00 (unchanged).
+- Member: id 9, qa30_tester36, active, package id 4 (QA30_Safety), sponsor juan.
+- Latest commission: id 6, user juan, type direct_referral, status credited, amount 100.00,
+  upline_support_processed_at 2026-12-20 08:33:37, upline_support_total 0.00.
+- Next commission: id 7, user admin, type indirect_referral, status skipped, no support stamp.
+- Reloaded /admin/commissions?ledger=upline_support after the activation: credited total
+  ₱65.00, credited rows 7, skipped rows 0, recipients 4, average ₱9.29, pool total ₱65.00,
+  table 7 rows (old awards and wallet credits remain exactly as they were).
+
 $ php tests/run.php UplineSupportActivation   (schema ecowealth_sneat_test)
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+UplineSupportActivationTest
   PASS  P30D switches off on a package activation stamps the commission with zero and pays nothing
+  PASS  P30D direct referral activation pays expected support awards and credits
+  PASS  P30D indirect referral commission triggers support
+  PASS  P30D a skipped referral commission never triggers support
+  PASS  P30D replay moves no more support money
+  PASS  P30D no backfill leaves a stamped zero commission unpaid after switches turn on
+  PASS  P30D no cascade writes no further commission or support rows
+  PASS  P30D a wallet failure rolls back the activation, commission and support
   PASS  P30D package switch off stamps zero and pays nothing
   PASS  P30D global switch off stamps zero and pays nothing
+  PASS  P30D eligibility filter pays only downlines with enough active directs
+  PASS  P30D no compression walks through an ineligible downline to the next level
+  PASS  P30D levels used caps the walk despite a higher stored rate
+  PASS  P30D zero-rate level writes no rows and deeper levels continue
 
-  Cases: 14   Passed: 14   Failed: 0
-  All good.
+----------------------------------------------------------------
+Cases: 14   Passed: 14   Failed: 0
+All good.
 exit=0

@@ -1,6 +1,10 @@
-## QA30-31 wallet_reconcile on ecowealth_sneat_qa30 (switches on after Section D, 7 award rows)
+## QA30-31 wallet_reconcile on ecowealth_sneat_qa30 (Section E)
 
-Run on 2026-12-19 after the Section D setup on ecowealth_sneat_qa30 (7 credited award rows, 0 skipped).
+Run on 2026-12-20 after the Section E browser checks on ecowealth_sneat_qa30
+(global switch on, Package A switch on with Required active directs 0;
+7 credited award rows, 0 skipped). app/config.local.php was restored from
+app/config.local.php.qa-backup before these commands; ECO_DB_NAME points at
+ecowealth_sneat_qa30 for the reconcile runs and is empty afterwards.
 
 $ ECO_DB_NAME=ecowealth_sneat_qa30 php bin/wallet_reconcile.php
 EcoWealth finance reconciliation
@@ -88,3 +92,149 @@ $ ECO_DB_NAME=ecowealth_sneat_qa30 php bin/wallet_reconcile.php --json | grep -A
     }
 }
 exit=0
+
+## Section E browser verification notes (screens in QA30-27 … QA30-30)
+
+- QA30-27 (QA30-27-member-dashboard.png): signed in as peter; /dashboard shows the tile
+  "Upline Support" (Paying) with Total credited ₱18.34, This month ₱18.34, Awards 2,
+  and the "Open statement" link to /earnings?ledger=upline_support. Turned the global
+  switch off on /admin/settings → Commissions and signed in as juan (no credited awards):
+  /dashboard has no dashboard-upline-support region and no "Upline Support" text.
+  Turned the global switch back on and confirmed the stored setting is 1.
+- QA30-28 (QA30-28-admin-report.png): /admin/reports, clicked the Upline Support anchor in the
+  report nav (hash #report-upline-support). Window Nov 21, 2026 – Dec 20, 2026 shows:
+  credited total ₱65.00, credited rows 7, recipients 4, skipped rows 0, pool total ₱65.00,
+  this month ₱65.00, all time ₱65.00, average share ₱9.29. By downline level: Level 1 4 rows
+  ₱60.00 pool / ₱60.00; Level 2 3 rows ₱5.00 pool / ₱5.00; Levels 3–10 zero. The totals match
+  the 7 credited ledger rows (₱65.00) in the same range.
+  Export CSV: HTTP 200, filename "ecowealth_upline_support_2026-11-21_2026-12-20.csv",
+  14 columns (Date, Source commission ID, Earner, Earner commission type, Earner commission
+  level, Base amount, Recipient, Recipient level, Rate %, Pool amount, Amount, Status, Reason,
+  Ledger ID), 1 header + 7 data rows (7 credited, 0 skipped).
+- QA30-29 (QA30-29-member-panel.png): /admin/members/5 (peter) shows the Upline Support panel:
+  Total credited ₱18.34, This month ₱18.34, Awards 2, Last award Dec 19, 2026 4:09 PM,
+  newest credited rows (@juan Level 2 ₱1.67; @maria Level 1 ₱16.67), no form/button/input
+  controls (read-only). "Open the ledger" opens
+  /admin/commissions?ledger=upline_support&q=peter with the q filter set to peter and the
+  2 credited rows for @peter.
+- QA30-30 (QA30-30-health.png): Finance health card shows "Upline Support stream" —
+  "Upline Support is on · 7 award row(s) checked", link Open to
+  /admin/commissions?ledger=upline_support, and the footer reads "16 checks".
+
+## Section E automated groups (schema ecowealth_sneat_test; one at a time)
+
+$ php tests/run.php MemberDashboardLive
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+MemberDashboardLiveTest
+  PASS  P30F-T2 the Upline Support tile shows the credited total and hides when off with no history
+  PASS  the member dashboard surface is per user and bumps on wallet and order writes
+  PASS  activation requests and decisions bump the dashboard
+  PASS  a rejected activation bumps the dashboard
+  PASS  the member dashboard feed renders the nine regions
+  PASS  the member dashboard feed shows the newest order and the open request
+  PASS  the member dashboard page declares its surface and regions
+  PASS  P19E-T13 the Royalty tile shows the rank, the month against the quota and the paid total
+  PASS  P20F-T10 the Team Harvest tile shows the paid total and the next level without a form
+  PASS  admins keep the admin dashboard surface at /dashboard
+  PASS  P21F-T10 the General Harvest tile shows the paid total, the position and the next block
+
+----------------------------------------------------------------
+Cases: 11   Passed: 11   Failed: 0
+All good.
+exit=0
+
+$ php tests/run.php AdminMemberLive
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+AdminMemberLiveTest
+  PASS  member surfaces use the list + detail keys and bump together
+  PASS  wallet movements and status changes bump the member surfaces
+  PASS  registration bumps the directory, the new member and the sponsor chain
+  PASS  the directory feed renders stats, filters, rows and pagination
+  PASS  the directory feed renders its filtered empty state
+  PASS  the member detail feed renders every card and keeps escaping
+  PASS  P30F-T3 the admin member page shows the Upline Support totals, recent rows and ledger link
+  PASS  the member pages declare their live surfaces and regions
+  PASS  P18-T45 the member page shows the pending repeat-purchase outside the wallet balance
+  PASS  P22E-T12 a member with a node shows balances, pairs, blocked pairs and reasons
+  PASS  P22E-T13 a member with no node shows the not-placed state and the console link
+  PASS  P22E-T18 placement=floating lists the floating members and links to the console
+  PASS  UX-22 a placement-only filter shows the filtered empty state
+
+BinaryFoundationTest
+  (no cases)
+
+----------------------------------------------------------------
+Cases: 13   Passed: 13   Failed: 0
+All good.
+exit=0
+
+$ php tests/run.php UplineSupportReport
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+UplineSupportReportTest
+  PASS  P30F-T1 report summary and per-level totals match the ledger rows
+  PASS  P30F-T1 report page renders the section, nav link and export entry
+  PASS  P30F-T1 report CSV carries the 14 documented columns for the window
+  PASS  P30F-T1 reports feed includes the upline-support fragment
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+exit=0
+
+$ php tests/run.php UplineSupportReconcile
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+UplineSupportReconcileTest
+  PASS  P30F-T4 reconcile passes on a clean fixture
+  PASS  P30F-T4 reconcile fails when a credited award no longer matches its ledger row
+  PASS  P30F-T4 health section checks the tables, setting and reconcile result
+  PASS  P30F-T4 wallet_reconcile prints the Upline Support section in text and JSON
+
+----------------------------------------------------------------
+Cases: 4   Passed: 4   Failed: 0
+All good.
+exit=0
+
+$ php tests/run.php ReportView
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+ReportViewTest
+  PASS  P15 the reports page renders every report and its export menu
+  PASS  P19D the royalty cards render their empty state and the ratio line
+  PASS  P15 a report window comes from the query and is echoed in the form
+  PASS  P15 the reports page escapes product and member data
+  PASS  P15 the reports feed returns twelve fragments and chart data
+  PASS  P15 the health widget reports every invariant and passes on a clean fixture
+  PASS  P15 the health widget flags a broken order total
+  PASS  P15 the admin menu offers Reports and the Audit log in phase 15
+  PASS  P17D-T12 the four repeat cards show the fixture numbers and the dashboard KPI reads 30 days
+  PASS  P18-T47 the report cards show the pending liability beside the credited money
+  PASS  UX-14 the reports page carries a section menu over every report family
+
+----------------------------------------------------------------
+Cases: 11   Passed: 11   Failed: 0
+All good.
+exit=0
+
+Note: ReportViewTest asserts the HealthService totals 16 checks ("30F adds the Upline Support check"),
+and the /admin/reports Finance health card rendered "16 checks" on qa30.

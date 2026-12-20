@@ -1,4 +1,5 @@
-## QA30-39 A package with no ladder rows shows zero rates
+## QA30-39 A package with no ladder rows shows zero rates (2026-12-20)
+
 $ php tests/run.php PackageView   (schema ecowealth_sneat_test)
 EcoWealth test suite
 PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
@@ -7,19 +8,32 @@ BinaryFoundationTest
   (no cases)
 
 PackageViewTest
-  [32mPASS[0m  P3-T8 the packages page lists both packages with prices and bonuses
-  [32mPASS[0m  P3-T8 the packages page shows the full ladder on demand
-  [32mPASS[0m  P3-T8 an empty catalogue shows the empty state
-  [32mPASS[0m  P3-T8 package text is escaped
-  [32mPASS[0m  P3-T1 the admin list renders packages with their ladder summary
-  [32mPASS[0m  P3-T5 the admin form renders 9 editable levels and a read-only level 1
-  [32mPASS[0m  P30B the Upline Support card is hidden while the global switch is off
-  [32mPASS[0m  P30B the Upline Support card renders the defaults when the global switch is on
-  [32mPASS[0m  P30B the Upline Support card keeps posted values and shows validation errors
-  [32mPASS[0m  P30B a package with no ladder rows renders zero rates, not the defaults
-  [32mPASS[0m  P3-T2 the admin form shows validation errors and posted values
+  PASS  P3-T8 the packages page lists both packages with prices and bonuses
+  PASS  P3-T8 the packages page shows the full ladder on demand
+  PASS  P3-T8 an empty catalogue shows the empty state
+  PASS  P3-T8 package text is escaped
+  PASS  P3-T1 the admin list renders packages with their ladder summary
+  PASS  P3-T5 the admin form renders 9 editable levels and a read-only level 1
+  PASS  P30B the Upline Support card is hidden while the global switch is off
+  PASS  P30B the Upline Support card renders the defaults when the global switch is on
+  PASS  P30B the Upline Support card keeps posted values and shows validation errors
+  PASS  P30B a package with no ladder rows renders zero rates, not the defaults
+  PASS  P3-T2 the admin form shows validation errors and posted values
 
 ----------------------------------------------------------------
 Cases: 11   Passed: 11   Failed: 0
 All good.
 exit=0
+
+Optional manual check on ecowealth_sneat_qa30 (global switch on):
+- Created scratch package QA30 Blank Ladder (id 5; upline_support_enabled 0, levels used 3,
+  Required active directs 3) and deleted its package_upline_support_levels rows:
+$ SELECT id, name, upline_support_enabled, upline_support_levels, upline_support_min_directs FROM packages WHERE name='QA30 Blank Ladder';
+5	QA30 Blank Ladder	0	3	3
+$ SELECT COUNT(*) FROM package_upline_support_levels WHERE package_id = 5;
+0
+- Reloaded /admin/packages/5/edit: the Upline Support card is visible (global switch on),
+  the package badge reads **Off** and the switch is unchecked, levels used 3,
+  Required active directs 3, and the ten rate inputs are:
+  0.000 / 0.000 / 0.000 / 0.000 / 0.000 / 0.000 / 0.000 / 0.000 / 0.000 / 0.000
+  (they do not show 10.000, 5.000 or 2.000).

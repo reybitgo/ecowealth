@@ -1,13 +1,20 @@
-## QA30-38 The admin dashboard card shows the stream
+## QA30-38 The admin dashboard card shows the stream (ecowealth_sneat_qa30, 2026-12-20)
+
+Admin browser check on /admin (global switch on; 7 credited awards, total ₱65.00):
+- The Finance commerce row rendered 10 cards, including **Upline Support (30 d)**.
+- The **Upline Support (30 d)** card shows **₱65.00** with the hint
+  "₱65.00 this month · ₱65.00 all time".
+- The card links to /ecowealth/system/admin/commissions?ledger=upline_support.
+
 $ php tests/run.php AdminDashboardLive   (schema ecowealth_sneat_test)
 EcoWealth test suite
 PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
 
 AdminDashboardLiveTest
-  [32mPASS[0m  P30F-T3 the admin dashboard commerce card shows Upline Support this month and all time
-  [32mPASS[0m  dashboard writes bump admin.dashboard
-  [32mPASS[0m  member status changes bump admin.dashboard
-  [32mPASS[0m  the dashboard feed renders eight regions and chart data
+  PASS  P30F-T3 the admin dashboard commerce card shows Upline Support this month and all time
+  PASS  dashboard writes bump admin.dashboard
+  PASS  member status changes bump admin.dashboard
+  PASS  the dashboard feed renders eight regions and chart data
 
 BinaryFoundationTest
   (no cases)

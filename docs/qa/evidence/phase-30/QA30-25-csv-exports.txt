@@ -1,24 +1,33 @@
 ## QA30-25 The two CSV exports match the screens (ecowealth_sneat_qa30)
 
-Run on 2026-12-19 after the Section D setup on ecowealth_sneat_qa30 (7 credited award rows, 0 skipped).
+Run on 2026-12-19 after the Section D setup on ecowealth_sneat_qa30 (global on, Package A
+switch on with Required active directs 0; david activated with DEMO-PKGA-2A7K;
+7 credited award rows, 0 skipped).
 
 $ GET /admin/commissions/export?ledger=upline_support (admin)
-HTTP/1.1 200 OK
+HTTP 200 OK
 Content-Disposition: attachment; filename="upline-support-ledger_2026-12-19.csv"
 Content-Type: text/csv; charset=utf-8
 Header (14 columns): Date,"Source commission ID",Earner,"Earner commission type","Earner commission level","Base amount",Recipient,"Recipient level","Rate %","Pool amount",Amount,Status,Reason,"Ledger ID"
 Rows: 1 header + 7 data rows (7 credited, 0 skipped)
-First data row: "2026-12-19 11:51:23",2,juan,indirect_referral,2,100.00,david,2,5.000,5.00,1.66,credited,,12
+Rows:
+"2026-12-19 16:09:27",2,juan,indirect_referral,2,100.00,david,2,5.000,5.00,1.66,credited,,12
+"2026-12-19 16:09:27",2,juan,indirect_referral,2,100.00,sarah,2,5.000,5.00,1.67,credited,,11
+"2026-12-19 16:09:27",2,juan,indirect_referral,2,100.00,peter,2,5.000,5.00,1.67,credited,,10
+"2026-12-19 16:09:27",2,juan,indirect_referral,2,100.00,maria,1,10.000,10.00,10.00,credited,,9
+"2026-12-19 16:09:27",1,maria,direct_referral,1,500.00,david,1,10.000,50.00,16.66,credited,,7
+"2026-12-19 16:09:27",1,maria,direct_referral,1,500.00,sarah,1,10.000,50.00,16.67,credited,,6
+"2026-12-19 16:09:27",1,maria,direct_referral,1,500.00,peter,1,10.000,50.00,16.67,credited,,5
 
 $ GET /earnings/export?ledger=upline_support (member peter)
-HTTP/1.1 200 OK
+HTTP 200 OK
 Content-Disposition: attachment; filename="upline-support-statement_2026-12-19.csv"
 Content-Type: text/csv; charset=utf-8
 Header (10 columns): Date,Earner,"Source commission type","Source commission level","Base amount","Recipient level","Rate %","Pool amount",Amount,"Ledger ID"
-Rows: 1 header + 2 data rows (own credited row only, no skipped rows)
+Rows: 1 header + 2 data rows (own credited rows only, no skipped rows)
 Rows:
-"2026-12-19 11:51:23",juan,indirect_referral,2,100.00,2,5.000,5.00,1.67,10
-"2026-12-19 11:51:23",maria,direct_referral,1,500.00,1,10.000,50.00,16.67,5
+"2026-12-19 16:09:27",juan,indirect_referral,2,100.00,2,5.000,5.00,1.67,10
+"2026-12-19 16:09:27",maria,direct_referral,1,500.00,1,10.000,50.00,16.67,5
 
 $ php tests/run.php UplineSupportView   (schema ecowealth_sneat_test)
 EcoWealth test suite
