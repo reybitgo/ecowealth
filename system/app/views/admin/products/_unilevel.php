@@ -129,12 +129,12 @@ $presetTotal = array_sum($preset);
                         ]) ?>
 
                         <div class="table-responsive">
-                          <table class="table align-middle mb-0">
+                          <table class="table align-middle mb-0 product-unilevel-table">
                             <thead>
                               <tr>
                                 <th scope="col" style="width: 22%">Level</th>
                                 <th scope="col" style="width: 30%">Rate</th>
-                                <th scope="col">Pays per unit</th>
+                                <th scope="col">Pays/Unit</th>
                                 <th scope="col" class="text-end">Upline</th>
                               </tr>
                             </thead>
@@ -147,7 +147,7 @@ $presetTotal = array_sum($preset);
                               <tr>
                                 <td class="fw-medium">Level <?= $level ?></td>
                                 <td>
-                                  <div class="input-group input-group-sm" style="max-width: 11rem">
+                                  <div class="input-group input-group-sm product-unilevel-rate">
                                     <input
                                       type="number"
                                       class="form-control <?= e(invalid_class('unilevel_levels.' . $level)) ?>"

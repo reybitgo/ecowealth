@@ -886,3 +886,32 @@ table tr.is-live-updated > td {
 [data-copy].is-copied i.icon-base {
   color: var(--bs-success);
 }
+
+/* ---------- Admin product form: repeat-purchase ladder ----------
+ * The ten-row ladder scrolls sideways inside .table-responsive. Without a
+ * minimum width the four columns compress on a phone and Bootstrap's
+ * wrapping .input-group pushed the "%" addon onto a second line. The table
+ * keeps a readable width (the wrapper scrolls) and the rate group never
+ * wraps: the input keeps room for a three-decimal rate and the "%" addon
+ * stays on the same line on Android Chrome too. */
+.product-unilevel-table {
+  min-width: 34rem;
+}
+
+.product-unilevel-rate {
+  flex-wrap: nowrap;
+  width: 7.5rem;
+  max-width: 100%;
+}
+
+.product-unilevel-rate > .form-control {
+  /* Number inputs carry an intrinsic minimum width on Android; without this
+   * the input cannot shrink beside the "%" addon. */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.product-unilevel-rate > .input-group-text {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
