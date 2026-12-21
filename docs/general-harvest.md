@@ -616,7 +616,9 @@ The supported path is still **suspend**, and the admin member page says so.
 ### 7.4 Doctor and reconcile
 
 The **doctor** (`--doctor`) is read-only and prints: N, `settled_n`, backlog, per-level missing rows,
-paid, baseline, open liability, armed state, gapless, and the reconcile verdict. Run it:
+paid, baseline, open liability, armed state, gapless, and the reconcile verdict. An unarmed board
+fails the check only while the stream is on; with the stream off it is the safe unlaunched state
+and the doctor adds a warning instead. Run it:
 
 - before enabling the stream;
 - after any alarm or repair;

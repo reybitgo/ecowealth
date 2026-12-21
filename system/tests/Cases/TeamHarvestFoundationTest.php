@@ -819,13 +819,19 @@ return [
         $settingsAfter = $pdo->query('SELECT key_name, value FROM settings ORDER BY key_name')->fetchAll(PDO::FETCH_KEY_PAIR);
 
         foreach ($settingsBefore as $key => $value) {
-            if ($key === 'team_harvest_ledger_since') {
+            if ($key === 'team_harvest_ledger_since' || $key === 'team_harvest_enabled') {
                 continue;
             }
 
             assert_true(array_key_exists($key, $settingsAfter), 'setting "' . $key . '" is kept');
             assert_same((string) $value, (string) $settingsAfter[$key], 'setting "' . $key . '" is unchanged');
         }
+
+        assert_same(
+            '0',
+            (string) $settingsAfter['team_harvest_enabled'],
+            'the Team Harvest stream is switched off by the reset'
+        );
 
         assert_same(
             4,
@@ -850,6 +856,7 @@ return [
         }
 
         assert_true($checks['zero_transactional']['ok'], 'the zero pack is clean');
+        assert_true((bool) $checks['harvest_state']['ok'], 'the reset leaves Harvest in the safe pre-launch state');
         assert_same(0, $report['auto_increment']['failed']);
 
         /* Both counters restarted: the next position is 1 and the next

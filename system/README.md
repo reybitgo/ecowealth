@@ -320,13 +320,14 @@ uninstall (the schema and settings stay) and it never undoes a migration.
 
 | Kept | Reset or deleted |
 |---|---|
-| `settings` (plus `last_reset_at` / `last_reset_by`) | every member account |
+| `settings`, except both Harvest switches are set to `0` and `team_harvest_ledger_since` is cleared (plus `last_reset_at` / `last_reset_by`) | every member account |
 | both staff rows: username, email, password, profile, payout accounts | orders, payments, proofs, invoices, shipments |
 | the catalogue (default) | carts, addresses |
 | the audit log (default; one `system.db_reset` row is appended) | wallet ledger, top-ups, transfers, payouts |
 | install metadata (`install_version`, `install_channel`, …) | commissions, activations, registration codes |
 | | S-Login and remember-me sessions |
 | | staff package/sponsor/registration/wallet/transfer counters |
+| | Harvest queue and awards; General Harvest board unarmed; both Harvest streams switched off |
 
 ```bash
 # what would be deleted? (read-only; also prints the statement plan)
@@ -378,8 +379,8 @@ Safety rules, all enforced by the engine and covered by `tests/Cases/DbResetTest
   database named on the command line; the engine refuses a mismatch.
 - **Verification is mandatory.** Afterwards it runs the `WalletService`,
   `CommissionService`, `TransferService` and `PayoutService` reconciliations plus
-  zero-count, staff, catalogue, live-revision and counter checks. A reset that cannot
-  prove its result exits `1` instead of reporting success.
+  zero-count, staff, Harvest pre-launch state, catalogue, live-revision and counter checks. A reset
+  that cannot prove its result exits `1` instead of reporting success.
 
 Exit codes: `0` reset + verified · `1` reset committed but verification failed ·
 `2` usage/preflight · `3` aborted/refused. `--help` lists every flag.
@@ -424,7 +425,13 @@ active members with no package.
 
 **After a reset:** sign in as `admin` (the staff password is unchanged), confirm
 `/admin/members` and `/admin/orders` are empty, and note the fresh codes if any were
-generated. Never run a reset against data you have not backed up.
+generated. Both Harvest streams are now off, the queue is unseeded and the General Harvest
+board is unarmed, so both Harvest doctors stay green and neither stream blocks the seed or the
+arm. To use
+Harvest again, sign in as the **superadmin**, open **Settings → Harvest go-live**, seed the
+queue (`SEED`), arm the board (`ARM`), and then switch the Team Harvest and General Harvest
+streams back on in their cards (order: seed → arm → enable). Never run a reset against data
+you have not backed up.
 
 ### Reset through the web console (development/QA)
 
@@ -450,8 +457,9 @@ No terminal? The same engine runs behind a standalone console at
   `reset.php?done=1`; refreshing re-renders the same report and never runs the reset twice.
   "Done" clears the report from the session.
 - **The report** shows the step log, the mandatory verification checklist, warnings, the
-  before/after counts and the fresh codes (click to copy). The code list exists only in
-  that session and under `/admin/codes`.
+  before/after counts, the fresh codes (click to copy) and, after a successful reset, the
+  Harvest next steps (superadmin: seed → arm → enable). The code list exists only in that
+  session and under `/admin/codes`.
 - **Files:** delete `public/reset.php` (and optionally `db-tools.css` if the installer is
   gone too) when the QA round ends. `storage/install.lock` is unrelated to the reset tool.
 

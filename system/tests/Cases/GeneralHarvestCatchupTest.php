@@ -16,6 +16,9 @@ declare(strict_types=1);
  *      P21D-T43   --limit=1: settles one position per transaction
  *      P21D-T44   unarmed board: exit 1, names the arm job, writes
  *                 nothing
+ *      P21D-T45   --doctor after a reset (stream off, board unarmed,
+ *                 queue unseeded): exit 0 with warnings; on + unarmed is
+ *                 still red
  *
  *  Each case that runs the real CLI uses `test_scratch_database()` and
  *  `exec(PHP_BINARY ...)`, exactly as `HarvestQueueTest` proves the seed
@@ -412,6 +415,58 @@ return [
         assert_same(0, (int) $pdo->query(
             'SELECT settled_n FROM general_harvest_board WHERE id = 1'
         )->fetchColumn(), 'settled_n stays 0');
+    },
+
+    /* ==========================================================
+     *  P21D-T45 — --doctor after a reset: safe unlaunched state is green
+     * ========================================================== */
+
+    'P21D-T45 --doctor is green on the safe unlaunched state and red on on + unarmed' => function () use (
+        $run, $appRoot
+    ): void {
+        [$pdo, $database] = test_scratch_database('tool_b');
+
+        test_run_sql_file($pdo, $appRoot . '/database/schema.sql');
+        test_run_sql_file($pdo, $appRoot . '/database/seeds/001_settings.sql');
+
+        /* The state a reset leaves: stream off, queue unseeded, board
+         * unarmed, no queue row. */
+        $doctor = $run($database, ['--doctor', '--json']);
+
+        assert_same(0, $doctor['exit'], 'the doctor is green on the unlaunched state: ' . $doctor['output']);
+        assert_not_null($doctor['json'], 'the doctor answers in JSON: ' . $doctor['output']);
+        assert_true((bool) ($doctor['json']['ok'] ?? false), 'the doctor is green: ' . $doctor['output']);
+
+        $checks = [];
+
+        foreach ((array) ($doctor['json']['doctor']['checks'] ?? []) as $check) {
+            $checks[(string) $check['key']] = $check;
+        }
+
+        assert_true((bool) ($checks['armed']['ok'] ?? false), 'the unarmed check passes while the stream is off');
+        assert_contains('stream is switched off', (string) $checks['armed']['detail']);
+
+        $warnings = implode("\n", (array) ($doctor['json']['doctor']['warnings'] ?? []));
+        assert_contains('The board is not armed', $warnings);
+        assert_contains('switch', strtolower($warnings));
+
+        /* Turning the stream on without seeding and arming is still the
+         * forbidden "on + unarmed" state: the doctor must fail. */
+        $pdo->exec("UPDATE settings SET value = '1' WHERE key_name = 'general_harvest_enabled'");
+
+        $broken = $run($database, ['--doctor', '--json']);
+
+        assert_same(1, $broken['exit'], 'on + unarmed fails the doctor: ' . $broken['output']);
+        assert_false((bool) ($broken['json']['ok'] ?? true), 'the payload reports failure');
+
+        $brokenChecks = [];
+
+        foreach ((array) ($broken['json']['doctor']['checks'] ?? []) as $check) {
+            $brokenChecks[(string) $check['key']] = $check;
+        }
+
+        assert_false((bool) ($brokenChecks['armed']['ok'] ?? true), 'the armed check fails while the stream is on');
+        assert_contains('stream is enabled', (string) $brokenChecks['armed']['detail']);
     },
 
 ];

@@ -744,12 +744,13 @@ function reset_render_console(array $context): void
                     <li class="dbt-dot dbt-dot--red">all S-Login sessions</li>
                     <li class="dbt-dot dbt-dot--amber">staff balances, package, sponsor, registration and transfer counters</li>
                     <li class="dbt-dot dbt-dot--amber">every remember-me session, staff included</li>
+                    <li class="dbt-dot dbt-dot--amber">both Harvest streams are switched off; the Team Harvest queue is unseeded and the General Harvest board is unarmed</li>
                 </ul>
 
                 <hr class="dbt-divider">
 
                 <ul class="dbt-dot-list">
-                    <li class="dbt-dot dbt-dot--green">settings are kept (plus <code>last_reset_at</code> / <code>last_reset_by</code>)</li>
+                    <li class="dbt-dot dbt-dot--green">settings are kept, except the two Harvest switches are set to 0 and <code>team_harvest_ledger_since</code> is cleared (plus <code>last_reset_at</code> / <code>last_reset_by</code>)</li>
                     <?php if ($resetCatalogue): ?>
                         <li class="dbt-dot dbt-dot--green">the catalogue is deleted and re-seeded from 003/004/006 (8 landing products active, 4 starter rows inactive)</li>
                     <?php else: ?>
@@ -1126,17 +1127,40 @@ function reset_render_report(array $report, string $database, string $env, strin
     <?php if ($ok): ?>
     <section class="dbt-card" aria-labelledby="harvest-next-title">
         <div class="dbt-card__head">
-            <h2 class="dbt-card__title" id="harvest-next-title">Next: seed and arm Harvest</h2>
+            <h2 class="dbt-card__title" id="harvest-next-title">Next: re-seed, re-arm, and re-enable Harvest</h2>
             <span class="dbt-badge dbt-badge--info">Superadmin</span>
         </div>
         <div class="dbt-card__body">
             <p class="dbt-hint">
-                The reset returned the Team Harvest queue to <strong>unseeded</strong> and the General
-                Harvest board to <strong>unarmed</strong> — the clean-install state this tool promises.
-                The two go-live jobs are deliberately not run here. Sign in as the <strong>superadmin</strong>
-                and open
-                <a href="<?= reset_e(url('admin/settings#harvest-go-live')) ?>">Settings &rarr; Harvest go-live</a>
-                to seed the queue and arm the board, with a dry run before each press.
+                The reset left Harvest in its safe pre-launch state: the Team Harvest and General Harvest
+                streams are <strong>switched off</strong>, the shared queue is <strong>unseeded</strong>
+                (<code>team_harvest_ledger_since</code> is cleared), and the General Harvest board is
+                <strong>unarmed</strong>. Nothing can pay in this state, both Harvest doctors are green,
+                and neither stream blocks the seed or the arm.
+            </p>
+            <ul class="dbt-dot-list">
+                <li class="dbt-dot dbt-dot--amber">
+                    <strong>1.</strong> Sign in as the <strong>superadmin</strong> and open
+                    <a href="<?= reset_e(url('admin/settings#harvest-go-live')) ?>">Settings &rarr; Harvest go-live</a>.
+                </li>
+                <li class="dbt-dot dbt-dot--amber">
+                    <strong>2.</strong> In <strong>Seed the queue</strong>, check the dry run and press
+                    <strong>Seed the queue</strong>, then type <code>SEED</code>.
+                </li>
+                <li class="dbt-dot dbt-dot--amber">
+                    <strong>3.</strong> In <strong>Arm the board</strong>, check the dry run and press
+                    <strong>Arm the board</strong>, then type <code>ARM</code>.
+                </li>
+                <li class="dbt-dot dbt-dot--amber">
+                    <strong>4.</strong> Open the <strong>Team Harvest</strong> and <strong>General Harvest</strong>
+                    cards and switch each stream back on, one save each.
+                </li>
+            </ul>
+            <p class="dbt-hint dbt-mt-2">
+                Keep the order: <strong>seed &rarr; arm &rarr; enable</strong>. Never switch a stream on before
+                the queue is seeded and the board is armed. If you save the General Harvest card with its
+                switch going from off to on while the board is unarmed, that single save runs seed, arm, and
+                enable for you; then switch the Team Harvest stream on.
             </p>
         </div>
     </section>

@@ -562,7 +562,7 @@ return [
 
         foreach ([
             'lock', 'preflight', 'counts', 'orders', 'wallet', 'members', 'staff',
-            'general_harvest', 'general_harvest_board', 'upline_support',
+            'general_harvest', 'general_harvest_board', 'harvest_switches', 'upline_support',
             'catalogue', 'audit', 'live', 'settings', 'auto_increment', 'uploads',
             'codes_generate', 'verify',
         ] as $key) {
@@ -574,6 +574,7 @@ return [
         assert_same(1, $plan['general_harvest']['statements'], 'the award ledger is emptied');
         assert_same(1, $plan['upline_support']['statements'], 'the Upline Support award ledger is emptied');
         assert_same(1, $plan['general_harvest_board']['statements'], 'the board is reset, never deleted');
+        assert_same(1, $plan['harvest_switches']['statements'], 'both Harvest streams are switched off');
         assert_same(0, $plan['catalogue']['statements'], 'the catalogue is kept by default');
     },
 
@@ -673,6 +674,10 @@ return [
         /* Phase 20: a reset clears the Team Harvest baseline with its queue
          * (the ladder rows are catalogue and survive, asserted below). */
         assert_same('', (string) $settingsAfter['team_harvest_ledger_since'], 'the harvest baseline is cleared');
+        /* The default fixture ships with both Harvest streams off; the reset
+         * keeps that safe pre-launch state and verifies it. */
+        assert_same('0', (string) $settingsAfter['team_harvest_enabled'], 'the Team Harvest stream stays off');
+        assert_same('0', (string) $settingsAfter['general_harvest_enabled'], 'the General Harvest stream stays off');
         assert_same(
             10,
             (int) $pdo->query('SELECT COUNT(*) FROM team_harvest_levels')->fetchColumn(),
@@ -722,6 +727,7 @@ return [
         assert_true($checks['audit']['ok']);
         assert_true($checks['live']['ok']);
         assert_true($checks['auto_increment']['ok']);
+        assert_true($checks['harvest_state']['ok'], 'the Harvest pre-launch state check passes');
 
         /* The step log proves the deletes really happened. */
         $steps = [];
@@ -739,6 +745,84 @@ return [
         assert_true(isset($steps['general_harvest']), 'the reset reports a General Harvest step');
         assert_same(1, (int) $steps['general_harvest']['deleted'], 'the award ledger was emptied');
         assert_same('ok', (string) $steps['general_harvest_board']['status'], 'the board was reset');
+        assert_same('ok', (string) $steps['harvest_switches']['status'], 'the Harvest switch step ran');
+        assert_same(0, (int) $steps['harvest_switches']['rows'], 'already-off switches are not rewritten');
+    },
+
+    /* ==========================================================
+     *  3b. Harvest switches reset
+     * ========================================================== */
+    'reset switches both Harvest streams off and verifies the pre-launch state' => function () use ($fresh, $service, $populate, $byKey): void {
+        [$pdo, $database] = $fresh();
+        $populate($pdo);
+
+        /* A live-looking Harvest setup: both streams on, the board armed,
+         * a seeded queue baseline and settled positions. */
+        $pdo->exec("UPDATE settings SET value = '1' WHERE key_name IN ('team_harvest_enabled', 'general_harvest_enabled')");
+        $pdo->exec("UPDATE settings SET value = '2026-11-15 00:00:00' WHERE key_name = 'team_harvest_ledger_since'");
+        $pdo->exec(
+            "UPDATE general_harvest_board
+                SET baseline_n = 4, armed_at = '2026-11-15 09:00:00',
+                    armed_by = (SELECT id FROM users WHERE role = 'admin' LIMIT 1),
+                    settled_n = 7
+              WHERE id = 1"
+        );
+
+        $report = $service($pdo, $database)->run();
+        assert_true($report['ok'], 'the reset must verify: ' . json_encode($report['verification']['checks']));
+
+        $settings = $pdo->query('SELECT key_name, value FROM settings')->fetchAll(PDO::FETCH_KEY_PAIR);
+        assert_same('0', (string) $settings['team_harvest_enabled'], 'Team Harvest is switched off');
+        assert_same('0', (string) $settings['general_harvest_enabled'], 'General Harvest is switched off');
+        assert_same('', (string) $settings['team_harvest_ledger_since'], 'the queue baseline is cleared');
+        assert_same('3', (string) $settings['team_harvest_qualify_directs'], 'the Team Harvest knobs survive');
+        assert_same('10', (string) $settings['general_harvest_max_levels'], 'the General Harvest knobs survive');
+
+        $board = $pdo->query(
+            'SELECT baseline_n, armed_at, armed_by, settled_n, ladder_hash FROM general_harvest_board WHERE id = 1'
+        )->fetch(PDO::FETCH_ASSOC);
+        assert_true($board !== false, 'the board row survives');
+        assert_null($board['baseline_n'], 'the board baseline is cleared');
+        assert_null($board['armed_at'], 'the board is unarmed');
+        assert_null($board['armed_by'], 'the arm actor is cleared');
+        assert_null($board['ladder_hash'], 'the ladder hash is cleared');
+        assert_same(0, (int) $board['settled_n'], 'settled_n is zero');
+
+        $steps = [];
+
+        foreach ($report['steps'] as $step) {
+            $steps[(string) $step['key']] = $step;
+        }
+
+        assert_same('ok', (string) $steps['harvest_switches']['status'], 'the switch step ran');
+        assert_same(2, (int) $steps['harvest_switches']['rows'], 'both switches were turned off');
+        assert_true(isset($steps['general_harvest_board']), 'the board step ran');
+
+        $checks = $byKey($report['verification']['checks']);
+        assert_true($checks['harvest_state']['ok'], 'the pre-launch check passes');
+        assert_contains('streams off', (string) $checks['harvest_state']['detail']);
+        assert_contains('board unarmed', (string) $checks['harvest_state']['detail']);
+        assert_contains('queue unseeded', (string) $checks['harvest_state']['detail']);
+
+        /* A second reset is idempotent: nothing is left on to switch off. */
+        $again = $service($pdo, $database)->run();
+        assert_true($again['ok'], 'the second reset also verifies');
+        $againSteps = [];
+
+        foreach ($again['steps'] as $step) {
+            $againSteps[(string) $step['key']] = $step;
+        }
+
+        assert_same(0, (int) $againSteps['harvest_switches']['rows'], 'an already-off switch is not rewritten');
+
+        /* A stream switched back on while the board is unarmed and unseeded
+         * fails verify(): the reset no longer proves a safe state. */
+        $pdo->exec("UPDATE settings SET value = '1' WHERE key_name = 'general_harvest_enabled'");
+        $tampered = $service($pdo, $database)->verify();
+        $tamperedChecks = $byKey($tampered['checks']);
+        assert_false($tampered['ok'], 'verify() refuses a live switch on an unarmed, unseeded reset');
+        assert_false($tamperedChecks['harvest_state']['ok'], 'the pre-launch check names the live switch');
+        assert_contains('ON (general_harvest_enabled)', (string) $tamperedChecks['harvest_state']['detail']);
     },
 
     /* ==========================================================
@@ -1330,7 +1414,7 @@ return [
 
         $checks = $byKey($verify['checks']);
 
-        foreach (['members', 'zero_transactional', 'staff', 'catalogue', 'codes', 'audit', 'wallets', 'commissions', 'transfers', 'payouts', 'unilevel', 'royalty', 'team_harvest', 'live', 'auto_increment'] as $key) {
+        foreach (['members', 'zero_transactional', 'staff', 'harvest_state', 'catalogue', 'codes', 'audit', 'wallets', 'commissions', 'transfers', 'payouts', 'unilevel', 'royalty', 'team_harvest', 'live', 'auto_increment'] as $key) {
             assert_true(isset($checks[$key]), 'verify() carries "' . $key . '"');
             assert_true($checks[$key]['ok'], '"' . $key . '" must pass');
         }

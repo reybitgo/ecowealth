@@ -791,8 +791,9 @@ return [
 
         assert_true($report['ok'], 'the reset verifies: ' . json_encode($report['verification']['checks']));
 
-        /* Rule 8: the ledger is emptied, the board is unarmed and the ten
-         * ladder rows plus the two settings survive (I-12). */
+        /* Rule 8: the ledger is emptied, the board is unarmed, both setting
+         * keys and the ten ladder rows survive, and the stream is switched
+         * off so the reset leaves the safe unlaunched state (I-12). */
         assert_same(0, (int) $pdo->query('SELECT COUNT(*) FROM general_harvest_awards')->fetchColumn(), 'the ledger is emptied');
         assert_same(
             ['id' => 1, 'baseline_n' => null, 'armed_at' => null, 'armed_by' => null, 'settled_n' => 0],
@@ -810,9 +811,19 @@ return [
         $settingsAfter = $pdo->query('SELECT key_name, value FROM settings ORDER BY key_name')->fetchAll(PDO::FETCH_KEY_PAIR);
 
         foreach ($settingsBefore as $key => $value) {
+            if ($key === 'general_harvest_enabled') {
+                continue;
+            }
+
             assert_true(array_key_exists($key, $settingsAfter), 'setting "' . $key . '" is kept');
             assert_same((string) $value, (string) $settingsAfter[$key], 'setting "' . $key . '" is unchanged');
         }
+
+        assert_same(
+            '0',
+            (string) $settingsAfter['general_harvest_enabled'],
+            'the General Harvest stream is switched off by the reset'
+        );
 
         assert_same(
             2,
@@ -831,6 +842,8 @@ return [
         assert_same(2, (int) $steps['general_harvest']['deleted'], 'the step deleted both awards');
         assert_same('ok', (string) $steps['general_harvest_board']['status'], 'the board step ran');
         assert_same(1, (int) $steps['general_harvest_board']['rows'], 'exactly one board row was reset');
+        assert_same('ok', (string) $steps['harvest_switches']['status'], 'the switch step ran');
+        assert_same(1, (int) $steps['harvest_switches']['rows'], 'the enabled General Harvest stream was switched off');
 
         $checks = [];
 
@@ -839,6 +852,7 @@ return [
         }
 
         assert_true($checks['zero_transactional']['ok'], 'the zero pack is clean');
+        assert_true((bool) $checks['harvest_state']['ok'], 'the reset leaves Harvest in the safe pre-launch state');
         assert_same(0, $report['auto_increment']['failed']);
 
         /* The counter restarted: the next award is 1. */

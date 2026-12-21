@@ -1370,7 +1370,10 @@ final class GeneralHarvestService
             'baseline'    => $this->excluded(),
             'legacy'      => $legacy,
             'reconcile'   => $reconcile,
-            'ok'          => $reconcile['ok'] && $queue['gapless'] && $backlog['armed'] && $legacy === [],
+            /* An unarmed board is healthy only while the stream is off (the
+             * safe unlaunched state a reset leaves); on + unarmed is broken. */
+            'ok'          => $reconcile['ok'] && $queue['gapless']
+                && ($backlog['armed'] || !$this->enabled()) && $legacy === [],
         ];
     }
 

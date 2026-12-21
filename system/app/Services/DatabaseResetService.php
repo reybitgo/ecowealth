@@ -24,6 +24,9 @@ declare(strict_types=1);
  *      (D-IR-08) — there is no SET FOREIGN_KEY_CHECKS anywhere;
  *    • staff reset to the install state (package/sponsor/registration
  *      null, wallet and transfer counters 0.00, last login null);
+ *    • both Harvest streams are switched off, the Team Harvest baseline is
+ *      cleared, the queue is empty and the General Harvest board is unarmed
+ *      (the safe pre-launch state);
  *    • the catalogue is kept unless reset_catalogue is set, in which
  *      case the real 003/004/006 seeds are re-run *inside* the transaction;
  *    • audit is kept and one `system.db_reset` row is appended;
@@ -1139,6 +1142,31 @@ final class DatabaseResetService
             self::ms($t)
         );
 
+        /* 12c: both Harvest streams are switched off. The reset emptied the
+         * shared queue and unarmed the board; an enabled stream in that state
+         * is the forbidden "on + unseeded/unarmed" mix: both Harvest doctors
+         * fail and the Arm button in Settings → Harvest go-live is blocked.
+         * Off is the safe pre-launch state. The superadmin seeds the queue,
+         * arms the board and then switches the streams back on (seed → arm →
+         * enable). UPDATE only: never creates the keys on a database that
+         * predates them. */
+        $this->beginStep('harvest_switches', 'Switch the Harvest streams off');
+        $t = microtime(true);
+
+        $switchedOff = $this->exec(
+            "UPDATE settings SET value = '0'
+              WHERE key_name IN ('team_harvest_enabled', 'general_harvest_enabled')
+                AND value <> '0'"
+        );
+
+        $this->recordStep(
+            'harvest_switches',
+            'Switch the Harvest streams off',
+            'ok',
+            $switchedOff,
+            self::ms($t)
+        );
+
         /* 13: members only — staff rows survive. */
         $this->beginStep('members', 'Member accounts');
         $t = microtime(true);
@@ -1679,6 +1707,55 @@ final class DatabaseResetService
                 : count($staff) . ' staff, balances zero, package/sponsor null, active',
             'A reset keeps both staff identities and passwords; it only returns their counters and membership '
                 . 'fields to the install defaults.'
+        );
+
+        /* ---- Harvest pre-launch state ----------------------------- */
+        /* A reset leaves Harvest in the unlaunched state: both switches
+         * off, the Team Harvest baseline cleared (queue unseeded) and the
+         * General Harvest board unarmed. Leaving either stream on would
+         * fail the Harvest doctors and block the Arm button. */
+        $settingsTable = in_array('settings', $tables, true);
+        $switchesOn    = [];
+        $marker        = '';
+
+        if ($settingsTable) {
+            foreach ($this->rows(
+                "SELECT key_name, value FROM settings
+                  WHERE key_name IN ('team_harvest_enabled', 'general_harvest_enabled')"
+            ) as $row) {
+                if (in_array(strtolower(trim((string) $row['value'])), ['1', 'true', 'yes', 'on'], true)) {
+                    $switchesOn[] = (string) $row['key_name'];
+                }
+            }
+
+            $markerRow = $this->row(
+                "SELECT value FROM settings WHERE key_name = 'team_harvest_ledger_since' LIMIT 1"
+            );
+            $marker = $markerRow === false ? '' : trim((string) $markerRow['value']);
+        }
+
+        $boardArmed = false;
+
+        if (in_array('general_harvest_board', $tables, true)) {
+            $boardRow = $this->row(
+                'SELECT baseline_n, armed_at FROM general_harvest_board WHERE id = 1 LIMIT 1'
+            );
+            $boardArmed = $boardRow !== false
+                && ($boardRow['baseline_n'] !== null || $boardRow['armed_at'] !== null);
+        }
+
+        $harvestOk = $switchesOn === [] && !$boardArmed && $marker === '';
+
+        $checks[] = self::check(
+            'harvest_state',
+            'Harvest pre-launch state',
+            $harvestOk,
+            'streams ' . ($switchesOn === [] ? 'off' : 'ON (' . implode(', ', $switchesOn) . ')')
+                . ' · board ' . ($boardArmed ? 'ARMED' : 'unarmed')
+                . ' · queue ' . ($marker === '' ? 'unseeded' : 'seeded'),
+            'A reset switches both Harvest streams off, clears the Team Harvest baseline and unarms the '
+                . 'General Harvest board: the safe pre-launch state. Seed the queue, arm the board, then '
+                . 'switch the streams back on as superadmin.'
         );
 
         /* ---- Catalogue -------------------------------------------- */
@@ -2234,6 +2311,13 @@ final class DatabaseResetService
         $plan[] = [
             'key'        => 'general_harvest_board',
             'label'      => 'Return the General Harvest board to unarmed',
+            'statements' => 1,
+        ];
+
+        /* Both Harvest streams are switched off (safe pre-launch state). */
+        $plan[] = [
+            'key'        => 'harvest_switches',
+            'label'      => 'Switch the Harvest streams off',
             'statements' => 1,
         ];
 

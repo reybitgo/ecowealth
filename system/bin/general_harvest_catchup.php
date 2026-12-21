@@ -410,18 +410,28 @@ function general_harvest_catchup_doctor(): array
     );
 
     /* 5. Armed state and the switch. */
-    $armed  = $service->armed();
+    $armed   = $service->armed();
     $enabled = $service->enabled();
 
+    /* An unarmed board is a failure only while the stream is on (the
+     * forbidden "on + unarmed" state). With the stream off it is the safe
+     * unlaunched state a reset leaves behind: the check stays green and the
+     * warning names the seed and arm jobs to run before enabling. */
     $check(
         'armed',
         'The board is armed',
-        $armed,
-        $armed ? 'baseline_n = ' . ($service->baseline() ?? '—') : 'not armed — run bin/general_harvest_arm.php'
+        $armed || !$enabled,
+        $armed
+            ? 'baseline_n = ' . ($service->baseline() ?? '—')
+            : ($enabled
+                ? 'not armed, but the stream is enabled: nothing can pay — run bin/general_harvest_arm.php'
+                : 'not armed — the stream is switched off; seed and arm before enabling')
     );
 
     if (!$armed) {
-        $warnings[] = 'The board is not armed: nothing can pay until bin/general_harvest_arm.php runs.';
+        $warnings[] = $enabled
+            ? 'The board is not armed: nothing can pay until bin/general_harvest_arm.php runs.'
+            : 'The board is not armed: the stream is off; run bin/harvest_queue_seed.php and bin/general_harvest_arm.php before enabling it.';
     }
 
     if (!$enabled) {

@@ -712,7 +712,9 @@ When there is no terminal, use `http://localhost/ecowealth/system/reset.php`:
    the fresh codes (click to copy). Refresh re-renders the report and never runs again;
    **Done** clears it from the session.
 5. Take the same post-reset checks as the CLI path (`/admin/members` = 0, `/admin/orders` = 0,
-   catalogue intact, `php bin\wallet_reconcile.php` exit 0 when CLI is available).
+   catalogue intact, `php bin\wallet_reconcile.php` exit 0 when CLI is available). If Harvest
+   is in use, follow the report's **Next: re-seed, re-arm, and re-enable Harvest** card: as
+   superadmin seed the queue, arm the board, then switch both streams on (`seed → arm → enable`).
 
 Do **not** put this page on a production host. Production returns the branded **404**
 unless `DB_RESET_ENABLED` is explicitly `true`; even then only a superadmin may use it and
@@ -721,9 +723,11 @@ the confirmation is the database name. Delete `public/reset.php` after the QA ro
 What it does, in one transaction: deletes S-Login and remember-me sessions, orders and their
 children, carts, addresses, ledger, top-ups, transfers, payouts, commissions, activations,
 codes and finally the **members** (staff rows survive); resets both staff rows to the install
-defaults; optionally deletes and re-seeds the catalogue (`--reset-catalogue`); optionally
-clears the audit log (`--clear-audit`); bumps every live revision; writes
-`last_reset_at`/`last_reset_by` and one `system.db_reset` audit row. After the commit it resets
+defaults; switches both Harvest streams off, clears `team_harvest_ledger_since` and returns
+the General Harvest board to unarmed (safe pre-launch state: both Harvest doctors stay green
+and neither stream blocks the seed or the arm); optionally deletes and re-seeds the catalogue
+(`--reset-catalogue`); optionally clears the audit log (`--clear-audit`); bumps every live
+revision; writes `last_reset_at`/`last_reset_by` and one `system.db_reset` audit row. After the commit it resets
 the AUTO_INCREMENT counters of empty tables and deletes proof images under
 `public/uploads/proofs/` (unless `--keep-uploads`). It then verifies the result and exits `1`
 if any check fails.
