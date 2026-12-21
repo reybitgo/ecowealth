@@ -1120,8 +1120,9 @@ award exists until the board is armed and settled.
 There is **no** separate "arm" button and **no** settlement button. The **enable switch is the
 launch** on an unarmed board (26F): its first save runs seed → arm → enable in one transaction, after
 showing `N₀`, the baseline rows and the excluded amount. On an armed board the same switch is a plain
-pause/resume and never re-arms. The **Harvest go-live** card is the manual cut and the repair path
-(and the required path after a reset); settlement is the on-demand catch-up. The card itself writes
+pause/resume and never re-arms. The **Harvest go-live** card is the optional manual cut and the repair path;
+after a reset, saving the General Harvest toggle first already seeds, arms and enables in one
+save, then turning Team Harvest on is enough. Settlement is the on-demand catch-up. The card itself writes
 no award, no wallet movement, no queue row and no board state; it reads the queue and the ladder only.
 
 **Go-live order**: the sequence is deploy → configure (this card) → launch (first enable, or the

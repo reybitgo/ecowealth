@@ -427,11 +427,14 @@ active members with no package.
 `/admin/members` and `/admin/orders` are empty, and note the fresh codes if any were
 generated. Both Harvest streams are now off, the queue is unseeded and the General Harvest
 board is unarmed, so both Harvest doctors stay green and neither stream blocks the seed or the
-arm. To use
-Harvest again, sign in as the **superadmin**, open **Settings → Harvest go-live**, seed the
-queue (`SEED`), arm the board (`ARM`), and then switch the Team Harvest and General Harvest
-streams back on in their cards (order: seed → arm → enable). Never run a reset against data
-you have not backed up.
+arm. To use Harvest again, sign in as the **superadmin**, open **Settings → Commissions**,
+turn the **General Harvest** switch on and press **Save settings** first: with the board
+unarmed, that one save seeds the shared queue, arms the board and enables General Harvest.
+Then turn the **Team Harvest** switch on and save; the queue is already seeded, so that is
+enough. **Settings → Harvest go-live** stays the optional manual path: seed the queue
+(`SEED`), arm the board (`ARM`), then switch the two streams on (order: seed → arm → enable).
+Only a superadmin can make the first General Harvest save or use the go-live card. Never run
+a reset against data you have not backed up.
 
 ### Reset through the web console (development/QA)
 
@@ -458,7 +461,8 @@ No terminal? The same engine runs behind a standalone console at
   "Done" clears the report from the session.
 - **The report** shows the step log, the mandatory verification checklist, warnings, the
   before/after counts, the fresh codes (click to copy) and, after a successful reset, the
-  Harvest next steps (superadmin: seed → arm → enable). The code list exists only in that
+  Harvest next steps (superadmin: save the General Harvest toggle on first, then turn Team
+  Harvest on; Harvest go-live is the optional manual path). The code list exists only in that
   session and under `/admin/codes`.
 - **Files:** delete `public/reset.php` (and optionally `db-tools.css` if the installer is
   gone too) when the QA round ends. `storage/install.lock` is unrelated to the reset tool.

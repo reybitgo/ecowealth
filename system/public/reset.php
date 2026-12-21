@@ -1127,7 +1127,7 @@ function reset_render_report(array $report, string $database, string $env, strin
     <?php if ($ok): ?>
     <section class="dbt-card" aria-labelledby="harvest-next-title">
         <div class="dbt-card__head">
-            <h2 class="dbt-card__title" id="harvest-next-title">Next: re-seed, re-arm, and re-enable Harvest</h2>
+            <h2 class="dbt-card__title" id="harvest-next-title">Next: re-enable Harvest from the Settings toggles</h2>
             <span class="dbt-badge dbt-badge--info">Superadmin</span>
         </div>
         <div class="dbt-card__body">
@@ -1141,26 +1141,28 @@ function reset_render_report(array $report, string $database, string $env, strin
             <ul class="dbt-dot-list">
                 <li class="dbt-dot dbt-dot--amber">
                     <strong>1.</strong> Sign in as the <strong>superadmin</strong> and open
-                    <a href="<?= reset_e(url('admin/settings#harvest-go-live')) ?>">Settings &rarr; Harvest go-live</a>.
+                    <a href="<?= reset_e(url('admin/settings#settings-commissions-general-harvest')) ?>">Settings &rarr; General Harvest bonus</a>.
                 </li>
                 <li class="dbt-dot dbt-dot--amber">
-                    <strong>2.</strong> In <strong>Seed the queue</strong>, check the dry run and press
-                    <strong>Seed the queue</strong>, then type <code>SEED</code>.
+                    <strong>2.</strong> Turn the <strong>General Harvest</strong> switch on and press
+                    <strong>Save settings</strong>. Because the board is unarmed, that single save seeds
+                    the shared queue, arms the board, and switches General Harvest on. The card shows
+                    the go-live numbers (<code>N&#8320;</code>, baseline rows, excluded amount) before you save.
                 </li>
                 <li class="dbt-dot dbt-dot--amber">
-                    <strong>3.</strong> In <strong>Arm the board</strong>, check the dry run and press
-                    <strong>Arm the board</strong>, then type <code>ARM</code>.
-                </li>
-                <li class="dbt-dot dbt-dot--amber">
-                    <strong>4.</strong> Open the <strong>Team Harvest</strong> and <strong>General Harvest</strong>
-                    cards and switch each stream back on, one save each.
+                    <strong>3.</strong> Open the <strong>Team Harvest</strong> card, turn its switch on, and
+                    press <strong>Save settings</strong>. The queue is already seeded by step 2, so this is
+                    enough to make Team Harvest live.
                 </li>
             </ul>
             <p class="dbt-hint dbt-mt-2">
-                Keep the order: <strong>seed &rarr; arm &rarr; enable</strong>. Never switch a stream on before
-                the queue is seeded and the board is armed. If you save the General Harvest card with its
-                switch going from off to on while the board is unarmed, that single save runs seed, arm, and
-                enable for you; then switch the Team Harvest stream on.
+                <strong>Optional manual path:</strong>
+                <a href="<?= reset_e(url('admin/settings#harvest-go-live')) ?>">Settings &rarr; Harvest go-live</a>
+                does the same jobs by hand: seed the queue (<code>SEED</code>), arm the board
+                (<code>ARM</code>), then switch the two streams on. Use it when you want to review each
+                step separately or repair a board. Keep the order <strong>seed &rarr; arm &rarr; enable</strong>;
+                never switch a stream on before the queue is seeded and the board is armed. Only a
+                superadmin can make the first General Harvest save or use the go-live card.
             </p>
         </div>
     </section>

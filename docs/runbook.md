@@ -167,6 +167,14 @@ queues nobody, and the buyer and their sponsor are evaluated at approval (spec �
 > (`/admin/settings#harvest-go-live`), superadmin-only. It shows the same dry-run report before the
 > press, asks you to type `SEED`, and refuses a stale form. Use it exactly where step 2/3 below call
 > the CLI; the CLI stays the repair path (`--rebuild`, `--force`).
+>
+> **After a reset (simplest path):** sign in as the superadmin, open Settings → Commissions →
+> **General Harvest bonus**, turn its switch on and press **Save settings**. With the board unarmed,
+> that one save seeds the shared queue, arms the board and enables General Harvest. Then turn the
+> **Team Harvest** switch on and save; the queue is already seeded, so that is enough. **Harvest
+> go-live** remains the optional manual path (or repair path): seed (`SEED`), arm (`ARM`), then
+> switch both streams on. Only a superadmin can make the first General Harvest save or use the
+> go-live card.
 
 ```powershell
 cd C:\laragon\www\ecowealth\system
@@ -713,8 +721,14 @@ When there is no terminal, use `http://localhost/ecowealth/system/reset.php`:
    **Done** clears it from the session.
 5. Take the same post-reset checks as the CLI path (`/admin/members` = 0, `/admin/orders` = 0,
    catalogue intact, `php bin\wallet_reconcile.php` exit 0 when CLI is available). If Harvest
-   is in use, follow the report's **Next: re-seed, re-arm, and re-enable Harvest** card: as
-   superadmin seed the queue, arm the board, then switch both streams on (`seed → arm → enable`).
+   is in use, follow the report's **Next: re-enable Harvest from the Settings toggles** card:
+   sign in as **superadmin**, open **Settings → Commissions → General Harvest bonus**, turn
+   its switch on and press **Save settings**. Because the board is unarmed, that single save
+   seeds the shared queue, arms the board and enables General Harvest. Then turn the **Team
+   Harvest** switch on and save; the queue is already seeded, so that is enough. **Settings →
+   Harvest go-live** is the optional manual path: seed the queue (`SEED`), arm the board
+   (`ARM`), then enable the streams (`seed → arm → enable`). Only a superadmin can make the
+   first General Harvest save or use the go-live card.
 
 Do **not** put this page on a production host. Production returns the branded **404**
 unless `DB_RESET_ENABLED` is explicitly `true`; even then only a superadmin may use it and
