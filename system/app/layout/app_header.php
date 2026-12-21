@@ -242,8 +242,10 @@ $html_class  = $has_menu
                     aria-expanded="false"
                     aria-label="Notifications (<?= $nav_note_count ?> new)"
                   >
-                    <i class="icon-base bx bx-bell icon-md" aria-hidden="true"></i>
-                    <span class="position-absolute top-0 start-50 translate-middle-y badge badge-dot bg-danger mt-2 border"></span>
+                    <span class="position-relative">
+                      <i class="icon-base bx bx-bell icon-md" aria-hidden="true"></i>
+                      <span class="badge rounded-pill bg-danger badge-dot badge-notifications border"></span>
+                    </span>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-end py-0" style="min-width: 21rem">
                     <li class="border-bottom">
