@@ -140,7 +140,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                         </p>
 
                         <div class="table-responsive">
-                          <table class="table align-middle mb-0">
+                          <table class="table align-middle mb-0 package-ladder-table">
                             <thead>
                               <tr>
                                 <th scope="col" style="width: 30%">Level</th>
@@ -161,7 +161,7 @@ $contentRows = $contents === [] ? [['product_id' => 0, 'quantity' => 1]] : $cont
                               <tr>
                                 <td>Level <?= $level ?></td>
                                 <td>
-                                  <div class="input-group input-group-sm" style="max-width: 12rem">
+                                  <div class="input-group input-group-sm package-ladder-group package-referral-amount">
                                     <span class="input-group-text"><?= e(ECO_CURRENCY_SYMBOL) ?></span>
                                     <input
                                       type="number"

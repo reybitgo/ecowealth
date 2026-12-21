@@ -123,7 +123,7 @@ for ($level = Package::UPLINE_SUPPORT_LEVEL_MIN; $level <= Package::UPLINE_SUPPO
 <?php endif; ?>
 
                         <div class="table-responsive">
-                          <table class="table align-middle mb-0">
+                          <table class="table align-middle mb-0 package-ladder-table">
                             <thead>
                               <tr>
                                 <th scope="col" style="width: 30%">Level</th>
@@ -136,7 +136,7 @@ for ($level = Package::UPLINE_SUPPORT_LEVEL_MIN; $level <= Package::UPLINE_SUPPO
                               <tr>
                                 <td>Level <?= $level ?></td>
                                 <td>
-                                  <div class="input-group input-group-sm" style="max-width: 11rem">
+                                  <div class="input-group input-group-sm package-ladder-group package-uplinesupport-rate">
                                     <input
                                       type="number"
                                       class="form-control <?= e(invalid_class('upline_support_percent_' . $level)) ?>"

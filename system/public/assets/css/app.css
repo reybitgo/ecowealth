@@ -915,3 +915,38 @@ table tr.is-live-updated > td {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+
+/* ---------- Admin package form: referral and Upline Support ladders ----------
+ * Same phone problem as the product form's unilevel ladder: the ladder tables
+ * compress inside .table-responsive and Bootstrap's wrapping .input-group
+ * pushed the currency prefix and the "%" addon onto a second line. Both
+ * tables keep a readable width (the wrapper scrolls) and their input groups
+ * never wrap. */
+.package-ladder-table {
+  min-width: 36rem;
+}
+
+.package-ladder-group {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+
+.package-ladder-group > .form-control {
+  /* Number inputs carry an intrinsic minimum width on Android; without this
+   * the input cannot shrink beside the addon. */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.package-ladder-group > .input-group-text {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.package-referral-amount {
+  width: 9rem;
+}
+
+.package-uplinesupport-rate {
+  width: 7.5rem;
+}
