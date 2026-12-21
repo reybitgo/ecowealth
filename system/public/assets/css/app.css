@@ -117,6 +117,27 @@
   justify-content: center;
 }
 
+/* The status pill stays inside its tile. The theme's `.badge` is an
+ * inline-block with `white-space: nowrap`, so on the two-up phone grid a
+ * label such as "No new accounts" or "7 stock alerts" was wider than the
+ * card and spilled past its right edge. Let the pill shrink to the card
+ * width and wrap its label onto a second line; the icon stays on line one. */
+.stat-card .badge {
+  display: inline-flex;
+  align-items: flex-start;
+  max-width: 100%;
+  padding-block: 0.35em;
+  line-height: 1.3;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.stat-card .badge > .icon-base {
+  flex: 0 0 auto;
+  margin-block-start: 0.05em;
+}
+
 /* The figure is tabular and clamped, so a seven-figure total and a
  * two-digit count share one size across pages. Kept standalone rather than
  * scoped to .stat-card: the transfer and payout balance cards show the
