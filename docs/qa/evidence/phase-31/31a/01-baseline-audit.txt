@@ -1,0 +1,230 @@
+Phase 31A baseline audit - development database ecowealth_sneat (read-only)
+Run date: 2026-12-29 (Asia/Manila)
+Working directory: C:\laragon\www\ecowealth\system
+Command:
+  $ php ../docs/qa/evidence/phase-31/31a/99-baseline-probe-script.php.txt
+Scope: read-only SELECTs and existing Report/model read methods only; no writes.
+Fixed window: 2026-01-01 .. 2026-12-29 inclusive (half-open 2026-01-01 00:00:00 .. 2026-12-30 00:00:00).
+Exit code: 0
+----------------------------------------------------------------------------------------------------
+Phase 31A baseline audit - development database (read-only)
+Run at        : 2026-12-29 16:39:20 (Asia/Manila)
+Database      : ecowealth_sneat | APP_ENV=development | APP_PHASE=27 | PHP 8.3.16
+Fixed window  : 2026-01-01 .. 2026-12-29 inclusive
+Window bounds : >= 2026-01-01 00:00:00 AND < 2026-12-30 00:00:00 (Report::dayAfter semantics)
+Writer policy : read-only SELECTs and existing Report/model read methods; no INSERT/UPDATE/DELETE/DDL
+====================================================================================================
+
+1. DATA FOOTPRINT (all-time counts; read-only)
+SQL> SELECT role, COUNT(*) AS users FROM users GROUP BY role ORDER BY role
+  {"role":"admin","users":2}
+  {"role":"superadmin","users":1}
+
+SQL> SELECT COUNT(*) AS packages, (SELECT COUNT(*) FROM package_levels) AS package_levels, (SELECT COUNT(*) FROM package_upline_support_levels) AS support_ladder_rows FROM packages
+  {"packages":2,"package_levels":18,"support_ladder_rows":20}
+
+SQL> SELECT COUNT(*) AS activations, (SELECT COUNT(*) FROM commissions) AS commissions, (SELECT COUNT(*) FROM upline_support_awards) AS upline_support_awards, (SELECT COUNT(*) FROM binary_awards) AS binary_awards, (SELECT COUNT(*) FROM binary_nodes) AS binary_nodes FROM activations
+  {"activations":0,"commissions":0,"upline_support_awards":0,"binary_awards":0,"binary_nodes":0}
+
+Relevant settings (read back from development DB):
+SQL> SELECT key_name, value FROM settings WHERE key_name LIKE '%commission%' OR key_name LIKE '%binary%' OR key_name LIKE '%upline_support%' ORDER BY key_name
+  {"key_name":"binary_daily_pair_cap","value":"20"}
+  {"key_name":"binary_enabled","value":"0"}
+  {"key_name":"binary_hold_days","value":"7"}
+  {"key_name":"binary_ledger_since","value":"2026-11-20 18:33:58"}
+  {"key_name":"binary_pair_pct","value":"10.000"}
+  {"key_name":"binary_pair_points","value":"1000"}
+  {"key_name":"binary_release_enabled","value":"1"}
+  {"key_name":"binary_requires_active","value":"1"}
+  {"key_name":"binary_reversal_enabled","value":"1"}
+  {"key_name":"binary_self_pct","value":"5.000"}
+  {"key_name":"commission_compression","value":"0"}
+  {"key_name":"commission_direct_enabled","value":"1"}
+  {"key_name":"commission_indirect_enabled","value":"1"}
+  {"key_name":"commission_indirect_max_levels","value":"2"}
+  {"key_name":"commission_ledger_since","value":"2026-11-07 16:26:12"}
+  {"key_name":"commission_requires_active_sponsor","value":"1"}
+  {"key_name":"package_binary_enabled","value":"0"}
+  {"key_name":"package_binary_ledger_since","value":"2026-11-22 14:51:19"}
+  {"key_name":"package_binary_requires_package","value":"1"}
+  {"key_name":"upline_support_enabled","value":"1"}
+
+2. COMPLETED ACTIVATIONS
+2a. Completed in fixed window by commission_processed_at: status='approved' AND commission_processed_at IS NOT NULL
+SQL> SELECT payment_method, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS pay_in FROM activations WHERE status = 'approved' AND commission_processed_at IS NOT NULL AND commission_processed_at >= ? AND commission_processed_at < ? GROUP BY payment_method ORDER BY payment_method
+  (no rows)
+
+  code     completed=0 pay_in=0.00
+  ewallet  completed=0 pay_in=0.00
+  gcash    completed=0 pay_in=0.00
+  maya     completed=0 pay_in=0.00
+  bank     completed=0 pay_in=0.00
+  TOTAL    completed=0 pay_in=0.00
+
+2b. Completed all-time: status='approved' AND commission_processed_at IS NOT NULL
+SQL> SELECT payment_method, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS pay_in FROM activations WHERE status = 'approved' AND commission_processed_at IS NOT NULL GROUP BY payment_method ORDER BY payment_method
+  (no rows)
+
+  code     completed=0 pay_in=0.00
+  ewallet  completed=0 pay_in=0.00
+  gcash    completed=0 pay_in=0.00
+  maya     completed=0 pay_in=0.00
+  bank     completed=0 pay_in=0.00
+  TOTAL    completed=0 pay_in=0.00
+
+2c. Approved but incomplete (commission_processed_at IS NULL) - quantified per plan 1.1
+     all-time
+SQL> SELECT payment_method, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS pay_in FROM activations WHERE status = 'approved' AND commission_processed_at IS NULL GROUP BY payment_method ORDER BY payment_method
+  (no rows)
+
+  code     completed=0 pay_in=0.00
+  ewallet  completed=0 pay_in=0.00
+  gcash    completed=0 pay_in=0.00
+  maya     completed=0 pay_in=0.00
+  bank     completed=0 pay_in=0.00
+  TOTAL    completed=0 pay_in=0.00
+
+     created_at inside fixed window
+SQL> SELECT payment_method, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS pay_in FROM activations WHERE status = 'approved' AND commission_processed_at IS NULL AND created_at >= ? AND created_at < ? GROUP BY payment_method ORDER BY payment_method
+  (no rows)
+
+  code     completed=0 pay_in=0.00
+  ewallet  completed=0 pay_in=0.00
+  gcash    completed=0 pay_in=0.00
+  maya     completed=0 pay_in=0.00
+  bank     completed=0 pay_in=0.00
+  TOTAL    completed=0 pay_in=0.00
+
+  approved_null_commission_processed_at_all_time = 0
+  approved_null_commission_processed_at_created_at_in_window = 0
+
+2d. All activations by status and method (all-time, context)
+SQL> SELECT status, payment_method, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount FROM activations GROUP BY status, payment_method ORDER BY status, payment_method
+  (no rows)
+
+3. COMMISSIONS (status / type / level)
+3a. Fixed window by commissions.created_at (same window rule as existing Report)
+SQL> SELECT status, type, level, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount FROM commissions WHERE created_at >= ? AND created_at < ? GROUP BY status, type, level ORDER BY status, type, level
+  (no rows)
+
+3b. Fixed window rollup by status/type/level via SQL GROUP BY WITH ROLLUP (raw rows above are primary; rollup printed for totals)
+  (no rows)
+
+3c. Fixed window attributed by activation completion (commission_processed_at) - future 31B attribution
+SQL> SELECT c.status, c.type, c.level, COUNT(*) AS n, COALESCE(SUM(c.amount), 0) AS amount FROM commissions c JOIN activations a ON a.id = c.activation_id WHERE a.status = 'approved' AND a.commission_processed_at IS NOT NULL AND a.commission_processed_at >= ? AND a.commission_processed_at < ? GROUP BY c.status, c.type, c.level ORDER BY c.status, c.type, c.level
+  (no rows)
+
+3d. All-time by status/type/level (context)
+SQL> SELECT status, type, level, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount FROM commissions GROUP BY status, type, level ORDER BY status, type, level
+  (no rows)
+
+  window created_at: total_rows=0 credited=0/0.00 skipped=0/0.00 voided=0/0.00
+  window completion-attributed: credited=0/0.00
+  created_at-window vs completion-attributed credited difference (cents) = 0
+
+4. UPLINE SUPPORT AWARDS
+4a. Fixed window by upline_support_awards.created_at (existing reports use this)
+SQL> SELECT status, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount, COALESCE(SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END), 0) AS credited_amount, COALESCE(SUM(pool_amount), 0) AS raw_pool_amount_sum FROM upline_support_awards WHERE created_at >= ? AND created_at < ? GROUP BY status ORDER BY status
+  (no rows)
+
+4b. Fixed window by status/level
+SQL> SELECT status, level, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount, COALESCE(SUM(pool_amount), 0) AS raw_pool_amount_sum FROM upline_support_awards WHERE created_at >= ? AND created_at < ? GROUP BY status, level ORDER BY status, level
+  (no rows)
+
+4c. Existing-report pool_total rule: DISTINCT (source_commission_id, level, pool_amount) among credited rows only
+SQL> SELECT COUNT(*) AS distinct_pools, COALESCE(SUM(p.pool_amount), 0) AS distinct_pool_total_credited_rows_only FROM ( SELECT DISTINCT source_commission_id, level, pool_amount FROM upline_support_awards WHERE status = 'credited' AND created_at >= ? AND created_at < ? ) p
+  {"distinct_pools":0,"distinct_pool_total_credited_rows_only":"0.00"}
+
+4d. Skipped/due audit: unallocated pool distinct per (source_commission_id, level), never summing repeated skipped rows
+SQL> SELECT COALESCE(SUM(GREATEST(g.pool_amount - g.credited_paid, 0)), 0) AS unallocated_pool FROM ( SELECT source_commission_id, level, MAX(pool_amount) AS pool_amount, SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END) AS credited_paid FROM upline_support_awards WHERE status IN ('credited', 'skipped') AND created_at >= ? AND created_at < ? GROUP BY source_commission_id, level ) g
+  {"unallocated_pool":"0.00"}
+
+4e. Unallocated pool groups (empty when no awards in window)
+SQL> SELECT g.source_commission_id, g.level, g.pool_amount, g.credited_paid, GREATEST(g.pool_amount - g.credited_paid, 0) AS unallocated FROM ( SELECT source_commission_id, level, MAX(pool_amount) AS pool_amount, SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END) AS credited_paid FROM upline_support_awards WHERE status IN ('credited', 'skipped') AND created_at >= ? AND created_at < ? GROUP BY source_commission_id, level ) g ORDER BY g.source_commission_id, g.level
+  (no rows)
+
+4f. Fixed window attributed by activation completion (source commission -> activation)
+SQL> SELECT a.status, COUNT(*) AS n, COALESCE(SUM(u.amount), 0) AS amount FROM upline_support_awards u JOIN commissions c ON c.id = u.source_commission_id JOIN activations a ON a.id = c.activation_id WHERE a.status = 'approved' AND a.commission_processed_at IS NOT NULL AND a.commission_processed_at >= ? AND a.commission_processed_at < ? GROUP BY a.status ORDER BY a.status
+  (no rows)
+
+4g. All-time by status (context)
+SQL> SELECT status, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount, COALESCE(SUM(pool_amount), 0) AS raw_pool_amount_sum FROM upline_support_awards GROUP BY status ORDER BY status
+  (no rows)
+
+  window created_at: total_rows=0 credited=0/0.00 skipped_rows=0 distinct_unallocated_pool_audit=0.00
+
+5. BINARY AWARDS (source = activation)
+5a. Fixed window by binary_awards.created_at, all kinds
+SQL> SELECT status, kind, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount, COALESCE(SUM(reversed_amount), 0) AS reversed_amount, COALESCE(SUM(CASE WHEN status = 'voided' THEN amount - reversed_amount ELSE 0 END), 0) AS unrecovered FROM binary_awards WHERE source = 'activation' AND created_at >= ? AND created_at < ? GROUP BY status, kind ORDER BY status, kind
+  (no rows)
+
+5b. Fixed window pair-only rollup (matches Report::packageBinarySummary scope)
+SQL> SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END), 0) AS credited_amount, COUNT(CASE WHEN status = 'credited' THEN 1 END) AS credited_rows, COALESCE(SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END), 0) AS pending_amount, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_rows, COALESCE(SUM(CASE WHEN status = 'cancelled' THEN amount ELSE 0 END), 0) AS cancelled_amount, COUNT(CASE WHEN status = 'cancelled' THEN 1 END) AS cancelled_rows, COALESCE(SUM(CASE WHEN status = 'voided' THEN amount ELSE 0 END), 0) AS voided_total, COUNT(CASE WHEN status = 'voided' THEN 1 END) AS voided_rows, COALESCE(SUM(CASE WHEN status = 'voided' THEN reversed_amount ELSE 0 END), 0) AS voided_reversed, COALESCE(SUM(CASE WHEN status = 'voided' THEN amount - reversed_amount ELSE 0 END), 0) AS unrecovered FROM binary_awards WHERE source = 'activation' AND kind = 'pair' AND created_at >= ? AND created_at < ?
+  {"n":0,"credited_amount":"0.00","credited_rows":0,"pending_amount":"0.00","pending_rows":0,"cancelled_amount":"0.00","cancelled_rows":0,"voided_total":"0.00","voided_rows":0,"voided_reversed":"0.00","unrecovered":"0.00"}
+
+5c. Fixed window attributed by activation completion (attribution rule for 31B)
+SQL> SELECT b.status, b.kind, COUNT(*) AS n, COALESCE(SUM(b.amount), 0) AS amount, COALESCE(SUM(b.reversed_amount), 0) AS reversed_amount, COALESCE(SUM(CASE WHEN b.status = 'voided' THEN b.amount - b.reversed_amount ELSE 0 END), 0) AS unrecovered FROM binary_awards b JOIN activations a ON a.id = b.activation_id WHERE b.source = 'activation' AND a.status = 'approved' AND a.commission_processed_at IS NOT NULL AND a.commission_processed_at >= ? AND a.commission_processed_at < ? GROUP BY b.status, b.kind ORDER BY b.status, b.kind
+  (no rows)
+
+5d. All-time source=activation by status/kind (context)
+SQL> SELECT status, kind, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount, COALESCE(SUM(reversed_amount), 0) AS reversed_amount, COALESCE(SUM(CASE WHEN status = 'voided' THEN amount - reversed_amount ELSE 0 END), 0) AS unrecovered FROM binary_awards WHERE source = 'activation' GROUP BY status, kind ORDER BY status, kind
+  (no rows)
+
+  pair-only summary: credited=0.00 pending=0.00 cancelled=0.00 voided_total=0.00 voided_reversed=0.00 unrecovered=0.00
+  new actual binary net (credited + pending + unrecovered) = 0.00
+
+6. EXISTING REPORTS / COMMISSIONS TOTALS FOR THE SAME FIXED WINDOW
+6a. Report window methods (2026-01-01 .. 2026-12-29; internal half-open bounds 2026-01-01 00:00:00 .. 2026-12-30 00:00:00)
+  Report::commissionSummary      = {"amount":0,"count":0,"skipped":0,"recipients":0,"all_time":0,"this_month":0}
+  Report::commissionsByLevel     = []
+  Report::uplineSupportSummary   = {"credited":0,"count":0,"recipients":0,"skipped":0,"pool_total":0,"average":0,"all_time":0,"this_month":0}
+  Report::uplineSupportByLevel   = [{"level":1,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":2,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":3,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":4,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":5,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":6,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":7,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":8,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":9,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":10,"count":0,"amount":0,"skipped":0,"pool_total":0}]
+  Report::packageBinarySummary   = {"amount":0,"count":0,"cancelled":0,"cancelled_total":0,"voided":0,"voided_total":0,"unrecovered":0,"recipients":0,"all_time":0,"this_month":0,"pending_amount":0,"pending_count":0,"points_placed":0,"activations":0}
+  Report::packageBinaryByPackage = []
+
+6b. Existing Commissions page ledger stats (all-time; Commission::stats / UplineSupportAward::stats / BinaryAward::stats for activation source)
+  Commission::stats()                                  = {"credited_total":0,"this_month":0,"credited":0,"skipped":0,"recipients":0,"average":0,"top_level":0}
+  UplineSupportAward::stats()                          = {"rows":0,"credited":0,"credited_rows":0,"skipped":0,"skipped_rows":0,"credited_total":0,"this_month":0,"recipients":0,"average":0,"pool_total":0,"top_level":0}
+  BinaryAward::stats([source => activation])           = {"credited_total":0,"this_month":0,"credited":0,"voided":0,"unrecovered":0,"recipients":0,"average":0,"pending_total":0,"pending":0,"cancelled":0,"cancelled_total":0,"total_awarded":0,"next_release_at":null,"pending_recipients":0,"self_total":0,"pair_total":0,"activation_credited_total":0,"activation_pending_total":0,"activation_pairs":0,"activation_points":0,"order_credited_total":0,"order_pending_total":0,"order_pairs":0,"order_points":0}
+
+7. COMPARISON OF RAW WINDOW TOTALS WITH EXISTING REPORTS + EXPLANATIONS
+Comparisons (amounts in pesos; difference = raw window - existing report window):
+  commissions credited          raw=0.00 existing=0.00 diff=0.00
+  upline support credited       raw=0.00 existing=0.00 diff=0.00
+  binary credited (pair only)   raw=0.00 existing=0.00 diff=0.00
+  binary pending (pair only)    raw=0.00 existing=0.00 diff=0.00
+  binary unrecovered (voided)   raw=0.00 existing=0.00 diff=0.00
+  binary voided_total           raw=0.00 existing=0.00 diff=0.00
+  binary actual net             new=0.00 existing(amount+pending+unrecovered)=0.00 diff=0.00
+  support pool distinct         raw_credited_rows_pool=0.00 existing_pool_total=0.00 diff=0.00
+  support unallocated (audit)   distinct_pool_minus_credited=0.00 (skipped rows excluded from money)
+  skipped commissions due       skipped_rows=0 skipped_amount=0.00 (audit only, never actual)
+  approved with null cpa        all_time=0 created_at_in_window=0
+  created_at vs completion attributed commissions credited difference = 0.00
+
+Explanations of definitional differences (none produce a centavo discrepancy at this baseline):
+  - Commissions: raw grouped rows above use commissions.created_at within the window, the same key
+    as Report::commissionSummary / commissionsByLevel. The future 31B report groups by the parent
+    activation commission_processed_at and attributes every stream award to that activation;
+    baseline rows in both views are zero, difference = 0.00.
+  - Upline Support: only credited rows are actual money. Report::uplineSupportSummary.pool_total
+    sums distinct (source_commission_id, level, pool_amount) over credited rows only. Skipped rows
+    repeat the pool_amount for each candidate, so unallocated pool is computed once per distinct
+    (source_commission_id, level) as max(pool_amount) - credited paid; it is audit-only and is
+    not added to actual committed. It is intentionally not comparable to pool_total.
+  - Package binary: Report::packageBinarySummary filters source='activation' AND kind='pair'
+    and reports credited amount, pending amount, cancelled, voided_total and unrecovered
+    (voided amount minus reversed_amount) separately. New actual binary = credited + pending +
+    unrecovered voided shortfall; it equals amount + pending_amount + unrecovered from the existing
+    summary (difference 0.00). Recovered reversal cash is not an ongoing payout.
+  - Existing Commissions page stats (Commission::stats / UplineSupportAward::stats /
+    BinaryAward::stats) are all-time ledger header counters, not window-filtered; they are shown
+    for context only and are not expected to equal the fixed-window figures when non-empty.
+  - Date attribution: existing Report window methods use created_at on awards; 31B uses the
+    activation completion instant and includes later-awarded/reversed stream rows attributed to
+    that activation. Baseline totals match at 0.00 because no award rows exist in the window.
+
+====================================================================================================
+Baseline audit completed (read-only).
+----------------------------------------------------------------------------------------------------
+End of baseline audit.

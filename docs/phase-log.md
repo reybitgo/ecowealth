@@ -9975,3 +9975,59 @@ deviation.
 `comp-plan_addons.md` §14 (new); `system/README.md` settings row, stream notes and migration list;
 the Step 6 addendum in `deploy.md`; `docs/qa/phase-30-upline-support.md` and its evidence index; this
 entry.
+
+---
+
+## Phase 31A — Contract, definitions, and baseline audit (2026-12-29)
+
+Built from `docs/phase-31-package-payout-report-plan.md` on branch `p27-sweep`, owner DeepSeek.
+**Docs-only phase:** no application code, schema, or money-path change. Tag `p31a-contract`.
+
+### What changed
+
+- **Decision record (plan §8, D-31-1 … D-31-8):** chosen options, owner, and date filled in for all
+  eight decisions — two separate headline figures never blended (**Recorded payouts (actual
+  committed)** and **Set-aside ceiling (configured maximum, captured snapshots only)**); completion =
+  `status='approved' AND commission_processed_at IS NOT NULL` with half-open `created_at`-style window
+  semantics on `commission_processed_at` and pay-in `activations.amount`; actual composition (credited
+  commissions + credited Upline Support + binary net = credited + pending + unrecovered shortfall,
+  skipped excluded, full reversal nets 0, partial leaves unrecovered in actual); ceiling formula
+  (direct + enabled indirect ladder + rounded Upline Support ceiling, binary excluded, ratios from
+  unrounded centavos, captured rows only for cumulative ceiling denominator); legacy `Not captured`
+  with optional 31E backfill only; harvest excluded; `/admin/reports/package-payouts` linked from
+  Reports with a CSV mirroring the visible table and filters; snapshot written inside `complete()`'s
+  transaction with rollback on failure. Skipped/due audit = skipped commission due + distinct
+  per-`(source_commission_id, level)` unallocated Upline Support pool, never repeated skipped-row
+  `pool_amount`.
+- **Three worked examples by hand** on a scratch schema (`ecowealth_doc_verify_test`, rebuilt from
+  schema + seeds 001–006; development DB untouched), independently calculated and reconciled to the
+  existing `Report` methods with 0.00 difference:
+  - Example 1 — Package A, no chain: actual 0.00 (0.00%), ceiling 765.00 (17.01%), 12 checks PASS.
+  - Example 2 — Package A, full 10-level chain + Upline Support on: commissions 765.00 (direct 500.00
+    + indirect 265.00), Upline Support credited 13.30 (3 credited, 30 skipped rows), audit-only
+    unallocated pool 79.75, actual 778.30 (17.30%), ceiling 895.05 (19.90%), 20 checks PASS.
+  - Example 3 — Package A binary-enabled activation with reversal: 3a partial recovery (pair 100.00,
+    reversed 70.00, unrecovered 30.00 = actual 0.67% row / 0.33% cumulative, ceiling 765.00 per row,
+    1530.00 cumulative); 3b full recovery (reversed 100.00, actual 0.00 / 0.00%); 18 checks PASS each.
+- **Development DB baseline** (`ecowealth_sneat`, fixed window 2026-01-01 … 2026-12-29 inclusive,
+  read-only): completed activations by method all 0 (code/ewallet/gcash/maya/bank); approved with
+  NULL `commission_processed_at` 0; `commissions`, `upline_support_awards`, `binary_awards`
+  (`source='activation'`) and `binary_nodes` empty; existing `Report` window totals all zero and
+  difference 0.00; definitional differences between existing reports and the Phase 31 formulas
+  documented (award `created_at` vs completion attribution, package binary credited/pending/unrecovered
+  net, Upline Support credited-only `pool_total` vs skipped/due unallocated audit).
+- **Evidence** under `docs/qa/evidence/phase-31/31a/` (index `README.md`): `01-baseline-audit.txt`,
+  `02-worked-example-1-no-chain.txt`, `03-worked-example-2-full-chain.txt`,
+  `04-worked-example-3-binary-reversal.txt`, `05-build-install-sql-check.txt`,
+  `06-wallet-reconcile.txt`, `07-full-suite.txt`, plus the read-only probe/worked-example runner
+  sources.
+
+### Gate result (baseline, 2026-12-29)
+
+- `php bin/build_install_sql.php --check`: exit 0 (silent on success; `install.sql` matches sources).
+- `php bin/wallet_reconcile.php`: exit 0 — all sections OK on `ecowealth_sneat`.
+- `php tests/run.php` on `ecowealth_sneat_test`: **2061 cases, 2061 passed, 0 failed**, exit 0
+  (run window 16:07:29 … 16:57:34). Four pre-existing non-fatal PHP `Warning: Undefined array key`
+  notices remain in the test output (MigrationTest line 1600 ×2; BinaryTreeServiceTest lines 577–578);
+  no test failed and no pre-existing failure needed signing off.
+- Only `docs/` files changed; tag `p31a-contract` created at the 31A commit.

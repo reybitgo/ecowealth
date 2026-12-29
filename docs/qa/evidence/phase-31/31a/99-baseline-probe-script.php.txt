@@ -1,0 +1,485 @@
+<?php
+declare(strict_types=1);
+
+/* Phase 31A baseline audit - read-only against the development database.
+ * Usage (from system/): php C:/.../phase31a_baseline.php
+ * No writes: SELECTs plus existing Report/model reads only.
+ */
+
+$root = dirname(__DIR__, 5) . '/system';
+require_once $root . '/app/config.php';
+require_once $root . '/app/helpers.php';
+require_once $root . '/app/autoload.php';
+require_once $root . '/app/database.php';
+date_default_timezone_set(APP_TIMEZONE);
+
+$pdo = db();
+
+if (DB_NAME !== 'ecowealth_sneat') {
+    fwrite(STDERR, 'Refusing to run: baseline probe must read the development database ecowealth_sneat, got ' . DB_NAME . ".\n");
+    exit(2);
+}
+$from = '2026-01-01';
+$to   = '2026-12-29';
+$fromDt = $from . ' 00:00:00';
+$toDt   = '2026-12-30 00:00:00'; /* day after $to, same half-open rule as Report::dayAfter */
+
+function b_money(mixed $value): string
+{
+    return number_format((float) $value, 2, '.', '');
+}
+
+function b_cents(mixed $value): int
+{
+    return (int) round(((float) $value) * 100);
+}
+
+function b_json(mixed $value): string
+{
+    return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+}
+
+function b_sql(string $sql): void
+{
+    echo 'SQL> ' . preg_replace('/\s+/', ' ', trim($sql)) . PHP_EOL;
+}
+
+function b_rows(PDO $pdo, string $sql, array $params = []): array
+{
+    b_sql($sql);
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    if ($rows === []) {
+        echo '  (no rows)' . PHP_EOL;
+    } else {
+        foreach ($rows as $row) {
+            echo '  ' . b_json($row) . PHP_EOL;
+        }
+    }
+    echo PHP_EOL;
+
+    return $rows;
+}
+
+function b_print_list(array $rows): void
+{
+    if ($rows === []) {
+        echo '  (no rows)' . PHP_EOL;
+        return;
+    }
+    foreach ($rows as $row) {
+        echo '  ' . b_json($row) . PHP_EOL;
+    }
+}
+
+echo 'Phase 31A baseline audit - development database (read-only)' . PHP_EOL;
+echo 'Run at        : ' . date('Y-m-d H:i:s') . ' (' . APP_TIMEZONE . ')' . PHP_EOL;
+echo 'Database      : ' . DB_NAME . ' | APP_ENV=' . APP_ENV . ' | APP_PHASE=' . APP_PHASE . ' | PHP ' . PHP_VERSION . PHP_EOL;
+echo 'Fixed window  : ' . $from . ' .. ' . $to . ' inclusive' . PHP_EOL;
+echo 'Window bounds : >= ' . $fromDt . ' AND < ' . $toDt . ' (Report::dayAfter semantics)' . PHP_EOL;
+echo 'Writer policy : read-only SELECTs and existing Report/model read methods; no INSERT/UPDATE/DELETE/DDL' . PHP_EOL;
+echo str_repeat('=', 100) . PHP_EOL . PHP_EOL;
+
+/* ------------------------------------------------------------------ */
+echo '1. DATA FOOTPRINT (all-time counts; read-only)' . PHP_EOL;
+$rows = b_rows($pdo, 'SELECT role, COUNT(*) AS users FROM users GROUP BY role ORDER BY role');
+$rows = b_rows($pdo, 'SELECT COUNT(*) AS packages, (SELECT COUNT(*) FROM package_levels) AS package_levels, (SELECT COUNT(*) FROM package_upline_support_levels) AS support_ladder_rows FROM packages');
+$rows = b_rows($pdo, 'SELECT COUNT(*) AS activations, (SELECT COUNT(*) FROM commissions) AS commissions, (SELECT COUNT(*) FROM upline_support_awards) AS upline_support_awards, (SELECT COUNT(*) FROM binary_awards) AS binary_awards, (SELECT COUNT(*) FROM binary_nodes) AS binary_nodes FROM activations');
+echo 'Relevant settings (read back from development DB):' . PHP_EOL;
+$rows = b_rows($pdo, "SELECT key_name, value FROM settings WHERE key_name LIKE '%commission%' OR key_name LIKE '%binary%' OR key_name LIKE '%upline_support%' ORDER BY key_name");
+
+/* ------------------------------------------------------------------ */
+echo '2. COMPLETED ACTIVATIONS' . PHP_EOL;
+$methods = ['code', 'ewallet', 'gcash', 'maya', 'bank'];
+
+function b_activation_split(PDO $pdo, string $where, array $params, array $methods, string $label): array
+{
+    echo $label . PHP_EOL;
+    $sql = "SELECT payment_method, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS pay_in
+              FROM activations
+             WHERE " . $where . "
+             GROUP BY payment_method
+             ORDER BY payment_method";
+    $rows = b_rows($pdo, $sql, $params);
+    $byMethod = [];
+    foreach ($rows as $row) {
+        $byMethod[$row['payment_method']] = [
+            'n' => (int) $row['n'],
+            'pay_in' => b_money($row['pay_in']),
+        ];
+    }
+    $totalN = 0;
+    $totalPayIn = 0;
+    foreach ($methods as $m) {
+        $n = $byMethod[$m]['n'] ?? 0;
+        $amt = $byMethod[$m]['pay_in'] ?? '0.00';
+        $totalN += $n;
+        $totalPayIn += b_cents($amt);
+        printf("  %-8s completed=%d pay_in=%s\n", $m, $n, $amt);
+    }
+    printf("  %-8s completed=%d pay_in=%s\n\n", 'TOTAL', $totalN, b_money($totalPayIn));
+
+    return ['n' => $totalN, 'pay_in_cents' => $totalPayIn, 'by_method' => $byMethod];
+}
+
+$completedRule = "status = 'approved' AND commission_processed_at IS NOT NULL";
+$completedWindow = b_activation_split(
+    $pdo,
+    $completedRule . ' AND commission_processed_at >= ? AND commission_processed_at < ?',
+    [$fromDt, $toDt],
+    $methods,
+    '2a. Completed in fixed window by commission_processed_at: status=\'approved\' AND commission_processed_at IS NOT NULL'
+);
+$completedAllTime = b_activation_split(
+    $pdo,
+    $completedRule,
+    [],
+    $methods,
+    '2b. Completed all-time: status=\'approved\' AND commission_processed_at IS NOT NULL'
+);
+
+echo '2c. Approved but incomplete (commission_processed_at IS NULL) - quantified per plan 1.1' . PHP_EOL;
+$nullAll = b_activation_split(
+    $pdo,
+    "status = 'approved' AND commission_processed_at IS NULL",
+    [],
+    $methods,
+    '     all-time'
+);
+$nullWindow = b_activation_split(
+    $pdo,
+    "status = 'approved' AND commission_processed_at IS NULL AND created_at >= ? AND created_at < ?",
+    [$fromDt, $toDt],
+    $methods,
+    '     created_at inside fixed window'
+);
+$nullTotal = (int) $pdo->query("SELECT COUNT(*) FROM activations WHERE status = 'approved' AND commission_processed_at IS NULL")->fetchColumn();
+echo '  approved_null_commission_processed_at_all_time = ' . $nullTotal . PHP_EOL;
+echo '  approved_null_commission_processed_at_created_at_in_window = ' . $nullWindow['n'] . PHP_EOL . PHP_EOL;
+
+echo '2d. All activations by status and method (all-time, context)' . PHP_EOL;
+b_rows(
+    $pdo,
+    'SELECT status, payment_method, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount
+       FROM activations
+      GROUP BY status, payment_method
+      ORDER BY status, payment_method'
+);
+
+/* ------------------------------------------------------------------ */
+echo '3. COMMISSIONS (status / type / level)' . PHP_EOL;
+$commWindowSql = "SELECT status, type, level, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount
+                    FROM commissions
+                   WHERE created_at >= ? AND created_at < ?
+                   GROUP BY status, type, level
+                   ORDER BY status, type, level";
+echo '3a. Fixed window by commissions.created_at (same window rule as existing Report)' . PHP_EOL;
+$commWindow = b_rows($pdo, $commWindowSql, [$fromDt, $toDt]);
+
+$commWindowTotalsSql = "SELECT status, type, level, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount
+                          FROM commissions
+                         WHERE created_at >= ? AND created_at < ?
+                         GROUP BY status, type, level
+                         WITH ROLLUP";
+echo '3b. Fixed window rollup by status/type/level via SQL GROUP BY WITH ROLLUP (raw rows above are primary; rollup printed for totals)' . PHP_EOL;
+$stmt = $pdo->prepare($commWindowTotalsSql);
+$stmt->execute([$fromDt, $toDt]);
+$roll = $stmt->fetchAll(PDO::FETCH_ASSOC);
+if ($roll === []) {
+    echo '  (no rows)' . PHP_EOL;
+} else {
+    foreach ($roll as $r) {
+        echo '  ' . b_json($r) . PHP_EOL;
+    }
+}
+echo PHP_EOL;
+
+$commCompletionSql = "SELECT c.status, c.type, c.level, COUNT(*) AS n, COALESCE(SUM(c.amount), 0) AS amount
+                        FROM commissions c
+                        JOIN activations a ON a.id = c.activation_id
+                       WHERE a.status = 'approved' AND a.commission_processed_at IS NOT NULL
+                         AND a.commission_processed_at >= ? AND a.commission_processed_at < ?
+                       GROUP BY c.status, c.type, c.level
+                       ORDER BY c.status, c.type, c.level";
+echo '3c. Fixed window attributed by activation completion (commission_processed_at) - future 31B attribution' . PHP_EOL;
+$commCompletion = b_rows($pdo, $commCompletionSql, [$fromDt, $toDt]);
+
+echo '3d. All-time by status/type/level (context)' . PHP_EOL;
+$commAll = b_rows(
+    $pdo,
+    "SELECT status, type, level, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount
+       FROM commissions
+      GROUP BY status, type, level
+      ORDER BY status, type, level"
+);
+
+$sumComm = static function (array $rows, ?string $status = null): array {
+    $n = 0;
+    $cents = 0;
+    foreach ($rows as $r) {
+        if ($status === null || $r['status'] === $status) {
+            $n += (int) $r['n'];
+            $cents += b_cents($r['amount']);
+        }
+    }
+    return [$n, $cents];
+};
+[$wAllN, $wAllC] = $sumComm($commWindow);
+[$wCredN, $wCredC] = $sumComm($commWindow, 'credited');
+[$wSkipN, $wSkipC] = $sumComm($commWindow, 'skipped');
+[$wVoidN, $wVoidC] = $sumComm($commWindow, 'voided');
+[$cCredN, $cCredC] = $sumComm($commCompletion, 'credited');
+echo '  window created_at: total_rows=' . $wAllN . ' credited=' . $wCredN . '/' . b_money($wCredC)
+    . ' skipped=' . $wSkipN . '/' . b_money($wSkipC) . ' voided=' . $wVoidN . '/' . b_money($wVoidC) . PHP_EOL;
+echo '  window completion-attributed: credited=' . $cCredN . '/' . b_money($cCredC) . PHP_EOL;
+echo '  created_at-window vs completion-attributed credited difference (cents) = ' . ($wCredC - $cCredC) . PHP_EOL . PHP_EOL;
+
+/* ------------------------------------------------------------------ */
+echo '4. UPLINE SUPPORT AWARDS' . PHP_EOL;
+$usWindowSql = "SELECT status, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount,
+                       COALESCE(SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END), 0) AS credited_amount,
+                       COALESCE(SUM(pool_amount), 0) AS raw_pool_amount_sum
+                  FROM upline_support_awards
+                 WHERE created_at >= ? AND created_at < ?
+                 GROUP BY status
+                 ORDER BY status";
+echo '4a. Fixed window by upline_support_awards.created_at (existing reports use this)' . PHP_EOL;
+$usWindow = b_rows($pdo, $usWindowSql, [$fromDt, $toDt]);
+
+$usStatusLevelSql = "SELECT status, level, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount, COALESCE(SUM(pool_amount), 0) AS raw_pool_amount_sum
+                       FROM upline_support_awards
+                      WHERE created_at >= ? AND created_at < ?
+                      GROUP BY status, level
+                      ORDER BY status, level";
+echo '4b. Fixed window by status/level' . PHP_EOL;
+$usWindowLevel = b_rows($pdo, $usStatusLevelSql, [$fromDt, $toDt]);
+
+$poolDistinctSql = "SELECT COUNT(*) AS distinct_pools, COALESCE(SUM(p.pool_amount), 0) AS distinct_pool_total_credited_rows_only
+                      FROM (
+                           SELECT DISTINCT source_commission_id, level, pool_amount
+                             FROM upline_support_awards
+                            WHERE status = 'credited'
+                              AND created_at >= ? AND created_at < ?
+                      ) p";
+echo '4c. Existing-report pool_total rule: DISTINCT (source_commission_id, level, pool_amount) among credited rows only' . PHP_EOL;
+$poolDistinct = b_rows($pdo, $poolDistinctSql, [$fromDt, $toDt]);
+
+$unallocatedSql = "SELECT COALESCE(SUM(GREATEST(g.pool_amount - g.credited_paid, 0)), 0) AS unallocated_pool
+                     FROM (
+                          SELECT source_commission_id, level,
+                                 MAX(pool_amount) AS pool_amount,
+                                 SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END) AS credited_paid
+                            FROM upline_support_awards
+                           WHERE status IN ('credited', 'skipped')
+                             AND created_at >= ? AND created_at < ?
+                           GROUP BY source_commission_id, level
+                     ) g";
+echo '4d. Skipped/due audit: unallocated pool distinct per (source_commission_id, level), never summing repeated skipped rows' . PHP_EOL;
+$unallocated = b_rows($pdo, $unallocatedSql, [$fromDt, $toDt]);
+
+$unallocatedGroupsSql = "SELECT g.source_commission_id, g.level, g.pool_amount, g.credited_paid,
+                                GREATEST(g.pool_amount - g.credited_paid, 0) AS unallocated
+                           FROM (
+                                SELECT source_commission_id, level,
+                                       MAX(pool_amount) AS pool_amount,
+                                       SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END) AS credited_paid
+                                  FROM upline_support_awards
+                                 WHERE status IN ('credited', 'skipped')
+                                   AND created_at >= ? AND created_at < ?
+                                 GROUP BY source_commission_id, level
+                           ) g
+                          ORDER BY g.source_commission_id, g.level";
+echo '4e. Unallocated pool groups (empty when no awards in window)' . PHP_EOL;
+$unallocatedGroups = b_rows($pdo, $unallocatedGroupsSql, [$fromDt, $toDt]);
+
+$usCompletionSql = "SELECT a.status, COUNT(*) AS n, COALESCE(SUM(u.amount), 0) AS amount
+                      FROM upline_support_awards u
+                      JOIN commissions c ON c.id = u.source_commission_id
+                      JOIN activations a ON a.id = c.activation_id
+                     WHERE a.status = 'approved' AND a.commission_processed_at IS NOT NULL
+                       AND a.commission_processed_at >= ? AND a.commission_processed_at < ?
+                     GROUP BY a.status
+                     ORDER BY a.status";
+echo '4f. Fixed window attributed by activation completion (source commission -> activation)' . PHP_EOL;
+$usCompletion = b_rows($pdo, $usCompletionSql, [$fromDt, $toDt]);
+
+echo '4g. All-time by status (context)' . PHP_EOL;
+$usAll = b_rows(
+    $pdo,
+    "SELECT status, COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount, COALESCE(SUM(pool_amount), 0) AS raw_pool_amount_sum
+       FROM upline_support_awards
+      GROUP BY status
+      ORDER BY status"
+);
+
+$usCredN = 0;
+$usCredC = 0;
+$usSkipN = 0;
+$usAllN = 0;
+foreach ($usWindow as $r) {
+    $usAllN += (int) $r['n'];
+    if ($r['status'] === 'credited') {
+        $usCredN = (int) $r['n'];
+        $usCredC = b_cents($r['amount']);
+    } elseif ($r['status'] === 'skipped') {
+        $usSkipN = (int) $r['n'];
+    }
+}
+$unallocCents = b_cents($unallocated[0]['unallocated_pool'] ?? 0);
+echo '  window created_at: total_rows=' . $usAllN . ' credited=' . $usCredN . '/' . b_money($usCredC)
+    . ' skipped_rows=' . $usSkipN . ' distinct_unallocated_pool_audit=' . b_money($unallocCents) . PHP_EOL . PHP_EOL;
+
+/* ------------------------------------------------------------------ */
+echo '5. BINARY AWARDS (source = activation)' . PHP_EOL;
+$binWindowSql = "SELECT status, kind, COUNT(*) AS n,
+                        COALESCE(SUM(amount), 0) AS amount,
+                        COALESCE(SUM(reversed_amount), 0) AS reversed_amount,
+                        COALESCE(SUM(CASE WHEN status = 'voided' THEN amount - reversed_amount ELSE 0 END), 0) AS unrecovered
+                   FROM binary_awards
+                  WHERE source = 'activation'
+                    AND created_at >= ? AND created_at < ?
+                  GROUP BY status, kind
+                  ORDER BY status, kind";
+echo '5a. Fixed window by binary_awards.created_at, all kinds' . PHP_EOL;
+$binWindow = b_rows($pdo, $binWindowSql, [$fromDt, $toDt]);
+
+$binPairSql = "SELECT COUNT(*) AS n,
+                      COALESCE(SUM(CASE WHEN status = 'credited' THEN amount ELSE 0 END), 0) AS credited_amount,
+                      COUNT(CASE WHEN status = 'credited' THEN 1 END) AS credited_rows,
+                      COALESCE(SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END), 0) AS pending_amount,
+                      COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_rows,
+                      COALESCE(SUM(CASE WHEN status = 'cancelled' THEN amount ELSE 0 END), 0) AS cancelled_amount,
+                      COUNT(CASE WHEN status = 'cancelled' THEN 1 END) AS cancelled_rows,
+                      COALESCE(SUM(CASE WHEN status = 'voided' THEN amount ELSE 0 END), 0) AS voided_total,
+                      COUNT(CASE WHEN status = 'voided' THEN 1 END) AS voided_rows,
+                      COALESCE(SUM(CASE WHEN status = 'voided' THEN reversed_amount ELSE 0 END), 0) AS voided_reversed,
+                      COALESCE(SUM(CASE WHEN status = 'voided' THEN amount - reversed_amount ELSE 0 END), 0) AS unrecovered
+                 FROM binary_awards
+                WHERE source = 'activation' AND kind = 'pair'
+                  AND created_at >= ? AND created_at < ?";
+echo '5b. Fixed window pair-only rollup (matches Report::packageBinarySummary scope)' . PHP_EOL;
+$binPair = b_rows($pdo, $binPairSql, [$fromDt, $toDt]);
+
+$binCompletionSql = "SELECT b.status, b.kind, COUNT(*) AS n, COALESCE(SUM(b.amount), 0) AS amount,
+                            COALESCE(SUM(b.reversed_amount), 0) AS reversed_amount,
+                            COALESCE(SUM(CASE WHEN b.status = 'voided' THEN b.amount - b.reversed_amount ELSE 0 END), 0) AS unrecovered
+                       FROM binary_awards b
+                       JOIN activations a ON a.id = b.activation_id
+                      WHERE b.source = 'activation'
+                        AND a.status = 'approved' AND a.commission_processed_at IS NOT NULL
+                        AND a.commission_processed_at >= ? AND a.commission_processed_at < ?
+                      GROUP BY b.status, b.kind
+                      ORDER BY b.status, b.kind";
+echo '5c. Fixed window attributed by activation completion (attribution rule for 31B)' . PHP_EOL;
+$binCompletion = b_rows($pdo, $binCompletionSql, [$fromDt, $toDt]);
+
+$binAllSql = "SELECT status, kind, COUNT(*) AS n,
+                     COALESCE(SUM(amount), 0) AS amount,
+                     COALESCE(SUM(reversed_amount), 0) AS reversed_amount,
+                     COALESCE(SUM(CASE WHEN status = 'voided' THEN amount - reversed_amount ELSE 0 END), 0) AS unrecovered
+                FROM binary_awards
+               WHERE source = 'activation'
+               GROUP BY status, kind
+               ORDER BY status, kind";
+echo '5d. All-time source=activation by status/kind (context)' . PHP_EOL;
+$binAll = b_rows($pdo, $binAllSql);
+
+$binWindowAllKindsCredC = 0;
+$binWindowAllKindsPendingC = 0;
+$binWindowAllKindsVoidedC = 0;
+$binWindowAllKindsUnrecC = 0;
+foreach ($binWindow as $r) {
+    if ($r['kind'] !== 'pair') {
+        continue;
+    }
+    if ($r['status'] === 'credited') {
+        $binWindowAllKindsCredC += b_cents($r['amount']);
+    } elseif ($r['status'] === 'pending') {
+        $binWindowAllKindsPendingC += b_cents($r['amount']);
+    } elseif ($r['status'] === 'voided') {
+        $binWindowAllKindsVoidedC += b_cents($r['amount']);
+        $binWindowAllKindsUnrecC += b_cents($r['unrecovered']);
+    }
+}
+$pair = $binPair[0] ?? [];
+echo '  pair-only summary: credited=' . b_money($pair['credited_amount'] ?? 0)
+    . ' pending=' . b_money($pair['pending_amount'] ?? 0)
+    . ' cancelled=' . b_money($pair['cancelled_amount'] ?? 0)
+    . ' voided_total=' . b_money($pair['voided_total'] ?? 0)
+    . ' voided_reversed=' . b_money($pair['voided_reversed'] ?? 0)
+    . ' unrecovered=' . b_money($pair['unrecovered'] ?? 0) . PHP_EOL;
+echo '  new actual binary net (credited + pending + unrecovered) = ' . b_money($binWindowAllKindsCredC + $binWindowAllKindsPendingC + $binWindowAllKindsUnrecC) . PHP_EOL . PHP_EOL;
+
+/* ------------------------------------------------------------------ */
+echo '6. EXISTING REPORTS / COMMISSIONS TOTALS FOR THE SAME FIXED WINDOW' . PHP_EOL;
+echo '6a. Report window methods (' . $from . ' .. ' . $to . '; internal half-open bounds ' . $fromDt . ' .. ' . $toDt . ')' . PHP_EOL;
+$repCommission = Report::commissionSummary($from, $to, $pdo);
+$repCommLevels = Report::commissionsByLevel($from, $to, $pdo);
+$repUs = Report::uplineSupportSummary($from, $to, $pdo);
+$repUsLevels = Report::uplineSupportByLevel($from, $to, $pdo);
+$repBin = Report::packageBinarySummary($from, $to, $pdo);
+$repBinByPkg = Report::packageBinaryByPackage($from, $to, 20, $pdo);
+echo '  Report::commissionSummary      = ' . b_json($repCommission) . PHP_EOL;
+echo '  Report::commissionsByLevel     = ' . b_json($repCommLevels) . PHP_EOL;
+echo '  Report::uplineSupportSummary   = ' . b_json($repUs) . PHP_EOL;
+echo '  Report::uplineSupportByLevel   = ' . b_json($repUsLevels) . PHP_EOL;
+echo '  Report::packageBinarySummary   = ' . b_json($repBin) . PHP_EOL;
+echo '  Report::packageBinaryByPackage = ' . b_json($repBinByPkg) . PHP_EOL . PHP_EOL;
+
+echo '6b. Existing Commissions page ledger stats (all-time; Commission::stats / UplineSupportAward::stats / BinaryAward::stats for activation source)' . PHP_EOL;
+$commStats = Commission::stats($pdo);
+$usStats = UplineSupportAward::stats($pdo);
+$binStats = BinaryAward::stats(['source' => 'activation'], $pdo);
+echo '  Commission::stats()                                  = ' . b_json($commStats) . PHP_EOL;
+echo '  UplineSupportAward::stats()                          = ' . b_json($usStats) . PHP_EOL;
+echo '  BinaryAward::stats([source => activation])           = ' . b_json($binStats) . PHP_EOL . PHP_EOL;
+
+/* ------------------------------------------------------------------ */
+echo '7. COMPARISON OF RAW WINDOW TOTALS WITH EXISTING REPORTS + EXPLANATIONS' . PHP_EOL;
+$repCommC = b_cents($repCommission['amount'] ?? 0);
+$repUsC = b_cents($repUs['credited'] ?? 0);
+$repBinCredC = b_cents($repBin['amount'] ?? 0);
+$repBinPendC = b_cents($repBin['pending_amount'] ?? 0);
+$repBinUnrecC = b_cents($repBin['unrecovered'] ?? 0);
+$repBinVoidTotalC = b_cents($repBin['voided_total'] ?? 0);
+$repUsPoolC = b_cents($repUs['pool_total'] ?? 0);
+$newBinNetC = $binWindowAllKindsCredC + $binWindowAllKindsPendingC + $binWindowAllKindsUnrecC;
+$existingBinFormulaC = $repBinCredC + $repBinPendC + $repBinUnrecC;
+
+echo 'Comparisons (amounts in pesos; difference = raw window - existing report window):' . PHP_EOL;
+printf("  commissions credited          raw=%s existing=%s diff=%s\n", b_money($wCredC), b_money($repCommC), b_money($wCredC - $repCommC));
+printf("  upline support credited       raw=%s existing=%s diff=%s\n", b_money($usCredC), b_money($repUsC), b_money($usCredC - $repUsC));
+printf("  binary credited (pair only)   raw=%s existing=%s diff=%s\n", b_money($binWindowAllKindsCredC), b_money($repBinCredC), b_money($binWindowAllKindsCredC - $repBinCredC));
+printf("  binary pending (pair only)    raw=%s existing=%s diff=%s\n", b_money($binWindowAllKindsPendingC), b_money($repBinPendC), b_money($binWindowAllKindsPendingC - $repBinPendC));
+printf("  binary unrecovered (voided)   raw=%s existing=%s diff=%s\n", b_money($binWindowAllKindsUnrecC), b_money($repBinUnrecC), b_money($binWindowAllKindsUnrecC - $repBinUnrecC));
+printf("  binary voided_total           raw=%s existing=%s diff=%s\n", b_money($binWindowAllKindsVoidedC), b_money($repBinVoidTotalC), b_money($binWindowAllKindsVoidedC - $repBinVoidTotalC));
+printf("  binary actual net             new=%s existing(amount+pending+unrecovered)=%s diff=%s\n", b_money($newBinNetC), b_money($existingBinFormulaC), b_money($newBinNetC - $existingBinFormulaC));
+printf("  support pool distinct         raw_credited_rows_pool=%s existing_pool_total=%s diff=%s\n", b_money($poolDistinct[0]['distinct_pool_total_credited_rows_only'] ?? 0), b_money($repUsPoolC), b_money(b_cents($poolDistinct[0]['distinct_pool_total_credited_rows_only'] ?? 0) - $repUsPoolC));
+printf("  support unallocated (audit)   distinct_pool_minus_credited=%s (skipped rows excluded from money)\n", b_money($unallocCents));
+printf("  skipped commissions due       skipped_rows=%d skipped_amount=%s (audit only, never actual)\n", $wSkipN, b_money($wSkipC));
+printf("  approved with null cpa        all_time=%d created_at_in_window=%d\n", $nullTotal, $nullWindow['n']);
+printf("  created_at vs completion attributed commissions credited difference = %s\n", b_money($wCredC - $cCredC));
+echo PHP_EOL . 'Explanations of definitional differences (none produce a centavo discrepancy at this baseline):' . PHP_EOL;
+echo '  - Commissions: raw grouped rows above use commissions.created_at within the window, the same key' . PHP_EOL;
+echo '    as Report::commissionSummary / commissionsByLevel. The future 31B report groups by the parent' . PHP_EOL;
+echo '    activation commission_processed_at and attributes every stream award to that activation;' . PHP_EOL;
+echo '    baseline rows in both views are zero, difference = 0.00.' . PHP_EOL;
+echo '  - Upline Support: only credited rows are actual money. Report::uplineSupportSummary.pool_total' . PHP_EOL;
+echo '    sums distinct (source_commission_id, level, pool_amount) over credited rows only. Skipped rows' . PHP_EOL;
+echo '    repeat the pool_amount for each candidate, so unallocated pool is computed once per distinct' . PHP_EOL;
+echo '    (source_commission_id, level) as max(pool_amount) - credited paid; it is audit-only and is' . PHP_EOL;
+echo '    not added to actual committed. It is intentionally not comparable to pool_total.' . PHP_EOL;
+echo '  - Package binary: Report::packageBinarySummary filters source=\'activation\' AND kind=\'pair\'' . PHP_EOL;
+echo '    and reports credited amount, pending amount, cancelled, voided_total and unrecovered' . PHP_EOL;
+echo '    (voided amount minus reversed_amount) separately. New actual binary = credited + pending +' . PHP_EOL;
+echo '    unrecovered voided shortfall; it equals amount + pending_amount + unrecovered from the existing' . PHP_EOL;
+echo '    summary (difference 0.00). Recovered reversal cash is not an ongoing payout.' . PHP_EOL;
+echo '  - Existing Commissions page stats (Commission::stats / UplineSupportAward::stats /' . PHP_EOL;
+echo '    BinaryAward::stats) are all-time ledger header counters, not window-filtered; they are shown' . PHP_EOL;
+echo '    for context only and are not expected to equal the fixed-window figures when non-empty.' . PHP_EOL;
+echo '  - Date attribution: existing Report window methods use created_at on awards; 31B uses the' . PHP_EOL;
+echo '    activation completion instant and includes later-awarded/reversed stream rows attributed to' . PHP_EOL;
+echo '    that activation. Baseline totals match at 0.00 because no award rows exist in the window.' . PHP_EOL;
+echo PHP_EOL . str_repeat('=', 100) . PHP_EOL;
+echo 'Baseline audit completed (read-only).' . PHP_EOL;

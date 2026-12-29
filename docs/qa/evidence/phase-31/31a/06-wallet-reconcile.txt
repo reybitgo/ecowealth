@@ -1,0 +1,77 @@
+Phase 31A baseline - wallet_reconcile
+Run at: 2026-12-29 16:38:34 (Asia/Manila)
+Working directory: C:\laragon\www\ecowealth\system
+Database: development default ecowealth_sneat (no ECO_DB_NAME override)
+$ php bin/wallet_reconcile.php
+EcoWealth finance reconciliation
+  database:          ecowealth_sneat (127.0.0.1)
+  accounts checked:  3
+  accounts with ledger: 0
+
+Wallets
+  OK — every wallet matches its ledger on both buckets.
+
+Commissions
+  credited awards:   0 (0.00)
+  skipped awards:    0
+  ledger total:      0.00
+  OK — every credited award has its wallet movement and the totals agree.
+
+Transfers
+  transfers checked: 0
+  OK — every transfer has its sender debit, recipient credit and fee credit.
+
+Payouts
+  requests checked:  0
+  held by open requests: 0.00
+  OK — every request has its hold, and every rejection its refund.
+
+Repeat-purchase
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  skipped awards:    0
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  unilevel ledger:   0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Royalty
+  periods:           0 (paid 0 · evaluated 0 · skipped 0)
+  paid awards:       0 (0.00)
+  pending awards:    0 (0.00) — evaluated, not in a wallet yet
+  skipped awards:    0
+  royalty ledger:    0.00
+  OK — every paid award has its wallet movement and every period header agrees with its rows.
+
+Team Harvest
+  queued positions:  0
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00) — complete before go-live, never paid
+  team_harvest ledger: 0.00
+  counter drift:     0 row(s) · 0 below the baseline
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the counters agree with a recount.
+
+General Harvest
+  credited awards:   0 (0.00)
+  baseline awards:   0 (0.00)
+  general_harvest ledger: 0.00
+  OK — every credited award has its wallet movement, every baseline row is unpaid, and the closed form agrees.
+
+Product binary
+  credited awards:   0 (0.00)
+  pending awards:    0 (0.00) — earned, not in a wallet yet
+  cancelled awards:  0 (0.00) — order cancelled before release, never paid
+  voided awards:     0
+  awarded total:     0.00 (pending + credited)
+  binary ledger:     0.00
+  reversals:         0.00
+  OK — every award has its wallet movement, every reversal its debit, and the order totals agree.
+
+Upline Support
+  award rows checked: 0
+  OK — every credited award has its wallet movement and the commission stamps agree.
+
+All good — wallets, commissions, transfers, payouts, repeat-purchase, royalty, team-harvest, general-harvest, product-binary and upline-support awards reconcile.
+Exit code: 0

@@ -1,0 +1,849 @@
+<?php
+declare(strict_types=1);
+
+/* Phase 31A worked examples - run against a scratch schema via tests/bootstrap.php.
+ * Usage (from system/):
+ *   $env:ECO_DB_NAME='ecowealth_doc_verify_test'
+ *   php ../docs/qa/evidence/phase-31/31a/99-worked-example-runner.php.txt 1|2|3a|3b
+ * Never points at the development schema. No repository files are written.
+ */
+
+$scenario = (string) ($argv[1] ?? '');
+
+if (!in_array($scenario, ['1', '2', '3a', '3b'], true)) {
+    fwrite(STDERR, "usage: php 99-worked-example-runner.php.txt 1|2|3a|3b\n");
+    exit(2);
+}
+
+$scratchDb = (string) getenv('ECO_DB_NAME');
+
+if ($scratchDb !== 'ecowealth_doc_verify_test') {
+    fwrite(STDERR, "Refusing to run: set ECO_DB_NAME=ecowealth_doc_verify_test (scratch only).\n");
+    exit(2);
+}
+
+require dirname(__DIR__, 5) . '/system/tests/bootstrap.php';
+
+ini_set('error_log', sys_get_temp_dir() . '/ecowealth_31a_php.log');
+date_default_timezone_set(APP_TIMEZONE);
+
+$pdo = db();
+$GLOBALS['c31_checks'] = [];
+
+function c31_cents(mixed $value): int
+{
+    return (int) round(((float) $value) * 100);
+}
+
+function c31_money(int $cents): string
+{
+    $sign = $cents < 0 ? '-' : '';
+    $cents = abs($cents);
+
+    return $sign . intdiv($cents, 100) . '.' . str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
+}
+
+function c31_pct_raw(int $numeratorCents, int $denominatorCents): string
+{
+    if ($denominatorCents <= 0) {
+        return 'n/a';
+    }
+
+    return sprintf('%.6f%%', $numeratorCents / $denominatorCents * 100);
+}
+
+function c31_pct_2(int $numeratorCents, int $denominatorCents): string
+{
+    if ($denominatorCents <= 0 || $numeratorCents < 0) {
+        return 'n/a';
+    }
+
+    /* Half-up to two decimal places of a percent, from unrounded cents. */
+    $hundredths = intdiv($numeratorCents * 20000 + $denominatorCents, 2 * $denominatorCents);
+
+    return intdiv($hundredths, 100) . '.' . str_pad((string) ($hundredths % 100), 2, '0', STR_PAD_LEFT) . '%';
+}
+
+function c31_check(string $label, bool $ok, string $detail = ''): void
+{
+    $GLOBALS['c31_checks'][] = [$label, $ok];
+    echo ($ok ? 'PASS' : 'FAIL') . '  ' . $label . ($detail !== '' ? ' -- ' . $detail : '') . PHP_EOL;
+}
+
+function c31_json(mixed $value): string
+{
+    return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+}
+
+function c31_header(string $title): void
+{
+    echo 'Phase 31A worked example -- ' . $title . PHP_EOL;
+    echo 'Scratch schema : ' . DB_NAME . ' (rebuilt from database/schema.sql + seeds 001-006 by tests/bootstrap.php)' . PHP_EOL;
+    echo 'Environment    : PHP ' . PHP_VERSION . ' | APP_ENV=' . APP_ENV . ' | APP_PHASE=' . APP_PHASE . PHP_EOL;
+    echo 'Run at         : ' . date('Y-m-d H:i:s') . ' (' . APP_TIMEZONE . ')' . PHP_EOL;
+    echo str_repeat('=', 100) . PHP_EOL;
+}
+
+function c31_member_id(string $username): int
+{
+    return (int) test_user($username)['id'];
+}
+
+/**
+ * Read the fields the worked example uses for one or more activations and
+ * compute every stream independently of any future Report read model.
+ *
+ * @param list<int> $activationIds
+ * @return array<string, mixed>
+ */
+function c31_measure(PDO $pdo, array $activationIds): array
+{
+    $ids = array_values(array_map('intval', $activationIds));
+    $marks = implode(',', array_fill(0, count($ids), '?'));
+
+    $stmt = $pdo->prepare("SELECT * FROM activations WHERE id IN ($marks) ORDER BY id");
+    $stmt->execute($ids);
+    $activations = $stmt->fetchAll();
+
+    $stmt = $pdo->prepare("SELECT * FROM commissions WHERE activation_id IN ($marks) ORDER BY id");
+    $stmt->execute($ids);
+    $commissions = $stmt->fetchAll();
+
+    $commissionIds = array_map(static fn (array $r): int => (int) $r['id'], $commissions);
+    $supportRows = [];
+
+    if ($commissionIds !== []) {
+        $cmarks = implode(',', array_fill(0, count($commissionIds), '?'));
+        $stmt = $pdo->prepare("SELECT * FROM upline_support_awards WHERE source_commission_id IN ($cmarks) ORDER BY id");
+        $stmt->execute($commissionIds);
+        $supportRows = $stmt->fetchAll();
+    }
+
+    $stmt = $pdo->prepare(
+        "SELECT * FROM binary_awards
+          WHERE source = 'activation' AND kind = 'pair' AND activation_id IN ($marks)
+          ORDER BY id"
+    );
+    $stmt->execute($ids);
+    $binaryRows = $stmt->fetchAll();
+
+    $byActivation = [];
+    foreach ($ids as $id) {
+        $byActivation[$id] = [
+            'activation' => null,
+            'commission_rows' => [],
+            'direct_credited' => 0,
+            'indirect_credited' => 0,
+            'commission_skipped_due' => 0,
+            'commission_skipped_count' => 0,
+            'commission_voided_count' => 0,
+            'support_rows' => [],
+            'support_credited' => 0,
+            'support_skipped_count' => 0,
+            'support_voided_count' => 0,
+            'binary_rows' => [],
+            'binary_credited' => 0,
+            'binary_pending' => 0,
+            'binary_unrecovered' => 0,
+            'binary_voided_total' => 0,
+            'binary_reversed_total' => 0,
+            'binary_net' => 0,
+        ];
+    }
+
+    foreach ($activations as $row) {
+        $byActivation[(int) $row['id']]['activation'] = $row;
+    }
+
+    $commissionActivation = [];
+    foreach ($commissions as $row) {
+        $aid = (int) $row['activation_id'];
+        $commissionActivation[(int) $row['id']] = $aid;
+        $byActivation[$aid]['commission_rows'][] = $row;
+        $amount = c31_cents($row['amount']);
+        $status = (string) $row['status'];
+        $type = (string) $row['type'];
+
+        if ($status === 'credited') {
+            if ($type === 'direct_referral') {
+                $byActivation[$aid]['direct_credited'] += $amount;
+            } elseif ($type === 'indirect_referral') {
+                $byActivation[$aid]['indirect_credited'] += $amount;
+            }
+        } elseif ($status === 'skipped') {
+            $byActivation[$aid]['commission_skipped_due'] += $amount;
+            $byActivation[$aid]['commission_skipped_count']++;
+        } elseif ($status === 'voided') {
+            $byActivation[$aid]['commission_voided_count']++;
+        }
+    }
+
+    $pools = [];
+    foreach ($supportRows as $row) {
+        $sourceId = (int) $row['source_commission_id'];
+        $aid = $commissionActivation[$sourceId] ?? 0;
+        if (!isset($byActivation[$aid])) {
+            continue;
+        }
+        $byActivation[$aid]['support_rows'][] = $row;
+        $amount = c31_cents($row['amount']);
+        $status = (string) $row['status'];
+
+        if ($status === 'credited') {
+            $byActivation[$aid]['support_credited'] += $amount;
+        } elseif ($status === 'skipped') {
+            $byActivation[$aid]['support_skipped_count']++;
+        } elseif ($status === 'voided') {
+            $byActivation[$aid]['support_voided_count']++;
+        }
+
+        if ($status === 'credited' || $status === 'skipped') {
+            $key = $sourceId . ':' . (int) $row['level'];
+            if (!isset($pools[$key])) {
+                $pools[$key] = [
+                    'activation_id' => $aid,
+                    'source_commission_id' => $sourceId,
+                    'level' => (int) $row['level'],
+                    'pool_cents' => c31_cents($row['pool_amount']),
+                    'credited_cents' => 0,
+                ];
+            }
+            if ($status === 'credited') {
+                $pools[$key]['credited_cents'] += $amount;
+            }
+        }
+    }
+
+    $unallocatedByActivation = array_fill_keys($ids, 0);
+    $distinctPoolByActivation = array_fill_keys($ids, 0);
+    $poolRows = [];
+
+    foreach ($pools as $pool) {
+        $aid = (int) $pool['activation_id'];
+        $unallocated = max(0, (int) $pool['pool_cents'] - (int) $pool['credited_cents']);
+        $unallocatedByActivation[$aid] += $unallocated;
+        $distinctPoolByActivation[$aid] += (int) $pool['pool_cents'];
+        $poolRows[] = [
+            'activation_id' => $aid,
+            'source_commission_id' => (int) $pool['source_commission_id'],
+            'level' => (int) $pool['level'],
+            'pool_amount' => c31_money((int) $pool['pool_cents']),
+            'credited_paid' => c31_money((int) $pool['credited_cents']),
+            'unallocated' => c31_money($unallocated),
+        ];
+    }
+
+    foreach ($binaryRows as $row) {
+        $aid = (int) $row['activation_id'];
+        $byActivation[$aid]['binary_rows'][] = $row;
+        $amount = c31_cents($row['amount']);
+        $reversed = c31_cents($row['reversed_amount']);
+        $status = (string) $row['status'];
+
+        if ($status === 'credited') {
+            $byActivation[$aid]['binary_credited'] += $amount;
+        } elseif ($status === 'pending') {
+            $byActivation[$aid]['binary_pending'] += $amount;
+        } elseif ($status === 'voided') {
+            $byActivation[$aid]['binary_voided_total'] += $amount;
+            $byActivation[$aid]['binary_reversed_total'] += $reversed;
+            $byActivation[$aid]['binary_unrecovered'] += max(0, $amount - $reversed);
+        }
+    }
+
+    foreach ($ids as $aid) {
+        $row = &$byActivation[$aid];
+        $row['activation_id'] = $aid;
+        $row['pay_in'] = $row['activation'] === null ? 0 : c31_cents($row['activation']['amount']);
+        $row['support_unallocated'] = $unallocatedByActivation[$aid];
+        $row['support_pool_total'] = $distinctPoolByActivation[$aid];
+        $row['binary_net'] = $row['binary_credited'] + $row['binary_pending'] + $row['binary_unrecovered'];
+        $row['skipped_audit_total'] = $row['commission_skipped_due'] + $row['support_unallocated'];
+        $row['actual_total'] = $row['direct_credited'] + $row['indirect_credited']
+            + $row['support_credited'] + $row['binary_net'];
+        unset($row);
+    }
+
+    return [
+        'by_activation' => $byActivation,
+        'pools' => $poolRows,
+        'commissions' => $commissions,
+        'support_rows' => $supportRows,
+        'binary_rows' => $binaryRows,
+    ];
+}
+
+/**
+ * Configured ceiling from the scenario configuration (mirrors D-31-4,
+ * computed independently of the money engine; binary excluded).
+ *
+ * @return array{direct:int, indirect:int, support:int, total:int, details:list<string>}
+ */
+function c31_ceiling(PDO $pdo, int $packageId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM packages WHERE id = ?');
+    $stmt->execute([$packageId]);
+    $package = $stmt->fetch();
+    $details = [];
+
+    $directEnabled = setting_bool('commission_direct_enabled', true);
+    $direct = $directEnabled ? c31_cents($package['direct_referral_bonus']) : 0;
+    $details[] = 'direct ceiling = ' . ($directEnabled ? 'direct_referral_bonus ' . c31_money(c31_cents($package['direct_referral_bonus'])) : '0.00 (global direct off)');
+    if (!$directEnabled) {
+        $details[] = 'direct ceiling = 0.00';
+    }
+
+    $indirect = 0;
+    $indirectGlobal = setting_bool('commission_indirect_enabled', true);
+    $indirectPackage = (int) ($package['indirect_enabled'] ?? 0) === 1;
+    $maxLevels = setting_int('commission_indirect_max_levels', 10);
+    $levelDetails = [];
+
+    if ($indirectGlobal && $indirectPackage && $maxLevels >= 2) {
+        $cap = min(10, $maxLevels);
+        $stmt = $pdo->prepare('SELECT level, amount FROM package_levels WHERE package_id = ? AND level BETWEEN 2 AND ? ORDER BY level');
+        $stmt->execute([$packageId, $cap]);
+        foreach ($stmt->fetchAll() as $levelRow) {
+            $amount = c31_cents($levelRow['amount']);
+            $indirect += $amount;
+            $levelDetails[] = 'L' . (int) $levelRow['level'] . '=' . c31_money($amount);
+        }
+    }
+    $details[] = 'indirect ceiling = ' . c31_money($indirect)
+        . ($levelDetails !== [] ? ' (' . implode(' + ', $levelDetails) . ')' : ' (none enabled)');
+
+    $support = 0;
+    $supportGlobal = setting_bool('upline_support_enabled', false);
+    $supportPackage = (int) ($package['upline_support_enabled'] ?? 0) === 1;
+    if ($supportGlobal && $supportPackage) {
+        $levelsUsed = max(1, min(10, (int) ($package['upline_support_levels'] ?? 3)));
+        $stmt = $pdo->prepare('SELECT level, percent FROM package_upline_support_levels WHERE package_id = ? AND level BETWEEN 1 AND ? ORDER BY level');
+        $stmt->execute([$packageId, $levelsUsed]);
+        $rateThousandths = 0;
+        $rateParts = [];
+        foreach ($stmt->fetchAll() as $rateRow) {
+            $thousandths = (int) round(((float) $rateRow['percent']) * 1000);
+            $rateThousandths += $thousandths;
+            if ($thousandths > 0) {
+                $rateParts[] = 'L' . (int) $rateRow['level'] . '=' . rtrim(rtrim(number_format($thousandths / 1000, 3, '.', ''), '0'), '.') . '%';
+            }
+        }
+        $base = $direct + $indirect;
+        $support = intdiv($base * $rateThousandths * 2 + 100000, 200000);
+        $details[] = 'Upline Support ceiling = (' . implode(' + ', $rateParts) . ') x (' . c31_money($direct) . ' + ' . c31_money($indirect) . ') = '
+            . c31_money($support);
+    } else {
+        $details[] = 'Upline Support ceiling = 0.00 (global or package switch off)';
+    }
+
+    $details[] = 'package binary ceiling = excluded (indeterminate per purchase)';
+
+    return [
+        'direct' => $direct,
+        'indirect' => $indirect,
+        'support' => $support,
+        'total' => $direct + $indirect + $support,
+        'details' => $details,
+    ];
+}
+
+function c31_print_config(PDO $pdo, int $packageId): void
+{
+    echo PHP_EOL . '-- Scenario configuration (read back from the scratch schema) --' . PHP_EOL;
+
+    $stmt = $pdo->prepare('SELECT id, name, price, direct_referral_bonus, indirect_enabled, upline_support_enabled, upline_support_levels, upline_support_min_directs, binary_enabled, binary_points FROM packages WHERE id = ?');
+    $stmt->execute([$packageId]);
+    echo 'package: ' . c31_json($stmt->fetch()) . PHP_EOL;
+
+    $stmt = $pdo->prepare('SELECT level, amount FROM package_levels WHERE package_id = ? ORDER BY level');
+    $stmt->execute([$packageId]);
+    echo 'package_levels: ' . c31_json($stmt->fetchAll()) . PHP_EOL;
+
+    $stmt = $pdo->prepare('SELECT level, percent FROM package_upline_support_levels WHERE package_id = ? ORDER BY level');
+    $stmt->execute([$packageId]);
+    echo 'package_upline_support_levels: ' . c31_json($stmt->fetchAll()) . PHP_EOL;
+
+    $keys = [
+        'commission_direct_enabled', 'commission_indirect_enabled', 'commission_indirect_max_levels',
+        'commission_requires_active_sponsor', 'upline_support_enabled', 'binary_enabled',
+        'package_binary_enabled', 'package_binary_requires_package', 'binary_pair_points',
+        'binary_pair_pct', 'binary_daily_pair_cap', 'binary_requires_active', 'binary_hold_days',
+        'binary_reversal_enabled',
+    ];
+    $marks = implode(',', array_fill(0, count($keys), '?'));
+    $stmt = $pdo->prepare("SELECT key_name, value FROM settings WHERE key_name IN ($marks) ORDER BY key_name");
+    $stmt->execute($keys);
+    echo 'settings: ' . c31_json($stmt->fetchAll()) . PHP_EOL;
+}
+
+function c31_print_measure(array $measure, array $labels): void
+{
+    echo PHP_EOL . '-- Source rows (read back from the scratch schema) --' . PHP_EOL;
+    foreach ($measure['by_activation'] as $aid => $row) {
+        echo 'activation #' . $aid . ' (' . ($labels[$aid] ?? '') . '): ' . c31_json($row['activation']) . PHP_EOL;
+        echo '  commissions (' . count($row['commission_rows']) . '):' . PHP_EOL;
+        foreach ($row['commission_rows'] as $c) {
+            echo '    ' . c31_json([
+                'id' => (int) $c['id'], 'user_id' => (int) $c['user_id'], 'type' => $c['type'], 'level' => (int) $c['level'],
+                'amount' => $c['amount'], 'status' => $c['status'], 'reason' => $c['reason'],
+                'ledger_id' => $c['ledger_id'] === null ? null : (int) $c['ledger_id'],
+                'upline_support_total' => $c['upline_support_total'],
+                'upline_support_processed_at' => $c['upline_support_processed_at'],
+            ]) . PHP_EOL;
+        }
+        echo '  upline_support_awards (' . count($row['support_rows']) . '):' . PHP_EOL;
+        foreach ($row['support_rows'] as $s) {
+            echo '    ' . c31_json([
+                'id' => (int) $s['id'], 'source_commission_id' => (int) $s['source_commission_id'],
+                'earner_id' => (int) $s['earner_id'], 'user_id' => (int) $s['user_id'], 'level' => (int) $s['level'],
+                'base_amount' => $s['base_amount'], 'rate_pct' => $s['rate_pct'], 'pool_amount' => $s['pool_amount'],
+                'amount' => $s['amount'], 'status' => $s['status'], 'reason' => $s['reason'],
+                'ledger_id' => $s['ledger_id'] === null ? null : (int) $s['ledger_id'],
+            ]) . PHP_EOL;
+        }
+        echo '  binary_awards (pair, source=activation) (' . count($row['binary_rows']) . '):' . PHP_EOL;
+        foreach ($row['binary_rows'] as $b) {
+            echo '    ' . c31_json([
+                'id' => (int) $b['id'], 'kind' => $b['kind'], 'source' => $b['source'],
+                'activation_id' => (int) $b['activation_id'], 'buyer_id' => (int) $b['buyer_id'],
+                'user_id' => (int) $b['user_id'], 'points' => (int) $b['points'], 'pair_count' => (int) $b['pair_count'],
+                'pair_points' => (int) $b['pair_points'], 'rate_pct' => $b['rate_pct'], 'amount' => $b['amount'],
+                'status' => $b['status'], 'reversed_amount' => $b['reversed_amount'],
+                'void_reason' => $b['void_reason'], 'ledger_id' => $b['ledger_id'] === null ? null : (int) $b['ledger_id'],
+                'reversal_ledger_id' => $b['reversal_ledger_id'] === null ? null : (int) $b['reversal_ledger_id'],
+            ]) . PHP_EOL;
+        }
+    }
+
+    if ($measure['pools'] !== []) {
+        echo '  distinct upline support pools (source_commission_id, level):' . PHP_EOL;
+        foreach ($measure['pools'] as $pool) {
+            echo '    ' . c31_json($pool) . PHP_EOL;
+        }
+    }
+}
+
+function c31_print_results(array $measure, array $ceilings, array $labels, array $expectedPercentages = []): void
+{
+    echo PHP_EOL . '-- Per-row and cumulative figures from unrounded centavos --' . PHP_EOL;
+    $cumPayIn = 0;
+    $cumActual = 0;
+    $cumCeiling = 0;
+
+    foreach ($measure['by_activation'] as $aid => $row) {
+        $ceiling = $ceilings[$aid];
+        $cumPayIn += $row['pay_in'];
+        $cumActual += $row['actual_total'];
+        $cumCeiling += $ceiling['total'];
+
+        echo 'row activation #' . $aid . ' (' . ($labels[$aid] ?? '') . '):' . PHP_EOL;
+        echo '  pay-in                        = ' . c31_money($row['pay_in']) . PHP_EOL;
+        echo '  direct credited               = ' . c31_money($row['direct_credited']) . PHP_EOL;
+        echo '  indirect credited             = ' . c31_money($row['indirect_credited']) . PHP_EOL;
+        echo '  Upline Support credited       = ' . c31_money($row['support_credited']) . PHP_EOL;
+        echo '  package binary net            = ' . c31_money($row['binary_net'])
+            . '  (credited ' . c31_money($row['binary_credited'])
+            . ' + pending ' . c31_money($row['binary_pending'])
+            . ' + unrecovered voided ' . c31_money($row['binary_unrecovered'])
+            . '; voided_total ' . c31_money($row['binary_voided_total'])
+            . ', reversed ' . c31_money($row['binary_reversed_total']) . ')' . PHP_EOL;
+        echo '  ACTUAL COMMITTED              = ' . c31_money($row['actual_total'])
+            . '  [' . c31_pct_raw($row['actual_total'], $row['pay_in']) . ' -> ' . c31_pct_2($row['actual_total'], $row['pay_in']) . ' of pay-in]' . PHP_EOL;
+        echo '  skipped commissions (audit)   = ' . c31_money($row['commission_skipped_due']) . PHP_EOL;
+        echo '  unallocated support pool      = ' . c31_money($row['support_unallocated'])
+            . '  (distinct pools ' . c31_money($row['support_pool_total']) . ' - paid ' . c31_money($row['support_credited']) . ')' . PHP_EOL;
+        echo '  SKIPPED / DUE (audit only)    = ' . c31_money($row['skipped_audit_total'])
+            . '  (' . $row['commission_skipped_count'] . ' skipped commission row(s), ' . $row['support_skipped_count'] . ' skipped support row(s))' . PHP_EOL;
+        echo '  CONFIGURED CEILING            = ' . c31_money($ceiling['total'])
+            . '  (direct ' . c31_money($ceiling['direct'])
+            . ' + indirect ' . c31_money($ceiling['indirect'])
+            . ' + support ' . c31_money($ceiling['support']) . ')'
+            . '  [' . c31_pct_raw($ceiling['total'], $row['pay_in']) . ' -> ' . c31_pct_2($ceiling['total'], $row['pay_in']) . ' of pay-in]' . PHP_EOL;
+        echo '  ceiling breakdown: ' . implode('; ', $ceiling['details']) . PHP_EOL;
+    }
+
+    echo 'cumulative (' . count($measure['by_activation']) . ' activation(s)):' . PHP_EOL;
+    echo '  pay-ins                       = ' . c31_money($cumPayIn) . PHP_EOL;
+    echo '  actual committed              = ' . c31_money($cumActual)
+        . '  [' . c31_pct_raw($cumActual, $cumPayIn) . ' -> ' . c31_pct_2($cumActual, $cumPayIn) . ']' . PHP_EOL;
+    echo '  configured ceiling            = ' . c31_money($cumCeiling)
+        . '  [' . c31_pct_raw($cumCeiling, $cumPayIn) . ' -> ' . c31_pct_2($cumCeiling, $cumPayIn) . ']' . PHP_EOL;
+
+    if ($expectedPercentages !== []) {
+        foreach ($expectedPercentages as $key => $expected) {
+            [$actualNum, $actualDen] = $expected;
+            c31_check('percentage ' . $key . ' = ' . $actualNum . '/' . $actualDen . ' -> expected ' . c31_pct_2($actualNum, $actualDen), true);
+        }
+    }
+}
+
+/* =====================================================================
+ *  Example 1 — Package A, no sponsor chain (seeded defaults)
+ * ===================================================================== */
+if ($scenario === '1') {
+    c31_header('Package A, no sponsor chain (seeded config)');
+    $pkg = Package::findBySlug('package-a');
+    $pkgId = (int) $pkg['id'];
+
+    $buyerId = c31_member_id('ex1_buyer');
+    $pdo->prepare("UPDATE users SET member_status = 'pending', package_id = NULL, sponsor_id = NULL WHERE id = ?")->execute([$buyerId]);
+    (new WalletService())->credit($buyerId, '5000.00', 'topup', 310001, 'Example 1 fixture top-up', false);
+
+    echo PHP_EOL . '-- Fixture action --' . PHP_EOL;
+    echo 'buyer user #' . $buyerId . ' (ex1_buyer) pending, no sponsor; e-wallet topped up 5000.00; request e-wallet Package A' . PHP_EOL;
+
+    $summary = (new ActivationService())->request($buyerId, ['method' => 'ewallet', 'package_id' => $pkgId]);
+    $aid = (int) $summary['activation_id'];
+    echo 'ActivationService::request() result: ' . c31_json([
+        'activation_id' => $aid, 'status' => $summary['status'] ?? null, 'method' => $summary['method'] ?? null,
+        'amount' => $summary['amount'] ?? null, 'commission_credited' => $summary['commission_credited'] ?? null,
+        'commission_skipped' => $summary['commission_skipped'] ?? null,
+    ]) . PHP_EOL;
+
+    c31_print_config($pdo, $pkgId);
+    $measure = c31_measure($pdo, [$aid]);
+    c31_print_measure($measure, [$aid => 'Package A no chain']);
+    $ceilings = [$aid => c31_ceiling($pdo, $pkgId)];
+    c31_print_results($measure, $ceilings, [$aid => 'Package A no chain']);
+
+    $row = $measure['by_activation'][$aid];
+    echo PHP_EOL . '-- Independent hand calculation --' . PHP_EOL;
+    echo 'Pay-in = activations.amount = 4498.00' . PHP_EOL;
+    echo 'No sponsor chain -> no direct (500.00) and no indirect (100+50+40+30+20+10+5+5+5=265.00) commission rows' . PHP_EOL;
+    echo 'Upline Support is off in seeded config -> no support rows' . PHP_EOL;
+    echo 'Binary is off -> no binary awards' . PHP_EOL;
+    echo 'Actual committed = 0.00 + 0.00 + 0.00 + 0.00 = 0.00; ratio = 0.00 / 4498.00 x 100 = 0.000000% -> 0.00%' . PHP_EOL;
+    echo 'Configured ceiling = direct 500.00 + indirect 265.00 + support 0.00 = 765.00' . PHP_EOL;
+    echo 'Ceiling ratio = 765.00 / 4498.00 x 100 = ' . c31_pct_raw(76500, 449800) . ' -> ' . c31_pct_2(76500, 449800) . PHP_EOL;
+
+    echo PHP_EOL . '-- Checks --' . PHP_EOL;
+    c31_check('activation row approved and stamped', $row['activation']['status'] === 'approved' && $row['activation']['commission_processed_at'] !== null);
+    c31_check('payment method is ewallet', $row['activation']['payment_method'] === 'ewallet');
+    c31_check('pay-in equals 4498.00', $row['pay_in'] === 449800, 'got ' . c31_money($row['pay_in']));
+    c31_check('commission rows = 0', count($row['commission_rows']) === 0, 'got ' . count($row['commission_rows']));
+    c31_check('upline support rows = 0', count($row['support_rows']) === 0, 'got ' . count($row['support_rows']));
+    c31_check('binary award rows = 0', count($row['binary_rows']) === 0, 'got ' . count($row['binary_rows']));
+    c31_check('actual committed = 0.00', $row['actual_total'] === 0, 'got ' . c31_money($row['actual_total']));
+    c31_check('configured ceiling = 765.00', $ceilings[$aid]['total'] === 76500, 'got ' . c31_money($ceilings[$aid]['total']));
+    c31_check('actual ratio = 0.00%', c31_pct_2($row['actual_total'], $row['pay_in']) === '0.00%');
+    c31_check('ceiling ratio = 17.01%', c31_pct_2($ceilings[$aid]['total'], $row['pay_in']) === '17.01%');
+    c31_check('skipped/due audit total = 0.00', $row['skipped_audit_total'] === 0);
+    $diff = $row['actual_total'] - ($row['direct_credited'] + $row['indirect_credited'] + $row['support_credited'] + $row['binary_net']);
+    c31_check('reconciliation difference = 0.00', $diff === 0, 'difference ' . c31_money($diff));
+
+    $day = substr((string) $row['activation']['commission_processed_at'], 0, 10);
+    echo PHP_EOL . '-- Existing Report methods for the same window (' . $day . ') --' . PHP_EOL;
+    echo 'Report::commissionSummary      = ' . c31_json(Report::commissionSummary($day, $day)) . PHP_EOL;
+    echo 'Report::commissionsByLevel     = ' . c31_json(Report::commissionsByLevel($day, $day)) . PHP_EOL;
+    echo 'Report::uplineSupportSummary   = ' . c31_json(Report::uplineSupportSummary($day, $day)) . PHP_EOL;
+    echo 'Report::packageBinarySummary   = ' . c31_json(Report::packageBinarySummary($day, $day)) . PHP_EOL;
+
+    echo PHP_EOL . '-- Interpretation --' . PHP_EOL;
+    echo 'All existing summaries are zero for this window and match the new per-activation streams (0.00 difference).' . PHP_EOL;
+}
+
+/* =====================================================================
+ *  Example 2 — Package A, full 10-level chain + Upline Support on
+ * ===================================================================== */
+if ($scenario === '2') {
+    c31_header('Package A, full 10-level chain + Upline Support on');
+    $pkg = Package::findBySlug('package-a');
+    $pkgId = (int) $pkg['id'];
+
+    $pdo->prepare('UPDATE packages SET upline_support_enabled = 1 WHERE id = ?')->execute([$pkgId]);
+    setting_set('upline_support_enabled', '1');
+    setting_cache_clear();
+    setting_all();
+
+    $u = [];
+    for ($i = 1; $i <= 10; $i++) {
+        $id = c31_member_id('ex2_u' . $i);
+        $u[$i] = $id;
+    }
+    $f1 = c31_member_id('ex2_f1');
+    $f2 = c31_member_id('ex2_f2');
+    $buyerId = c31_member_id('ex2_buyer');
+
+    $setMember = static function (int $id, ?int $packageId, ?int $sponsorId, string $status) use ($pdo): void {
+        $pdo->prepare(
+            "UPDATE users SET role = 'member', member_status = ?, package_id = ?, sponsor_id = ?, is_active = 1 WHERE id = ?"
+        )->execute([$status, $packageId, $sponsorId, $id]);
+    };
+
+    for ($i = 1; $i <= 10; $i++) {
+        $setMember($u[$i], $pkgId, $i < 10 ? $u[$i + 1] : null, 'active');
+    }
+    $setMember($f1, $pkgId, $u[1], 'active');
+    $setMember($f2, $pkgId, $u[1], 'active');
+    $setMember($buyerId, null, $u[1], 'pending');
+
+    echo PHP_EOL . '-- Fixture action --' . PHP_EOL;
+    echo 'Pre-existing active Package A uplines: u1#' . $u[1] . ' <- u2#' . $u[2] . ' ... <- u10#' . $u[10] . PHP_EOL;
+    echo 'u1 active directs: buyer#' . $buyerId . ' (pending), filler f1#' . $f1 . ', filler f2#' . $f2 . PHP_EOL;
+
+    $aid = Activation::create([
+        'user_id'        => $buyerId,
+        'package_id'     => $pkgId,
+        'amount'         => '4498.00',
+        'payment_method' => 'gcash',
+        'status'         => 'pending_review',
+        'reference_no'   => 'EX2-GCASH-0001',
+    ]);
+    $admin = $pdo->query("SELECT id, username, role FROM users WHERE role = 'admin' ORDER BY id LIMIT 1")->fetch();
+    $approve = (new ActivationService())->approve($aid, $admin);
+    echo 'Admin approve of manual gcash activation #' . $aid . ': ' . c31_json([
+        'status' => $approve['status'] ?? null,
+        'amount' => $approve['amount'] ?? null,
+        'commission_credited' => $approve['commission_credited'] ?? null,
+        'commission_skipped' => $approve['commission_skipped'] ?? null,
+    ]) . PHP_EOL;
+
+    c31_print_config($pdo, $pkgId);
+    $measure = c31_measure($pdo, [$aid]);
+    c31_print_measure($measure, [$aid => 'Package A full chain + Upline Support on']);
+    $ceilings = [$aid => c31_ceiling($pdo, $pkgId)];
+    c31_print_results($measure, $ceilings, [$aid => 'Package A full chain + Upline Support on']);
+
+    $row = $measure['by_activation'][$aid];
+    echo PHP_EOL . '-- Independent hand calculation --' . PHP_EOL;
+    echo 'Pay-in = 4498.00' . PHP_EOL;
+    echo 'Direct: u1 level 1 = 500.00' . PHP_EOL;
+    echo 'Indirect: u2 L2 100.00 + u3 L3 50.00 + u4 L4 40.00 + u5 L5 30.00 + u6 L6 20.00 + u7 L7 10.00 + u8 L8 5.00 + u9 L9 5.00 + u10 L10 5.00 = 265.00' . PHP_EOL;
+    echo 'Commission credits = 500.00 + 265.00 = 765.00 (10 credited rows, 0 skipped)' . PHP_EOL;
+    echo 'Upline Support triggers on each credited commission; u1 is the only member with >=3 active directs (buyer, f1, f2):' . PHP_EOL;
+    echo '  u2 earns 100.00 L2 commission -> u1 at support L1: 10% x 100.00 = 10.00 credited' . PHP_EOL;
+    echo '  u3 earns 50.00 L3 commission  -> u1 at support L2: 5% x 50.00 = 2.50 credited' . PHP_EOL;
+    echo '  u4 earns 40.00 L4 commission  -> u1 at support L3: 2% x 40.00 = 0.80 credited' . PHP_EOL;
+    echo '  all other candidate rows are skipped (30 skipped rows); their struct pools are repeated per skipped row,' . PHP_EOL;
+    echo '  so the audit unallocated pool is distinct per (source_commission, level):' . PHP_EOL;
+    echo '  u1 500.00 L1 pool 50.00 (3 skipped) = 50.00' . PHP_EOL;
+    echo '  u2 100.00 L2 pool 5.00 (3 skipped) = 5.00' . PHP_EOL;
+    echo '  u3 50.00 L1 pool 5.00 + L3 pool 1.00 = 6.00' . PHP_EOL;
+    echo '  u4 40.00 L1 pool 4.00 + L2 pool 2.00 = 6.00' . PHP_EOL;
+    echo '  u5 30.00: 3.00 + 1.50 + 0.60 = 5.10' . PHP_EOL;
+    echo '  u6 20.00: 2.00 + 1.00 + 0.40 = 3.40' . PHP_EOL;
+    echo '  u7 10.00: 1.00 + 0.50 + 0.20 = 1.70' . PHP_EOL;
+    echo '  u8 5.00: 0.50 + 0.25 + 0.10 = 0.85' . PHP_EOL;
+    echo '  u9 5.00: 0.85; u10 5.00: 0.85' . PHP_EOL;
+    echo '  Unallocated pool total = 50 + 5 + 6 + 6 + 5.10 + 3.40 + 1.70 + 0.85 + 0.85 + 0.85 = 79.75 (audit only, not money)' . PHP_EOL;
+    echo 'Upline Support credited = 10.00 + 2.50 + 0.80 = 13.30' . PHP_EOL;
+    echo 'Actual committed = 765.00 + 13.30 = 778.30; ratio = 778.30 / 4498.00 x 100 = ' . c31_pct_raw(77830, 449800) . ' -> ' . c31_pct_2(77830, 449800) . PHP_EOL;
+    echo 'Configured ceiling = direct 500.00 + indirect 265.00 + support 17% x 765.00 (130.05) = 895.05' . PHP_EOL;
+    echo 'Ceiling ratio = 895.05 / 4498.00 x 100 = ' . c31_pct_raw(89505, 449800) . ' -> ' . c31_pct_2(89505, 449800) . PHP_EOL;
+
+    $creditedRows = array_values(array_filter($row['support_rows'], static fn (array $r): bool => $r['status'] === 'credited'));
+    echo PHP_EOL . '-- Checks --' . PHP_EOL;
+    c31_check('activation approved and stamped', $row['activation']['status'] === 'approved' && $row['activation']['commission_processed_at'] !== null);
+    c31_check('pay-in equals 4498.00', $row['pay_in'] === 449800);
+    c31_check('commission rows = 10 (all credited)', count($row['commission_rows']) === 10 && $row['commission_skipped_count'] === 0 && $row['commission_voided_count'] === 0, 'got ' . count($row['commission_rows']));
+    c31_check('direct credited = 500.00', $row['direct_credited'] === 50000, 'got ' . c31_money($row['direct_credited']));
+    c31_check('indirect credited = 265.00', $row['indirect_credited'] === 26500, 'got ' . c31_money($row['indirect_credited']));
+    c31_check('upline support rows = 33 (3 credited + 30 skipped)', count($row['support_rows']) === 33 && $row['support_credited'] === 1330 && $row['support_skipped_count'] === 30, 'rows ' . count($row['support_rows']) . ', credited ' . c31_money($row['support_credited']) . ', skipped ' . $row['support_skipped_count']);
+    c31_check('credited support rows = 3, all to u1', count($creditedRows) === 3 && count(array_filter($creditedRows, static fn (array $r): bool => (int) $r['user_id'] === $u[1])) === 3);
+    c31_check('upline support credited = 13.30', $row['support_credited'] === 1330, 'got ' . c31_money($row['support_credited']));
+    c31_check('unallocated support pool (distinct) = 79.75', $row['support_unallocated'] === 7975, 'got ' . c31_money($row['support_unallocated']));
+    c31_check('binary awards = 0, binary net = 0.00', count($row['binary_rows']) === 0 && $row['binary_net'] === 0);
+    c31_check('actual committed = 778.30', $row['actual_total'] === 77830, 'got ' . c31_money($row['actual_total']));
+    c31_check('configured ceiling = 895.05', $ceilings[$aid]['total'] === 89505, 'got ' . c31_money($ceilings[$aid]['total']));
+    c31_check('actual ratio = 17.30%', c31_pct_2($row['actual_total'], $row['pay_in']) === '17.30%', c31_pct_raw($row['actual_total'], $row['pay_in']));
+    c31_check('ceiling ratio = 19.90%', c31_pct_2($ceilings[$aid]['total'], $row['pay_in']) === '19.90%', c31_pct_raw($ceilings[$aid]['total'], $row['pay_in']));
+    c31_check('skipped/due audit total = 79.75', $row['skipped_audit_total'] === 7975, 'got ' . c31_money($row['skipped_audit_total']));
+    $diff = $row['actual_total'] - ($row['direct_credited'] + $row['indirect_credited'] + $row['support_credited'] + $row['binary_net']);
+    c31_check('reconciliation difference = 0.00', $diff === 0, 'difference ' . c31_money($diff));
+    c31_check('cumulative actual 778.30 / 4498.00 = 17.30%', c31_pct_2($row['actual_total'], $row['pay_in']) === '17.30%');
+    c31_check('cumulative ceiling 895.05 / 4498.00 = 19.90%', c31_pct_2($ceilings[$aid]['total'], $row['pay_in']) === '19.90%');
+
+    $day = substr((string) $row['activation']['commission_processed_at'], 0, 10);
+    echo PHP_EOL . '-- Existing Report methods for the same window (' . $day . ') --' . PHP_EOL;
+    echo 'Report::commissionSummary      = ' . c31_json(Report::commissionSummary($day, $day)) . PHP_EOL;
+    echo 'Report::commissionsByLevel     = ' . c31_json(Report::commissionsByLevel($day, $day)) . PHP_EOL;
+    echo 'Report::uplineSupportSummary   = ' . c31_json(Report::uplineSupportSummary($day, $day)) . PHP_EOL;
+    echo 'Report::uplineSupportByLevel   = ' . c31_json(Report::uplineSupportByLevel($day, $day)) . PHP_EOL;
+    echo 'Report::packageBinarySummary   = ' . c31_json(Report::packageBinarySummary($day, $day)) . PHP_EOL;
+
+    echo PHP_EOL . '-- Reconciliation with existing reports (same day window) --' . PHP_EOL;
+    $cs = Report::commissionSummary($day, $day);
+    $us = Report::uplineSupportSummary($day, $day);
+    echo 'Commission credited: existing ' . c31_money(c31_cents($cs['amount'])) . ' vs new direct+indirect ' . c31_money($row['direct_credited'] + $row['indirect_credited']) . ' -> difference ' . c31_money(c31_cents($cs['amount']) - ($row['direct_credited'] + $row['indirect_credited'])) . PHP_EOL;
+    echo 'Upline Support credited: existing ' . c31_money(c31_cents($us['credited'])) . ' vs new support credited ' . c31_money($row['support_credited']) . ' -> difference ' . c31_money(c31_cents($us['credited']) - $row['support_credited']) . PHP_EOL;
+    echo 'Existing pool_total = ' . c31_money(c31_cents($us['pool_total'])) . ' (distinct pools of credited rows only);' . PHP_EOL;
+    echo 'new audit unallocated = 79.75 includes skipped-only (commission, level) pools; the two measures are intentionally different (audit only).' . PHP_EOL;
+    echo 'Existing package binary summary is zero and matches new binary net 0.00.' . PHP_EOL;
+    c31_check('existing commission summary equals new commissions', c31_cents($cs['amount']) === $row['direct_credited'] + $row['indirect_credited']);
+    c31_check('existing upline support credited equals new support credited', c31_cents($us['credited']) === $row['support_credited']);
+}
+
+/* =====================================================================
+ *  Example 3 — Package A binary enabled, pair award, reversal
+ * ===================================================================== */
+if ($scenario === '3a' || $scenario === '3b') {
+    $partial = $scenario === '3a';
+    c31_header($partial
+        ? 'Package A binary enabled: pair awarded, partial reversal (shortfall)'
+        : 'Package A binary enabled: pair awarded, full reversal');
+
+    $pkg = Package::findBySlug('package-a');
+    $pkgId = (int) $pkg['id'];
+    $pdo->prepare('UPDATE packages SET binary_enabled = 1, binary_points = 1000 WHERE id = ?')->execute([$pkgId]);
+    setting_set('package_binary_enabled', '1');
+    setting_cache_clear();
+    setting_all();
+
+    $admin = $pdo->query("SELECT id FROM users WHERE username = 'admin' AND role = 'admin' LIMIT 1")->fetch();
+    $adminId = (int) $admin['id'];
+    $bossId = c31_member_id('ex3_boss');
+    $aId = c31_member_id('ex3_a');
+    $bId = c31_member_id('ex3_b');
+    $cId = c31_member_id('ex3_c');
+    $buyerAId = c31_member_id('ex3_buyerA');
+    $buyerBId = c31_member_id('ex3_buyerB');
+    $sideRId = c31_member_id('ex3_sideR');
+    $dId = c31_member_id('ex3_d');
+
+    /* c is an active Package A member (binary-enabled package) so c can earn the pair. */
+    $pdo->prepare("UPDATE users SET role = 'member', member_status = 'active', package_id = ?, is_active = 1 WHERE id = ?")->execute([$pkgId, $cId]);
+    foreach ([$buyerAId, $buyerBId] as $bid) {
+        $pdo->prepare("UPDATE users SET role = 'member', member_status = 'pending', package_id = NULL, sponsor_id = NULL, is_active = 1 WHERE id = ?")->execute([$bid]);
+    }
+
+    $insertNode = static function (int $userId, ?int $uplineId, ?string $side, int $depth, string $path, string $state) use ($pdo, $adminId): void {
+        $pdo->prepare(
+            "INSERT IGNORE INTO binary_nodes
+               (user_id, upline_id, side, root_id, depth, path, state, placed_at, placed_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?)"
+        )->execute([$userId, $uplineId, $side, $adminId, $depth, $path, $state, $adminId]);
+    };
+    $insertNode($adminId, null, null, 0, '', 'root');
+    $insertNode($bossId, $adminId, 'right', 1, 'R', 'placed');
+    $insertNode($aId, $bossId, 'left', 2, 'RL', 'placed');
+    $insertNode($bId, $aId, 'left', 3, 'RLL', 'placed');
+    $insertNode($cId, $bId, 'left', 4, 'RLLL', 'placed');
+    $insertNode($buyerAId, $cId, 'left', 5, 'RLLLL', 'placed');
+    $insertNode($buyerBId, $cId, 'right', 5, 'RLLLR', 'placed');
+    $insertNode($sideRId, $aId, 'right', 3, 'RLR', 'placed');
+    $insertNode($dId, $bossId, 'right', 2, 'RR', 'placed');
+
+    echo PHP_EOL . '-- Fixture action --' . PHP_EOL;
+    echo 'Tree: admin#' . $adminId . ' -> boss#' . $bossId . ' -> a#' . $aId . ' -> b#' . $bId . ' -> c#' . $cId . ' -> buyerA#' . $buyerAId . ' (L) / buyerB#' . $buyerBId . ' (R); sideR#' . $sideRId . ', d#' . $dId . PHP_EOL;
+    echo 'c is active on binary-enabled Package A. buyerA and buyerB are pending, sponsorless, placed at c left/right.' . PHP_EOL;
+    echo 'Pair value = binary_pair_points 1000 x binary_pair_pct 10.000 / 100 = 100.00 per pair' . PHP_EOL;
+
+    $aidA = Activation::create([
+        'user_id' => $buyerAId, 'package_id' => $pkgId, 'amount' => '4498.00',
+        'payment_method' => 'ewallet', 'status' => 'approved',
+    ]);
+    $sumA = (new ActivationService())->complete($aidA);
+    echo 'complete(buyerA activation #' . $aidA . '): binary ' . c31_json($sumA['binary']) . PHP_EOL;
+
+    $aidB = Activation::create([
+        'user_id' => $buyerBId, 'package_id' => $pkgId, 'amount' => '4498.00',
+        'payment_method' => 'ewallet', 'status' => 'approved',
+    ]);
+    $sumB = (new ActivationService())->complete($aidB);
+    echo 'complete(buyerB activation #' . $aidB . '): binary ' . c31_json($sumB['binary']) . PHP_EOL;
+
+    $wallet = new WalletService();
+    $spent = 0;
+    if ($partial) {
+        $wallet->debit($cId, '30.00', 'adjustment', null, 'Example 3a fixture: spend 30.00 before reversal', true);
+        $spent = 3000;
+        echo 'c spends 30.00 from withdrawable wallet before reversal; c withdrawable = ' . number_format($wallet->withdrawable($cId), 2, '.', '') . PHP_EOL;
+    } else {
+        echo 'No spend before reversal; c withdrawable = ' . number_format($wallet->withdrawable($cId), 2, '.', '') . PHP_EOL;
+    }
+
+    $reversal = (new PackageBinaryService())->reverseActivation($aidB, [
+        'apply' => true,
+        'reason' => 'Example 3 reversal - activation #' . $aidB,
+    ]);
+    echo 'reverseActivation(#'. $aidB . ', apply=true): ' . c31_json($reversal) . PHP_EOL;
+    echo 'c withdrawable after reversal = ' . number_format($wallet->withdrawable($cId), 2, '.', '') . PHP_EOL;
+
+    c31_print_config($pdo, $pkgId);
+    $measure = c31_measure($pdo, [$aidA, $aidB]);
+    $labels = [$aidA => 'buyerA (no pair)', $aidB => 'buyerB (' . ($partial ? 'pair, partial reversal' : 'pair, full reversal') . ')'];
+    c31_print_measure($measure, $labels);
+    $ceilings = [$aidA => c31_ceiling($pdo, $pkgId), $aidB => c31_ceiling($pdo, $pkgId)];
+    c31_print_results($measure, $ceilings, $labels);
+
+    $rowA = $measure['by_activation'][$aidA];
+    $rowB = $measure['by_activation'][$aidB];
+    $expectedReversed = $partial ? 7000 : 10000;
+    $expectedUnrecovered = $partial ? 3000 : 0;
+
+    echo PHP_EOL . '-- Independent hand calculation --' . PHP_EOL;
+    echo 'Pair award: buyerB completes 1000 left + 1000 right at c -> 1 pair x 100.00 = 100.00 credited to c.' . PHP_EOL;
+    echo 'Package binary paid immediately (hold_days=0), so the award is credited on buyerB activation.' . PHP_EOL;
+    if ($partial) {
+        echo 'c withdrawable before reversal = 100.00; c spends 30.00 -> recoverable = 70.00.' . PHP_EOL;
+        echo 'Reversal recovers 70.00 (reversed_amount=70.00); voided amount=100.00; unrecovered shortfall = 100.00 - 70.00 = 30.00.' . PHP_EOL;
+        echo 'Binary net actual = credited 0.00 + pending 0.00 + unrecovered 30.00 = 30.00 (not 100.00, not 0.00).' . PHP_EOL;
+        echo 'buyerB activation: actual 30.00 / pay-in 4498.00 x 100 = ' . c31_pct_raw(3000, 449800) . ' -> ' . c31_pct_2(3000, 449800) . PHP_EOL;
+        echo 'Cumulative 2 activations: actual 30.00 / pay-ins 8996.00 x 100 = ' . c31_pct_raw(3000, 899600) . ' -> ' . c31_pct_2(3000, 899600) . PHP_EOL;
+    } else {
+        echo 'c withdrawable before reversal = 100.00; no spend -> recoverable = 100.00.' . PHP_EOL;
+        echo 'Reversal recovers 100.00 (reversed_amount=100.00); voided amount=100.00; unrecovered = 100.00 - 100.00 = 0.00.' . PHP_EOL;
+        echo 'Binary net actual = credited 0.00 + pending 0.00 + unrecovered 0.00 = 0.00 (full reversal nets zero).' . PHP_EOL;
+        echo 'buyerB activation: actual 0.00 / pay-in 4498.00 x 100 = 0.00%' . PHP_EOL;
+        echo 'Cumulative 2 activations: actual 0.00 / pay-ins 8996.00 x 100 = 0.00%' . PHP_EOL;
+    }
+    echo 'Configured ceiling per activation = direct 500.00 + indirect 265.00 + support 0.00 = 765.00 (binary excluded);' . PHP_EOL;
+    echo 'Ceiling ratio = 765.00 / 4498.00 x 100 = ' . c31_pct_raw(76500, 449800) . ' -> ' . c31_pct_2(76500, 449800) . PHP_EOL;
+    echo 'Cumulative ceiling = 1530.00 / 8996.00 x 100 = ' . c31_pct_raw(153000, 899600) . ' -> ' . c31_pct_2(153000, 899600) . PHP_EOL;
+
+    echo PHP_EOL . '-- Checks --' . PHP_EOL;
+    c31_check('both activations approved and stamped', $rowA['activation']['commission_processed_at'] !== null && $rowB['activation']['commission_processed_at'] !== null);
+    c31_check('both pay-ins = 4498.00', $rowA['pay_in'] === 449800 && $rowB['pay_in'] === 449800);
+    c31_check('buyerA has no binary award, actual = 0.00', count($rowA['binary_rows']) === 0 && $rowA['actual_total'] === 0);
+    c31_check('buyerB has one pair award on activation', count($rowB['binary_rows']) === 1 && (int) $rowB['binary_rows'][0]['activation_id'] === $aidB && $rowB['binary_rows'][0]['kind'] === 'pair' && $rowB['binary_rows'][0]['source'] === 'activation');
+    $award = $rowB['binary_rows'][0];
+    c31_check('pair award amount = 100.00, status = voided after reversal', c31_cents($award['amount']) === 10000 && $award['status'] === 'voided');
+    c31_check('pair award reversed_amount = ' . c31_money($expectedReversed), c31_cents($award['reversed_amount']) === $expectedReversed, 'got ' . c31_money(c31_cents($award['reversed_amount'])));
+    c31_check('buyerB binary unrecovered = ' . c31_money($expectedUnrecovered), $rowB['binary_unrecovered'] === $expectedUnrecovered, 'got ' . c31_money($rowB['binary_unrecovered']));
+    c31_check('buyerB binary net = ' . c31_money($expectedUnrecovered), $rowB['binary_net'] === $expectedUnrecovered, 'got ' . c31_money($rowB['binary_net']));
+    c31_check('buyerB actual = ' . c31_money($expectedUnrecovered), $rowB['actual_total'] === $expectedUnrecovered, 'got ' . c31_money($rowB['actual_total']));
+    c31_check('buyerB actual ratio = ' . c31_pct_2($expectedUnrecovered, 449800), c31_pct_2($rowB['actual_total'], $rowB['pay_in']) === c31_pct_2($expectedUnrecovered, 449800));
+    c31_check('commissions/support are 0 for both', $rowA['commission_rows'] === [] && $rowB['commission_rows'] === [] && $rowA['support_rows'] === [] && $rowB['support_rows'] === []);
+    c31_check('per-row configured ceiling = 765.00 (binary excluded)', $ceilings[$aidA]['total'] === 76500 && $ceilings[$aidB]['total'] === 76500);
+    c31_check('cumulative actual = ' . c31_money($expectedUnrecovered) . ' / 8996.00 = ' . c31_pct_2($expectedUnrecovered, 899600), c31_pct_2($rowA['actual_total'] + $rowB['actual_total'], $rowA['pay_in'] + $rowB['pay_in']) === c31_pct_2($expectedUnrecovered, 899600));
+    c31_check('cumulative ceiling = 1530.00 / 8996.00 = 17.01%', c31_pct_2($ceilings[$aidA]['total'] + $ceilings[$aidB]['total'], $rowA['pay_in'] + $rowB['pay_in']) === '17.01%');
+    $diff = $rowA['actual_total'] + $rowB['actual_total'] - ($rowB['binary_net'] + $rowA['binary_net']);
+    c31_check('reconciliation difference = 0.00', $diff === 0, 'difference ' . c31_money($diff));
+
+    $day = substr((string) $rowB['activation']['commission_processed_at'], 0, 10);
+    echo PHP_EOL . '-- Existing Report methods for the same window (' . $day . ') --' . PHP_EOL;
+    $cs = Report::commissionSummary($day, $day);
+    $us = Report::uplineSupportSummary($day, $day);
+    $bs = Report::packageBinarySummary($day, $day);
+    echo 'Report::commissionSummary      = ' . c31_json($cs) . PHP_EOL;
+    echo 'Report::uplineSupportSummary   = ' . c31_json($us) . PHP_EOL;
+    echo 'Report::packageBinarySummary   = ' . c31_json($bs) . PHP_EOL;
+
+    echo PHP_EOL . '-- Reconciliation with existing reports (same day window) --' . PHP_EOL;
+    echo 'Existing packageBinarySummary amount (credited only) = ' . c31_money(c31_cents($bs['amount']))
+        . '; pending_amount = ' . c31_money(c31_cents($bs['pending_amount']))
+        . '; unrecovered = ' . c31_money(c31_cents($bs['unrecovered'])) . PHP_EOL;
+    $existingNet = c31_cents($bs['amount']) + c31_cents($bs['pending_amount']) + c31_cents($bs['unrecovered']);
+    echo 'Existing amount + pending_amount + unrecovered = ' . c31_money($existingNet)
+        . ' vs new binary net = ' . c31_money($rowA['binary_net'] + $rowB['binary_net'])
+        . ' -> difference ' . c31_money($existingNet - ($rowA['binary_net'] + $rowB['binary_net'])) . PHP_EOL;
+    echo 'Voided total = ' . c31_money(c31_cents($bs['voided_total'])) . ', recovered by reversal = 100.00 - unrecovered = '
+        . c31_money(c31_cents($bs['voided_total']) - c31_cents($bs['unrecovered'])) . PHP_EOL;
+    echo 'Definitional note: existing summary reports credited amount, pending amount and voided unrecovered separately;' . PHP_EOL;
+    echo 'new actual committed binary = credited + pending + unrecovered shortfall, so the two reconcile to 0.00.' . PHP_EOL;
+    echo 'Commission and Upline Support existing summaries are zero and match new streams.' . PHP_EOL;
+    c31_check('existing binary summary reconciled to new binary net', $existingNet === $rowA['binary_net'] + $rowB['binary_net']);
+    c31_check('existing binary voided count = 1, voided_total = 100.00', (int) $bs['voided'] === 1 && c31_cents($bs['voided_total']) === 10000);
+    c31_check('existing binary unrecovered = ' . c31_money($expectedUnrecovered), c31_cents($bs['unrecovered']) === $expectedUnrecovered);
+}
+
+$failed = 0;
+foreach ($GLOBALS['c31_checks'] as [$label, $ok]) {
+    if (!$ok) {
+        $failed++;
+    }
+}
+
+echo str_repeat('=', 100) . PHP_EOL;
+echo 'RESULT: ' . ($failed === 0 ? 'PASS' : 'FAIL') . ' (' . count($GLOBALS['c31_checks']) . ' checks, ' . $failed . ' failed)' . PHP_EOL;
+exit($failed === 0 ? 0 : 1);

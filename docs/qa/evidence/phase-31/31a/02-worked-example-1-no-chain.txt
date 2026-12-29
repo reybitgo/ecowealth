@@ -1,0 +1,82 @@
+Phase 31A worked example 1 - Package A, no sponsor chain (seeded configuration)
+Run date: 2026-12-29 (Asia/Manila)
+Working directory: C:\laragon\www\ecowealth\system
+Scratch schema: ecowealth_doc_verify_test (rebuilt from system/database/schema.sql + seeds 001-006 by system/tests/bootstrap.php; development database untouched)
+Command:
+  $env:ECO_DB_NAME='ecowealth_doc_verify_test'; php ../docs/qa/evidence/phase-31/31a/99-worked-example-runner.php.txt 1
+Exit code: 0
+----------------------------------------------------------------------------------------------------
+Phase 31A worked example -- Package A, no sponsor chain (seeded config)
+Scratch schema : ecowealth_doc_verify_test (rebuilt from database/schema.sql + seeds 001-006 by tests/bootstrap.php)
+Environment    : PHP 8.3.16 | APP_ENV=test | APP_PHASE=27
+Run at         : 2026-12-29 16:39:26 (Asia/Manila)
+====================================================================================================
+
+-- Fixture action --
+buyer user #8 (ex1_buyer) pending, no sponsor; e-wallet topped up 5000.00; request e-wallet Package A
+ActivationService::request() result: {"activation_id":8,"status":"approved","method":"ewallet","amount":4498,"commission_credited":0,"commission_skipped":0}
+
+-- Scenario configuration (read back from the scratch schema) --
+package: {"id":1,"name":"Package A","price":"4498.00","direct_referral_bonus":"500.00","indirect_enabled":1,"upline_support_enabled":0,"upline_support_levels":3,"upline_support_min_directs":3,"binary_enabled":0,"binary_points":0}
+package_levels: [{"level":2,"amount":"100.00"},{"level":3,"amount":"50.00"},{"level":4,"amount":"40.00"},{"level":5,"amount":"30.00"},{"level":6,"amount":"20.00"},{"level":7,"amount":"10.00"},{"level":8,"amount":"5.00"},{"level":9,"amount":"5.00"},{"level":10,"amount":"5.00"}]
+package_upline_support_levels: [{"level":1,"percent":"10.000"},{"level":2,"percent":"5.000"},{"level":3,"percent":"2.000"},{"level":4,"percent":"0.000"},{"level":5,"percent":"0.000"},{"level":6,"percent":"0.000"},{"level":7,"percent":"0.000"},{"level":8,"percent":"0.000"},{"level":9,"percent":"0.000"},{"level":10,"percent":"0.000"}]
+settings: [{"key_name":"binary_daily_pair_cap","value":"20"},{"key_name":"binary_enabled","value":"0"},{"key_name":"binary_hold_days","value":"7"},{"key_name":"binary_pair_pct","value":"10.000"},{"key_name":"binary_pair_points","value":"1000"},{"key_name":"binary_requires_active","value":"1"},{"key_name":"binary_reversal_enabled","value":"1"},{"key_name":"commission_direct_enabled","value":"1"},{"key_name":"commission_indirect_enabled","value":"1"},{"key_name":"commission_indirect_max_levels","value":"10"},{"key_name":"commission_requires_active_sponsor","value":"1"},{"key_name":"package_binary_enabled","value":"0"},{"key_name":"package_binary_requires_package","value":"1"},{"key_name":"upline_support_enabled","value":"0"}]
+
+-- Source rows (read back from the scratch schema) --
+activation #8 (Package A no chain): {"id":8,"user_id":8,"package_id":1,"amount":"4498.00","payment_method":"ewallet","status":"approved","reg_code_id":null,"reference_no":null,"proof_path":null,"reject_reason":null,"reviewed_by":null,"reviewed_at":"2026-12-29 16:39:26","commission_processed_at":"2026-12-29 16:39:26","binary_processed_at":"2026-12-29 16:39:26","binary_points":0,"binary_total":"0.00","created_at":"2026-12-29 16:39:26","updated_at":"2026-12-29 16:39:26"}
+  commissions (0):
+  upline_support_awards (0):
+  binary_awards (pair, source=activation) (0):
+
+-- Per-row and cumulative figures from unrounded centavos --
+row activation #8 (Package A no chain):
+  pay-in                        = 4498.00
+  direct credited               = 0.00
+  indirect credited             = 0.00
+  Upline Support credited       = 0.00
+  package binary net            = 0.00  (credited 0.00 + pending 0.00 + unrecovered voided 0.00; voided_total 0.00, reversed 0.00)
+  ACTUAL COMMITTED              = 0.00  [0.000000% -> 0.00% of pay-in]
+  skipped commissions (audit)   = 0.00
+  unallocated support pool      = 0.00  (distinct pools 0.00 - paid 0.00)
+  SKIPPED / DUE (audit only)    = 0.00  (0 skipped commission row(s), 0 skipped support row(s))
+  CONFIGURED CEILING            = 765.00  (direct 500.00 + indirect 265.00 + support 0.00)  [17.007559% -> 17.01% of pay-in]
+  ceiling breakdown: direct ceiling = direct_referral_bonus 500.00; indirect ceiling = 265.00 (L2=100.00 + L3=50.00 + L4=40.00 + L5=30.00 + L6=20.00 + L7=10.00 + L8=5.00 + L9=5.00 + L10=5.00); Upline Support ceiling = 0.00 (global or package switch off); package binary ceiling = excluded (indeterminate per purchase)
+cumulative (1 activation(s)):
+  pay-ins                       = 4498.00
+  actual committed              = 0.00  [0.000000% -> 0.00%]
+  configured ceiling            = 765.00  [17.007559% -> 17.01%]
+
+-- Independent hand calculation --
+Pay-in = activations.amount = 4498.00
+No sponsor chain -> no direct (500.00) and no indirect (100+50+40+30+20+10+5+5+5=265.00) commission rows
+Upline Support is off in seeded config -> no support rows
+Binary is off -> no binary awards
+Actual committed = 0.00 + 0.00 + 0.00 + 0.00 = 0.00; ratio = 0.00 / 4498.00 x 100 = 0.000000% -> 0.00%
+Configured ceiling = direct 500.00 + indirect 265.00 + support 0.00 = 765.00
+Ceiling ratio = 765.00 / 4498.00 x 100 = 17.007559% -> 17.01%
+
+-- Checks --
+PASS  activation row approved and stamped
+PASS  payment method is ewallet
+PASS  pay-in equals 4498.00 -- got 4498.00
+PASS  commission rows = 0 -- got 0
+PASS  upline support rows = 0 -- got 0
+PASS  binary award rows = 0 -- got 0
+PASS  actual committed = 0.00 -- got 0.00
+PASS  configured ceiling = 765.00 -- got 765.00
+PASS  actual ratio = 0.00%
+PASS  ceiling ratio = 17.01%
+PASS  skipped/due audit total = 0.00
+PASS  reconciliation difference = 0.00 -- difference 0.00
+
+-- Existing Report methods for the same window (2026-12-29) --
+Report::commissionSummary      = {"amount":0,"count":0,"skipped":0,"recipients":0,"all_time":0,"this_month":0}
+Report::commissionsByLevel     = []
+Report::uplineSupportSummary   = {"credited":0,"count":0,"recipients":0,"skipped":0,"pool_total":0,"average":0,"all_time":0,"this_month":0}
+Report::packageBinarySummary   = {"amount":0,"count":0,"cancelled":0,"cancelled_total":0,"voided":0,"voided_total":0,"unrecovered":0,"recipients":0,"all_time":0,"this_month":0,"pending_amount":0,"pending_count":0,"points_placed":0,"activations":0}
+
+-- Interpretation --
+All existing summaries are zero for this window and match the new per-activation streams (0.00 difference).
+====================================================================================================
+RESULT: PASS (12 checks, 0 failed)
+----------------------------------------------------------------------------------------------------

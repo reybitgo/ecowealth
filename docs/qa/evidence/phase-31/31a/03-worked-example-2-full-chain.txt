@@ -1,0 +1,184 @@
+Phase 31A worked example 2 - Package A, full 10-level chain + Upline Support on
+Run date: 2026-12-29 (Asia/Manila)
+Working directory: C:\laragon\www\ecowealth\system
+Scratch schema: ecowealth_doc_verify_test (rebuilt from system/database/schema.sql + seeds 001-006 by system/tests/bootstrap.php; development database untouched)
+Command:
+  $env:ECO_DB_NAME='ecowealth_doc_verify_test'; php ../docs/qa/evidence/phase-31/31a/99-worked-example-runner.php.txt 2
+Exit code: 0
+----------------------------------------------------------------------------------------------------
+Phase 31A worked example -- Package A, full 10-level chain + Upline Support on
+Scratch schema : ecowealth_doc_verify_test (rebuilt from database/schema.sql + seeds 001-006 by tests/bootstrap.php)
+Environment    : PHP 8.3.16 | APP_ENV=test | APP_PHASE=27
+Run at         : 2026-12-29 16:39:32 (Asia/Manila)
+====================================================================================================
+
+-- Fixture action --
+Pre-existing active Package A uplines: u1#8 <- u2#9 ... <- u10#17
+u1 active directs: buyer#20 (pending), filler f1#18, filler f2#19
+Admin approve of manual gcash activation #8: {"status":"approved","amount":4498,"commission_credited":765,"commission_skipped":0}
+
+-- Scenario configuration (read back from the scratch schema) --
+package: {"id":1,"name":"Package A","price":"4498.00","direct_referral_bonus":"500.00","indirect_enabled":1,"upline_support_enabled":1,"upline_support_levels":3,"upline_support_min_directs":3,"binary_enabled":0,"binary_points":0}
+package_levels: [{"level":2,"amount":"100.00"},{"level":3,"amount":"50.00"},{"level":4,"amount":"40.00"},{"level":5,"amount":"30.00"},{"level":6,"amount":"20.00"},{"level":7,"amount":"10.00"},{"level":8,"amount":"5.00"},{"level":9,"amount":"5.00"},{"level":10,"amount":"5.00"}]
+package_upline_support_levels: [{"level":1,"percent":"10.000"},{"level":2,"percent":"5.000"},{"level":3,"percent":"2.000"},{"level":4,"percent":"0.000"},{"level":5,"percent":"0.000"},{"level":6,"percent":"0.000"},{"level":7,"percent":"0.000"},{"level":8,"percent":"0.000"},{"level":9,"percent":"0.000"},{"level":10,"percent":"0.000"}]
+settings: [{"key_name":"binary_daily_pair_cap","value":"20"},{"key_name":"binary_enabled","value":"0"},{"key_name":"binary_hold_days","value":"7"},{"key_name":"binary_pair_pct","value":"10.000"},{"key_name":"binary_pair_points","value":"1000"},{"key_name":"binary_requires_active","value":"1"},{"key_name":"binary_reversal_enabled","value":"1"},{"key_name":"commission_direct_enabled","value":"1"},{"key_name":"commission_indirect_enabled","value":"1"},{"key_name":"commission_indirect_max_levels","value":"10"},{"key_name":"commission_requires_active_sponsor","value":"1"},{"key_name":"package_binary_enabled","value":"0"},{"key_name":"package_binary_requires_package","value":"1"},{"key_name":"upline_support_enabled","value":"1"}]
+
+-- Source rows (read back from the scratch schema) --
+activation #8 (Package A full chain + Upline Support on): {"id":8,"user_id":20,"package_id":1,"amount":"4498.00","payment_method":"gcash","status":"approved","reg_code_id":null,"reference_no":"EX2-GCASH-0001","proof_path":null,"reject_reason":null,"reviewed_by":1,"reviewed_at":"2026-12-29 16:39:33","commission_processed_at":"2026-12-29 16:39:33","binary_processed_at":"2026-12-29 16:39:33","binary_points":0,"binary_total":"0.00","created_at":"2026-12-29 16:39:33","updated_at":"2026-12-29 16:39:33"}
+  commissions (10):
+    {"id":1,"user_id":8,"type":"direct_referral","level":1,"amount":"500.00","status":"credited","reason":null,"ledger_id":4,"upline_support_total":"0.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":2,"user_id":9,"type":"indirect_referral","level":2,"amount":"100.00","status":"credited","reason":null,"ledger_id":5,"upline_support_total":"10.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":3,"user_id":10,"type":"indirect_referral","level":3,"amount":"50.00","status":"credited","reason":null,"ledger_id":7,"upline_support_total":"2.50","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":4,"user_id":11,"type":"indirect_referral","level":4,"amount":"40.00","status":"credited","reason":null,"ledger_id":9,"upline_support_total":"0.80","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":5,"user_id":12,"type":"indirect_referral","level":5,"amount":"30.00","status":"credited","reason":null,"ledger_id":11,"upline_support_total":"0.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":6,"user_id":13,"type":"indirect_referral","level":6,"amount":"20.00","status":"credited","reason":null,"ledger_id":12,"upline_support_total":"0.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":7,"user_id":14,"type":"indirect_referral","level":7,"amount":"10.00","status":"credited","reason":null,"ledger_id":13,"upline_support_total":"0.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":8,"user_id":15,"type":"indirect_referral","level":8,"amount":"5.00","status":"credited","reason":null,"ledger_id":14,"upline_support_total":"0.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":9,"user_id":16,"type":"indirect_referral","level":9,"amount":"5.00","status":"credited","reason":null,"ledger_id":15,"upline_support_total":"0.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+    {"id":10,"user_id":17,"type":"indirect_referral","level":10,"amount":"5.00","status":"credited","reason":null,"ledger_id":16,"upline_support_total":"0.00","upline_support_processed_at":"2026-12-29 16:39:33"}
+  upline_support_awards (33):
+    {"id":1,"source_commission_id":1,"earner_id":8,"user_id":18,"level":1,"base_amount":"500.00","rate_pct":"10.000","pool_amount":"50.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":2,"source_commission_id":1,"earner_id":8,"user_id":19,"level":1,"base_amount":"500.00","rate_pct":"10.000","pool_amount":"50.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":3,"source_commission_id":1,"earner_id":8,"user_id":20,"level":1,"base_amount":"500.00","rate_pct":"10.000","pool_amount":"50.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":4,"source_commission_id":2,"earner_id":9,"user_id":8,"level":1,"base_amount":"100.00","rate_pct":"10.000","pool_amount":"10.00","amount":"10.00","status":"credited","reason":null,"ledger_id":6}
+    {"id":5,"source_commission_id":2,"earner_id":9,"user_id":18,"level":2,"base_amount":"100.00","rate_pct":"5.000","pool_amount":"5.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":6,"source_commission_id":2,"earner_id":9,"user_id":19,"level":2,"base_amount":"100.00","rate_pct":"5.000","pool_amount":"5.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":7,"source_commission_id":2,"earner_id":9,"user_id":20,"level":2,"base_amount":"100.00","rate_pct":"5.000","pool_amount":"5.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":8,"source_commission_id":3,"earner_id":10,"user_id":9,"level":1,"base_amount":"50.00","rate_pct":"10.000","pool_amount":"5.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":9,"source_commission_id":3,"earner_id":10,"user_id":8,"level":2,"base_amount":"50.00","rate_pct":"5.000","pool_amount":"2.50","amount":"2.50","status":"credited","reason":null,"ledger_id":8}
+    {"id":10,"source_commission_id":3,"earner_id":10,"user_id":18,"level":3,"base_amount":"50.00","rate_pct":"2.000","pool_amount":"1.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":11,"source_commission_id":3,"earner_id":10,"user_id":19,"level":3,"base_amount":"50.00","rate_pct":"2.000","pool_amount":"1.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":12,"source_commission_id":3,"earner_id":10,"user_id":20,"level":3,"base_amount":"50.00","rate_pct":"2.000","pool_amount":"1.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 0)","ledger_id":null}
+    {"id":13,"source_commission_id":4,"earner_id":11,"user_id":10,"level":1,"base_amount":"40.00","rate_pct":"10.000","pool_amount":"4.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":14,"source_commission_id":4,"earner_id":11,"user_id":9,"level":2,"base_amount":"40.00","rate_pct":"5.000","pool_amount":"2.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":15,"source_commission_id":4,"earner_id":11,"user_id":8,"level":3,"base_amount":"40.00","rate_pct":"2.000","pool_amount":"0.80","amount":"0.80","status":"credited","reason":null,"ledger_id":10}
+    {"id":16,"source_commission_id":5,"earner_id":12,"user_id":11,"level":1,"base_amount":"30.00","rate_pct":"10.000","pool_amount":"3.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":17,"source_commission_id":5,"earner_id":12,"user_id":10,"level":2,"base_amount":"30.00","rate_pct":"5.000","pool_amount":"1.50","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":18,"source_commission_id":5,"earner_id":12,"user_id":9,"level":3,"base_amount":"30.00","rate_pct":"2.000","pool_amount":"0.60","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":19,"source_commission_id":6,"earner_id":13,"user_id":12,"level":1,"base_amount":"20.00","rate_pct":"10.000","pool_amount":"2.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":20,"source_commission_id":6,"earner_id":13,"user_id":11,"level":2,"base_amount":"20.00","rate_pct":"5.000","pool_amount":"1.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":21,"source_commission_id":6,"earner_id":13,"user_id":10,"level":3,"base_amount":"20.00","rate_pct":"2.000","pool_amount":"0.40","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":22,"source_commission_id":7,"earner_id":14,"user_id":13,"level":1,"base_amount":"10.00","rate_pct":"10.000","pool_amount":"1.00","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":23,"source_commission_id":7,"earner_id":14,"user_id":12,"level":2,"base_amount":"10.00","rate_pct":"5.000","pool_amount":"0.50","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":24,"source_commission_id":7,"earner_id":14,"user_id":11,"level":3,"base_amount":"10.00","rate_pct":"2.000","pool_amount":"0.20","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":25,"source_commission_id":8,"earner_id":15,"user_id":14,"level":1,"base_amount":"5.00","rate_pct":"10.000","pool_amount":"0.50","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":26,"source_commission_id":8,"earner_id":15,"user_id":13,"level":2,"base_amount":"5.00","rate_pct":"5.000","pool_amount":"0.25","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":27,"source_commission_id":8,"earner_id":15,"user_id":12,"level":3,"base_amount":"5.00","rate_pct":"2.000","pool_amount":"0.10","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":28,"source_commission_id":9,"earner_id":16,"user_id":15,"level":1,"base_amount":"5.00","rate_pct":"10.000","pool_amount":"0.50","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":29,"source_commission_id":9,"earner_id":16,"user_id":14,"level":2,"base_amount":"5.00","rate_pct":"5.000","pool_amount":"0.25","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":30,"source_commission_id":9,"earner_id":16,"user_id":13,"level":3,"base_amount":"5.00","rate_pct":"2.000","pool_amount":"0.10","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":31,"source_commission_id":10,"earner_id":17,"user_id":16,"level":1,"base_amount":"5.00","rate_pct":"10.000","pool_amount":"0.50","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":32,"source_commission_id":10,"earner_id":17,"user_id":15,"level":2,"base_amount":"5.00","rate_pct":"5.000","pool_amount":"0.25","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+    {"id":33,"source_commission_id":10,"earner_id":17,"user_id":14,"level":3,"base_amount":"5.00","rate_pct":"2.000","pool_amount":"0.10","amount":"0.00","status":"skipped","reason":"needs 3 active directs (has 1)","ledger_id":null}
+  binary_awards (pair, source=activation) (0):
+  distinct upline support pools (source_commission_id, level):
+    {"activation_id":8,"source_commission_id":1,"level":1,"pool_amount":"50.00","credited_paid":"0.00","unallocated":"50.00"}
+    {"activation_id":8,"source_commission_id":2,"level":1,"pool_amount":"10.00","credited_paid":"10.00","unallocated":"0.00"}
+    {"activation_id":8,"source_commission_id":2,"level":2,"pool_amount":"5.00","credited_paid":"0.00","unallocated":"5.00"}
+    {"activation_id":8,"source_commission_id":3,"level":1,"pool_amount":"5.00","credited_paid":"0.00","unallocated":"5.00"}
+    {"activation_id":8,"source_commission_id":3,"level":2,"pool_amount":"2.50","credited_paid":"2.50","unallocated":"0.00"}
+    {"activation_id":8,"source_commission_id":3,"level":3,"pool_amount":"1.00","credited_paid":"0.00","unallocated":"1.00"}
+    {"activation_id":8,"source_commission_id":4,"level":1,"pool_amount":"4.00","credited_paid":"0.00","unallocated":"4.00"}
+    {"activation_id":8,"source_commission_id":4,"level":2,"pool_amount":"2.00","credited_paid":"0.00","unallocated":"2.00"}
+    {"activation_id":8,"source_commission_id":4,"level":3,"pool_amount":"0.80","credited_paid":"0.80","unallocated":"0.00"}
+    {"activation_id":8,"source_commission_id":5,"level":1,"pool_amount":"3.00","credited_paid":"0.00","unallocated":"3.00"}
+    {"activation_id":8,"source_commission_id":5,"level":2,"pool_amount":"1.50","credited_paid":"0.00","unallocated":"1.50"}
+    {"activation_id":8,"source_commission_id":5,"level":3,"pool_amount":"0.60","credited_paid":"0.00","unallocated":"0.60"}
+    {"activation_id":8,"source_commission_id":6,"level":1,"pool_amount":"2.00","credited_paid":"0.00","unallocated":"2.00"}
+    {"activation_id":8,"source_commission_id":6,"level":2,"pool_amount":"1.00","credited_paid":"0.00","unallocated":"1.00"}
+    {"activation_id":8,"source_commission_id":6,"level":3,"pool_amount":"0.40","credited_paid":"0.00","unallocated":"0.40"}
+    {"activation_id":8,"source_commission_id":7,"level":1,"pool_amount":"1.00","credited_paid":"0.00","unallocated":"1.00"}
+    {"activation_id":8,"source_commission_id":7,"level":2,"pool_amount":"0.50","credited_paid":"0.00","unallocated":"0.50"}
+    {"activation_id":8,"source_commission_id":7,"level":3,"pool_amount":"0.20","credited_paid":"0.00","unallocated":"0.20"}
+    {"activation_id":8,"source_commission_id":8,"level":1,"pool_amount":"0.50","credited_paid":"0.00","unallocated":"0.50"}
+    {"activation_id":8,"source_commission_id":8,"level":2,"pool_amount":"0.25","credited_paid":"0.00","unallocated":"0.25"}
+    {"activation_id":8,"source_commission_id":8,"level":3,"pool_amount":"0.10","credited_paid":"0.00","unallocated":"0.10"}
+    {"activation_id":8,"source_commission_id":9,"level":1,"pool_amount":"0.50","credited_paid":"0.00","unallocated":"0.50"}
+    {"activation_id":8,"source_commission_id":9,"level":2,"pool_amount":"0.25","credited_paid":"0.00","unallocated":"0.25"}
+    {"activation_id":8,"source_commission_id":9,"level":3,"pool_amount":"0.10","credited_paid":"0.00","unallocated":"0.10"}
+    {"activation_id":8,"source_commission_id":10,"level":1,"pool_amount":"0.50","credited_paid":"0.00","unallocated":"0.50"}
+    {"activation_id":8,"source_commission_id":10,"level":2,"pool_amount":"0.25","credited_paid":"0.00","unallocated":"0.25"}
+    {"activation_id":8,"source_commission_id":10,"level":3,"pool_amount":"0.10","credited_paid":"0.00","unallocated":"0.10"}
+
+-- Per-row and cumulative figures from unrounded centavos --
+row activation #8 (Package A full chain + Upline Support on):
+  pay-in                        = 4498.00
+  direct credited               = 500.00
+  indirect credited             = 265.00
+  Upline Support credited       = 13.30
+  package binary net            = 0.00  (credited 0.00 + pending 0.00 + unrecovered voided 0.00; voided_total 0.00, reversed 0.00)
+  ACTUAL COMMITTED              = 778.30  [17.303246% -> 17.30% of pay-in]
+  skipped commissions (audit)   = 0.00
+  unallocated support pool      = 79.75  (distinct pools 93.05 - paid 13.30)
+  SKIPPED / DUE (audit only)    = 79.75  (0 skipped commission row(s), 30 skipped support row(s))
+  CONFIGURED CEILING            = 895.05  (direct 500.00 + indirect 265.00 + support 130.05)  [19.898844% -> 19.90% of pay-in]
+  ceiling breakdown: direct ceiling = direct_referral_bonus 500.00; indirect ceiling = 265.00 (L2=100.00 + L3=50.00 + L4=40.00 + L5=30.00 + L6=20.00 + L7=10.00 + L8=5.00 + L9=5.00 + L10=5.00); Upline Support ceiling = (L1=10% + L2=5% + L3=2%) x (500.00 + 265.00) = 130.05; package binary ceiling = excluded (indeterminate per purchase)
+cumulative (1 activation(s)):
+  pay-ins                       = 4498.00
+  actual committed              = 778.30  [17.303246% -> 17.30%]
+  configured ceiling            = 895.05  [19.898844% -> 19.90%]
+
+-- Independent hand calculation --
+Pay-in = 4498.00
+Direct: u1 level 1 = 500.00
+Indirect: u2 L2 100.00 + u3 L3 50.00 + u4 L4 40.00 + u5 L5 30.00 + u6 L6 20.00 + u7 L7 10.00 + u8 L8 5.00 + u9 L9 5.00 + u10 L10 5.00 = 265.00
+Commission credits = 500.00 + 265.00 = 765.00 (10 credited rows, 0 skipped)
+Upline Support triggers on each credited commission; u1 is the only member with >=3 active directs (buyer, f1, f2):
+  u2 earns 100.00 L2 commission -> u1 at support L1: 10% x 100.00 = 10.00 credited
+  u3 earns 50.00 L3 commission  -> u1 at support L2: 5% x 50.00 = 2.50 credited
+  u4 earns 40.00 L4 commission  -> u1 at support L3: 2% x 40.00 = 0.80 credited
+  all other candidate rows are skipped (30 skipped rows); their struct pools are repeated per skipped row,
+  so the audit unallocated pool is distinct per (source_commission, level):
+  u1 500.00 L1 pool 50.00 (3 skipped) = 50.00
+  u2 100.00 L2 pool 5.00 (3 skipped) = 5.00
+  u3 50.00 L1 pool 5.00 + L3 pool 1.00 = 6.00
+  u4 40.00 L1 pool 4.00 + L2 pool 2.00 = 6.00
+  u5 30.00: 3.00 + 1.50 + 0.60 = 5.10
+  u6 20.00: 2.00 + 1.00 + 0.40 = 3.40
+  u7 10.00: 1.00 + 0.50 + 0.20 = 1.70
+  u8 5.00: 0.50 + 0.25 + 0.10 = 0.85
+  u9 5.00: 0.85; u10 5.00: 0.85
+  Unallocated pool total = 50 + 5 + 6 + 6 + 5.10 + 3.40 + 1.70 + 0.85 + 0.85 + 0.85 = 79.75 (audit only, not money)
+Upline Support credited = 10.00 + 2.50 + 0.80 = 13.30
+Actual committed = 765.00 + 13.30 = 778.30; ratio = 778.30 / 4498.00 x 100 = 17.303246% -> 17.30%
+Configured ceiling = direct 500.00 + indirect 265.00 + support 17% x 765.00 (130.05) = 895.05
+Ceiling ratio = 895.05 / 4498.00 x 100 = 19.898844% -> 19.90%
+
+-- Checks --
+PASS  activation approved and stamped
+PASS  pay-in equals 4498.00
+PASS  commission rows = 10 (all credited) -- got 10
+PASS  direct credited = 500.00 -- got 500.00
+PASS  indirect credited = 265.00 -- got 265.00
+PASS  upline support rows = 33 (3 credited + 30 skipped) -- rows 33, credited 13.30, skipped 30
+PASS  credited support rows = 3, all to u1
+PASS  upline support credited = 13.30 -- got 13.30
+PASS  unallocated support pool (distinct) = 79.75 -- got 79.75
+PASS  binary awards = 0, binary net = 0.00
+PASS  actual committed = 778.30 -- got 778.30
+PASS  configured ceiling = 895.05 -- got 895.05
+PASS  actual ratio = 17.30% -- 17.303246%
+PASS  ceiling ratio = 19.90% -- 19.898844%
+PASS  skipped/due audit total = 79.75 -- got 79.75
+PASS  reconciliation difference = 0.00 -- difference 0.00
+PASS  cumulative actual 778.30 / 4498.00 = 17.30%
+PASS  cumulative ceiling 895.05 / 4498.00 = 19.90%
+
+-- Existing Report methods for the same window (2026-12-29) --
+Report::commissionSummary      = {"amount":765,"count":10,"skipped":0,"recipients":10,"all_time":765,"this_month":765}
+Report::commissionsByLevel     = [{"level":1,"type":"direct_referral","count":1,"amount":500,"skipped":0},{"level":2,"type":"indirect_referral","count":1,"amount":100,"skipped":0},{"level":3,"type":"indirect_referral","count":1,"amount":50,"skipped":0},{"level":4,"type":"indirect_referral","count":1,"amount":40,"skipped":0},{"level":5,"type":"indirect_referral","count":1,"amount":30,"skipped":0},{"level":6,"type":"indirect_referral","count":1,"amount":20,"skipped":0},{"level":7,"type":"indirect_referral","count":1,"amount":10,"skipped":0},{"level":8,"type":"indirect_referral","count":1,"amount":5,"skipped":0},{"level":9,"type":"indirect_referral","count":1,"amount":5,"skipped":0},{"level":10,"type":"indirect_referral","count":1,"amount":5,"skipped":0}]
+Report::uplineSupportSummary   = {"credited":13.3,"count":3,"recipients":1,"skipped":30,"pool_total":13.3,"average":4.43,"all_time":13.3,"this_month":13.3}
+Report::uplineSupportByLevel   = [{"level":1,"count":1,"amount":10,"skipped":11,"pool_total":10},{"level":2,"count":1,"amount":2.5,"skipped":10,"pool_total":2.5},{"level":3,"count":1,"amount":0.8,"skipped":9,"pool_total":0.8},{"level":4,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":5,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":6,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":7,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":8,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":9,"count":0,"amount":0,"skipped":0,"pool_total":0},{"level":10,"count":0,"amount":0,"skipped":0,"pool_total":0}]
+Report::packageBinarySummary   = {"amount":0,"count":0,"cancelled":0,"cancelled_total":0,"voided":0,"voided_total":0,"unrecovered":0,"recipients":0,"all_time":0,"this_month":0,"pending_amount":0,"pending_count":0,"points_placed":0,"activations":0}
+
+-- Reconciliation with existing reports (same day window) --
+Commission credited: existing 765.00 vs new direct+indirect 765.00 -> difference 0.00
+Upline Support credited: existing 13.30 vs new support credited 13.30 -> difference 0.00
+Existing pool_total = 13.30 (distinct pools of credited rows only);
+new audit unallocated = 79.75 includes skipped-only (commission, level) pools; the two measures are intentionally different (audit only).
+Existing package binary summary is zero and matches new binary net 0.00.
+PASS  existing commission summary equals new commissions
+PASS  existing upline support credited equals new support credited
+====================================================================================================
+RESULT: PASS (20 checks, 0 failed)
+----------------------------------------------------------------------------------------------------

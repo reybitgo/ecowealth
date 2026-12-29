@@ -1,0 +1,241 @@
+Phase 31A worked example 3 - Package A binary-enabled activation with reversal
+Part 3a: pair awarded and partially recovered (unrecovered shortfall remains actual)
+
+Run date: 2026-12-29 (Asia/Manila)
+Working directory: C:\laragon\www\ecowealth\system
+Scratch schema: ecowealth_doc_verify_test (rebuilt from system/database/schema.sql + seeds 001-006 by system/tests/bootstrap.php; development database untouched)
+Command:
+  $env:ECO_DB_NAME='ecowealth_doc_verify_test'; php ../docs/qa/evidence/phase-31/31a/99-worked-example-runner.php.txt 3a
+Exit code: 0
+----------------------------------------------------------------------------------------------------
+Phase 31A worked example -- Package A binary enabled: pair awarded, partial reversal (shortfall)
+Scratch schema : ecowealth_doc_verify_test (rebuilt from database/schema.sql + seeds 001-006 by tests/bootstrap.php)
+Environment    : PHP 8.3.16 | APP_ENV=test | APP_PHASE=27
+Run at         : 2026-12-29 16:39:40 (Asia/Manila)
+====================================================================================================
+
+-- Fixture action --
+Tree: admin#1 -> boss#8 -> a#9 -> b#10 -> c#11 -> buyerA#12 (L) / buyerB#13 (R); sideR#14, d#15
+c is active on binary-enabled Package A. buyerA and buyerB are pending, sponsorless, placed at c left/right.
+Pair value = binary_pair_points 1000 x binary_pair_pct 10.000 / 100 = 100.00 per pair
+complete(buyerA activation #8): binary {"processed":true,"replayed":false,"points":1000,"pairs":0,"amount":0,"reason":null}
+complete(buyerB activation #9): binary {"processed":true,"replayed":false,"points":1000,"pairs":1,"amount":100,"reason":null}
+c spends 30.00 from withdrawable wallet before reversal; c withdrawable = 70.00
+reverseActivation(#9, apply=true): {"activation_id":9,"applied":true,"dry_run":false,"replayed":false,"reason":null,"voided":1,"recovered":70,"shortfall":30,"points_reversed":5000,"pair_returned":2000,"awards":[],"nodes":0}
+c withdrawable after reversal = 0.00
+
+-- Scenario configuration (read back from the scratch schema) --
+package: {"id":1,"name":"Package A","price":"4498.00","direct_referral_bonus":"500.00","indirect_enabled":1,"upline_support_enabled":0,"upline_support_levels":3,"upline_support_min_directs":3,"binary_enabled":1,"binary_points":1000}
+package_levels: [{"level":2,"amount":"100.00"},{"level":3,"amount":"50.00"},{"level":4,"amount":"40.00"},{"level":5,"amount":"30.00"},{"level":6,"amount":"20.00"},{"level":7,"amount":"10.00"},{"level":8,"amount":"5.00"},{"level":9,"amount":"5.00"},{"level":10,"amount":"5.00"}]
+package_upline_support_levels: [{"level":1,"percent":"10.000"},{"level":2,"percent":"5.000"},{"level":3,"percent":"2.000"},{"level":4,"percent":"0.000"},{"level":5,"percent":"0.000"},{"level":6,"percent":"0.000"},{"level":7,"percent":"0.000"},{"level":8,"percent":"0.000"},{"level":9,"percent":"0.000"},{"level":10,"percent":"0.000"}]
+settings: [{"key_name":"binary_daily_pair_cap","value":"20"},{"key_name":"binary_enabled","value":"0"},{"key_name":"binary_hold_days","value":"7"},{"key_name":"binary_pair_pct","value":"10.000"},{"key_name":"binary_pair_points","value":"1000"},{"key_name":"binary_requires_active","value":"1"},{"key_name":"binary_reversal_enabled","value":"1"},{"key_name":"commission_direct_enabled","value":"1"},{"key_name":"commission_indirect_enabled","value":"1"},{"key_name":"commission_indirect_max_levels","value":"10"},{"key_name":"commission_requires_active_sponsor","value":"1"},{"key_name":"package_binary_enabled","value":"1"},{"key_name":"package_binary_requires_package","value":"1"},{"key_name":"upline_support_enabled","value":"0"}]
+
+-- Source rows (read back from the scratch schema) --
+activation #8 (buyerA (no pair)): {"id":8,"user_id":12,"package_id":1,"amount":"4498.00","payment_method":"ewallet","status":"approved","reg_code_id":null,"reference_no":null,"proof_path":null,"reject_reason":null,"reviewed_by":null,"reviewed_at":null,"commission_processed_at":"2026-12-29 16:39:41","binary_processed_at":"2026-12-29 16:39:41","binary_points":1000,"binary_total":"0.00","created_at":"2026-12-29 16:39:41","updated_at":"2026-12-29 16:39:41"}
+  commissions (0):
+  upline_support_awards (0):
+  binary_awards (pair, source=activation) (0):
+activation #9 (buyerB (pair, partial reversal)): {"id":9,"user_id":13,"package_id":1,"amount":"4498.00","payment_method":"ewallet","status":"approved","reg_code_id":null,"reference_no":null,"proof_path":null,"reject_reason":null,"reviewed_by":null,"reviewed_at":null,"commission_processed_at":"2026-12-29 16:39:41","binary_processed_at":"2026-12-29 16:39:41","binary_points":1000,"binary_total":"0.00","created_at":"2026-12-29 16:39:41","updated_at":"2026-12-29 16:39:41"}
+  commissions (0):
+  upline_support_awards (0):
+  binary_awards (pair, source=activation) (1):
+    {"id":1,"kind":"pair","source":"activation","activation_id":9,"buyer_id":13,"user_id":11,"points":2000,"pair_count":1,"pair_points":1000,"rate_pct":"10.000","amount":"100.00","status":"voided","reversed_amount":"70.00","void_reason":"Example 3 reversal - activation #9","ledger_id":4,"reversal_ledger_id":6}
+
+-- Per-row and cumulative figures from unrounded centavos --
+row activation #8 (buyerA (no pair)):
+  pay-in                        = 4498.00
+  direct credited               = 0.00
+  indirect credited             = 0.00
+  Upline Support credited       = 0.00
+  package binary net            = 0.00  (credited 0.00 + pending 0.00 + unrecovered voided 0.00; voided_total 0.00, reversed 0.00)
+  ACTUAL COMMITTED              = 0.00  [0.000000% -> 0.00% of pay-in]
+  skipped commissions (audit)   = 0.00
+  unallocated support pool      = 0.00  (distinct pools 0.00 - paid 0.00)
+  SKIPPED / DUE (audit only)    = 0.00  (0 skipped commission row(s), 0 skipped support row(s))
+  CONFIGURED CEILING            = 765.00  (direct 500.00 + indirect 265.00 + support 0.00)  [17.007559% -> 17.01% of pay-in]
+  ceiling breakdown: direct ceiling = direct_referral_bonus 500.00; indirect ceiling = 265.00 (L2=100.00 + L3=50.00 + L4=40.00 + L5=30.00 + L6=20.00 + L7=10.00 + L8=5.00 + L9=5.00 + L10=5.00); Upline Support ceiling = 0.00 (global or package switch off); package binary ceiling = excluded (indeterminate per purchase)
+row activation #9 (buyerB (pair, partial reversal)):
+  pay-in                        = 4498.00
+  direct credited               = 0.00
+  indirect credited             = 0.00
+  Upline Support credited       = 0.00
+  package binary net            = 30.00  (credited 0.00 + pending 0.00 + unrecovered voided 30.00; voided_total 100.00, reversed 70.00)
+  ACTUAL COMMITTED              = 30.00  [0.666963% -> 0.67% of pay-in]
+  skipped commissions (audit)   = 0.00
+  unallocated support pool      = 0.00  (distinct pools 0.00 - paid 0.00)
+  SKIPPED / DUE (audit only)    = 0.00  (0 skipped commission row(s), 0 skipped support row(s))
+  CONFIGURED CEILING            = 765.00  (direct 500.00 + indirect 265.00 + support 0.00)  [17.007559% -> 17.01% of pay-in]
+  ceiling breakdown: direct ceiling = direct_referral_bonus 500.00; indirect ceiling = 265.00 (L2=100.00 + L3=50.00 + L4=40.00 + L5=30.00 + L6=20.00 + L7=10.00 + L8=5.00 + L9=5.00 + L10=5.00); Upline Support ceiling = 0.00 (global or package switch off); package binary ceiling = excluded (indeterminate per purchase)
+cumulative (2 activation(s)):
+  pay-ins                       = 8996.00
+  actual committed              = 30.00  [0.333482% -> 0.33%]
+  configured ceiling            = 1530.00  [17.007559% -> 17.01%]
+
+-- Independent hand calculation --
+Pair award: buyerB completes 1000 left + 1000 right at c -> 1 pair x 100.00 = 100.00 credited to c.
+Package binary paid immediately (hold_days=0), so the award is credited on buyerB activation.
+c withdrawable before reversal = 100.00; c spends 30.00 -> recoverable = 70.00.
+Reversal recovers 70.00 (reversed_amount=70.00); voided amount=100.00; unrecovered shortfall = 100.00 - 70.00 = 30.00.
+Binary net actual = credited 0.00 + pending 0.00 + unrecovered 30.00 = 30.00 (not 100.00, not 0.00).
+buyerB activation: actual 30.00 / pay-in 4498.00 x 100 = 0.666963% -> 0.67%
+Cumulative 2 activations: actual 30.00 / pay-ins 8996.00 x 100 = 0.333482% -> 0.33%
+Configured ceiling per activation = direct 500.00 + indirect 265.00 + support 0.00 = 765.00 (binary excluded);
+Ceiling ratio = 765.00 / 4498.00 x 100 = 17.007559% -> 17.01%
+Cumulative ceiling = 1530.00 / 8996.00 x 100 = 17.007559% -> 17.01%
+
+-- Checks --
+PASS  both activations approved and stamped
+PASS  both pay-ins = 4498.00
+PASS  buyerA has no binary award, actual = 0.00
+PASS  buyerB has one pair award on activation
+PASS  pair award amount = 100.00, status = voided after reversal
+PASS  pair award reversed_amount = 70.00 -- got 70.00
+PASS  buyerB binary unrecovered = 30.00 -- got 30.00
+PASS  buyerB binary net = 30.00 -- got 30.00
+PASS  buyerB actual = 30.00 -- got 30.00
+PASS  buyerB actual ratio = 0.67%
+PASS  commissions/support are 0 for both
+PASS  per-row configured ceiling = 765.00 (binary excluded)
+PASS  cumulative actual = 30.00 / 8996.00 = 0.33%
+PASS  cumulative ceiling = 1530.00 / 8996.00 = 17.01%
+PASS  reconciliation difference = 0.00 -- difference 0.00
+
+-- Existing Report methods for the same window (2026-12-29) --
+Report::commissionSummary      = {"amount":0,"count":0,"skipped":0,"recipients":0,"all_time":0,"this_month":0}
+Report::uplineSupportSummary   = {"credited":0,"count":0,"recipients":0,"skipped":0,"pool_total":0,"average":0,"all_time":0,"this_month":0}
+Report::packageBinarySummary   = {"amount":0,"count":1,"cancelled":0,"cancelled_total":0,"voided":1,"voided_total":100,"unrecovered":30,"recipients":1,"all_time":0,"this_month":0,"pending_amount":0,"pending_count":0,"points_placed":10000,"activations":1}
+
+-- Reconciliation with existing reports (same day window) --
+Existing packageBinarySummary amount (credited only) = 0.00; pending_amount = 0.00; unrecovered = 30.00
+Existing amount + pending_amount + unrecovered = 30.00 vs new binary net = 30.00 -> difference 0.00
+Voided total = 100.00, recovered by reversal = 100.00 - unrecovered = 70.00
+Definitional note: existing summary reports credited amount, pending amount and voided unrecovered separately;
+new actual committed binary = credited + pending + unrecovered shortfall, so the two reconcile to 0.00.
+Commission and Upline Support existing summaries are zero and match new streams.
+PASS  existing binary summary reconciled to new binary net
+PASS  existing binary voided count = 1, voided_total = 100.00
+PASS  existing binary unrecovered = 30.00
+====================================================================================================
+RESULT: PASS (18 checks, 0 failed)
+----------------------------------------------------------------------------------------------------
+
+Phase 31A worked example 3 - Package A binary-enabled activation with reversal
+Part 3b: pair awarded and fully recovered (voided pair nets to zero actual)
+
+Run date: 2026-12-29 (Asia/Manila)
+Working directory: C:\laragon\www\ecowealth\system
+Scratch schema: ecowealth_doc_verify_test (rebuilt from system/database/schema.sql + seeds 001-006 by system/tests/bootstrap.php; development database untouched)
+Command:
+  $env:ECO_DB_NAME='ecowealth_doc_verify_test'; php ../docs/qa/evidence/phase-31/31a/99-worked-example-runner.php.txt 3b
+Exit code: 0
+----------------------------------------------------------------------------------------------------
+Phase 31A worked example -- Package A binary enabled: pair awarded, full reversal
+Scratch schema : ecowealth_doc_verify_test (rebuilt from database/schema.sql + seeds 001-006 by tests/bootstrap.php)
+Environment    : PHP 8.3.16 | APP_ENV=test | APP_PHASE=27
+Run at         : 2026-12-29 16:39:47 (Asia/Manila)
+====================================================================================================
+
+-- Fixture action --
+Tree: admin#1 -> boss#8 -> a#9 -> b#10 -> c#11 -> buyerA#12 (L) / buyerB#13 (R); sideR#14, d#15
+c is active on binary-enabled Package A. buyerA and buyerB are pending, sponsorless, placed at c left/right.
+Pair value = binary_pair_points 1000 x binary_pair_pct 10.000 / 100 = 100.00 per pair
+complete(buyerA activation #8): binary {"processed":true,"replayed":false,"points":1000,"pairs":0,"amount":0,"reason":null}
+complete(buyerB activation #9): binary {"processed":true,"replayed":false,"points":1000,"pairs":1,"amount":100,"reason":null}
+No spend before reversal; c withdrawable = 100.00
+reverseActivation(#9, apply=true): {"activation_id":9,"applied":true,"dry_run":false,"replayed":false,"reason":null,"voided":1,"recovered":100,"shortfall":0,"points_reversed":5000,"pair_returned":2000,"awards":[],"nodes":0}
+c withdrawable after reversal = 0.00
+
+-- Scenario configuration (read back from the scratch schema) --
+package: {"id":1,"name":"Package A","price":"4498.00","direct_referral_bonus":"500.00","indirect_enabled":1,"upline_support_enabled":0,"upline_support_levels":3,"upline_support_min_directs":3,"binary_enabled":1,"binary_points":1000}
+package_levels: [{"level":2,"amount":"100.00"},{"level":3,"amount":"50.00"},{"level":4,"amount":"40.00"},{"level":5,"amount":"30.00"},{"level":6,"amount":"20.00"},{"level":7,"amount":"10.00"},{"level":8,"amount":"5.00"},{"level":9,"amount":"5.00"},{"level":10,"amount":"5.00"}]
+package_upline_support_levels: [{"level":1,"percent":"10.000"},{"level":2,"percent":"5.000"},{"level":3,"percent":"2.000"},{"level":4,"percent":"0.000"},{"level":5,"percent":"0.000"},{"level":6,"percent":"0.000"},{"level":7,"percent":"0.000"},{"level":8,"percent":"0.000"},{"level":9,"percent":"0.000"},{"level":10,"percent":"0.000"}]
+settings: [{"key_name":"binary_daily_pair_cap","value":"20"},{"key_name":"binary_enabled","value":"0"},{"key_name":"binary_hold_days","value":"7"},{"key_name":"binary_pair_pct","value":"10.000"},{"key_name":"binary_pair_points","value":"1000"},{"key_name":"binary_requires_active","value":"1"},{"key_name":"binary_reversal_enabled","value":"1"},{"key_name":"commission_direct_enabled","value":"1"},{"key_name":"commission_indirect_enabled","value":"1"},{"key_name":"commission_indirect_max_levels","value":"10"},{"key_name":"commission_requires_active_sponsor","value":"1"},{"key_name":"package_binary_enabled","value":"1"},{"key_name":"package_binary_requires_package","value":"1"},{"key_name":"upline_support_enabled","value":"0"}]
+
+-- Source rows (read back from the scratch schema) --
+activation #8 (buyerA (no pair)): {"id":8,"user_id":12,"package_id":1,"amount":"4498.00","payment_method":"ewallet","status":"approved","reg_code_id":null,"reference_no":null,"proof_path":null,"reject_reason":null,"reviewed_by":null,"reviewed_at":null,"commission_processed_at":"2026-12-29 16:39:48","binary_processed_at":"2026-12-29 16:39:48","binary_points":1000,"binary_total":"0.00","created_at":"2026-12-29 16:39:48","updated_at":"2026-12-29 16:39:48"}
+  commissions (0):
+  upline_support_awards (0):
+  binary_awards (pair, source=activation) (0):
+activation #9 (buyerB (pair, full reversal)): {"id":9,"user_id":13,"package_id":1,"amount":"4498.00","payment_method":"ewallet","status":"approved","reg_code_id":null,"reference_no":null,"proof_path":null,"reject_reason":null,"reviewed_by":null,"reviewed_at":null,"commission_processed_at":"2026-12-29 16:39:48","binary_processed_at":"2026-12-29 16:39:48","binary_points":1000,"binary_total":"0.00","created_at":"2026-12-29 16:39:48","updated_at":"2026-12-29 16:39:48"}
+  commissions (0):
+  upline_support_awards (0):
+  binary_awards (pair, source=activation) (1):
+    {"id":1,"kind":"pair","source":"activation","activation_id":9,"buyer_id":13,"user_id":11,"points":2000,"pair_count":1,"pair_points":1000,"rate_pct":"10.000","amount":"100.00","status":"voided","reversed_amount":"100.00","void_reason":"Example 3 reversal - activation #9","ledger_id":4,"reversal_ledger_id":5}
+
+-- Per-row and cumulative figures from unrounded centavos --
+row activation #8 (buyerA (no pair)):
+  pay-in                        = 4498.00
+  direct credited               = 0.00
+  indirect credited             = 0.00
+  Upline Support credited       = 0.00
+  package binary net            = 0.00  (credited 0.00 + pending 0.00 + unrecovered voided 0.00; voided_total 0.00, reversed 0.00)
+  ACTUAL COMMITTED              = 0.00  [0.000000% -> 0.00% of pay-in]
+  skipped commissions (audit)   = 0.00
+  unallocated support pool      = 0.00  (distinct pools 0.00 - paid 0.00)
+  SKIPPED / DUE (audit only)    = 0.00  (0 skipped commission row(s), 0 skipped support row(s))
+  CONFIGURED CEILING            = 765.00  (direct 500.00 + indirect 265.00 + support 0.00)  [17.007559% -> 17.01% of pay-in]
+  ceiling breakdown: direct ceiling = direct_referral_bonus 500.00; indirect ceiling = 265.00 (L2=100.00 + L3=50.00 + L4=40.00 + L5=30.00 + L6=20.00 + L7=10.00 + L8=5.00 + L9=5.00 + L10=5.00); Upline Support ceiling = 0.00 (global or package switch off); package binary ceiling = excluded (indeterminate per purchase)
+row activation #9 (buyerB (pair, full reversal)):
+  pay-in                        = 4498.00
+  direct credited               = 0.00
+  indirect credited             = 0.00
+  Upline Support credited       = 0.00
+  package binary net            = 0.00  (credited 0.00 + pending 0.00 + unrecovered voided 0.00; voided_total 100.00, reversed 100.00)
+  ACTUAL COMMITTED              = 0.00  [0.000000% -> 0.00% of pay-in]
+  skipped commissions (audit)   = 0.00
+  unallocated support pool      = 0.00  (distinct pools 0.00 - paid 0.00)
+  SKIPPED / DUE (audit only)    = 0.00  (0 skipped commission row(s), 0 skipped support row(s))
+  CONFIGURED CEILING            = 765.00  (direct 500.00 + indirect 265.00 + support 0.00)  [17.007559% -> 17.01% of pay-in]
+  ceiling breakdown: direct ceiling = direct_referral_bonus 500.00; indirect ceiling = 265.00 (L2=100.00 + L3=50.00 + L4=40.00 + L5=30.00 + L6=20.00 + L7=10.00 + L8=5.00 + L9=5.00 + L10=5.00); Upline Support ceiling = 0.00 (global or package switch off); package binary ceiling = excluded (indeterminate per purchase)
+cumulative (2 activation(s)):
+  pay-ins                       = 8996.00
+  actual committed              = 0.00  [0.000000% -> 0.00%]
+  configured ceiling            = 1530.00  [17.007559% -> 17.01%]
+
+-- Independent hand calculation --
+Pair award: buyerB completes 1000 left + 1000 right at c -> 1 pair x 100.00 = 100.00 credited to c.
+Package binary paid immediately (hold_days=0), so the award is credited on buyerB activation.
+c withdrawable before reversal = 100.00; no spend -> recoverable = 100.00.
+Reversal recovers 100.00 (reversed_amount=100.00); voided amount=100.00; unrecovered = 100.00 - 100.00 = 0.00.
+Binary net actual = credited 0.00 + pending 0.00 + unrecovered 0.00 = 0.00 (full reversal nets zero).
+buyerB activation: actual 0.00 / pay-in 4498.00 x 100 = 0.00%
+Cumulative 2 activations: actual 0.00 / pay-ins 8996.00 x 100 = 0.00%
+Configured ceiling per activation = direct 500.00 + indirect 265.00 + support 0.00 = 765.00 (binary excluded);
+Ceiling ratio = 765.00 / 4498.00 x 100 = 17.007559% -> 17.01%
+Cumulative ceiling = 1530.00 / 8996.00 x 100 = 17.007559% -> 17.01%
+
+-- Checks --
+PASS  both activations approved and stamped
+PASS  both pay-ins = 4498.00
+PASS  buyerA has no binary award, actual = 0.00
+PASS  buyerB has one pair award on activation
+PASS  pair award amount = 100.00, status = voided after reversal
+PASS  pair award reversed_amount = 100.00 -- got 100.00
+PASS  buyerB binary unrecovered = 0.00 -- got 0.00
+PASS  buyerB binary net = 0.00 -- got 0.00
+PASS  buyerB actual = 0.00 -- got 0.00
+PASS  buyerB actual ratio = 0.00%
+PASS  commissions/support are 0 for both
+PASS  per-row configured ceiling = 765.00 (binary excluded)
+PASS  cumulative actual = 0.00 / 8996.00 = 0.00%
+PASS  cumulative ceiling = 1530.00 / 8996.00 = 17.01%
+PASS  reconciliation difference = 0.00 -- difference 0.00
+
+-- Existing Report methods for the same window (2026-12-29) --
+Report::commissionSummary      = {"amount":0,"count":0,"skipped":0,"recipients":0,"all_time":0,"this_month":0}
+Report::uplineSupportSummary   = {"credited":0,"count":0,"recipients":0,"skipped":0,"pool_total":0,"average":0,"all_time":0,"this_month":0}
+Report::packageBinarySummary   = {"amount":0,"count":1,"cancelled":0,"cancelled_total":0,"voided":1,"voided_total":100,"unrecovered":0,"recipients":1,"all_time":0,"this_month":0,"pending_amount":0,"pending_count":0,"points_placed":10000,"activations":1}
+
+-- Reconciliation with existing reports (same day window) --
+Existing packageBinarySummary amount (credited only) = 0.00; pending_amount = 0.00; unrecovered = 0.00
+Existing amount + pending_amount + unrecovered = 0.00 vs new binary net = 0.00 -> difference 0.00
+Voided total = 100.00, recovered by reversal = 100.00 - unrecovered = 100.00
+Definitional note: existing summary reports credited amount, pending amount and voided unrecovered separately;
+new actual committed binary = credited + pending + unrecovered shortfall, so the two reconcile to 0.00.
+Commission and Upline Support existing summaries are zero and match new streams.
+PASS  existing binary summary reconciled to new binary net
+PASS  existing binary voided count = 1, voided_total = 100.00
+PASS  existing binary unrecovered = 0.00
+====================================================================================================
+RESULT: PASS (18 checks, 0 failed)
+----------------------------------------------------------------------------------------------------
