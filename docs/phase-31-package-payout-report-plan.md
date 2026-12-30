@@ -175,14 +175,14 @@ The **pay-in** for a package entry is the collected amount on the activation row
 
 Run from `system/`:
 
-- [ ] `php tests/run.php PackagePayoutReport` — all green.
-- [ ] Parity assertions against existing report/ledger queries pass on the fixture window.
-- [ ] `php tests/run.php` — full suite green.
-- [ ] `php bin/build_install_sql.php --check` exits 0.
-- [ ] `php bin/wallet_reconcile.php` exits 0.
-- [ ] `git diff` shows only the read model, its tests, and QA evidence.
-- [ ] Evidence saved in `docs/qa/evidence/phase-31/31b/`.
-- [ ] Tag `p31b-readmodel`.
+- [x] `php tests/run.php PackagePayoutReport` — all green. (13/13 cases passed, 0 failed, exit 0; `01-targeted-tests.txt`.)
+- [x] Parity assertions against existing report/ledger queries pass on the fixture window. (Commissions, Upline Support, package binary and wallet ledger parity pass; documented definitional differences tested in `01-targeted-tests.txt` and `02-parity-assertions.txt`.)
+- [x] `php tests/run.php` — full suite green. (2074/2074 cases passed, 0 failed, exit 0; `03-full-suite.txt`.)
+- [x] `php bin/build_install_sql.php --check` exits 0. (`04-build-install-sql-check.txt`.)
+- [x] `php bin/wallet_reconcile.php` exits 0. (`05-wallet-reconcile.txt`.)
+- [x] `git diff` shows only the read model, its tests, and QA evidence. (`06-scope-check.txt`; plus Phase 31 plan/log documentation.)
+- [x] Evidence saved in `docs/qa/evidence/phase-31/31b/`. (`README.md` and `01`–`06` files.)
+- [x] Tag `p31b-readmodel`. (Created at the 31B commit.)
 
 **Stop rule:** do not proceed to snapshot capture if any stream total disagrees with its existing ledger/report without a signed explanation in 31A.
 

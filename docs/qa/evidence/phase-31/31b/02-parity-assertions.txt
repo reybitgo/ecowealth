@@ -1,0 +1,77 @@
+Phase 31B - parity assertions against existing Report and ledger queries
+
+Source: system/tests/Cases/PackagePayoutReportTest.php
+Run: php tests/run.php PackagePayoutReport (from system/) - see 01-targeted-tests.txt
+
+1. Commissions and Upline Support parity, worked example 2
+   Test: P31B full 10-level indirect chain + Upline Support matches worked example 2 and Report parity
+   Fixture window: same completion day for the fixture activation.
+   - Report::commissionSummary($day, $day)['amount'] equals
+     read-model summary direct_credited + indirect_credited (765.00).
+   - Report::commissionSummary skipped equals summary skipped_commission_count (0),
+     and count equals 10.
+   - Report::uplineSupportSummary credited equals summary upline_support_credited (13.30),
+     skipped equals summary upline_support_skipped_count (30), count = 3, recipients = 1.
+   - ewallet_ledger credits in the same day window:
+     ref_type='commission' equals direct + indirect credited (765.00);
+     ref_type='upline_support' equals upline_support_credited (13.30);
+     ref_type='binary' equals binary_credited (0.00).
+   Documented definitional difference (tested):
+   - Report::uplineSupportSummary()['pool_total'] sums distinct pools among CREDITED rows
+     only: 13.30. The read model's upline_support_pool_total and unallocated figure include
+     skipped-only pools for audit (never actual): 93.05 - 13.30 = 79.75 difference.
+     Unallocated = pool_total - credited = 93.05 - 13.30 = 79.75.
+
+2. Upline Support split / skipped-only pool parity
+   Test: P31B Upline Support splits a multi-candidate pool, skips inactive candidates and reports unallocated pools
+   - Report::uplineSupportSummary credited = 10.00, count = 3, skipped = 2, recipients = 3,
+     pool_total (credited rows only) = 10.00.
+   - Read-model upline_support_pool_total = 15.00; difference 5.00 is the skipped-only L2 pool
+     (documented definitional difference; audit-only, excluded from actual_committed = 110.00).
+
+3. Package binary parity, partial reversal (worked example 3a)
+   Test: P31B package binary pair award with partial reversal values credited, voided and unrecovered shortfall
+   - Report::packageBinarySummary($day, $day): amount = 0.00, pending_amount = 0.00,
+     pending_count = 0, unrecovered = 30.00, voided = 1, voided_total = 100.00, count = 1,
+     points_placed = 10000.
+   - Read-model binary_net = 30.00 equals Report amount + pending_amount + unrecovered
+     (documented definitional difference: the existing report shows components separately).
+   - ewallet_ledger: ref_type='binary' credits = 100.00, ref_type='binary_reversal' debits = 70.00,
+     net = 30.00.
+   - Page-row actual/pay-in sums equal summary; skipped_due_total = 0.00 everywhere.
+
+4. Package binary parity, full reversal (worked example 3b)
+   Test: P31B package binary full reversal nets to zero actual and keeps placed points on the activation
+   - Report::packageBinarySummary($day, $day): amount = 0.00, pending_amount = 0.00,
+     unrecovered = 0.00, voided = 1, voided_total = 100.00, points_placed = 10000.
+   - Read-model binary_net = 0.00 equals Report amount + pending_amount + unrecovered.
+   - ewallet_ledger: binary credits = 100.00, binary_reversal debits = 100.00, net = 0.00.
+
+5. Package binary states parity (credited, pending, cancelled, voided)
+   Test: P31B binary credited, pending, cancelled and voided awards classify correctly and reconcile with Report
+   - Report::packageBinarySummary($day, $day): count = 5, recipients = 1, activations = 5;
+     amount = summary binary_credited (100.00);
+     pending_amount = summary binary_pending (80.00), pending_count = 1;
+     cancelled = 1, cancelled_total = 60.00;
+     voided = 2, voided_total = 200.00 (100.00 + 100.00);
+     unrecovered = 60.00; points_placed = 0.
+   - Read-model binary_net = 100.00 + 80.00 + 60.00 = 240.00 equals Report net;
+     actual_committed = 240.00 (cancelled and fully voided money excluded).
+   - Read-only check: before/after row counts for activations, commissions,
+     upline_support_awards, binary_awards, binary_volume and ewallet_ledger are identical
+     across perActivation(), summary() and findActivation().
+
+6. Date-attribution definitional difference (explicitly tested)
+   Test: P31B date range is inclusive on commission_processed_at with half-open day end, stable ordering and activation-date attribution
+   Fixture activation completed 2025-01-10 but commission created 2025-03-01, binary award
+   created 2025-03-01 and binary volume created 2025-03-01.
+   - Read model attributes all streams to the activation completion date 2025-01-10.
+   - Existing Report::commissionSummary(2025-01-10, 2025-01-10) = 0.00 while
+     Report::commissionSummary(2025-03-01, 2025-03-01) = 100.00.
+   - Existing Report::packageBinarySummary(2025-01-10, 2025-01-10) = 0.00 / 0 points while
+     Report::packageBinarySummary(2025-03-01, 2025-03-01) = 40.00 / 250 points.
+   This confirms and explicitly tests the documented definitional difference: existing
+   reports filter awards by their own created_at; Phase 31 attributes streams to the parent
+   activation and filters by commission_processed_at.
+
+All parity assertions above pass in the targeted PackagePayoutReport run (13/13 cases green).

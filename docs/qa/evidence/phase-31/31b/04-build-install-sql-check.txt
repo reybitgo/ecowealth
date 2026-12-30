@@ -1,0 +1,6 @@
+﻿Phase 31B gate - build_install_sql --check
+Run at: 2026-12-30 09:00:48 (local time)
+Working directory: C:\laragon\www\ecowealth\system
+$ php bin/build_install_sql.php --check
+(--check prints nothing on success; exit 0 means database/install.sql matches its sources byte-for-byte)
+Exit code: 0

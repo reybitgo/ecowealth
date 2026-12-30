@@ -1,0 +1,35 @@
+Phase 31B gate - change scope check
+Run at: 2026-12-30 09:42:19 (local time)
+Working directory: C:\laragon\www\ecowealth
+
+$ git status --short
+M  docs/phase-31-package-payout-report-plan.md
+M  docs/phase-log.md
+A  docs/qa/evidence/phase-31/31b/01-targeted-tests.txt
+A  docs/qa/evidence/phase-31/31b/02-parity-assertions.txt
+A  docs/qa/evidence/phase-31/31b/03-full-suite.txt
+A  docs/qa/evidence/phase-31/31b/04-build-install-sql-check.txt
+A  docs/qa/evidence/phase-31/31b/05-wallet-reconcile.txt
+A  docs/qa/evidence/phase-31/31b/06-scope-check.txt
+A  docs/qa/evidence/phase-31/31b/README.md
+A  system/app/Models/PackagePayoutReport.php
+A  system/tests/Cases/PackagePayoutReportTest.php
+
+$ git diff --name-only
+(empty - all changes staged)
+
+$ git diff --cached --name-only
+docs/phase-31-package-payout-report-plan.md
+docs/phase-log.md
+docs/qa/evidence/phase-31/31b/01-targeted-tests.txt
+docs/qa/evidence/phase-31/31b/02-parity-assertions.txt
+docs/qa/evidence/phase-31/31b/03-full-suite.txt
+docs/qa/evidence/phase-31/31b/04-build-install-sql-check.txt
+docs/qa/evidence/phase-31/31b/05-wallet-reconcile.txt
+docs/qa/evidence/phase-31/31b/06-scope-check.txt
+docs/qa/evidence/phase-31/31b/README.md
+system/app/Models/PackagePayoutReport.php
+system/tests/Cases/PackagePayoutReportTest.php
+
+$ git diff --cached --check
+(exit 0; no whitespace errors)

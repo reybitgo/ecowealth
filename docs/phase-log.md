@@ -10031,3 +10031,57 @@ Built from `docs/phase-31-package-payout-report-plan.md` on branch `p27-sweep`, 
   notices remain in the test output (MigrationTest line 1600 ×2; BinaryTreeServiceTest lines 577–578);
   no test failed and no pre-existing failure needed signing off.
 - Only `docs/` files changed; tag `p31a-contract` created at the 31A commit.
+
+---
+
+## Phase 31B — Read-only per-activation read model (2026-12-30)
+
+Built from `docs/phase-31-package-payout-report-plan.md` on branch `p27-sweep`, owner DeepSeek.
+**Read-only application phase:** no route, view, controller, migration, or write to any table.
+Tag `p31b-readmodel`.
+
+### What changed
+
+- **Read model (`system/app/Models/PackagePayoutReport.php`).** `perActivation()`, `summary()`
+  and `findActivation()` over completed paid package entries
+  (`activations.status='approved' AND commission_processed_at IS NOT NULL`). Rows include
+  activation/member/package/method/pay-in (`activations.amount`)/reviewer/completion time,
+  direct and indirect credited/skipped/levels, Upline Support credited/skipped/unallocated
+  pool, binary points/placed/credited/pending/reversed/unrecovered/net, actual committed,
+  actual ratio %, skipped/due total, and first-purchase/upgrade marker; configured ceiling and
+  ceiling ratio are `null` placeholders until 31C and summary reports placeholder coverage.
+  Filters cover inclusive `commission_processed_at` dates (half-open day end), package id,
+  payment method (`payment_method` with `method` alias), and member search over
+  username/full name/email; completion descending then activation id descending. Each stream
+  is pre-aggregated independently and joined by activation id (no flat multi-stream joins).
+  Actual = direct credited + indirect credited + Upline Support credited + binary net
+  (credited + pending + unrecovered shortfall); skipped/due is audit-only. Money uses exact
+  integer centavos and ratios round half-up from unrounded sums, with `n/a`/`null` for
+  non-positive pay-in. `findActivation()` returns the header plus status/reason detail lines
+  for direct, indirect, Upline Support, and binary.
+- **Tests (`system/tests/Cases/PackagePayoutReportTest.php`, 2587 lines, 13 cases).** Covers
+  payment methods/exclusions, direct-only, first/upgrade marker, full 10-level indirect,
+  disabled switches/zero levels/support off, skipped sponsors/voided commissions, Upline
+  Support splits/skips/unallocated pools, binary on/off/unplaced/credited/pending/cancelled/
+  voided and worked-example 3a/3b partial and full reversals, date boundaries/attribution,
+  filters/search/pagination, ratio edge cases and filtered denominator scoping, page-row sum
+  equals summary, skipped/due never in actual, read-only table-count check, and parity with
+  existing `Report` methods and `ewallet_ledger` (with documented differences).
+- **Evidence** under `docs/qa/evidence/phase-31/31b/` (index `README.md`): `01-targeted-tests.txt`,
+  `02-parity-assertions.txt`, `03-full-suite.txt`, `04-build-install-sql-check.txt`,
+  `05-wallet-reconcile.txt`, `06-scope-check.txt`.
+
+### Gate result (2026-12-30)
+
+- `php tests/run.php PackagePayoutReport`: **13 cases, 13 passed, 0 failed**, exit 0.
+- Parity assertions against `Report::commissionSummary()`, `Report::uplineSupportSummary()`,
+  `Report::packageBinarySummary()` and `ewallet_ledger` pass on the fixture windows, including
+  the documented Upline Support `pool_total` and award-date-vs-completion-date differences.
+- `php tests/run.php` on `ecowealth_sneat_test`: **2074 cases, 2074 passed, 0 failed**, exit 0
+  (run window 08:49:51 – 09:38:01). The same four pre-existing non-fatal PHP `Warning:
+  Undefined array key` notices remain (MigrationTest line 1600 ×2; BinaryTreeServiceTest lines
+  577–578); no test failed.
+- `php bin/build_install_sql.php --check`: exit 0 (silent on success; `install.sql` matches sources).
+- `php bin/wallet_reconcile.php`: exit 0 — all sections OK on `ecowealth_sneat`.
+- Only `PackagePayoutReport.php`, its tests, QA evidence, and Phase 31 plan/log docs changed;
+  tag `p31b-readmodel` created at the 31B commit.

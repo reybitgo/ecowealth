@@ -1,0 +1,31 @@
+Phase 31B gate - targeted PackagePayoutReport tests
+Run at: 2026-12-30 09:41:40 (local time)
+Working directory: C:\laragon\www\ecowealth\system
+$ php tests/run.php PackagePayoutReport
+Note: ANSI colour escape sequences stripped for plain-text readability; no other output changes.
+Exit code: 0
+----------------------------------------------------------------------------------------------------
+EcoWealth test suite
+PHP 8.3.16 · schema ecowealth_sneat_test · phase 27
+
+BinaryFoundationTest
+  (no cases)
+
+PackagePayoutReportTest
+  PASS  P31B payment methods: code, e-wallet and manual approve included; reject, pending, cancelled and unstamped excluded
+  PASS  P31B direct-only activation exposes header, markers and detail lines; a later activation is an upgrade
+  PASS  P31B full 10-level indirect chain + Upline Support matches worked example 2 and Report parity
+  PASS  P31B disabled switches, zero levels and support off leave no stray stream rows
+  PASS  P31B skipped sponsors are audit-only, never actual, and voided commissions are excluded
+  PASS  P31B Upline Support splits a multi-candidate pool, skips inactive candidates and reports unallocated pools
+  PASS  P31B package binary pair award with partial reversal values credited, voided and unrecovered shortfall
+  PASS  P31B package binary full reversal nets to zero actual and keeps placed points on the activation
+  PASS  P31B global and package binary switches off stamp zero and write no binary stream rows
+  PASS  P31B binary credited, pending, cancelled and voided awards classify correctly and reconcile with Report
+  PASS  P31B date range is inclusive on commission_processed_at with half-open day end, stable ordering and activation-date attribution
+  PASS  P31B filter normalisation, package/method/date filters, member search, pagination and zero-match summary
+  PASS  P31B ratios round half-up from unrounded sums, use the filtered denominator and show n/a for non-positive pay-in
+
+----------------------------------------------------------------
+Cases: 13   Passed: 13   Failed: 0
+All good.
